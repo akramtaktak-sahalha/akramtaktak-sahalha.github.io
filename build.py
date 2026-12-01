@@ -25,6 +25,10 @@ WA_COMM = _S.get("whatsapp_community", "")
 META_PIXEL_ID = _S.get('meta_pixel','')     # ex. "123456789012345"
 TIKTOK_PIXEL_ID = _S.get('tiktok_pixel','')   # ex. "CABCDEF123456789"
 
+def pixels_js():
+    import re as __re
+    return __re.sub(r'</?script>', '', pixels())
+
 def pixels():
     s = ""
     if META_PIXEL_ID:
@@ -86,8 +90,8 @@ def head(title, desc, path, kw, extra_ld):
 <meta property="og:image" content="{BASE}/img/og-sahalha.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23c2501f'/><g transform='translate(14 24) scale(1.15)' fill='white'><path d='M2 15 33 3l29 10-31 12z'/><path d='M14 20v10c0 7 34 7 34 0V20l-17 7z'/><path d='M8 17.5 6.5 33' stroke='white' stroke-width='2.6'/><rect x='3.5' y='32' width='6' height='7' rx='2'/></g></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css?v={_V("style.css")}">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -96,8 +100,7 @@ def head(title, desc, path, kw, extra_ld):
 <meta name="apple-mobile-web-app-title" content="Sahalha">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script type="application/ld+json">{ld}</script>
-{pixels()}
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;{pixels_js()}var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)}};(function(){{var go=function(){{window.__late()}};addEventListener("load",function(){{setTimeout(go,1500)}});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){{addEventListener(e,go,{{once:true,passive:true}})}})}})();</script>
 <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){{await OneSignal.init({{appId:"786ddca5-4470-4993-8717-a3594fc52366",safari_web_id:"web.onesignal.auto.5ecc7e9f-2540-4c26-bcd6-80ea5ac40604",serviceWorkerPath:"sw.js",serviceWorkerParam:{{scope:"/"}}}});window.__os=OneSignal;document.dispatchEvent(new Event("os-ready"));}});</script>
 </head>
 <body>
@@ -120,8 +123,9 @@ def footer():
 <div><h3>Suivre Sahalha</h3><a href="{YT}" target="_blank" rel="noopener">YouTube</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a><a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="{SHOP}" target="_blank" rel="noopener">Boutique (livres)</a></div>
 </div><div class="copy">© {datetime.date.today().year} Sahalha · Akram Taktak · Algorithme, Python, informatique – Tunisie</div></div></footer>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big">{HAT}</div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
-<a class="fab" href="{WA_DIRECT}" target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">{WA_SVG}</a>
+<button type="button" class="fab chat-fab" aria-label="Discuter avec Sahalha" aria-expanded="false" data-wa="{WA_DIRECT}" data-v="{_V("chat.json")}" data-hat='{HAT}'><svg class="ico-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.4 21l3.6-1.8c1.2.4 2.6.6 4 .6 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <script src="/assets/app.js?v={_V("app.js")}" defer></script>
+<script src="/assets/chat.js?v={_V("chat.js")}" defer></script>
 </body></html>"""
 
 def fiche_cards(items):
@@ -199,7 +203,7 @@ def home():
          "areaServed": "TN", "founder": {"@type": "Person", "name": "Akram Taktak"}, "sameAs": [YT, TIKTOK, FB]},
         {"@type": "WebSite", "name": "Sahalha", "url": BASE + "/", "inLanguage": "fr-TN"},
         faq_ld(HOME_FAQ)]}
-    title = "Sahalha – Algorithme & Python, de la 2ème au Bac (Tunisie)"
+    title = "Sahalha – Algorithme & Python au lycée : 2ème, 3ème, Bac Informatique Tunisie"
     desc = "Algorithmique et programmation Python expliquées en tunisien, de la 2ème année secondaire au Bac Tunisie : vidéos, lives, fiches PDF gratuites, exercices et sujets Bac corrigés. تسهال مع أكرم"
     kw = "algorithme, python, programmation, informatique tunisie, bac tunisie, bac informatique, algorithmique bac, cours python tunisie, exercices corrigés algorithme, sujets bac corrigés, 2ème sciences, 3ème sciences, tunisie"
     body = f"""{nav("")}
@@ -287,7 +291,7 @@ def class_page(c):
 <div class="reveal in"><div class="crumbs"><a href="/">Accueil</a> › {c['short']}</div>
 <h1>{c['h1']}</h1><p class="lead">{esc(c['lead'])}</p><span class="ar">مرحبا بيك، هنا تلقى كل شي باش تفهم وتنجح 💯</span>
 <div class="btns"><a class="btn btn-main" href="#livre">📚 Le livre</a><a class="btn btn-ghost btn-sm" href="#fiches">📄 Fiches PDF gratuites</a></div></div>
-<div class="reveal in d2"><a href="#apercu" class="open-book" aria-label="Feuilleter le livre"><img class="cover" src="{c['cover']}" alt="{esc(c['book'])} – Sahalha, Tunisie" width="900" height="1200"></a></div>
+<div class="reveal in d2"><a href="#apercu" class="open-book" aria-label="Feuilleter le livre"><img class="cover" src="{c['cover']}" srcset="{c['cover'].replace('.webp','-600.webp')} 600w, {c['cover']} 900w" sizes="(max-width:700px) 82vw, 440px" fetchpriority="high" alt="{esc(c['book'])} – Sahalha, Tunisie" width="900" height="1200"></a></div>
 </div></section>
 
 <section><div class="wrap split">
@@ -307,7 +311,7 @@ def class_page(c):
 </div></div></section>
 
 <section id="livre"><div class="wrap"><div class="book reveal">
-<img src="{c['cover']}" alt="Couverture – {esc(c['book'])}" width="900" height="1200" loading="lazy">
+<img src="{c['cover'].replace('.webp','-600.webp')}" alt="Couverture – {esc(c['book'])}" width="900" height="1200" loading="lazy" decoding="async">
 <div><span class="eyebrow">Le livre</span><h2>{esc(c['book'])}</h2><ul class="checks">{pts}</ul>
 <div class="btns"><a class="btn btn-main" href="{c['shop']}" target="_blank" rel="noopener">🛒 Commander le livre</a><a class="btn btn-sm btn-fiches" href="#fiches">📄 Fiches gratuites</a>{'<a class="btn btn-book open-book" href="#apercu">📖 Feuilleter le livre</a>' if c.get('apercu') else ''}<a class="btn btn-light" href="{WA_DIRECT}" target="_blank" rel="noopener">Une question ?</a></div></div>
 </div></div></section>
@@ -322,6 +326,18 @@ def class_page(c):
 def write(path, s):
     p = os.path.join(OUT, path); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s)
+
+# Données du chat (assets/chat.js) — mêmes fiches/classes que le site, éditables via /admin
+import re as _re
+def _chat_json():
+    pack = _S.get("pack_reussite") or SHOP + "/category/series-corrigees-en-video"
+    fl = [{"t": f["title"], "pdf": f["pdf"], "p": f.get("pages") or 0, "c": f.get("classes", []),
+           "n": int((_re.search(r"fiche-(\d+)", f["pdf"]) or [0, 0])[1])} for f in FICHES]
+    cl = [{"k": c["notif"], "short": c["short"], "url": "/" + c["slug"] + "/", "shop": c["shop"],
+           "fiches": [x for x in fl if c["notif"] in x["c"]]} for c in CLASSES]
+    return json.dumps({"wa": WA_DIRECT, "wa_comm": WA_COMM, "shop": SHOP, "pack": pack, "yt": YT, "tiktok": TIKTOK,
+                       "classes": cl, "fiches": fl}, ensure_ascii=False, separators=(",", ":"))
+write("assets/chat.json", _chat_json())
 
 write("index.html", home())
 for c in CLASSES: write(c["slug"] + "/index.html", class_page(c))
