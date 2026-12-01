@@ -369,7 +369,8 @@ def _blocks(bl):
             t = b["table"]; mono = set(t.get("mono", []))
             cap = f'<caption>{esc(t["caption"])}</caption>' if t.get("caption") else ""
             head = "".join(f"<th>{esc(h)}</th>" for h in t["head"])
-            rows = "".join("<tr>" + "".join(f'<td{" class=mono" if j in mono else ""}>{esc(x)}</td>' for j, x in enumerate(r)) + "</tr>" for r in t["rows"])
+            _cl = lambda j, x: " ".join(c for c in (("mono" if j in mono else ""), ("brk" if any(len(w) > 14 or (len(w) > 9 and ("(" in w or "." in w)) for w in str(x).split()) else "")) if c)
+            rows = "".join("<tr>" + "".join(f'<td{(" class=" + chr(34) + _cl(j, x) + chr(34)) if _cl(j, x) else ""}>{esc(x)}</td>' for j, x in enumerate(r)) + "</tr>" for r in t["rows"])
             out.append(f'<div class="ch-table"><table>{cap}<thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>')
         elif "details" in b: out.append(f'<details class="ch-corr"><summary>{esc(b["details"]["summary"])}</summary><div>{_blocks(b["details"]["blocks"])}</div></details>')
     return "".join(out)
@@ -400,7 +401,7 @@ def chapter_page(ch):
 <p class="ch-intro">{esc(ch["intro"])}</p>
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
 <div class="ch-cta">
-<a class="ch-box" href="{ch["pdf"]}" target="_blank" rel="noopener"><b>📄 Fiche PDF gratuite</b><span>À télécharger et partager avec ta classe</span></a>
+{('<a class="ch-box" href="' + ch["pdf"] + '" target="_blank" rel="noopener"><b>📄 Fiche PDF gratuite</b><span>À télécharger et partager avec ta classe</span></a>') if ch.get("pdf") else '<a class="ch-box" href="/chapitres/"><b>📚 Tous les chapitres gratuits</b><span>Cours, algorithme + Python et exercices corrigés</span></a>'}
 <a class="ch-box hot" href="{main["shop"]}" target="_blank" rel="noopener"><b>📘 Toutes les séries corrigées</b><span>{esc(ch.get("more",""))}</span></a>
 </div>
 {('<p class="ch-rel"><b>Chapitres liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
