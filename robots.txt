@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
-Sitemap: https://akramtaktak-sahalha.github.io/sitemap.xml
+Sitemap: https://sahalha.tn/sitemap.xml
