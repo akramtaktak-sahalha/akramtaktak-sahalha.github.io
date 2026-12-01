@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Structures conditionnelles Si Sinon : algorithme et Python (if elif else) | Sahalha</title>
+<meta name="description" content="Les structures de contrôle conditionnelles expliquées simplement : forme simple, alternative, généralisée (Sinon Si / elif) et choix multiple (Selon / match), en algorithme et en Python, avec un exercice corrigé. 2ème, 3ème et Bac Tunisie.">
+<meta name="keywords" content="structure conditionnelle algorithme, si sinon algorithme, if elif else python, selon match python, structures de contrôle conditionnelles exercice corrigé, algorithme 2ème sciences, algorithme et programmation tunisie">
+<meta name="author" content="Akram Taktak – Sahalha">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sahalha.tn/chapitres/si-sinon/">
+<meta name="theme-color" content="#c2501f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_TN">
+<meta property="og:site_name" content="Sahalha – تسهال مع أكرم">
+<meta property="og:title" content="Structures conditionnelles Si Sinon : algorithme et Python (if elif else) | Sahalha">
+<meta property="og:description" content="Les structures de contrôle conditionnelles expliquées simplement : forme simple, alternative, généralisée (Sinon Si / elif) et choix multiple (Selon / match), en algorithme et en Python, avec un exercice corrigé. 2ème, 3ème et Bac Tunisie.">
+<meta property="og:url" content="https://sahalha.tn/chapitres/si-sinon/">
+<meta property="og:image" content="https://sahalha.tn/img/og-sahalha.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23c2501f'/><g transform='translate(14 24) scale(1.15)' fill='white'><path d='M2 15 33 3l29 10-31 12z'/><path d='M14 20v10c0 7 34 7 34 0V20l-17 7z'/><path d='M8 17.5 6.5 33' stroke='white' stroke-width='2.6'/><rect x='3.5' y='32' width='6' height='7' rx='2'/></g></svg>">
+<link rel="preload" href="/assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v=64c5cbf3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sahalha">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Les structures conditionnelles : Si, Sinon, Sinon Si", "description": "Les structures de contrôle conditionnelles expliquées simplement : forme simple, alternative, généralisée (Sinon Si / elif) et choix multiple (Selon / match), en algorithme et en Python, avec un exercice corrigé. 2ème, 3ème et Bac Tunisie.", "inLanguage": "fr-TN", "url": "https://sahalha.tn/chapitres/si-sinon/", "educationalLevel": "2ème · 3ème · Bac", "learningResourceType": "Cours et exercice corrigé", "teaches": "Les structures conditionnelles (Si … Sinon)", "isAccessibleForFree": true, "provider": {"@type": "EducationalOrganization", "name": "Sahalha", "url": "https://sahalha.tn/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://sahalha.tn/"}, {"@type": "ListItem", "position": 2, "name": "Chapitres", "item": "https://sahalha.tn/chapitres/"}, {"@type": "ListItem", "position": 3, "name": "Les structures conditionnelles (Si … Sinon)", "item": "https://sahalha.tn/chapitres/si-sinon/"}]}]}</script>
+<script>window.__late=function(){if(window.__lateDone)return;window.__lateDone=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1085747067843707');fbq('track','PageView');!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load('DBQRJAJC77UFHI4PL7N0');ttq.page();}(window,document,'ttq');var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)};(function(){var go=function(){window.__late()};addEventListener("load",function(){setTimeout(go,1500)});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){addEventListener(e,go,{once:true,passive:true})})})();</script>
+<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"786ddca5-4470-4993-8717-a3594fc52366",safari_web_id:"web.onesignal.auto.5ecc7e9f-2540-4c26-bcd6-80ea5ac40604",serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:"/"}});window.__os=OneSignal;document.dispatchEvent(new Event("os-ready"));});</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a><header class="nav"><div class="wrap">
+<a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
+<nav class="links" aria-label="Menu"><a href="/">Accueil</a><a href="/algorithme-python-2eme-sciences/">2ème Sciences</a><a href="/algorithme-python-2eme-informatique/">2ème Informatique</a><a href="/algorithme-python-3eme-sciences/">3ème Sciences</a><a href="/bac-algorithme-python-tunisie/">Bac</a><a href="/chapitres/">Chapitres</a><a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="https://sahalha-teshel.converty.shop" target="_blank" rel="noopener">🛒 Boutique</a></nav>
+<button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span></button>
+</div></header>
+<main id="main" class="chap">
+<div class="wrap ch-wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/chapitres/">Chapitres</a> › Les structures conditionnelles (Si … Sinon)</nav>
+<h1>Les structures conditionnelles : Si, Sinon, Sinon Si <small>Algorithme et Python – cours + exercice corrigé</small></h1>
+<div class="ch-tags"><a class="ch-tag" href="/algorithme-python-2eme-sciences/">2ème Sciences</a><a class="ch-tag" href="/algorithme-python-2eme-informatique/">2ème Informatique</a><a class="ch-tag" href="/algorithme-python-3eme-sciences/">3ème Sciences</a><a class="ch-tag" href="/bac-algorithme-python-tunisie/">Bac</a><span class="ch-tag muted">2ème · 3ème · Bac</span></div>
+<p class="ch-intro">Une structure conditionnelle exécute un traitement seulement si une condition est vérifiée. Une condition retourne toujours un booléen : Vrai ou Faux. Voici les quatre formes, chacune en algorithme et en Python avec un exemple, puis un exercice corrigé.</p>
+<article class="ch-body"><h2>1. La forme simple (réduite)</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Si Condition Alors
+  Traitement
+Fin Si
+
+Si n mod 2 = 0 Alors
+  Écrire(&quot;pair&quot;)
+Fin Si</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>if Condition :
+    Traitement
+
+if n % 2 == 0 :
+    print(&quot;pair&quot;)</code></pre></figure></div><p>Si la condition est fausse, rien n&#x27;est exécuté.</p><h2>2. La forme alternative</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Si a mod b = 0 Alors
+  Écrire(&quot;divise&quot;)
+Sinon
+  Écrire(&quot;ne divise pas&quot;)
+Fin Si</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>if a % b == 0 :
+    print(&quot;divise&quot;)
+else :
+    print(&quot;ne divise pas&quot;)</code></pre></figure></div><p>Deux traitements qui s&#x27;excluent : un seul des deux est exécuté.</p><h2>3. La forme généralisée (Sinon Si / elif)</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Si x &gt; 0 Alors
+  Écrire(&quot;positif&quot;)
+Sinon Si x &lt; 0 Alors
+  Écrire(&quot;négatif&quot;)
+Sinon
+  Écrire(&quot;nul&quot;)
+Fin Si</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>if x &gt; 0 :
+    print(&quot;positif&quot;)
+elif x &lt; 0 :
+    print(&quot;négatif&quot;)
+else :
+    print(&quot;nul&quot;)</code></pre></figure></div><p>Plus de deux cas, testés dans l&#x27;ordre : le premier cas vrai est exécuté, les suivants sont ignorés.</p><h2>4. La structure à choix multiple (Selon / match)</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Selon c
+  &quot;e&quot; ou &quot;E&quot; : Écrire(&quot;Été&quot;)
+  &quot;h&quot; ou &quot;H&quot; : Écrire(&quot;Hiver&quot;)
+  Sinon Écrire(&quot;Autre&quot;)
+Fin Selon</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>match c :
+    case &quot;e&quot; | &quot;E&quot; : print(&quot;Été&quot;)
+    case &quot;h&quot; | &quot;H&quot; : print(&quot;Hiver&quot;)
+    case _ : print(&quot;Autre&quot;)</code></pre></figure></div><p class="ch-note">Le sélecteur doit être de type scalaire (entier, caractère, booléen). Le Sinon du Selon s&#x27;écrit case _ en Python. Pour un intervalle : case Sélecteur if Vi &lt;= Sélecteur &lt;= Vf. L&#x27;instruction match existe à partir de Python 3.10.</p><h2>5. Quelle forme choisir ?</h2><div class="ch-table"><table><thead><tr><th>Situation</th><th>Forme</th></tr></thead><tbody><tr><td>Un traitement à faire seulement si la condition est vraie</td><td>Forme simple : Si … Fin Si</td></tr><tr><td>Deux traitements opposés (l&#x27;un ou l&#x27;autre)</td><td>Forme alternative : Si … Sinon</td></tr><tr><td>Plus de deux cas, décrits par des conditions</td><td>Forme généralisée : Sinon Si / elif</td></tr><tr><td>Plusieurs cas selon la valeur d&#x27;un sélecteur scalaire</td><td>Choix multiple : Selon / match</td></tr></tbody></table></div><h2>6. À retenir</h2><ul class="ch-list retenir"><li>Une condition retourne toujours une valeur booléenne : Vrai ou Faux.</li><li>La forme réduite Si … Alors … Fin Si n&#x27;exécute rien lorsque la condition est fausse.</li><li>Sinon Si (elif) teste les conditions dans l&#x27;ordre : le premier cas vrai est exécuté, les suivants sont ignorés.</li><li>En Python, l&#x27;indentation (4 espaces) remplace Alors, Sinon et Fin Si : elle délimite le bloc.</li><li>Ne pas confondre l&#x27;affectation ← (= en Python) et la comparaison = (== en Python).</li></ul><h2>Les pièges les plus fréquents</h2><ul class="ch-list pieges"><li>En Python, on compare avec == : if n % 2 == 0 :</li><li>Les deux-points : sont obligatoires après la condition, après else et après chaque case.</li><li>Sinon Si s&#x27;écrit elif en Python, jamais else if.</li><li>Pas de Fin Si en Python : c&#x27;est l&#x27;indentation qui ferme le bloc.</li><li>mod devient % : n mod 2 = 0 → n % 2 == 0.</li><li>Dans la forme généralisée, l&#x27;ordre des conditions compte.</li></ul><h2>Exercice corrigé : quelle mention au Bac ?</h2><p>Objectif : enchaîner plusieurs conditions dans le bon ordre avec Si … Sinon Si. Écris un algorithme et un programme Python qui lit la moyenne d&#x27;un élève au Bac (un réel) et affiche son résultat :</p><div class="ch-table"><table><thead><tr><th>Moyenne</th><th>Résultat affiché</th></tr></thead><tbody><tr><td>moins de 10</td><td>Non admis(e)</td></tr><tr><td>de 10 à moins de 12</td><td>Admis(e) : mention Passable</td></tr><tr><td>de 12 à moins de 14</td><td>Admis(e) : mention Assez bien</td></tr><tr><td>de 14 à moins de 16</td><td>Admis(e) : mention Bien</td></tr><tr><td>16 et plus</td><td>Admis(e) : mention Très bien</td></tr></tbody></table></div><p>Une moyenne en dehors de l&#x27;intervalle [0, 20] affiche « Moyenne invalide ». Exemples : 13.75 → Admis(e) : mention Assez bien · 9.5 → Non admis(e) · 14 → Admis(e) : mention Bien.</p><p class="ch-note">Indice : si le test « moy &lt; 10 » est faux, tu sais déjà que moy ≥ 10 : inutile de le retester ensuite.</p><details class="ch-corr"><summary>Voir la correction</summary><div><h3>Idée clé</h3><p>Avec Si … Sinon Si, les conditions sont testées dans l&#x27;ordre, et seul le premier cas vrai est exécuté. On commence par écarter les moyennes invalides, puis on monte : si on arrive au test moy &lt; 12, c&#x27;est que tous les tests précédents étaient faux, donc moy est déjà entre 10 et 20. Pas besoin d&#x27;écrire (moy ≥ 10) et (moy &lt; 12).</p><p class="ch-note">Le piège : tester dans le mauvais sens, par exemple Si moy ≥ 10 Alors … Passable en premier. Un élève à 17 de moyenne obtiendrait « Passable », car ce premier test est déjà vrai pour lui.</p><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Algorithme Ex1
+Début
+  Écrire(&quot;Moyenne au Bac : &quot;)
+  Lire(moy)
+  Si (moy &lt; 0) ou (moy &gt; 20) Alors
+    Écrire(&quot;Moyenne invalide&quot;)
+  Sinon Si moy &lt; 10 Alors
+    Écrire(&quot;Non admis(e)&quot;)
+  Sinon Si moy &lt; 12 Alors
+    Écrire(&quot;Admis(e) : mention Passable&quot;)
+  Sinon Si moy &lt; 14 Alors
+    Écrire(&quot;Admis(e) : mention Assez bien&quot;)
+  Sinon Si moy &lt; 16 Alors
+    Écrire(&quot;Admis(e) : mention Bien&quot;)
+  Sinon
+    Écrire(&quot;Admis(e) : mention Très bien&quot;)
+  Fin Si
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>moy = float(input(&quot;Moyenne au Bac : &quot;))
+if (moy &lt; 0) or (moy &gt; 20) :
+    print(&quot;Moyenne invalide&quot;)
+elif moy &lt; 10 :
+    print(&quot;Non admis(e)&quot;)
+elif moy &lt; 12 :
+    print(&quot;Admis(e) : mention Passable&quot;)
+elif moy &lt; 14 :
+    print(&quot;Admis(e) : mention Assez bien&quot;)
+elif moy &lt; 16 :
+    print(&quot;Admis(e) : mention Bien&quot;)
+else :
+    print(&quot;Admis(e) : mention Très bien&quot;)</code></pre></figure></div><div class="ch-table"><table><caption>TDO</caption><thead><tr><th>Objet</th><th>Type / Nature</th></tr></thead><tbody><tr><td>moy</td><td>Réel</td></tr></tbody></table></div><h3>À retenir</h3><ul class="ch-list retenir"><li>Si … Sinon Si → if … elif … else : le premier cas vrai gagne, les suivants sont ignorés.</li><li>Pour vérifier, teste chaque valeur limite (10, 12, 14, 16) : c&#x27;est là que se cachent les erreurs de &lt; et ≤.</li></ul><p class="ch-note">Va plus loin : à partir de 9 (et moins de 10), l&#x27;élève passe à la session de contrôle. Ajoute ce cas au bon endroit.</p></div></details></article>
+<div class="ch-cta">
+<a class="ch-box" href="/pdf/fiche-02-structures-conditionnelles-si-sinon.pdf" target="_blank" rel="noopener"><b>📄 Fiche PDF gratuite</b><span>À télécharger et partager avec ta classe</span></a>
+<a class="ch-box hot" href="https://sahalha-teshel.converty.shop/category/bac" target="_blank" rel="noopener"><b>📘 Toutes les séries corrigées</b><span>Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.</span></a>
+</div>
+<p class="ch-rel"><b>Chapitres liés :</b> <a href="/chapitres/operations-elementaires/">Opérations élémentaires et types de données</a> · <a href="/chapitres/boucle-pour/">La boucle Pour</a> · <a href="/chapitres/repeter-tant-que/">Les boucles Répéter et Tant que</a></p>
+</div>
+</main><footer><div class="wrap"><div class="cols">
+<div><h3>Sahalha <span class="ar">تسهال مع أكرم</span></h3><p>Algorithmique et programmation Python expliquées en tunisien, de la 2ème année secondaire jusqu'au Bac. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
+<div><h3>Les classes</h3><a href="/algorithme-python-2eme-sciences/">Algorithme & Python 2ème Sciences</a><a href="/algorithme-python-2eme-informatique/">Algorithme & Python 2ème Informatique</a><a href="/algorithme-python-3eme-sciences/">Algorithme & Python 3ème Sciences</a><a href="/bac-algorithme-python-tunisie/">Algorithme & Python Bac</a></div>
+<div><h3>Suivre Sahalha</h3><a href="https://www.youtube.com/@Sahalha_Teshel" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@sahalha.teshal.akram" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/sahalha.teshal.akram" target="_blank" rel="noopener">Facebook</a><a href="https://wa.me/21623235642" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="https://sahalha-teshel.converty.shop" target="_blank" rel="noopener">Boutique (livres)</a></div>
+</div><div class="copy">© 2026 Sahalha · Akram Taktak · Algorithme, Python, informatique – Tunisie</div></div></footer>
+<div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big"><svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
+<button type="button" class="fab chat-fab" aria-label="Discuter avec Sahalha" aria-expanded="false" data-wa="https://wa.me/21623235642" data-v="ea633533" data-hat='<svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg>'><svg class="ico-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.4 21l3.6-1.8c1.2.4 2.6.6 4 .6 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+<script src="/assets/app.js?v=1df1e7ac" defer></script>
+<script src="/assets/chat.js?v=af5a4194" defer></script>
+</body></html>

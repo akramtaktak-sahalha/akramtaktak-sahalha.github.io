@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boucles Répéter Jusqu&#x27;à et Tant que : algorithme et Python (while) – exercice corrigé | Sahalha</title>
+<meta name="description" content="Les boucles Répéter … Jusqu&#x27;à et Tant que … Fin Tant que expliquées simplement : syntaxe, traduction en Python avec while, différence entre les deux, contrôle de saisie, déroulement et un exercice corrigé. 3ème et Bac Tunisie.">
+<meta name="keywords" content="boucle répéter jusqu&#x27;à algorithme, boucle tant que algorithme, while python, répéter jusqu&#x27;à python, contrôle de saisie python, structure itérative à condition d&#x27;arrêt, exercice corrigé tant que, algorithme et programmation tunisie">
+<meta name="author" content="Akram Taktak – Sahalha">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sahalha.tn/chapitres/repeter-tant-que/">
+<meta name="theme-color" content="#c2501f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_TN">
+<meta property="og:site_name" content="Sahalha – تسهال مع أكرم">
+<meta property="og:title" content="Boucles Répéter Jusqu&#x27;à et Tant que : algorithme et Python (while) – exercice corrigé | Sahalha">
+<meta property="og:description" content="Les boucles Répéter … Jusqu&#x27;à et Tant que … Fin Tant que expliquées simplement : syntaxe, traduction en Python avec while, différence entre les deux, contrôle de saisie, déroulement et un exercice corrigé. 3ème et Bac Tunisie.">
+<meta property="og:url" content="https://sahalha.tn/chapitres/repeter-tant-que/">
+<meta property="og:image" content="https://sahalha.tn/img/og-sahalha.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23c2501f'/><g transform='translate(14 24) scale(1.15)' fill='white'><path d='M2 15 33 3l29 10-31 12z'/><path d='M14 20v10c0 7 34 7 34 0V20l-17 7z'/><path d='M8 17.5 6.5 33' stroke='white' stroke-width='2.6'/><rect x='3.5' y='32' width='6' height='7' rx='2'/></g></svg>">
+<link rel="preload" href="/assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v=64c5cbf3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sahalha">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Les boucles Répéter … Jusqu'à et Tant que : algorithme et Python", "description": "Les boucles Répéter … Jusqu'à et Tant que … Fin Tant que expliquées simplement : syntaxe, traduction en Python avec while, différence entre les deux, contrôle de saisie, déroulement et un exercice corrigé. 3ème et Bac Tunisie.", "inLanguage": "fr-TN", "url": "https://sahalha.tn/chapitres/repeter-tant-que/", "educationalLevel": "3ème · Bac", "learningResourceType": "Cours et exercice corrigé", "teaches": "Les boucles Répéter et Tant que", "isAccessibleForFree": true, "provider": {"@type": "EducationalOrganization", "name": "Sahalha", "url": "https://sahalha.tn/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://sahalha.tn/"}, {"@type": "ListItem", "position": 2, "name": "Chapitres", "item": "https://sahalha.tn/chapitres/"}, {"@type": "ListItem", "position": 3, "name": "Les boucles Répéter et Tant que", "item": "https://sahalha.tn/chapitres/repeter-tant-que/"}]}]}</script>
+<script>window.__late=function(){if(window.__lateDone)return;window.__lateDone=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1085747067843707');fbq('track','PageView');!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load('DBQRJAJC77UFHI4PL7N0');ttq.page();}(window,document,'ttq');var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)};(function(){var go=function(){window.__late()};addEventListener("load",function(){setTimeout(go,1500)});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){addEventListener(e,go,{once:true,passive:true})})})();</script>
+<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"786ddca5-4470-4993-8717-a3594fc52366",safari_web_id:"web.onesignal.auto.5ecc7e9f-2540-4c26-bcd6-80ea5ac40604",serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:"/"}});window.__os=OneSignal;document.dispatchEvent(new Event("os-ready"));});</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a><header class="nav"><div class="wrap">
+<a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
+<nav class="links" aria-label="Menu"><a href="/">Accueil</a><a href="/algorithme-python-2eme-sciences/">2ème Sciences</a><a href="/algorithme-python-2eme-informatique/">2ème Informatique</a><a href="/algorithme-python-3eme-sciences/">3ème Sciences</a><a href="/bac-algorithme-python-tunisie/">Bac</a><a href="/chapitres/">Chapitres</a><a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="https://sahalha-teshel.converty.shop" target="_blank" rel="noopener">🛒 Boutique</a></nav>
+<button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span></button>
+</div></header>
+<main id="main" class="chap">
+<div class="wrap ch-wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/chapitres/">Chapitres</a> › Les boucles Répéter et Tant que</nav>
+<h1>Les boucles Répéter … Jusqu&#x27;à et Tant que : algorithme et Python <small>Structures itératives à condition d&#x27;arrêt – cours + exercice corrigé</small></h1>
+<div class="ch-tags"><a class="ch-tag" href="/algorithme-python-3eme-sciences/">3ème Sciences</a><a class="ch-tag" href="/bac-algorithme-python-tunisie/">Bac</a><span class="ch-tag muted">3ème · Bac</span></div>
+<p class="ch-intro">Une structure itérative à condition d&#x27;arrêt répète un traitement un nombre de fois qui n&#x27;est pas connu à l&#x27;avance : c&#x27;est une condition, évaluée à chaque tour, qui décide de continuer ou d&#x27;arrêter. Deux structures : Répéter … Jusqu&#x27;à et Tant que … Fin Tant que. Voici leur syntaxe en algorithme et en Python, leur différence, deux applications, puis un exercice corrigé.</p>
+<article class="ch-body"><h2>1. La syntaxe des deux structures</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Répéter
+  Traitement
+Jusqu&#x27;à Condition_arrêt
+
+Tant que Condition Faire
+  Traitement
+Fin Tant que</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>while not (Condition_arrêt) :
+    Traitement
+
+while Condition :
+    Traitement</code></pre></figure></div><p class="ch-note">Python n&#x27;a pas de Répéter : on écrit un while avec la négation de la condition d&#x27;arrêt, et on prépare les variables pour que le traitement s&#x27;exécute au moins une fois.</p><h2>2. Exemple : afficher les entiers de 1 à 5</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>i ← 1
+Répéter
+  Écrire(i)
+  i ← i + 1
+Jusqu&#x27;à i &gt; 5
+
+i ← 1
+Tant que i ≤ 5 Faire
+  Écrire(i)
+  i ← i + 1
+Fin Tant que</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>i = 1
+while i &lt;= 5 :
+    print(i)
+    i = i + 1</code></pre></figure></div><p>Les trois programmes affichent 1 2 3 4 5 (un nombre par ligne). La condition d&#x27;arrêt i &gt; 5 est la négation de la condition de continuation i ≤ 5.</p><h2>3. Répéter ou Tant que : la différence</h2><div class="ch-table"><table><thead><tr><th></th><th>Répéter … Jusqu&#x27;à</th><th>Tant que … Fin Tant que</th></tr></thead><tbody><tr><td>Test de la condition</td><td>À la fin du tour</td><td>Avant le tour</td></tr><tr><td>Nombre minimum de tours</td><td>1 : le traitement s&#x27;exécute au moins une fois</td><td>0 : le traitement peut ne jamais s&#x27;exécuter</td></tr><tr><td>Condition écrite</td><td>Condition d&#x27;arrêt (on s&#x27;arrête quand elle est vraie)</td><td>Condition de continuation (on continue tant qu&#x27;elle est vraie)</td></tr><tr><td>En Python</td><td>while not (Condition_arrêt) :</td><td>while Condition :</td></tr></tbody></table></div><h2>4. Application : le contrôle de saisie</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Répéter
+  Écrire(&quot;Donner n (1 à 9) : &quot;)
+  Lire(n)
+Jusqu&#x27;à ((n ≥ 1) et (n ≤ 9))</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>n = int(input(&quot;Donner n (1 à 9) : &quot;))
+while not ((n &gt;= 1) and (n &lt;= 9)) :
+    n = int(input(&quot;Donner n (1 à 9) : &quot;))</code></pre></figure></div><p>On redemande n tant que la saisie n&#x27;est pas valide. En Python, la première lecture se fait avant le while : c&#x27;est ce qui garantit au moins une saisie, comme le Répéter.</p><h2>5. Application : le nombre de tours n&#x27;est pas connu</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>nb ← 0
+Tant que n &gt; 1 Faire
+  n ← n div 2
+  nb ← nb + 1
+Fin Tant que
+Écrire(&quot;Nombre de divisions :&quot;, nb)</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>nb = 0
+while n &gt; 1 :
+    n = n // 2
+    nb = nb + 1
+print(&quot;Nombre de divisions :&quot;, nb)</code></pre></figure></div><div class="ch-table"><table><caption>Déroulement pour n = 100 (tours 1 à 6)</caption><thead><tr><th></th><th>Avant</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><td>n</td><td>100</td><td>50</td><td>25</td><td>12</td><td>6</td><td>3</td><td>1</td></tr><tr><td>nb</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr></tbody></table></div><p>À n = 1, la condition n &gt; 1 est fausse : la boucle s&#x27;arrête et le programme affiche Nombre de divisions : 6. Avec n = 1 au départ, il n&#x27;y a aucun tour : il affiche 0.</p><h2>6. À retenir</h2><ul class="ch-list retenir"><li>Répéter … Jusqu&#x27;à teste la condition d&#x27;arrêt à la fin du tour : le traitement est exécuté au moins une fois.</li><li>Tant que … Fin Tant que teste la condition de continuation avant le tour : le traitement peut être exécuté zéro fois.</li><li>La condition d&#x27;arrêt et la condition de continuation sont la négation logique l&#x27;une de l&#x27;autre.</li><li>Les variables qui interviennent dans la condition doivent évoluer dans le traitement, sinon la boucle est infinie.</li><li>Ne pas utiliser l&#x27;instruction break pour forcer l&#x27;arrêt de la boucle while.</li><li>Les conditions composées sont parenthésées : Jusqu&#x27;à ((test = Vrai) ou (i ≥ n)).</li></ul><h2>Les pièges les plus fréquents</h2><ul class="ch-list pieges"><li>Si la variable de la condition ne change pas dans la boucle, la boucle ne s&#x27;arrête jamais.</li><li>Jusqu&#x27;à donne la condition d&#x27;arrêt, while attend la condition de continuation : prends la négation.</li><li>Non ((n ≥ 1) et (n ≤ 9)) équivaut à (n &lt; 1) ou (n &gt; 9).</li><li>Un Tant que peut ne faire aucun tour : vérifie le cas où la condition est fausse dès le départ.</li><li>En Python, not, and, or s&#x27;écrivent en minuscules.</li><li>Initialise les variables (nb ← 0, i ← 1) avant la boucle.</li></ul><h2>Exercice corrigé : le code PIN</h2><p>Objectif : écrire une boucle qui s&#x27;arrête pour l&#x27;une ou l&#x27;autre de deux raisons. Un distributeur de billets demande le code PIN d&#x27;une carte. Le bon code est la constante 2580. L&#x27;utilisateur a droit à 3 essais au maximum. Après chaque erreur, le programme affiche le nombre d&#x27;essais restants. Il affiche « Code correct : bienvenue ! » dès que le code est bon, ou « Carte bloquée » après 3 erreurs. Écris l&#x27;algorithme et le programme Python, avec une boucle Tant que.</p><figure class="ch-code one"><figcaption>Exemple d&#x27;exécution</figcaption><pre><code>Code PIN : 1111
+Code incorrect, il reste 2 essai(s)
+Code PIN : 2222
+Code incorrect, il reste 1 essai(s)
+Code PIN : 3333
+Carte bloquée</code></pre></figure><p class="ch-note">Indice : la boucle continue tant que le code est faux et qu&#x27;il reste des essais. Après la boucle, un seul test suffit pour savoir pourquoi elle s&#x27;est arrêtée.</p><details class="ch-corr"><summary>Voir la correction</summary><div><h3>Idée clé</h3><p>La boucle peut s&#x27;arrêter pour deux raisons : le code est bon, ou les 3 essais sont épuisés. Elle continue donc tant que le code est faux et que nb &lt; 3. Le premier essai est lu avant la boucle, et nb compte les essais déjà faits. Après la boucle, on ne sait pas encore pourquoi elle s&#x27;est arrêtée : on le vérifie avec Si code = CODE.</p><p class="ch-note">Le piège : tester Si nb = 3 après la boucle pour afficher « Carte bloquée ». Si le bon code est trouvé au troisième essai, nb vaut aussi 3, et la carte serait bloquée à tort. C&#x27;est le code qu&#x27;il faut tester.</p><div class="ch-table"><table><caption>TDO</caption><thead><tr><th>Objet</th><th>Type / Nature</th></tr></thead><tbody><tr><td>CODE</td><td>Constante = 2580</td></tr><tr><td>code, nb</td><td>Entier</td></tr></tbody></table></div><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Algorithme Ex1
+Début
+  Écrire(&quot;Code PIN : &quot;)
+  Lire(code)
+  nb ← 1
+  Tant que (code ≠ CODE) et (nb &lt; 3) Faire
+    Écrire(&quot;Code incorrect, il reste &quot;, 3 - nb, &quot; essai(s)&quot;)
+    Écrire(&quot;Code PIN : &quot;)
+    Lire(code)
+    nb ← nb + 1
+  Fin Tant que
+  Si code = CODE Alors
+    Écrire(&quot;Code correct : bienvenue !&quot;)
+  Sinon
+    Écrire(&quot;Carte bloquée&quot;)
+  Fin Si
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>CODE = 2580
+code = int(input(&quot;Code PIN : &quot;))
+nb = 1
+while (code != CODE) and (nb &lt; 3) :
+    print(&quot;Code incorrect, il reste&quot;, 3 - nb, &quot;essai(s)&quot;)
+    code = int(input(&quot;Code PIN : &quot;))
+    nb = nb + 1
+if code == CODE :
+    print(&quot;Code correct : bienvenue !&quot;)
+else :
+    print(&quot;Carte bloquée&quot;)</code></pre></figure></div><h3>À retenir</h3><ul class="ch-list retenir"><li>Une boucle à deux conditions d&#x27;arrêt : on continue tant que aucune des deux n&#x27;est atteinte (liées par et).</li><li>Après la boucle, on teste la condition qui nous intéresse pour savoir comment elle s&#x27;est terminée.</li></ul><p class="ch-note">Va plus loin : le programme affiche aussi, en cas de succès, le numéro de l&#x27;essai réussi (« trouvé au 2e essai »).</p></div></details></article>
+<div class="ch-cta">
+<a class="ch-box" href="/pdf/fiche-05-boucles-repeter-tant-que.pdf" target="_blank" rel="noopener"><b>📄 Fiche PDF gratuite</b><span>À télécharger et partager avec ta classe</span></a>
+<a class="ch-box hot" href="https://sahalha-teshel.converty.shop/category/bac" target="_blank" rel="noopener"><b>📘 Toutes les séries corrigées</b><span>Les livres Sahalha (3ème Sc, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.</span></a>
+</div>
+<p class="ch-rel"><b>Chapitres liés :</b> <a href="/chapitres/boucle-pour/">La boucle Pour</a> · <a href="/chapitres/si-sinon/">Les structures conditionnelles (Si … Sinon)</a> · <a href="/chapitres/sous-programmes/">Les sous-programmes : fonctions et procédures</a></p>
+</div>
+</main><footer><div class="wrap"><div class="cols">
+<div><h3>Sahalha <span class="ar">تسهال مع أكرم</span></h3><p>Algorithmique et programmation Python expliquées en tunisien, de la 2ème année secondaire jusqu'au Bac. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
+<div><h3>Les classes</h3><a href="/algorithme-python-2eme-sciences/">Algorithme & Python 2ème Sciences</a><a href="/algorithme-python-2eme-informatique/">Algorithme & Python 2ème Informatique</a><a href="/algorithme-python-3eme-sciences/">Algorithme & Python 3ème Sciences</a><a href="/bac-algorithme-python-tunisie/">Algorithme & Python Bac</a></div>
+<div><h3>Suivre Sahalha</h3><a href="https://www.youtube.com/@Sahalha_Teshel" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@sahalha.teshal.akram" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/sahalha.teshal.akram" target="_blank" rel="noopener">Facebook</a><a href="https://wa.me/21623235642" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="https://sahalha-teshel.converty.shop" target="_blank" rel="noopener">Boutique (livres)</a></div>
+</div><div class="copy">© 2026 Sahalha · Akram Taktak · Algorithme, Python, informatique – Tunisie</div></div></footer>
+<div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big"><svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
+<button type="button" class="fab chat-fab" aria-label="Discuter avec Sahalha" aria-expanded="false" data-wa="https://wa.me/21623235642" data-v="ea633533" data-hat='<svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg>'><svg class="ico-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.4 21l3.6-1.8c1.2.4 2.6.6 4 .6 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+<script src="/assets/app.js?v=1df1e7ac" defer></script>
+<script src="/assets/chat.js?v=af5a4194" defer></script>
+</body></html>
