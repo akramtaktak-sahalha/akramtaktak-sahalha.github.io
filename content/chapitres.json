@@ -1,0 +1,3379 @@
+[
+ {
+  "slug": "operations-elementaires",
+  "num": 1,
+  "name": "Opérations élémentaires et types de données",
+  "title": "Opérations élémentaires, types et fonctions prédéfinies : algorithme et Python | Sahalha",
+  "h1": "Opérations élémentaires et structures de données simples",
+  "sub": "Algorithme et Python – cours + exercice corrigé",
+  "desc": "Les bases de l'algorithme et de la programmation : structure d'un algorithme, TDO, entrée/sortie, affectation, types, opérateurs (div, mod), fonctions prédéfinies et conversions, avec l'équivalent Python et un exercice corrigé. 2ème, 3ème et Bac Tunisie.",
+  "kw": "opérations élémentaires algorithme, structure d'un algorithme, TDO algorithme, div mod python, fonctions prédéfinies algorithme python, convch valeur python, types de données algorithme, exercice corrigé algorithme 2ème, algorithme et programmation tunisie",
+  "classes": [
+   "2sc",
+   "2info",
+   "3sc",
+   "bac"
+  ],
+  "levels": "2ème · 3ème · Bac",
+  "pdf": "/pdf/fiche-01-operations-elementaires-structures-de-donnees.pdf",
+  "related": [
+   "si-sinon",
+   "boucle-pour",
+   "tableaux"
+  ],
+  "intro": "Tout commence ici : comment s'écrit un algorithme, comment on déclare ses objets dans le TDO, comment on lit, affiche et affecte une valeur, et comment chaque notion se traduit en Python. Cette page reprend le rappel du cours, avec les fonctions prédéfinies et les conversions, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. Structure d'un algorithme"
+   },
+   {
+    "pre": "Algorithme NomAlgo\nDébut\n  instruction_1\n  …\n  instruction_n\nFin"
+   },
+   {
+    "p": "Un algorithme a un nom, commence par Début et finit par Fin. Il a deux parties : la déclaration des objets (TDO) et le traitement."
+   },
+   {
+    "h2": "2. Les objets : constantes et variables"
+   },
+   {
+    "table": {
+     "head": [
+      "Objet",
+      "Rôle",
+      "Dans le TDO"
+     ],
+     "rows": [
+      [
+       "Constante",
+       "Valeur fixe",
+       "PI │ Constante = 3.14"
+      ],
+      [
+       "Variable",
+       "Valeur qui change",
+       "X │ Entier"
+      ]
+     ]
+    }
+   },
+   {
+    "note": "Nommer un objet : il commence par une lettre ou « _ », puis lettres, chiffres, « _ ». Jamais d'espace ni de caractère spécial. Valides : nom_etudiant, _salaire · Invalides : 2prix, note finale, age!"
+   },
+   {
+    "h2": "3. Les opérations élémentaires"
+   },
+   {
+    "table": {
+     "head": [
+      "Opération",
+      "Rôle",
+      "Algorithme",
+      "Python"
+     ],
+     "rows": [
+      [
+       "Entrée (lecture)",
+       "Saisir une valeur au clavier",
+       "Lire(n)",
+       "n = input(\"Donner n : \")"
+      ],
+      [
+       "Sortie (écriture)",
+       "Afficher un message / une valeur",
+       "Écrire(\"S =\", s)",
+       "print(\"S =\", s)"
+      ],
+      [
+       "Sortie + retour ligne",
+       "Afficher puis aller à la ligne",
+       "Écrire_nl(\"S =\", s)",
+       "print(\"S =\", s, \"\\n\")"
+      ],
+      [
+       "Affectation",
+       "Donner une valeur à un objet",
+       "A ← 5",
+       "A = 5"
+      ]
+     ],
+     "mono": [
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "note": "input() renvoie toujours une chaîne : int() ou float() pour un nombre. « A ← 5 » se lit « A reçoit 5 »."
+   },
+   {
+    "h2": "4. Les types de données simples"
+   },
+   {
+    "table": {
+     "head": [
+      "Algorithme",
+      "Python",
+      "Exemple"
+     ],
+     "rows": [
+      [
+       "Entier",
+       "int",
+       "n ← 17"
+      ],
+      [
+       "Réel",
+       "float",
+       "r ← 3.14"
+      ],
+      [
+       "Booléen",
+       "bool",
+       "test ← n > 5"
+      ],
+      [
+       "Caractère",
+       "str",
+       "c ← \"A\""
+      ],
+      [
+       "Chaîne de caractères",
+       "str",
+       "ch ← \"ABC\""
+      ]
+     ],
+     "mono": [
+      2
+     ]
+    }
+   },
+   {
+    "h2": "5. Les opérateurs arithmétiques"
+   },
+   {
+    "table": {
+     "head": [
+      "Opération",
+      "Algo",
+      "Python",
+      "Exemple"
+     ],
+     "rows": [
+      [
+       "Somme",
+       "+",
+       "+",
+       "1 + 2 → 3"
+      ],
+      [
+       "Soustraction",
+       "-",
+       "-",
+       "5 - 2 → 3"
+      ],
+      [
+       "Multiplication",
+       "*",
+       "*",
+       "4 * 3 → 12"
+      ],
+      [
+       "Division",
+       "/",
+       "/",
+       "7 / 2 → 3.5"
+      ],
+      [
+       "Division entière",
+       "div",
+       "//",
+       "5 div 2 → 2"
+      ],
+      [
+       "Reste (modulo)",
+       "mod",
+       "%",
+       "5 mod 2 → 1"
+      ]
+     ],
+     "mono": [
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "note": "Priorité : 1) ( ) 2) * / div mod 3) + -. Sur des chaînes, « + » concatène : \"1\" + \"2\" → \"12\"."
+   },
+   {
+    "h2": "6. Comparaison et opérateurs logiques"
+   },
+   {
+    "table": {
+     "head": [
+      "Opérateur",
+      "Algorithme",
+      "Python"
+     ],
+     "rows": [
+      [
+       "Égal",
+       "=",
+       "=="
+      ],
+      [
+       "Différent",
+       "≠",
+       "!="
+      ],
+      [
+       "Supérieur strict",
+       ">",
+       ">"
+      ],
+      [
+       "Supérieur ou égal",
+       "≥",
+       ">="
+      ],
+      [
+       "Inférieur strict",
+       "<",
+       "<"
+      ],
+      [
+       "Inférieur ou égal",
+       "≤",
+       "<="
+      ],
+      [
+       "Appartient",
+       "∈",
+       "in"
+      ],
+      [
+       "Négation",
+       "Non",
+       "not"
+      ],
+      [
+       "Et (conjonction)",
+       "Et",
+       "and"
+      ],
+      [
+       "Ou (disjonction)",
+       "Ou",
+       "or"
+      ]
+     ],
+     "mono": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "p": "Exemple : \"B\" ∈ [\"INFO\", \"B\", \"13\"] → Vrai. Tables de vérité : Vrai Et Vrai = Vrai, sinon Faux ; Faux Ou Faux = Faux, sinon Vrai."
+   },
+   {
+    "h2": "7. Les fonctions prédéfinies sur les nombres"
+   },
+   {
+    "table": {
+     "head": [
+      "Algorithme",
+      "Python",
+      "Rôle",
+      "Exemple"
+     ],
+     "rows": [
+      [
+       "Arrondi(x)",
+       "round(x)",
+       "Entier le plus proche de x",
+       "round(3.7) → 4"
+      ],
+      [
+       "Arrondi(x, n)",
+       "round(x, n)",
+       "x arrondi à n décimales",
+       "round(1.512, 2) → 1.51"
+      ],
+      [
+       "RacineCarré(x)",
+       "sqrt(x)",
+       "Racine carrée d'un nombre x positif",
+       "sqrt(9) → 3.0"
+      ],
+      [
+       "Aléa(vi, vf)",
+       "randint(vi, vf)",
+       "Entier au hasard dans [vi, vf]",
+       "randint(1, 6) → 1 à 6"
+      ],
+      [
+       "Ent(x)",
+       "int(x)",
+       "Partie entière de x",
+       "int(3.9) → 3"
+      ],
+      [
+       "Abs(x)",
+       "abs(x)",
+       "Valeur absolue de x",
+       "abs(-5) → 5"
+      ]
+     ],
+     "mono": [
+      0,
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "note": "Cas particulier du .5 : pile au milieu, round() va vers l'entier pair : round(2.5) → 2 · round(3.5) → 4. À importer d'abord : from math import sqrt · from random import randint."
+   },
+   {
+    "h2": "8. Les fonctions prédéfinies sur les chaînes"
+   },
+   {
+    "p": "Les indices commencent à 0 : avec ch = \"tester\", le dernier caractère est à l'indice long(ch) - 1."
+   },
+   {
+    "table": {
+     "head": [
+      "Algorithme",
+      "Python",
+      "Rôle",
+      "Exemple (ch = \"tester\")"
+     ],
+     "rows": [
+      [
+       "ch[i]",
+       "ch[i]",
+       "Caractère d'indice i",
+       "ch[1] → \"e\""
+      ],
+      [
+       "sous_chaine(ch, d, f)",
+       "ch[d:f]",
+       "Partie de l'indice d à f - 1 (f exclu)",
+       "ch[1:3] → \"es\""
+      ],
+      [
+       "long(ch)",
+       "len(ch)",
+       "Longueur de la chaîne",
+       "len(ch) → 6"
+      ],
+      [
+       "pos(ch2, ch1)",
+       "ch1.find(ch2)",
+       "Position de ch2 dans ch1 (sinon -1)",
+       "ch.find(\"st\") → 2"
+      ],
+      [
+       "efface(ch, d, f)",
+       "ch[:d] + ch[f:]",
+       "Efface de l'indice d à f - 1",
+       "ch[:1] + ch[3:] → \"tter\""
+      ],
+      [
+       "majus(ch)",
+       "ch.upper()",
+       "Conversion en majuscules",
+       "ch.upper() → \"TESTER\""
+      ],
+      [
+       "estnum(ch)",
+       "ch.isdecimal()",
+       "Vrai si ch n'a que des chiffres",
+       "\"489\".isdecimal() → True"
+      ]
+     ],
+     "mono": [
+      0,
+      1,
+      3
+     ]
+    }
+   },
+   {
+    "h2": "9. Caractères et conversions entre types"
+   },
+   {
+    "table": {
+     "head": [
+      "Algorithme",
+      "Python",
+      "Exemple"
+     ],
+     "rows": [
+      [
+       "Ord(c)",
+       "ord(c)",
+       "ord(\"A\") → 65"
+      ],
+      [
+       "Chr(d)",
+       "chr(d)",
+       "chr(65) → \"A\""
+      ],
+      [
+       "valeur(ch)",
+       "int(ch)",
+       "int(\"3\") → 3"
+      ],
+      [
+       "valeur(ch)",
+       "float(ch)",
+       "float(\"3.2\") → 3.2"
+      ],
+      [
+       "convch(n)",
+       "str(n)",
+       "str(123) → \"123\""
+      ],
+      [
+       "bool(ch)",
+       "bool(ch)",
+       "bool(\"\") → False"
+      ]
+     ],
+     "mono": [
+      0,
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "note": "Ord donne le code ASCII d'un caractère, Chr fait l'inverse. ord(\"a\") → 97 : une minuscule = sa majuscule + 32. bool(ch) : False si ch est vide, True sinon · bool(0) → False."
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "input() renvoie une chaîne → int(input()).",
+     "En Python, on compare avec == ; le = est l'affectation.",
+     "div → // et mod → % : 5 // 2 → 2, 5 % 2 → 1.",
+     "ch[d:f] s'arrête à f - 1, et les indices partent de 0.",
+     "int(3.9) → 3 coupe, round(3.9) → 4 arrondit.",
+     "int(\"3.5\") → Erreur : utilise float(\"3.5\")."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : le Bac 2027 à l'envers"
+   },
+   {
+    "p": "Objectif : savoir exécuter un algorithme à la main, ligne par ligne, avec div, mod, convch et valeur. On considère l'algorithme suivant :"
+   },
+   {
+    "pre": "Algorithme Ex1\nDébut\n  an ← 2027\n  m ← an div 100\n  c ← an mod 100\n  ch ← convch(c) + convch(m)\n  x ← valeur(ch) + 1\nFin"
+   },
+   {
+    "olist": [
+     "Exécute cet algorithme à la main dans un tableau (une ligne par instruction) et donne les valeurs finales de an, m, c, ch et x.",
+     "Complète le TDO de cet algorithme.",
+     "Qu'afficherait l'instruction Écrire(c + m) ? Pourquoi le résultat est-il différent de ch ?",
+     "Traduis l'algorithme en Python."
+    ]
+   },
+   {
+    "note": "Indice : an div 100 garde les deux premiers chiffres d'un nombre de 4 chiffres, an mod 100 garde les deux derniers. Cherche d'abord seul(e) avant d'ouvrir la correction."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "On ne devine pas : on fait comme l'ordinateur, une instruction à la fois. 2027 div 100 est le quotient de 2027 par 100, soit 20 ; 2027 mod 100 est le reste, soit 27. Ensuite, convch transforme chaque nombre en chaîne : le « + » colle alors les chaînes au lieu de les additionner, \"27\" + \"20\" = \"2720\". Enfin, valeur retransforme \"2720\" en nombre, et on peut lui ajouter 1."
+      },
+      {
+       "h3": "1. Tournage à la main"
+      },
+      {
+       "table": {
+        "head": [
+         "Étape",
+         "Instruction",
+         "an",
+         "m",
+         "c",
+         "ch",
+         "x"
+        ],
+        "rows": [
+         [
+          "1",
+          "an ← 2027",
+          "2027",
+          "—",
+          "—",
+          "—",
+          "—"
+         ],
+         [
+          "2",
+          "m ← an div 100",
+          "2027",
+          "20",
+          "—",
+          "—",
+          "—"
+         ],
+         [
+          "3",
+          "c ← an mod 100",
+          "2027",
+          "20",
+          "27",
+          "—",
+          "—"
+         ],
+         [
+          "4",
+          "ch ← convch(c) + convch(m)",
+          "2027",
+          "20",
+          "27",
+          "\"2720\"",
+          "—"
+         ],
+         [
+          "5",
+          "x ← valeur(ch) + 1",
+          "2027",
+          "20",
+          "27",
+          "\"2720\"",
+          "2721"
+         ]
+        ],
+        "mono": [
+         1
+        ]
+       }
+      },
+      {
+       "p": "Valeurs finales : an = 2027, m = 20, c = 27, ch = \"2720\", x = 2721."
+      },
+      {
+       "h3": "2. TDO"
+      },
+      {
+       "table": {
+        "head": [
+         "Objet",
+         "Type / Nature"
+        ],
+        "rows": [
+         [
+          "an, m, c, x",
+          "Entier"
+         ],
+         [
+          "ch",
+          "Chaîne"
+         ]
+        ]
+       }
+      },
+      {
+       "note": "Le piège : le « + » ne fait pas la même chose selon le type. Entre deux entiers, c'est une addition ; entre deux chaînes, une concaténation. valeur(\"2720\") + 1 donne 2721, mais \"2720\" + 1 est une erreur : on ne mélange pas chaîne et entier."
+      },
+      {
+       "h3": "3. Écrire(c + m)"
+      },
+      {
+       "p": "Affiche 47 : c et m sont des entiers, le « + » les additionne (27 + 20). Alors que ch vaut \"2720\" : convch(c) et convch(m) sont des chaînes, le « + » les colle l'une après l'autre."
+      },
+      {
+       "h3": "4. Python"
+      },
+      {
+       "pre": "an = 2027\nm = an // 100\nc = an % 100\nch = str(c) + str(m)\nx = int(ch) + 1",
+       "lang": "Python"
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "div → // (quotient) et mod → % (reste).",
+        "convch(n) → str(n) et valeur(ch) → int(ch).",
+        "Dans un tournage à la main, une variable garde sa valeur tant qu'on ne lui en donne pas une nouvelle."
+       ],
+       "cls": "retenir"
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python."
+ },
+ {
+  "slug": "si-sinon",
+  "num": 2,
+  "name": "Les structures conditionnelles (Si … Sinon)",
+  "title": "Structures conditionnelles Si Sinon : algorithme et Python (if elif else) | Sahalha",
+  "h1": "Les structures conditionnelles : Si, Sinon, Sinon Si",
+  "sub": "Algorithme et Python – cours + exercice corrigé",
+  "desc": "Les structures de contrôle conditionnelles expliquées simplement : forme simple, alternative, généralisée (Sinon Si / elif) et choix multiple (Selon / match), en algorithme et en Python, avec un exercice corrigé. 2ème, 3ème et Bac Tunisie.",
+  "kw": "structure conditionnelle algorithme, si sinon algorithme, if elif else python, selon match python, structures de contrôle conditionnelles exercice corrigé, algorithme 2ème sciences, algorithme et programmation tunisie",
+  "classes": [
+   "2sc",
+   "2info",
+   "3sc",
+   "bac"
+  ],
+  "levels": "2ème · 3ème · Bac",
+  "pdf": "/pdf/fiche-02-structures-conditionnelles-si-sinon.pdf",
+  "related": [
+   "operations-elementaires",
+   "boucle-pour",
+   "repeter-tant-que"
+  ],
+  "intro": "Une structure conditionnelle exécute un traitement seulement si une condition est vérifiée. Une condition retourne toujours un booléen : Vrai ou Faux. Voici les quatre formes, chacune en algorithme et en Python avec un exemple, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. La forme simple (réduite)"
+   },
+   {
+    "code": {
+     "algo": "Si Condition Alors\n  Traitement\nFin Si\n\nSi n mod 2 = 0 Alors\n  Écrire(\"pair\")\nFin Si",
+     "py": "if Condition :\n    Traitement\n\nif n % 2 == 0 :\n    print(\"pair\")"
+    }
+   },
+   {
+    "p": "Si la condition est fausse, rien n'est exécuté."
+   },
+   {
+    "h2": "2. La forme alternative"
+   },
+   {
+    "code": {
+     "algo": "Si a mod b = 0 Alors\n  Écrire(\"divise\")\nSinon\n  Écrire(\"ne divise pas\")\nFin Si",
+     "py": "if a % b == 0 :\n    print(\"divise\")\nelse :\n    print(\"ne divise pas\")"
+    }
+   },
+   {
+    "p": "Deux traitements qui s'excluent : un seul des deux est exécuté."
+   },
+   {
+    "h2": "3. La forme généralisée (Sinon Si / elif)"
+   },
+   {
+    "code": {
+     "algo": "Si x > 0 Alors\n  Écrire(\"positif\")\nSinon Si x < 0 Alors\n  Écrire(\"négatif\")\nSinon\n  Écrire(\"nul\")\nFin Si",
+     "py": "if x > 0 :\n    print(\"positif\")\nelif x < 0 :\n    print(\"négatif\")\nelse :\n    print(\"nul\")"
+    }
+   },
+   {
+    "p": "Plus de deux cas, testés dans l'ordre : le premier cas vrai est exécuté, les suivants sont ignorés."
+   },
+   {
+    "h2": "4. La structure à choix multiple (Selon / match)"
+   },
+   {
+    "code": {
+     "algo": "Selon c\n  \"e\" ou \"E\" : Écrire(\"Été\")\n  \"h\" ou \"H\" : Écrire(\"Hiver\")\n  Sinon Écrire(\"Autre\")\nFin Selon",
+     "py": "match c :\n    case \"e\" | \"E\" : print(\"Été\")\n    case \"h\" | \"H\" : print(\"Hiver\")\n    case _ : print(\"Autre\")"
+    }
+   },
+   {
+    "note": "Le sélecteur doit être de type scalaire (entier, caractère, booléen). Le Sinon du Selon s'écrit case _ en Python. Pour un intervalle : case Sélecteur if Vi <= Sélecteur <= Vf. L'instruction match existe à partir de Python 3.10."
+   },
+   {
+    "h2": "5. Quelle forme choisir ?"
+   },
+   {
+    "table": {
+     "head": [
+      "Situation",
+      "Forme"
+     ],
+     "rows": [
+      [
+       "Un traitement à faire seulement si la condition est vraie",
+       "Forme simple : Si … Fin Si"
+      ],
+      [
+       "Deux traitements opposés (l'un ou l'autre)",
+       "Forme alternative : Si … Sinon"
+      ],
+      [
+       "Plus de deux cas, décrits par des conditions",
+       "Forme généralisée : Sinon Si / elif"
+      ],
+      [
+       "Plusieurs cas selon la valeur d'un sélecteur scalaire",
+       "Choix multiple : Selon / match"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "6. À retenir"
+   },
+   {
+    "list": [
+     "Une condition retourne toujours une valeur booléenne : Vrai ou Faux.",
+     "La forme réduite Si … Alors … Fin Si n'exécute rien lorsque la condition est fausse.",
+     "Sinon Si (elif) teste les conditions dans l'ordre : le premier cas vrai est exécuté, les suivants sont ignorés.",
+     "En Python, l'indentation (4 espaces) remplace Alors, Sinon et Fin Si : elle délimite le bloc.",
+     "Ne pas confondre l'affectation ← (= en Python) et la comparaison = (== en Python)."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "En Python, on compare avec == : if n % 2 == 0 :",
+     "Les deux-points : sont obligatoires après la condition, après else et après chaque case.",
+     "Sinon Si s'écrit elif en Python, jamais else if.",
+     "Pas de Fin Si en Python : c'est l'indentation qui ferme le bloc.",
+     "mod devient % : n mod 2 = 0 → n % 2 == 0.",
+     "Dans la forme généralisée, l'ordre des conditions compte."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : quelle mention au Bac ?"
+   },
+   {
+    "p": "Objectif : enchaîner plusieurs conditions dans le bon ordre avec Si … Sinon Si. Écris un algorithme et un programme Python qui lit la moyenne d'un élève au Bac (un réel) et affiche son résultat :"
+   },
+   {
+    "table": {
+     "head": [
+      "Moyenne",
+      "Résultat affiché"
+     ],
+     "rows": [
+      [
+       "moins de 10",
+       "Non admis(e)"
+      ],
+      [
+       "de 10 à moins de 12",
+       "Admis(e) : mention Passable"
+      ],
+      [
+       "de 12 à moins de 14",
+       "Admis(e) : mention Assez bien"
+      ],
+      [
+       "de 14 à moins de 16",
+       "Admis(e) : mention Bien"
+      ],
+      [
+       "16 et plus",
+       "Admis(e) : mention Très bien"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "Une moyenne en dehors de l'intervalle [0, 20] affiche « Moyenne invalide ». Exemples : 13.75 → Admis(e) : mention Assez bien · 9.5 → Non admis(e) · 14 → Admis(e) : mention Bien."
+   },
+   {
+    "note": "Indice : si le test « moy < 10 » est faux, tu sais déjà que moy ≥ 10 : inutile de le retester ensuite."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "Avec Si … Sinon Si, les conditions sont testées dans l'ordre, et seul le premier cas vrai est exécuté. On commence par écarter les moyennes invalides, puis on monte : si on arrive au test moy < 12, c'est que tous les tests précédents étaient faux, donc moy est déjà entre 10 et 20. Pas besoin d'écrire (moy ≥ 10) et (moy < 12)."
+      },
+      {
+       "note": "Le piège : tester dans le mauvais sens, par exemple Si moy ≥ 10 Alors … Passable en premier. Un élève à 17 de moyenne obtiendrait « Passable », car ce premier test est déjà vrai pour lui."
+      },
+      {
+       "code": {
+        "algo": "Algorithme Ex1\nDébut\n  Écrire(\"Moyenne au Bac : \")\n  Lire(moy)\n  Si (moy < 0) ou (moy > 20) Alors\n    Écrire(\"Moyenne invalide\")\n  Sinon Si moy < 10 Alors\n    Écrire(\"Non admis(e)\")\n  Sinon Si moy < 12 Alors\n    Écrire(\"Admis(e) : mention Passable\")\n  Sinon Si moy < 14 Alors\n    Écrire(\"Admis(e) : mention Assez bien\")\n  Sinon Si moy < 16 Alors\n    Écrire(\"Admis(e) : mention Bien\")\n  Sinon\n    Écrire(\"Admis(e) : mention Très bien\")\n  Fin Si\nFin",
+        "py": "moy = float(input(\"Moyenne au Bac : \"))\nif (moy < 0) or (moy > 20) :\n    print(\"Moyenne invalide\")\nelif moy < 10 :\n    print(\"Non admis(e)\")\nelif moy < 12 :\n    print(\"Admis(e) : mention Passable\")\nelif moy < 14 :\n    print(\"Admis(e) : mention Assez bien\")\nelif moy < 16 :\n    print(\"Admis(e) : mention Bien\")\nelse :\n    print(\"Admis(e) : mention Très bien\")"
+       }
+      },
+      {
+       "table": {
+        "caption": "TDO",
+        "head": [
+         "Objet",
+         "Type / Nature"
+        ],
+        "rows": [
+         [
+          "moy",
+          "Réel"
+         ]
+        ]
+       }
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Si … Sinon Si → if … elif … else : le premier cas vrai gagne, les suivants sont ignorés.",
+        "Pour vérifier, teste chaque valeur limite (10, 12, 14, 16) : c'est là que se cachent les erreurs de < et ≤."
+       ],
+       "cls": "retenir"
+      },
+      {
+       "note": "Va plus loin : à partir de 9 (et moins de 10), l'élève passe à la session de contrôle. Ajoute ce cas au bon endroit."
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python."
+ },
+ {
+  "slug": "boucle-pour",
+  "num": 3,
+  "name": "La boucle Pour",
+  "title": "Boucle Pour : algorithme et Python (for … in range) – cours et exercice corrigé | Sahalha",
+  "h1": "La boucle Pour : algorithme et Python",
+  "sub": "Pour … Faire ↔ for … in range() – cours + exercice corrigé",
+  "desc": "La boucle Pour expliquée simplement : syntaxe, pas positif ou négatif, range() en Python, la somme 1 + 2 + … + n déroulée, exemples d'exécution et un exercice corrigé. Algorithme et programmation 2ème, 3ème et Bac Tunisie.",
+  "kw": "boucle pour algorithme, boucle pour python, for in range python, boucle pour exercice corrigé, range python pas négatif, structure itérative algorithme, algorithme 2ème sciences, algorithme et programmation tunisie",
+  "classes": [
+   "2sc",
+   "2info",
+   "3sc",
+   "bac"
+  ],
+  "levels": "2ème · 3ème · Bac",
+  "pdf": "/pdf/fiche-03-boucle-pour.pdf",
+  "related": [
+   "repeter-tant-que",
+   "tableaux",
+   "si-sinon"
+  ],
+  "intro": "La boucle Pour répète un traitement un nombre de fois connu à l'avance, grâce à un compteur qui évolue automatiquement d'une valeur de début vers une valeur de fin. Voici la syntaxe en algorithme et en Python, range() en un coup d'œil, une application déroulée, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. La syntaxe"
+   },
+   {
+    "code": {
+     "algo": "Pour compteur de Début à Fin Faire\n  Traitement\nFin Pour\n\nPour compteur de Début à Fin Pas = p Faire\n  Traitement\nFin Pour",
+     "py": "for compteur in range(Début, Fin + 1) :\n    Traitement\n\nfor compteur in range(Début, Fin + 1, p) :\n    Traitement"
+    }
+   },
+   {
+    "h2": "2. Les remarques"
+   },
+   {
+    "list": [
+     "En Python, la valeur finale est exclue par range() : d'où le Fin + 1. En algorithme, Fin est incluse.",
+     "Le pas peut être positif ou négatif ; par défaut, il est égal à 1.",
+     "Avec un pas négatif (le compteur descend), on enlève 1 au lieu d'ajouter 1 : range(Début, Fin - 1, p).",
+     "On ne modifie pas le compteur dans la boucle et on n'utilise pas l'instruction break."
+    ]
+   },
+   {
+    "h2": "3. range() en un coup d'œil"
+   },
+   {
+    "table": {
+     "head": [
+      "Algorithme",
+      "Python",
+      "Valeurs prises par i"
+     ],
+     "rows": [
+      [
+       "Pour i de 1 à 5 Faire",
+       "range(1, 6)",
+       "1 2 3 4 5"
+      ],
+      [
+       "Pour i de 0 à n-1 Faire",
+       "range(n)",
+       "0 1 2 … n-1"
+      ],
+      [
+       "Pour i de 1 à 10 Pas = 3 Faire",
+       "range(1, 11, 3)",
+       "1 4 7 10"
+      ],
+      [
+       "Pour i de 5 à 1 Pas = -1 Faire",
+       "range(5, 0, -1)",
+       "5 4 3 2 1"
+      ],
+      [
+       "Pour i de 10 à 1 Pas = -3 Faire",
+       "range(10, 0, -3)",
+       "10 7 4 1"
+      ]
+     ],
+     "mono": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "note": "range(n) est la forme courte de range(0, n) : elle commence à 0 et donne n valeurs."
+   },
+   {
+    "h2": "4. Application : la somme 1 + 2 + … + n"
+   },
+   {
+    "code": {
+     "algo": "s ← 0\nPour i de 1 à n Faire\n  s ← s + i\nFin Pour\nÉcrire(\"La somme est :\", s)",
+     "py": "s = 0\nfor i in range(1, n + 1) :\n    s = s + i\nprint(\"La somme est :\", s)"
+    }
+   },
+   {
+    "table": {
+     "caption": "Déroulement pour n = 4",
+     "head": [
+      "",
+      "Avant",
+      "Tour 1",
+      "Tour 2",
+      "Tour 3",
+      "Tour 4"
+     ],
+     "rows": [
+      [
+       "i",
+       "—",
+       "1",
+       "2",
+       "3",
+       "4"
+      ],
+      [
+       "s",
+       "0",
+       "1",
+       "3",
+       "6",
+       "10"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "Le programme affiche : La somme est : 10"
+   },
+   {
+    "h2": "5. Exemples d'exécution"
+   },
+   {
+    "table": {
+     "head": [
+      "Python",
+      "Ce qui s'affiche"
+     ],
+     "rows": [
+      [
+       "for i in range(1, 4) : print(\"Bonjour\")",
+       "Bonjour 3 fois"
+      ],
+      [
+       "for i in range(1, 5) : print(i)",
+       "1 2 3 4"
+      ],
+      [
+       "for i in range(1, 3) : print(\"Bonjour\")",
+       "Bonjour 2 fois"
+      ],
+      [
+       "for i in range(3) : print(\"Bonjour\")",
+       "Bonjour 3 fois"
+      ],
+      [
+       "for i in range(1, 10, 3) : print(i)",
+       "1 4 7"
+      ],
+      [
+       "for i in range(10, 1, -3) : print(i)",
+       "10 7 4"
+      ]
+     ],
+     "mono": [
+      0
+     ]
+    }
+   },
+   {
+    "note": "range(1, 3) donne seulement 1 et 2 : « Bonjour » s'affiche 2 fois, pas 3."
+   },
+   {
+    "h2": "6. À retenir"
+   },
+   {
+    "list": [
+     "La boucle Pour s'utilise lorsque le nombre de répétitions est connu à l'avance.",
+     "En Python : range(Début, Fin + 1, Pas) — la valeur finale est exclue, d'où le + 1 (avec un pas positif).",
+     "Le pas peut être positif ou négatif ; par défaut il est égal à 1.",
+     "On ne modifie pas le compteur dans la boucle et on n'utilise pas l'instruction break."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "range(1, 5) s'arrête à 4 : pour aller jusqu'à Fin, écris Fin + 1.",
+     "range(3) donne 0, 1, 2 — et pas 1, 2, 3.",
+     "Pour descendre de 10 à 1 : range(10, 0, -1).",
+     "Le compteur avance tout seul : ne le modifie pas dans la boucle.",
+     "Pas de Fin Pour en Python : c'est l'indentation qui ferme la boucle.",
+     "Initialise l'accumulateur (s ← 0) avant la boucle, jamais dedans."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : compte à rebours"
+   },
+   {
+    "p": "Objectif : écrire une boucle Pour qui descend, avec un pas négatif."
+   },
+   {
+    "olist": [
+     "Écris un algorithme et un programme Python qui lit un entier n et affiche un compte à rebours de n jusqu'à 1, puis « Décollage ! ». Exemple pour n = 5 : 5 ... 4 ... 3 ... 2 ... 1 ... Décollage !",
+     "Combien de tours fait la boucle pour n = 5 ? Et pour n = 0 : qu'affiche le programme ?"
+    ]
+   },
+   {
+    "note": "Indice : en Python, range(d, f, -1) s'arrête avant f : pour finir à 1, il faut écrire f = 0."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "On connaît le nombre de tours à l'avance (n), donc on utilise une boucle Pour. Elle doit descendre : on part de n, on va jusqu'à 1, avec Pas = -1. Le message « Décollage ! » s'affiche une seule fois, après la boucle. En Python, range(n, 0, -1) donne n, n − 1, …, 1 : la valeur finale 0 est exclue. end=\" ... \" affiche les nombres sur la même ligne."
+      },
+      {
+       "note": "Le piège : écrire range(n, 1, -1), le compte s'arrêterait à 2. Et range(n, 0) sans le pas −1 ne fait aucun tour, car on ne peut pas monter de 5 jusqu'à 0."
+      },
+      {
+       "code": {
+        "algo": "Algorithme Ex1\nDébut\n  Écrire(\"Départ du compte à rebours : \")\n  Lire(n)\n  Pour i de n à 1 Pas = -1 Faire\n    Écrire(i, \" ... \")\n  Fin Pour\n  Écrire(\"Décollage !\")\nFin",
+        "py": "n = int(input(\"Départ du compte à rebours : \"))\nfor i in range(n, 0, -1) :\n    print(i, end=\" ... \")\nprint(\"Décollage !\")"
+       }
+      },
+      {
+       "table": {
+        "caption": "TDO",
+        "head": [
+         "Objet",
+         "Type / Nature"
+        ],
+        "rows": [
+         [
+          "n, i",
+          "Entier"
+         ]
+        ]
+       }
+      },
+      {
+       "h3": "2. Nombre de tours"
+      },
+      {
+       "p": "Pour n = 5, la boucle fait 5 tours (i = 5, 4, 3, 2, 1). Pour n = 0, la valeur de départ 0 est déjà plus petite que la valeur finale 1 : la boucle ne fait aucun tour, et le programme affiche seulement « Décollage ! »."
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Pour i de d à f Pas = -1 → range(d, f - 1, -1) : avec un pas négatif, on enlève 1 à la valeur finale.",
+        "Une boucle Pour dont la valeur de départ dépasse déjà la valeur finale ne fait aucun tour."
+       ],
+       "cls": "retenir"
+      },
+      {
+       "note": "Va plus loin : affiche seulement les nombres pairs du compte à rebours (pour n = 10 : 10 ... 8 ... 6 ... 4 ... 2 ... Décollage !)."
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python."
+ },
+ {
+  "slug": "tableaux",
+  "num": 4,
+  "name": "Les tableaux à une dimension",
+  "title": "Tableaux à une dimension : algorithme et Python (numpy array) – cours et exercice corrigé | Sahalha",
+  "h1": "Les tableaux à une dimension : algorithme et Python",
+  "sub": "Déclarer, remplir, afficher – cours + exercice corrigé",
+  "desc": "Les tableaux à une dimension expliqués simplement : déclaration dans le TDO, déclaration en Python avec numpy (array), accès aux éléments, remplissage, affichage, pièges et un exercice corrigé. Algorithme et programmation 2ème Info, 3ème et Bac Tunisie.",
+  "kw": "tableau à une dimension algorithme, tableau python numpy, array numpy python, remplir un tableau python, tableau algorithme exercice corrigé, TDNT tableau, algorithme et programmation tunisie",
+  "classes": [
+   "2info",
+   "3sc",
+   "bac"
+  ],
+  "levels": "2ème Info · 3ème · Bac",
+  "pdf": "/pdf/fiche-04-tableaux.pdf",
+  "related": [
+   "boucle-pour",
+   "sous-programmes",
+   "algorithmes-de-recherche"
+  ],
+  "intro": "Un tableau à une dimension regroupe sous un seul nom N éléments de même type. Chaque élément est repéré par son indice, de 0 à N-1. Voici comment le déclarer en algorithme et en Python (numpy), le remplir, l'afficher, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. Déclarer un tableau en algorithme"
+   },
+   {
+    "table": {
+     "head": [
+      "",
+      "Objet",
+      "Type / Nature"
+     ],
+     "rows": [
+      [
+       "Syntaxe",
+       "Nom_tableau",
+       "Tableau de N Type_élément"
+      ],
+      [
+       "Exemple",
+       "T",
+       "Tableau de 10 entiers"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "2. Déclarer un tableau en Python (bibliothèque numpy)"
+   },
+   {
+    "p": "On utilise la bibliothèque numpy. Un tableau numpy est homogène (tous ses éléments ont le même type) et statique (sa taille est fixée à la création). La déclaration se fait en deux étapes :"
+   },
+   {
+    "table": {
+     "head": [
+      "Étape",
+      "Python"
+     ],
+     "rows": [
+      [
+       "1. Importer",
+       "from numpy import array   ou   from numpy import *"
+      ],
+      [
+       "2. Déclarer le tableau",
+       "T = array([Type_élément] * N)   ou   T = array([valeur_initiale] * N)"
+      ]
+     ],
+     "mono": [
+      1
+     ]
+    }
+   },
+   {
+    "note": "On peut préciser le type des éléments : Nom_tableau = array([valeur_initiale] * N, dtype=Type_élément). Pour accéder à un élément d'un tableau T de n éléments, on utilise la notation T[i]."
+   },
+   {
+    "h2": "3. Exemples de déclarations en Python"
+   },
+   {
+    "table": {
+     "head": [
+      "Déclaration",
+      "Explication"
+     ],
+     "rows": [
+      [
+       "T = array([5] * 10)",
+       "Tableau T de 10 entiers, tous initialisés à 5"
+      ],
+      [
+       "T = array([int] * 10)",
+       "Tableau T de 10 entiers"
+      ],
+      [
+       "T = array([float()] * 10)",
+       "Tableau T de 10 réels, initialisés à 0.0"
+      ],
+      [
+       "T = array([str] * 10)",
+       "Tableau T de 10 chaînes de caractères"
+      ],
+      [
+       "T = array([str()] * 10)",
+       "Tableau T de 10 caractères, initialisés au caractère vide"
+      ],
+      [
+       "T = array([''] * 10, dtype='U20')",
+       "10 éléments initialisés par une chaîne vide ; chaque élément peut contenir 20 caractères au maximum"
+      ]
+     ],
+     "mono": [
+      0
+     ]
+    }
+   },
+   {
+    "h2": "4. Accéder aux éléments"
+   },
+   {
+    "table": {
+     "head": [
+      "Indice",
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "rows": [
+      [
+       "T",
+       "Ali",
+       "Samir",
+       "Sirine",
+       "Alya"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "T[0] → \"Ali\" · T[3] → \"Alya\" (le dernier : indice N-1 = 3)."
+   },
+   {
+    "h2": "5. Remplir un tableau (saisie)"
+   },
+   {
+    "code": {
+     "algo": "Pour i de 0 à N-1 Faire\n  Écrire(\"Donner un entier : \")\n  Lire(T[i])\nFin Pour",
+     "py": "for i in range(N) :\n    T[i] = int(input(\"Donner un entier : \"))"
+    }
+   },
+   {
+    "p": "Ici, T est un tableau d'entiers : chaque saisie est convertie avec int()."
+   },
+   {
+    "h2": "6. Afficher les éléments d'un tableau"
+   },
+   {
+    "p": "On n'utilise pas print(T) : on parcourt le tableau avec une boucle for. Avec T = Ali, Samir, Sirine, Alya et N = 4 :"
+   },
+   {
+    "code": {
+     "algo": "for i in range(N) :\n    print(T[i], end=\" \")\n\n→ Ali Samir Sirine Alya",
+     "py": "for i in range(N) :\n    print(T[i], \"\\n\")\n\n→ chaque élément sur une ligne"
+    }
+   },
+   {
+    "note": "end=\" \" : chaque élément est suivi d'un espace, on reste sur la même ligne. \"\\n\" : chaque élément est affiché sur une ligne séparée (avec une ligne vide entre deux éléments)."
+   },
+   {
+    "h2": "7. À retenir"
+   },
+   {
+    "list": [
+     "Un tableau regroupe N éléments de même type ; ses indices vont de 0 à N-1.",
+     "En algorithme, on le déclare dans le TDO : T | Tableau de N Type_élément.",
+     "En Python, on importe array de numpy, puis T = array([valeur_initiale] * N).",
+     "On accède à un élément avec T[i] et on affiche le tableau élément par élément avec une boucle."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "Le dernier élément est T[N-1] : T[N] n'existe pas (erreur).",
+     "Sans dtype='U20', array([''] * 10) ne garde qu'un caractère par case : \"Samir\" devient \"S\".",
+     "N'oublie pas from numpy import array avant de déclarer le tableau.",
+     "range(N) parcourt les indices 0 à N-1 : c'est exactement le tableau.",
+     "Un tableau numpy est homogène : tous les éléments ont le même type.",
+     "On n'affiche pas un tableau avec print(T) : on utilise une boucle."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : la météo de la semaine"
+   },
+   {
+    "p": "Objectif : comprendre pourquoi on a besoin d'un tableau : garder toutes les valeurs pour les relire. Écris un algorithme et un programme Python qui lit les températures des 7 jours de la semaine dans un tableau T (jour 1 = lundi), puis affiche la moyenne de la semaine (arrondie à 2 chiffres) et les numéros des jours plus chauds que cette moyenne."
+   },
+   {
+    "pre": "Température du jour 1 : 18\nTempérature du jour 2 : 21.5\nTempérature du jour 3 : 23\nTempérature du jour 4 : 19\nTempérature du jour 5 : 25\nTempérature du jour 6 : 26.5\nTempérature du jour 7 : 20\nMoyenne de la semaine : 21.86\nJours plus chauds que la moyenne : 3 5 6",
+    "lang": "Exemple d'exécution"
+   },
+   {
+    "note": "Indice : on ne connaît la moyenne qu'après avoir lu les 7 températures. Il faut donc les relire une deuxième fois."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "Sans tableau, chaque température serait perdue dès qu'on lit la suivante. Or on ne connaît la moyenne qu'à la fin. Le tableau T garde les 7 valeurs : une première boucle les lit et calcule la somme, puis une deuxième boucle les relit pour les comparer à la moyenne. Ici, la moyenne vaut 153 / 7 ≈ 21.86, et seuls les jours 3, 5 et 6 la dépassent."
+      },
+      {
+       "note": "Le piège : afficher i au lieu de i + 1. Les cases vont de 0 à 6, mais les jours se numérotent de 1 à 7. Le lundi est dans T[0]."
+      },
+      {
+       "table": {
+        "caption": "TDNT et TDO",
+        "head": [
+         "Objet / Type",
+         "Type / Nature"
+        ],
+        "rows": [
+         [
+          "tab (type)",
+          "Tableau de 7 réels"
+         ],
+         [
+          "T",
+          "tab"
+         ],
+         [
+          "s, moy",
+          "Réel"
+         ],
+         [
+          "i",
+          "Entier"
+         ]
+        ]
+       }
+      },
+      {
+       "code": {
+        "algo": "Algorithme Ex1\nDébut\n  s ← 0\n  Pour i de 0 à 6 Faire\n    Écrire(\"Température du jour \", i + 1, \" : \")\n    Lire(T[i])\n    s ← s + T[i]\n  Fin Pour\n  moy ← s / 7\n  Écrire(\"Moyenne de la semaine : \", Arrondi(moy, 2))\n  Écrire(\"Jours plus chauds que la moyenne : \")\n  Pour i de 0 à 6 Faire\n    Si T[i] > moy Alors\n      Écrire(i + 1, \" \")\n    Fin Si\n  Fin Pour\nFin",
+        "py": "from numpy import array\nT = array([0.0] * 7)\ns = 0\nfor i in range(7) :\n    T[i] = float(input(\"Température du jour \" + str(i + 1) + \" : \"))\n    s = s + T[i]\nmoy = s / 7\nprint(\"Moyenne de la semaine :\", round(moy, 2))\nprint(\"Jours plus chauds que la moyenne :\", end=\" \")\nfor i in range(7) :\n    if T[i] > moy :\n        print(i + 1, end=\" \")"
+       }
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "On a besoin d'un tableau quand il faut revenir sur des valeurs déjà lues.",
+        "Le type du tableau se déclare dans le TDNT, puis T est déclaré de ce type dans le TDO.",
+        "array([0.0] * 7) crée un tableau de 7 réels."
+       ],
+       "cls": "retenir"
+      },
+      {
+       "note": "Va plus loin : affiche aussi le jour le plus froid de la semaine, avec sa température."
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Les livres Sahalha (2ème Info, 3ème Sc, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python."
+ },
+ {
+  "slug": "repeter-tant-que",
+  "num": 5,
+  "name": "Les boucles Répéter et Tant que",
+  "title": "Boucles Répéter Jusqu'à et Tant que : algorithme et Python (while) – exercice corrigé | Sahalha",
+  "h1": "Les boucles Répéter … Jusqu'à et Tant que : algorithme et Python",
+  "sub": "Structures itératives à condition d'arrêt – cours + exercice corrigé",
+  "desc": "Les boucles Répéter … Jusqu'à et Tant que … Fin Tant que expliquées simplement : syntaxe, traduction en Python avec while, différence entre les deux, contrôle de saisie, déroulement et un exercice corrigé. 3ème et Bac Tunisie.",
+  "kw": "boucle répéter jusqu'à algorithme, boucle tant que algorithme, while python, répéter jusqu'à python, contrôle de saisie python, structure itérative à condition d'arrêt, exercice corrigé tant que, algorithme et programmation tunisie",
+  "classes": [
+   "3sc",
+   "bac"
+  ],
+  "levels": "3ème · Bac",
+  "pdf": "/pdf/fiche-05-boucles-repeter-tant-que.pdf",
+  "related": [
+   "boucle-pour",
+   "si-sinon",
+   "sous-programmes"
+  ],
+  "intro": "Une structure itérative à condition d'arrêt répète un traitement un nombre de fois qui n'est pas connu à l'avance : c'est une condition, évaluée à chaque tour, qui décide de continuer ou d'arrêter. Deux structures : Répéter … Jusqu'à et Tant que … Fin Tant que. Voici leur syntaxe en algorithme et en Python, leur différence, deux applications, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. La syntaxe des deux structures"
+   },
+   {
+    "code": {
+     "algo": "Répéter\n  Traitement\nJusqu'à Condition_arrêt\n\nTant que Condition Faire\n  Traitement\nFin Tant que",
+     "py": "while not (Condition_arrêt) :\n    Traitement\n\nwhile Condition :\n    Traitement"
+    }
+   },
+   {
+    "note": "Python n'a pas de Répéter : on écrit un while avec la négation de la condition d'arrêt, et on prépare les variables pour que le traitement s'exécute au moins une fois."
+   },
+   {
+    "h2": "2. Exemple : afficher les entiers de 1 à 5"
+   },
+   {
+    "code": {
+     "algo": "i ← 1\nRépéter\n  Écrire(i)\n  i ← i + 1\nJusqu'à i > 5\n\ni ← 1\nTant que i ≤ 5 Faire\n  Écrire(i)\n  i ← i + 1\nFin Tant que",
+     "py": "i = 1\nwhile i <= 5 :\n    print(i)\n    i = i + 1"
+    }
+   },
+   {
+    "p": "Les trois programmes affichent 1 2 3 4 5 (un nombre par ligne). La condition d'arrêt i > 5 est la négation de la condition de continuation i ≤ 5."
+   },
+   {
+    "h2": "3. Répéter ou Tant que : la différence"
+   },
+   {
+    "table": {
+     "head": [
+      "",
+      "Répéter … Jusqu'à",
+      "Tant que … Fin Tant que"
+     ],
+     "rows": [
+      [
+       "Test de la condition",
+       "À la fin du tour",
+       "Avant le tour"
+      ],
+      [
+       "Nombre minimum de tours",
+       "1 : le traitement s'exécute au moins une fois",
+       "0 : le traitement peut ne jamais s'exécuter"
+      ],
+      [
+       "Condition écrite",
+       "Condition d'arrêt (on s'arrête quand elle est vraie)",
+       "Condition de continuation (on continue tant qu'elle est vraie)"
+      ],
+      [
+       "En Python",
+       "while not (Condition_arrêt) :",
+       "while Condition :"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "4. Application : le contrôle de saisie"
+   },
+   {
+    "code": {
+     "algo": "Répéter\n  Écrire(\"Donner n (1 à 9) : \")\n  Lire(n)\nJusqu'à ((n ≥ 1) et (n ≤ 9))",
+     "py": "n = int(input(\"Donner n (1 à 9) : \"))\nwhile not ((n >= 1) and (n <= 9)) :\n    n = int(input(\"Donner n (1 à 9) : \"))"
+    }
+   },
+   {
+    "p": "On redemande n tant que la saisie n'est pas valide. En Python, la première lecture se fait avant le while : c'est ce qui garantit au moins une saisie, comme le Répéter."
+   },
+   {
+    "h2": "5. Application : le nombre de tours n'est pas connu"
+   },
+   {
+    "code": {
+     "algo": "nb ← 0\nTant que n > 1 Faire\n  n ← n div 2\n  nb ← nb + 1\nFin Tant que\nÉcrire(\"Nombre de divisions :\", nb)",
+     "py": "nb = 0\nwhile n > 1 :\n    n = n // 2\n    nb = nb + 1\nprint(\"Nombre de divisions :\", nb)"
+    }
+   },
+   {
+    "table": {
+     "caption": "Déroulement pour n = 100 (tours 1 à 6)",
+     "head": [
+      "",
+      "Avant",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "rows": [
+      [
+       "n",
+       "100",
+       "50",
+       "25",
+       "12",
+       "6",
+       "3",
+       "1"
+      ],
+      [
+       "nb",
+       "0",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "À n = 1, la condition n > 1 est fausse : la boucle s'arrête et le programme affiche Nombre de divisions : 6. Avec n = 1 au départ, il n'y a aucun tour : il affiche 0."
+   },
+   {
+    "h2": "6. À retenir"
+   },
+   {
+    "list": [
+     "Répéter … Jusqu'à teste la condition d'arrêt à la fin du tour : le traitement est exécuté au moins une fois.",
+     "Tant que … Fin Tant que teste la condition de continuation avant le tour : le traitement peut être exécuté zéro fois.",
+     "La condition d'arrêt et la condition de continuation sont la négation logique l'une de l'autre.",
+     "Les variables qui interviennent dans la condition doivent évoluer dans le traitement, sinon la boucle est infinie.",
+     "Ne pas utiliser l'instruction break pour forcer l'arrêt de la boucle while.",
+     "Les conditions composées sont parenthésées : Jusqu'à ((test = Vrai) ou (i ≥ n))."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "Si la variable de la condition ne change pas dans la boucle, la boucle ne s'arrête jamais.",
+     "Jusqu'à donne la condition d'arrêt, while attend la condition de continuation : prends la négation.",
+     "Non ((n ≥ 1) et (n ≤ 9)) équivaut à (n < 1) ou (n > 9).",
+     "Un Tant que peut ne faire aucun tour : vérifie le cas où la condition est fausse dès le départ.",
+     "En Python, not, and, or s'écrivent en minuscules.",
+     "Initialise les variables (nb ← 0, i ← 1) avant la boucle."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : le code PIN"
+   },
+   {
+    "p": "Objectif : écrire une boucle qui s'arrête pour l'une ou l'autre de deux raisons. Un distributeur de billets demande le code PIN d'une carte. Le bon code est la constante 2580. L'utilisateur a droit à 3 essais au maximum. Après chaque erreur, le programme affiche le nombre d'essais restants. Il affiche « Code correct : bienvenue ! » dès que le code est bon, ou « Carte bloquée » après 3 erreurs. Écris l'algorithme et le programme Python, avec une boucle Tant que."
+   },
+   {
+    "pre": "Code PIN : 1111\nCode incorrect, il reste 2 essai(s)\nCode PIN : 2222\nCode incorrect, il reste 1 essai(s)\nCode PIN : 3333\nCarte bloquée",
+    "lang": "Exemple d'exécution"
+   },
+   {
+    "note": "Indice : la boucle continue tant que le code est faux et qu'il reste des essais. Après la boucle, un seul test suffit pour savoir pourquoi elle s'est arrêtée."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "La boucle peut s'arrêter pour deux raisons : le code est bon, ou les 3 essais sont épuisés. Elle continue donc tant que le code est faux et que nb < 3. Le premier essai est lu avant la boucle, et nb compte les essais déjà faits. Après la boucle, on ne sait pas encore pourquoi elle s'est arrêtée : on le vérifie avec Si code = CODE."
+      },
+      {
+       "note": "Le piège : tester Si nb = 3 après la boucle pour afficher « Carte bloquée ». Si le bon code est trouvé au troisième essai, nb vaut aussi 3, et la carte serait bloquée à tort. C'est le code qu'il faut tester."
+      },
+      {
+       "table": {
+        "caption": "TDO",
+        "head": [
+         "Objet",
+         "Type / Nature"
+        ],
+        "rows": [
+         [
+          "CODE",
+          "Constante = 2580"
+         ],
+         [
+          "code, nb",
+          "Entier"
+         ]
+        ]
+       }
+      },
+      {
+       "code": {
+        "algo": "Algorithme Ex1\nDébut\n  Écrire(\"Code PIN : \")\n  Lire(code)\n  nb ← 1\n  Tant que (code ≠ CODE) et (nb < 3) Faire\n    Écrire(\"Code incorrect, il reste \", 3 - nb, \" essai(s)\")\n    Écrire(\"Code PIN : \")\n    Lire(code)\n    nb ← nb + 1\n  Fin Tant que\n  Si code = CODE Alors\n    Écrire(\"Code correct : bienvenue !\")\n  Sinon\n    Écrire(\"Carte bloquée\")\n  Fin Si\nFin",
+        "py": "CODE = 2580\ncode = int(input(\"Code PIN : \"))\nnb = 1\nwhile (code != CODE) and (nb < 3) :\n    print(\"Code incorrect, il reste\", 3 - nb, \"essai(s)\")\n    code = int(input(\"Code PIN : \"))\n    nb = nb + 1\nif code == CODE :\n    print(\"Code correct : bienvenue !\")\nelse :\n    print(\"Carte bloquée\")"
+       }
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Une boucle à deux conditions d'arrêt : on continue tant que aucune des deux n'est atteinte (liées par et).",
+        "Après la boucle, on teste la condition qui nous intéresse pour savoir comment elle s'est terminée."
+       ],
+       "cls": "retenir"
+      },
+      {
+       "note": "Va plus loin : le programme affiche aussi, en cas de succès, le numéro de l'essai réussi (« trouvé au 2e essai »)."
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Les livres Sahalha (3ème Sc, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python."
+ },
+ {
+  "slug": "sous-programmes",
+  "num": 6,
+  "name": "Les sous-programmes : fonctions et procédures",
+  "title": "Sous-programmes : fonctions et procédures en algorithme et Python – exercice corrigé | Sahalha",
+  "h1": "Les sous-programmes : fonctions et procédures",
+  "sub": "Algorithme et Python – cours + exercice corrigé",
+  "desc": "Fonctions et procédures expliquées simplement : déclaration et appel en algorithme et en Python (def, return), paramètres formels et effectifs, passage par adresse (@), TDOL, pièges et un exercice corrigé type Bac. 3ème et Bac Tunisie.",
+  "kw": "sous-programmes algorithme, fonction et procédure algorithme, def return python, passage par adresse algorithme, paramètres formels effectifs, TDOL, fonction exercice corrigé bac, algorithme et programmation tunisie",
+  "classes": [
+   "3sc",
+   "bac"
+  ],
+  "levels": "3ème · Bac",
+  "pdf": "/pdf/fiche-06-sous-programmes-fonctions-procedures.pdf",
+  "related": [
+   "tableaux",
+   "algorithmes-de-recherche",
+   "tri-a-bulles"
+  ],
+  "intro": "Un sous-programme est un bloc d'instructions nommé, écrit une seule fois et appelé chaque fois qu'on en a besoin. Il en existe deux sortes : la fonction et la procédure. Voici comment les déclarer et les appeler en algorithme et en Python, les paramètres, le passage par adresse, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. Les fonctions"
+   },
+   {
+    "p": "Une fonction est un sous-programme qui retourne une valeur d'un type donné."
+   },
+   {
+    "code": {
+     "algo": "Fonction Nom_fonction (x1 : type1, … , xn : typen) : Type_résultat\nDébut\n  Traitement\n  Retourner Résultat\nFin\n\nAppel : Objet ← Nom_fonction(x1, …, xn)",
+     "py": "def Nom_fonction (x1, x2, … , xn) :\n    Traitement\n    return résultat\n\n# Appel :\nObjet = Nom_fonction(x1, …, xn)"
+    }
+   },
+   {
+    "code": {
+     "algo": "Fonction somme (a : entier, b : entier) : entier\nDébut\n  Retourner a + b\nFin\n\ns ← somme(x, 5)",
+     "py": "def somme (a, b) :\n    return a + b\n\ns = somme(x, 5)"
+    }
+   },
+   {
+    "h2": "2. Les procédures"
+   },
+   {
+    "p": "Une procédure est un sous-programme qui renvoie zéro, un ou plusieurs résultats de types simples ou composés."
+   },
+   {
+    "code": {
+     "algo": "Procédure afficher (T : Tab, n : entier)\nDébut\n  Pour i de 0 à n-1 Faire\n    Écrire(T[i], \" \")\n  Fin Pour\nFin\n\nafficher(T, n)",
+     "py": "def afficher (T, n) :\n    for i in range(n) :\n        print(T[i], end=\" \")\n\nafficher(T, n)"
+    }
+   },
+   {
+    "note": "Si le mode de passage est par adresse, on ajoute le symbole @ avant le nom du paramètre. En Python, les paramètres de type tableau sont, par défaut, passés par référence."
+   },
+   {
+    "h2": "3. Paramètres formels et paramètres effectifs"
+   },
+   {
+    "table": {
+     "head": [
+      "",
+      "Exemple",
+      "Ce qu'il faut voir"
+     ],
+     "rows": [
+      [
+       "Déclaration",
+       "Fonction somme (a : entier, b : entier) : entier",
+       "a et b sont les paramètres formels (les noms de l'en-tête)"
+      ],
+      [
+       "Appel",
+       "s ← somme(x, 5)",
+       "x et 5 sont les paramètres effectifs (les valeurs données à l'appel)"
+      ],
+      [
+       "Correspondance",
+       "x ↔ a · 5 ↔ b",
+       "Les deux listes se correspondent en nombre, en type et en ordre"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "4. Fonction ou procédure ?"
+   },
+   {
+    "table": {
+     "head": [
+      "",
+      "Fonction",
+      "Procédure"
+     ],
+     "rows": [
+      [
+       "Résultat",
+       "Exactement une valeur d'un type donné",
+       "Zéro, un ou plusieurs résultats"
+      ],
+      [
+       "Appel",
+       "Dans une affectation ou une expression : s ← somme(x, 5)",
+       "Seule, comme une instruction : afficher(T, n)"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "5. Le passage par adresse d'un paramètre simple en Python"
+   },
+   {
+    "code": {
+     "algo": "Procédure saisie (@n : entier)\nDébut\n  Écrire(\"Donner n : \")\n  Lire(n)\nFin\n\nAppel : saisie(n)",
+     "py": "def saisie () :\n    n = int(input(\"Donner n : \"))\n    return n\n\n# Appel :\nn = saisie()"
+    }
+   },
+   {
+    "p": "Python ne passe pas un entier par adresse : la procédure qui remplit @n devient une fonction qui retourne n."
+   },
+   {
+    "h2": "6. À retenir"
+   },
+   {
+    "list": [
+     "Une fonction retourne exactement une valeur d'un type donné ; une procédure renvoie zéro, un ou plusieurs résultats.",
+     "Dans une fonction, Retourner (return en Python) est obligatoire et clôt le traitement.",
+     "Le symbole @ devant un paramètre formel signale un passage par adresse ; en Python, les tableaux sont passés par référence.",
+     "Le nom du sous-programme appelé doit correspondre exactement au nom utilisé lors de sa déclaration.",
+     "Chaque sous-programme possède son propre tableau de déclaration des objets locaux (TDOL)."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "Oublier return : la fonction renvoie alors None.",
+     "return termine la fonction : les lignes écrites après ne s'exécutent pas.",
+     "Paramètres effectifs et formels : même nombre, même type, même ordre.",
+     "Le nom à l'appel doit être identique à la déclaration : Somme n'est pas somme.",
+     "N'oublie pas les deux-points après def … ( ) : et l'indentation du corps.",
+     "Une fonction s'utilise dans une affectation (s = somme(x, 5)), une procédure s'appelle seule."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : la fonction mystère"
+   },
+   {
+    "p": "Objectif : lire un sous-programme écrit par quelqu'un d'autre, comme dans les questions du Bac. Soit la fonction suivante :"
+   },
+   {
+    "pre": "Fonction mystere (ch : chaîne) : chaîne\nDébut\n  r ← \"\"\n  Pour i de long(ch)-1 à 0 Pas = -1 Faire\n    Si ch[i] ≠ \" \" Alors\n      r ← r + ch[i]\n    Fin Si\n  Fin Pour\n  Retourner r\nFin"
+   },
+   {
+    "olist": [
+     "Exécute à la main l'appel mystere(\"Bac 2027\") : donne, pour chaque tour, i, ch[i] et r. Quelle valeur est retournée ?",
+     "Quel est le rôle de cette fonction ? Propose-lui un nom plus parlant.",
+     "Traduis-la en Python."
+    ]
+   },
+   {
+    "note": "Indice : le compteur i descend : la chaîne est lue de droite à gauche."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "On fait comme l'ordinateur : i part de la fin (long(\"Bac 2027\") − 1 = 7) et descend jusqu'à 0. À chaque tour, si le caractère n'est pas un espace, on l'ajoute à la fin de r. Comme on lit la chaîne de droite à gauche, r se construit à l'envers. L'espace (i = 3) est sauté."
+      },
+      {
+       "h3": "1. Exécution de mystere(\"Bac 2027\")"
+      },
+      {
+       "table": {
+        "head": [
+         "Tour",
+         "i",
+         "ch[i]",
+         "ch[i] ≠ \" \"",
+         "r"
+        ],
+        "rows": [
+         [
+          "1",
+          "7",
+          "\"7\"",
+          "Vrai",
+          "\"7\""
+         ],
+         [
+          "2",
+          "6",
+          "\"2\"",
+          "Vrai",
+          "\"72\""
+         ],
+         [
+          "3",
+          "5",
+          "\"0\"",
+          "Vrai",
+          "\"720\""
+         ],
+         [
+          "4",
+          "4",
+          "\"2\"",
+          "Vrai",
+          "\"7202\""
+         ],
+         [
+          "5",
+          "3",
+          "\" \"",
+          "Faux",
+          "\"7202\""
+         ],
+         [
+          "6",
+          "2",
+          "\"c\"",
+          "Vrai",
+          "\"7202c\""
+         ],
+         [
+          "7",
+          "1",
+          "\"a\"",
+          "Vrai",
+          "\"7202ca\""
+         ],
+         [
+          "8",
+          "0",
+          "\"B\"",
+          "Vrai",
+          "\"7202caB\""
+         ]
+        ],
+        "mono": [
+         2,
+         4
+        ]
+       }
+      },
+      {
+       "p": "La fonction retourne \"7202caB\"."
+      },
+      {
+       "h3": "2. Rôle"
+      },
+      {
+       "p": "La fonction retourne la chaîne ch inversée (lue de droite à gauche) et sans ses espaces. Un nom plus parlant : inverse_sans_espaces."
+      },
+      {
+       "note": "Le piège : dire « elle inverse la chaîne » ne suffit pas. Au Bac, le rôle doit être complet : ici, la fonction enlève aussi les espaces, et c'est le test ch[i] ≠ \" \" qui le montre."
+      },
+      {
+       "h3": "3. Python"
+      },
+      {
+       "pre": "def mystere (ch) :\n    r = \"\"\n    for i in range(len(ch) - 1, -1, -1) :\n        if ch[i] != \" \" :\n            r = r + ch[i]\n    return r",
+       "lang": "Python"
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Pour i de long(ch)-1 à 0 Pas = -1 → range(len(ch) - 1, -1, -1) : pour finir à 0, la valeur finale en Python est −1.",
+        "Pour trouver le rôle, on exécute à la main sur un exemple, puis on décrit le résultat en une phrase précise."
+       ],
+       "cls": "retenir"
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Les livres Sahalha (3ème Sc, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python."
+ },
+ {
+  "slug": "algorithmes-de-recherche",
+  "num": 9,
+  "name": "Les algorithmes de recherche",
+  "title": "Recherche séquentielle et dichotomique : algorithme et Python – exercice corrigé | Bac Tunisie",
+  "h1": "Les algorithmes de recherche : séquentielle et dichotomique",
+  "sub": "Algorithme et Python – cours + exercice corrigé",
+  "desc": "La recherche séquentielle et la recherche dichotomique dans un tableau expliquées simplement : algorithme avec Tant que et Répéter, Python, déroulement pas à pas, comparaison des deux méthodes et un exercice corrigé. Bac informatique Tunisie.",
+  "kw": "recherche séquentielle algorithme, recherche dichotomique algorithme, recherche dichotomique python, recherche séquentielle python, algorithme de recherche bac, recherche dans un tableau exercice corrigé, algorithme et programmation bac tunisie",
+  "classes": [
+   "bac"
+  ],
+  "levels": "4ème Math · Sciences exp · Technique",
+  "pdf": "/pdf/fiche-09-algorithmes-de-recherche.pdf",
+  "related": [
+   "tri-a-bulles",
+   "tri-par-selection",
+   "tri-par-insertion"
+  ],
+  "intro": "Chercher si une valeur x existe dans un tableau T de n éléments. Les deux fonctions retournent un booléen : Vrai si x est trouvé, Faux sinon. Voici la recherche séquentielle, la recherche dichotomique, comment choisir entre les deux, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. La recherche séquentielle"
+   },
+   {
+    "p": "On parcourt le tableau élément par élément, du premier au dernier, jusqu'à trouver x ou arriver à la fin. Elle s'applique à un tableau trié ou non trié."
+   },
+   {
+    "code": {
+     "algo": "Fonction recherche_Seq (@T : Tab, n, x : entier) : booléen\nDébut\n  i ← 0\n  test ← Faux\n  Tant que ((test = Faux) et (i < n)) Faire\n    Si (T[i] = x) Alors\n      test ← Vrai\n    Sinon\n      i ← i + 1\n    Fin Si\n  Fin Tant que\n  Retourner test\nFin",
+     "py": "def recherche_Seq (T, n, x) :\n    i = 0\n    test = False\n    while (test == False) and (i < n) :\n        if T[i] == x :\n            test = True\n        else :\n            i = i + 1\n    return test"
+    }
+   },
+   {
+    "pre": "Fonction recherche_Seq (@T : Tab, n, x : entier) : booléen\nDébut\n  i ← 0\n  test ← Faux\n  Répéter\n    Si T[i] = x Alors\n      test ← Vrai\n    Fin Si\n    i ← i + 1\n  Jusqu'à ((test = Vrai) ou (i ≥ n))\n  Retourner test\nFin",
+    "lang": "Algorithme — avec Répéter … Jusqu'à"
+   },
+   {
+    "p": "Exemple avec T = 5 9 8 2 1 (n = 5). Pour x = 8 : T[0] = 5 ≠ 8, T[1] = 9 ≠ 8, T[2] = 8 → test ← Vrai, la fonction retourne Vrai (3 comparaisons). Pour x = 7 : aucun élément n'est égal à 7, elle retourne Faux (5 comparaisons)."
+   },
+   {
+    "h2": "2. Séquentielle ou dichotomique ?"
+   },
+   {
+    "table": {
+     "head": [
+      "",
+      "Recherche séquentielle",
+      "Recherche dichotomique"
+     ],
+     "rows": [
+      [
+       "Tableau",
+       "Trié ou non trié",
+       "Obligatoirement trié"
+      ],
+      [
+       "Principe",
+       "On compare x à chaque élément, de gauche à droite",
+       "On compare x à l'élément du milieu, puis on garde une seule moitié"
+      ],
+      [
+       "Comparaisons au pire",
+       "n (tout le tableau)",
+       "Environ log₂(n) : 10 pour n = 1000"
+      ],
+      [
+       "Arrêt",
+       "x trouvé, ou i atteint n",
+       "x trouvé, ou min dépasse max"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "3. La recherche dichotomique"
+   },
+   {
+    "p": "Elle s'applique seulement si le tableau T est déjà trié (ordre croissant). On compare x à l'élément du milieu : s'il est égal, on a trouvé ; sinon on continue dans la moitié gauche ou dans la moitié droite. À chaque tour, la zone de recherche est coupée en deux."
+   },
+   {
+    "code": {
+     "algo": "Fonction rech_Dicho (@T : Tab, n, x : entier) : booléen\nDébut\n  test ← Faux\n  min ← 0\n  max ← n - 1\n  Répéter\n    m ← (min + max) div 2\n    Si T[m] = x Alors\n      test ← Vrai\n    Sinon Si (T[m] > x) Alors\n      max ← m - 1\n    Sinon\n      min ← m + 1\n    Fin Si\n  Jusqu'à ((test = Vrai) ou (min > max))\n  Retourner test\nFin",
+     "py": "def rech_Dicho (T, n, x) :\n    test = False\n    min = 0\n    max = n - 1\n    while not ((test == True) or (min > max)) :\n        m = (min + max) // 2\n        if T[m] == x :\n            test = True\n        elif T[m] > x :\n            max = m - 1\n        else :\n            min = m + 1\n    return test"
+    }
+   },
+   {
+    "h2": "4. Exemple : chercher x = 16 dans T = 2 5 8 12 16 23 38"
+   },
+   {
+    "table": {
+     "head": [
+      "Tour",
+      "min",
+      "max",
+      "m = (min + max) div 2",
+      "T[m]",
+      "Décision"
+     ],
+     "rows": [
+      [
+       "1",
+       "0",
+       "6",
+       "3",
+       "12",
+       "12 < 16 : on cherche à droite → min ← 4"
+      ],
+      [
+       "2",
+       "4",
+       "6",
+       "5",
+       "23",
+       "23 > 16 : on cherche à gauche → max ← 4"
+      ],
+      [
+       "3",
+       "4",
+       "4",
+       "4",
+       "16",
+       "16 = 16 : trouvé → test ← Vrai"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "La fonction retourne Vrai après 3 comparaisons ; la recherche séquentielle en aurait fait 5."
+   },
+   {
+    "h2": "5. À retenir"
+   },
+   {
+    "list": [
+     "La recherche séquentielle parcourt le tableau élément par élément : elle s'applique à un tableau trié ou non trié.",
+     "La recherche dichotomique ne s'applique qu'à un tableau déjà trié : c'est une précondition, pas une option.",
+     "Les deux recherches s'arrêtent dès que x est trouvé : c'est le rôle du booléen test.",
+     "Dans la dichotomie, m ← (min + max) div 2 : une division entière (// en Python)."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "Appliquer la dichotomie sur un tableau non trié donne un résultat faux.",
+     "Écrire m = (min + max) / 2 : le / donne un réel, il faut //.",
+     "Oublier i ← i + 1 dans la recherche séquentielle : la boucle ne s'arrête jamais.",
+     "Le test i < n évite de lire T[n], qui n'existe pas.",
+     "max ← m - 1 et min ← m + 1 : sans le ± 1, la boucle peut ne jamais s'arrêter.",
+     "Une recherche retourne un booléen : Vrai / Faux (True / False)."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : mon carnet de contacts"
+   },
+   {
+    "p": "Objectif : adapter la recherche séquentielle pour retrouver une information liée. Un carnet contient n contacts (2 ≤ n ≤ 50) : leurs noms dans un tableau Nom, et leurs numéros de téléphone (8 chiffres) dans un tableau Tel, à la même position. Écris un programme modulaire qui remplit le carnet, lit un nom, puis affiche le numéro correspondant, ou « Contact introuvable ». La recherche ne tient pas compte des majuscules : « mariem » trouve « Mariem ». La fonction recherche retourne la position du nom dans Nom, ou −1 s'il est absent."
+   },
+   {
+    "pre": "Nombre de contacts : 3\nNom 1 : Ali\nTéléphone 1 : 22111222\nNom 2 : Mariem\nTéléphone 2 : 9800\nTéléphone 2 : 98000111\nNom 3 : Yassine\nTéléphone 3 : 55123123\nQui cherches-tu ? mariem\nTéléphone de Mariem : 98000111",
+    "lang": "Exemple d'exécution"
+   },
+   {
+    "note": "Indice : une fois la position p trouvée dans Nom, le numéro est simplement Tel[p]."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "Les deux tableaux sont liés par la position : le contact i a son nom dans Nom[i] et son numéro dans Tel[i]. On cherche donc dans Nom seulement, et la fonction retourne la position, pas un booléen : c'est elle qui permet de lire le bon numéro. pos vaut −1 tant que rien n'est trouvé, et la boucle s'arrête dès que le nom est trouvé. On compare les deux noms en majuscules (majus) pour ignorer la casse."
+      },
+      {
+       "note": "Le piège : si la fonction retournait seulement Vrai ou Faux, on saurait que le contact existe… sans savoir où il est, donc sans pouvoir afficher son numéro."
+      },
+      {
+       "table": {
+        "caption": "TDNT et TDOG",
+        "head": [
+         "Objet / Type",
+         "Type / Nature"
+        ],
+        "rows": [
+         [
+          "Tab (type)",
+          "Tableau de 50 chaînes"
+         ],
+         [
+          "n, p",
+          "Entier"
+         ],
+         [
+          "x",
+          "Chaîne"
+         ],
+         [
+          "Nom, Tel",
+          "Tab"
+         ],
+         [
+          "saisie_n, remplir",
+          "Procédure"
+         ],
+         [
+          "recherche",
+          "Fonction"
+         ]
+        ]
+       }
+      },
+      {
+       "pre": "Algorithme principal\nDébut\n  saisie_n(n)\n  remplir(Nom, Tel, n)\n  Écrire(\"Qui cherches-tu ? \")\n  Lire(x)\n  p ← recherche(Nom, n, x)\n  Si p = -1 Alors\n    Écrire(\"Contact introuvable\")\n  Sinon\n    Écrire(\"Téléphone de \", Nom[p], \" : \", Tel[p])\n  Fin Si\nFin\n\nProcédure saisie_n (@n : entier)\nDébut\n  Répéter\n    Écrire(\"Nombre de contacts : \")\n    Lire(ch)\n  Jusqu'à (estnum(ch)) et (valeur(ch) ≥ 2) et (valeur(ch) ≤ 50)\n  n ← valeur(ch)\nFin\n\nProcédure remplir (@Nom, @Tel : Tab, n : entier)\nDébut\n  Pour i de 0 à n-1 Faire\n    Écrire(\"Nom \", i + 1, \" : \")\n    Lire(Nom[i])\n    Répéter\n      Écrire(\"Téléphone \", i + 1, \" : \")\n      Lire(Tel[i])\n    Jusqu'à (estnum(Tel[i])) et (long(Tel[i]) = 8)\n  Fin Pour\nFin\n\nFonction recherche (@Nom : Tab, n : entier, x : chaîne) : entier\nDébut\n  i ← 0\n  pos ← -1\n  Tant que (pos = -1) et (i < n) Faire\n    Si majus(Nom[i]) = majus(x) Alors\n      pos ← i\n    Sinon\n      i ← i + 1\n    Fin Si\n  Fin Tant que\n  Retourner pos\nFin"
+      },
+      {
+       "note": "TDOL : saisie_n → ch : Chaîne · remplir → i : Entier · recherche → i, pos : Entier."
+      },
+      {
+       "pre": "from numpy import array\n\ndef saisie_n () :\n    ch = input(\"Nombre de contacts : \")\n    while not (ch.isdecimal() and 2 <= int(ch) <= 50) :\n        ch = input(\"Nombre de contacts : \")\n    return int(ch)\n\ndef remplir (Nom, Tel, n) :\n    for i in range(n) :\n        Nom[i] = input(\"Nom \" + str(i + 1) + \" : \")\n        Tel[i] = input(\"Téléphone \" + str(i + 1) + \" : \")\n        while not (Tel[i].isdecimal() and len(Tel[i]) == 8) :\n            Tel[i] = input(\"Téléphone \" + str(i + 1) + \" : \")\n\ndef recherche (Nom, n, x) :\n    i = 0\n    pos = -1\n    while (pos == -1) and (i < n) :\n        if Nom[i].upper() == x.upper() :\n            pos = i\n        else :\n            i = i + 1\n    return pos\n\nn = saisie_n()\nNom = array([\"\"] * 50, dtype=\"U20\")\nTel = array([\"\"] * 50, dtype=\"U8\")\nremplir(Nom, Tel, n)\nx = input(\"Qui cherches-tu ? \")\np = recherche(Nom, n, x)\nif p == -1 :\n    print(\"Contact introuvable\")\nelse :\n    print(\"Téléphone de\", Nom[p], \":\", Tel[p])",
+       "lang": "Python"
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Une recherche peut retourner une position (−1 si absent) au lieu d'un booléen : c'est plus utile quand on doit ensuite lire une autre information.",
+        "Deux tableaux liés par la position : on cherche dans l'un, on lit dans l'autre avec le même indice.",
+        "Le numéro de téléphone est une chaîne : on vérifie estnum et la longueur, et on garde le zéro de tête s'il y en a un."
+       ],
+       "cls": "retenir"
+      },
+      {
+       "note": "Va plus loin : si plusieurs contacts portent le même nom, affiche tous leurs numéros."
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Dans le livre Sahalha Bac, le chapitre des algorithmes de recherche contient une série complète d'exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python."
+ },
+ {
+  "slug": "tri-a-bulles",
+  "num": 10,
+  "name": "Le tri à bulles",
+  "title": "Tri à bulles : algorithme et Python – cours et exercice corrigé | Bac Tunisie",
+  "h1": "Tri à bulles : algorithme et Python",
+  "sub": "Cours + exercice corrigé",
+  "desc": "Le tri à bulles expliqué simplement : principe, déroulement pas à pas, algorithme, TDOL et programme Python, puis un exercice corrigé type Bac. Algorithme et programmation, Bac informatique Tunisie.",
+  "kw": "tri à bulles, tri à bulles python, tri à bulles algorithme, tri à bulles exercice corrigé, algorithme de tri bac, tri bulles tableau python, algorithme et programmation bac tunisie, série corrigée tri",
+  "classes": [
+   "bac"
+  ],
+  "levels": "4ème Math · Sciences exp · Technique",
+  "pdf": "/pdf/fiche-10-tri-a-bulles.pdf",
+  "related": [
+   "tri-par-selection",
+   "tri-par-insertion",
+   "algorithmes-de-recherche"
+  ],
+  "intro": "Le tri à bulles range un tableau en comparant les cases voisines deux à deux et en les permutant si elles ne sont pas dans le bon ordre. Le plus grand élément « remonte » vers la fin du tableau, comme une bulle. Voici le principe, le déroulement, l'algorithme avec son équivalent Python, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. Le principe"
+   },
+   {
+    "p": "Faire remonter le plus grand élément du tableau vers la fin, en comparant les éléments voisins deux à deux, comme une bulle qui monte."
+   },
+   {
+    "h2": "2. Le déroulement de l'algorithme"
+   },
+   {
+    "list": [
+     "On commence par i = 0 : on compare T[0] et T[1] ; s'ils ne sont pas dans le bon ordre, on les permute. On passe ensuite à T[1] et T[2], puis T[2] et T[3], et ainsi de suite jusqu'à T[n-2] et T[n-1].",
+     "À la fin du premier parcours, le plus grand élément est poussé vers sa place finale : la dernière case du tableau.",
+     "On recommence en parcourant de 0 à n-2, puis de 0 à n-3, et ainsi de suite.",
+     "On s'arrête quand la partie à trier est réduite à un seul élément, ou quand le tableau est trié : aucune permutation n'a été faite pendant le dernier parcours (c'est le rôle de l'indicateur Echange)."
+    ]
+   },
+   {
+    "h2": "3. L'algorithme et le programme Python"
+   },
+   {
+    "code": {
+     "algo": "Procédure tri_bulles (@T : Tab, n : entier)\nDébut\n  Répéter\n    Echange ← Faux\n    Pour i de 0 à n-2 Faire\n      Si (T[i] > T[i+1]) Alors\n        aux ← T[i]\n        T[i] ← T[i+1]\n        T[i+1] ← aux\n        Echange ← Vrai\n      Fin Si\n    Fin Pour\n    n ← n - 1\n  Jusqu'à ((Echange = Faux) ou (n = 1))\nFin",
+     "py": "def tri_bulles (T, n) :\n    echange = True\n    while (echange == True) and (n > 1) :\n        echange = False\n        for i in range(n - 1) :\n            if T[i] > T[i + 1] :\n                aux = T[i]\n                T[i] = T[i + 1]\n                T[i + 1] = aux\n                echange = True\n        n = n - 1"
+    }
+   },
+   {
+    "table": {
+     "caption": "TDOL de tri_bulles",
+     "head": [
+      "Objet",
+      "Type / Nature"
+     ],
+     "rows": [
+      [
+       "i, aux",
+       "Entier"
+      ],
+      [
+       "Echange",
+       "Booléen"
+      ]
+     ]
+    }
+   },
+   {
+    "note": "n ← n - 1 est une optimisation qui peut être éliminée : après chaque parcours, le dernier élément est déjà à sa place, on ne le compare plus. Python n'a pas de Répéter : echange commence à True pour entrer dans le while, et redevient False au début de chaque parcours."
+   },
+   {
+    "h2": "4. Exemple : le premier parcours de T = 5 9 8 2 1"
+   },
+   {
+    "table": {
+     "head": [
+      "i",
+      "Comparaison",
+      "Permutation ?",
+      "T après"
+     ],
+     "rows": [
+      [
+       "0",
+       "T[0] = 5 > T[1] = 9 ?",
+       "Non",
+       "5 9 8 2 1"
+      ],
+      [
+       "1",
+       "T[1] = 9 > T[2] = 8 ?",
+       "Oui",
+       "5 8 9 2 1"
+      ],
+      [
+       "2",
+       "T[2] = 9 > T[3] = 2 ?",
+       "Oui",
+       "5 8 2 9 1"
+      ],
+      [
+       "3",
+       "T[3] = 9 > T[4] = 1 ?",
+       "Oui",
+       "5 8 2 1 9"
+      ]
+     ],
+     "mono": [
+      3
+     ]
+    }
+   },
+   {
+    "h2": "5. Le tri complet, parcours par parcours"
+   },
+   {
+    "table": {
+     "head": [
+      "Étape",
+      "T",
+      "Permutations"
+     ],
+     "rows": [
+      [
+       "Tableau de départ",
+       "5 9 8 2 1",
+       "—"
+      ],
+      [
+       "Après le 1er parcours",
+       "5 8 2 1 9",
+       "9 et 8 · 9 et 2 · 9 et 1"
+      ],
+      [
+       "Après le 2e parcours",
+       "5 2 1 8 9",
+       "8 et 2 · 8 et 1"
+      ],
+      [
+       "Après le 3e parcours",
+       "2 1 5 8 9",
+       "5 et 2 · 5 et 1"
+      ],
+      [
+       "Après le 4e parcours",
+       "1 2 5 8 9",
+       "2 et 1 → n = 1, le tableau est trié"
+      ]
+     ],
+     "mono": [
+      1
+     ]
+    }
+   },
+   {
+    "p": "Chaque parcours place le plus grand élément restant à la fin de la partie non triée."
+   },
+   {
+    "h2": "6. À retenir"
+   },
+   {
+    "list": [
+     "On compare toujours deux éléments voisins : T[i] et T[i+1].",
+     "La boucle Pour va de 0 à n-2 (range(n - 1)) : la dernière paire est T[n-2] et T[n-1].",
+     "La permutation passe par une variable auxiliaire aux : sans elle, une des deux valeurs est perdue.",
+     "L'indicateur Echange arrête le tri dès qu'un parcours ne fait aucune permutation."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "Écrire T[i] ← T[i+1] puis T[i+1] ← T[i] sans aux : les deux cases prennent la même valeur.",
+     "Aller jusqu'à i = n-1 : T[i+1] devient T[n], qui n'existe pas.",
+     "Oublier de remettre Echange ← Faux au début de chaque parcours.",
+     "En Python, echange doit valoir True avant le while, sinon on n'entre jamais dans la boucle.",
+     "Pour un tri décroissant, on inverse la comparaison : T[i] < T[i+1].",
+     "Un seul parcours ne suffit pas : il ne place que le plus grand élément."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : le tri à bulles à la loupe"
+   },
+   {
+    "p": "Objectif : comprendre exactement ce que fait chaque parcours du tri à bulles. Soit la procédure suivante :"
+   },
+   {
+    "pre": "Procédure tri (@T : Tab, n : entier)\nDébut\n  Répéter\n    Echange ← Faux\n    Pour i de 0 à n-2 Faire\n      Si T[i] < T[i+1] Alors\n        aux ← T[i]\n        T[i] ← T[i+1]\n        T[i+1] ← aux\n        Echange ← Vrai\n      Fin Si\n    Fin Pour\n  Jusqu'à (Echange = Faux)\nFin"
+   },
+   {
+    "olist": [
+     "Ce tri range-t-il T dans l'ordre croissant ou décroissant ? Justifie.",
+     "Exécute tri(T, 4) à la main pour T = 3 8 1 6 : donne chaque comparaison, puis T et Echange à la fin de chaque parcours.",
+     "Combien de parcours fait la procédure ? Pourquoi le dernier parcours est-il nécessaire alors que T est déjà trié ?",
+     "Traduis la procédure en Python."
+    ]
+   },
+   {
+    "note": "Indice : regarde le test du Si : on échange quand T[i] est plus petit que son voisin de droite. Cherche d'abord seul(e), au moins 15 minutes, avant d'ouvrir la correction."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "On échange quand T[i] < T[i+1], c'est-à-dire quand le plus petit est à gauche : les petites valeurs sont poussées vers la droite, donc le tri est décroissant. À la fin du 1er parcours, la plus petite valeur (1) est déjà à sa place, la dernière case. Le drapeau Echange retient si un parcours a fait au moins un échange : tant que c'est le cas, on recommence."
+      },
+      {
+       "h3": "2. Exécution à la main de tri(T, 4)"
+      },
+      {
+       "table": {
+        "head": [
+         "Parcours",
+         "i",
+         "T[i] < T[i+1]",
+         "Échange ?",
+         "T"
+        ],
+        "rows": [
+         [
+          "1",
+          "0",
+          "3 < 8 → Vrai",
+          "Oui",
+          "8 3 1 6"
+         ],
+         [
+          "1",
+          "1",
+          "3 < 1 → Faux",
+          "Non",
+          "8 3 1 6"
+         ],
+         [
+          "1",
+          "2",
+          "1 < 6 → Vrai",
+          "Oui",
+          "8 3 6 1"
+         ],
+         [
+          "2",
+          "0",
+          "8 < 3 → Faux",
+          "Non",
+          "8 3 6 1"
+         ],
+         [
+          "2",
+          "1",
+          "3 < 6 → Vrai",
+          "Oui",
+          "8 6 3 1"
+         ],
+         [
+          "2",
+          "2",
+          "3 < 1 → Faux",
+          "Non",
+          "8 6 3 1"
+         ],
+         [
+          "3",
+          "0",
+          "8 < 6 → Faux",
+          "Non",
+          "8 6 3 1"
+         ],
+         [
+          "3",
+          "1",
+          "6 < 3 → Faux",
+          "Non",
+          "8 6 3 1"
+         ],
+         [
+          "3",
+          "2",
+          "3 < 1 → Faux",
+          "Non",
+          "8 6 3 1"
+         ]
+        ],
+        "mono": [
+         4
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "Fin du parcours",
+         "T",
+         "Echange"
+        ],
+        "rows": [
+         [
+          "1",
+          "8 3 6 1",
+          "Vrai : on recommence"
+         ],
+         [
+          "2",
+          "8 6 3 1",
+          "Vrai : on recommence"
+         ],
+         [
+          "3",
+          "8 6 3 1",
+          "Faux : on s'arrête"
+         ]
+        ],
+        "mono": [
+         1
+        ]
+       }
+      },
+      {
+       "h3": "3. Nombre de parcours"
+      },
+      {
+       "p": "La procédure fait 3 parcours. Après le 2e, T est trié, mais la procédure ne le sait pas encore : Echange vaut Vrai, car ce parcours a fait un échange. C'est le 3e parcours, sans aucun échange, qui prouve que le tableau est trié."
+      },
+      {
+       "note": "Le piège : croire que n − 1 parcours sont toujours faits. Avec le drapeau Echange, le tri s'arrête dès qu'un parcours ne change plus rien. Sur un tableau déjà trié, un seul parcours suffit."
+      },
+      {
+       "h3": "4. Python"
+      },
+      {
+       "pre": "def tri (T, n) :\n    Echange = True\n    while Echange == True :\n        Echange = False\n        for i in range(n - 1) :\n            if T[i] < T[i + 1] :\n                aux = T[i]\n                T[i] = T[i + 1]\n                T[i + 1] = aux\n                Echange = True",
+       "lang": "Python"
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Le sens du test fixe l'ordre : T[i] < T[i+1] donne un tri décroissant, T[i] > T[i+1] un tri croissant.",
+        "Chaque parcours place définitivement une valeur au bout du tableau.",
+        "Le tri s'arrête après un parcours sans échange : c'est le rôle du drapeau Echange."
+       ],
+       "cls": "retenir"
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Dans le livre Sahalha Bac, le chapitre « Tri à bulles d'un tableau à une dimension » contient la Série N°17 : 7 exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python."
+ },
+ {
+  "slug": "tri-par-selection",
+  "num": 11,
+  "name": "Le tri par sélection",
+  "title": "Tri par sélection : algorithme et Python – cours et exercice corrigé | Bac Tunisie",
+  "h1": "Tri par sélection : algorithme et Python",
+  "sub": "Cours + exercice corrigé",
+  "desc": "Le tri par sélection expliqué simplement : principe, méthode avec la fonction recherche_indice_min, méthode avec deux boucles imbriquées, exemple déroulé parcours par parcours, pièges et un exercice corrigé. Algorithme et programmation, Bac informatique Tunisie.",
+  "kw": "tri par sélection, tri par sélection python, tri par sélection algorithme, tri sélection exercice corrigé, recherche indice minimum, algorithme de tri bac, algorithme et programmation bac tunisie",
+  "classes": [
+   "bac"
+  ],
+  "levels": "4ème Math · Sciences exp · Technique",
+  "pdf": "/pdf/fiche-11-tri-par-selection.pdf",
+  "related": [
+   "tri-a-bulles",
+   "tri-par-insertion",
+   "algorithmes-de-recherche"
+  ],
+  "intro": "Le tri par sélection cherche le plus petit élément du tableau et le place à la première case, puis cherche le second plus petit et le place à la deuxième case, et ainsi de suite. Voici le principe, les deux méthodes en algorithme et en Python, un exemple déroulé, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. Le principe"
+   },
+   {
+    "list": [
+     "Rechercher le plus petit élément du tableau et le placer à la 1re case T[0].",
+     "Ensuite, rechercher le second plus petit élément et le placer à la 2e case T[1].",
+     "Et ainsi de suite jusqu'à trier tout le tableau : avec N éléments, le tri fait N-1 parcours."
+    ]
+   },
+   {
+    "h2": "2. 1re méthode : avec une fonction recherche_indice_min"
+   },
+   {
+    "code": {
+     "algo": "Procédure tri_sélection (@T : Tab, N : entier)\nDébut\n  Pour i de 0 à N-2 Faire\n    min ← recherche_indice_min(T, i, N)\n    Si i ≠ min Alors\n      aux ← T[i]\n      T[i] ← T[min]\n      T[min] ← aux\n    Fin Si\n  Fin Pour\nFin\n\nFonction recherche_indice_min (T : Tab, start, N : entier) : entier\nDébut\n  indiceMin ← start\n  Pour j de start+1 à N-1 Faire\n    Si T[j] < T[indiceMin] Alors\n      indiceMin ← j\n    Fin Si\n  Fin Pour\n  Retourner indiceMin\nFin",
+     "py": "def recherche_indice_min (T, start, n) :\n    indiceMin = start\n    for j in range(start + 1, n) :\n        if T[j] < T[indiceMin] :\n            indiceMin = j\n    return indiceMin\n\ndef tri_selection (T, n) :\n    for i in range(n - 1) :\n        min = recherche_indice_min(T, i, n)\n        if i != min :\n            aux = T[i]\n            T[i] = T[min]\n            T[min] = aux"
+    }
+   },
+   {
+    "table": {
+     "caption": "TDOL",
+     "head": [
+      "Module",
+      "Objet",
+      "Type"
+     ],
+     "rows": [
+      [
+       "tri_sélection",
+       "i, min, aux",
+       "Entier"
+      ],
+      [
+       "tri_sélection",
+       "recherche_indice_min",
+       "Fonction"
+      ],
+      [
+       "recherche_indice_min",
+       "indiceMin, j",
+       "Entier"
+      ]
+     ]
+    }
+   },
+   {
+    "note": "La fonction retourne l'indice du plus petit élément entre start et N-1. En Python, elle est écrite avant la procédure qui l'appelle."
+   },
+   {
+    "h2": "3. Exemple : T = 5 9 8 2 1 (N = 5 → 4 parcours)"
+   },
+   {
+    "table": {
+     "head": [
+      "Parcours",
+      "Plus petit de la partie non triée",
+      "Échange",
+      "T après"
+     ],
+     "rows": [
+      [
+       "Départ",
+       "—",
+       "—",
+       "5 9 8 2 1"
+      ],
+      [
+       "i = 0",
+       "1 (indice min = 4)",
+       "T[0] ↔ T[4]",
+       "1 9 8 2 5"
+      ],
+      [
+       "i = 1",
+       "2 (indice min = 3)",
+       "T[1] ↔ T[3]",
+       "1 2 8 9 5"
+      ],
+      [
+       "i = 2",
+       "5 (indice min = 4)",
+       "T[2] ↔ T[4]",
+       "1 2 5 9 8"
+      ],
+      [
+       "i = 3",
+       "8 (indice min = 4)",
+       "T[3] ↔ T[4]",
+       "1 2 5 8 9"
+      ]
+     ],
+     "mono": [
+      3
+     ]
+    }
+   },
+   {
+    "p": "Le tableau est trié : T = 1 2 5 8 9. La partie déjà triée grandit d'une case à chaque parcours."
+   },
+   {
+    "h2": "4. 2e méthode : avec deux boucles Pour imbriquées"
+   },
+   {
+    "code": {
+     "algo": "Procédure tri_sélection (@T : Tab, N : entier)\nDébut\n  Pour i de 0 à N-2 Faire\n    indiceMin ← i\n    Pour j de i+1 à N-1 Faire\n      Si T[j] < T[indiceMin] Alors\n        indiceMin ← j\n      Fin Si\n    Fin Pour\n    aux ← T[i]\n    T[i] ← T[indiceMin]\n    T[indiceMin] ← aux\n  Fin Pour\nFin",
+     "py": "def tri_selection (T, n) :\n    for i in range(n - 1) :\n        indiceMin = i\n        for j in range(i + 1, n) :\n            if T[j] < T[indiceMin] :\n                indiceMin = j\n        aux = T[i]\n        T[i] = T[indiceMin]\n        T[indiceMin] = aux"
+    }
+   },
+   {
+    "note": "La boucle sur j fait le travail de la fonction recherche_indice_min : elle cherche l'indice du plus petit élément de T[i..N-1]. TDOL : i, j, indiceMin, aux → Entier."
+   },
+   {
+    "h2": "5. À retenir"
+   },
+   {
+    "list": [
+     "À chaque parcours i, on cherche l'indice du plus petit élément de la partie non triée T[i..N-1], puis on le place en T[i].",
+     "La boucle externe va de 0 à N-2 (range(n - 1)) : quand N-1 éléments sont placés, le dernier est forcément à sa place.",
+     "La recherche du minimum commence à i+1 (range(i + 1, n)) : T[i] est la valeur de départ.",
+     "L'échange passe par aux ; avec Si i ≠ min, on évite d'échanger une case avec elle-même."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "Retenir la valeur du minimum au lieu de son indice : on ne sait plus quelle case échanger.",
+     "Faire l'échange dans la boucle sur j : il se fait une seule fois, après cette boucle.",
+     "Pour un tri décroissant, on cherche le plus grand : T[j] > T[indiceMin].",
+     "Échanger sans aux : T[i] ← T[min] puis T[min] ← T[i] perd une valeur."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : la sélection pas à pas"
+   },
+   {
+    "p": "Objectif : suivre précisément chaque parcours du tri par sélection. Soit la procédure suivante :"
+   },
+   {
+    "pre": "Procédure tri_selection (@T : Tab, n : entier)\nDébut\n  Pour i de 0 à n-2 Faire\n    indiceMin ← i\n    Pour j de i+1 à n-1 Faire\n      Si T[j] < T[indiceMin] Alors\n        indiceMin ← j\n      Fin Si\n    Fin Pour\n    Si indiceMin ≠ i Alors\n      aux ← T[i]\n      T[i] ← T[indiceMin]\n      T[indiceMin] ← aux\n    Fin Si\n  Fin Pour\nFin"
+   },
+   {
+    "olist": [
+     "Exécute tri_selection(T, 5) à la main pour T = 7 3 9 1 4 : pour chaque valeur de i, donne indiceMin, la valeur T[indiceMin], l'échange effectué et T après ce parcours.",
+     "Combien de parcours et combien d'échanges la procédure a-t-elle faits ? À quoi sert le test Si indiceMin ≠ i ?",
+     "Traduis la procédure en Python."
+    ]
+   },
+   {
+    "note": "Indice : au parcours i, on cherche le plus petit élément entre la case i et la dernière case."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "Au parcours i, la boucle sur j cherche l'indice du plus petit élément entre T[i] et T[n−1]. Une fois la boucle finie, on échange ce minimum avec T[i] : la case i reçoit sa valeur définitive. Avec 5 éléments, il y a 4 parcours (i de 0 à 3) : le dernier élément est forcément à sa place à la fin."
+      },
+      {
+       "h3": "1. Exécution à la main de tri_selection(T, 5)"
+      },
+      {
+       "table": {
+        "head": [
+         "i",
+         "indice Min",
+         "Valeur min",
+         "Échange",
+         "T après le parcours"
+        ],
+        "rows": [
+         [
+          "0",
+          "3",
+          "1",
+          "T[0] ↔ T[3]",
+          "1 3 9 7 4"
+         ],
+         [
+          "1",
+          "1",
+          "3",
+          "aucun",
+          "1 3 9 7 4"
+         ],
+         [
+          "2",
+          "4",
+          "4",
+          "T[2] ↔ T[4]",
+          "1 3 4 7 9"
+         ],
+         [
+          "3",
+          "3",
+          "7",
+          "aucun",
+          "1 3 4 7 9"
+         ]
+        ],
+        "mono": [
+         4
+        ]
+       }
+      },
+      {
+       "p": "T trié : 1 3 4 7 9."
+      },
+      {
+       "h3": "2. Parcours et échanges"
+      },
+      {
+       "p": "La procédure fait 4 parcours mais seulement 2 échanges : aux parcours i = 1 et i = 3, le minimum est déjà à sa place (indiceMin = i). Le test Si indiceMin ≠ i évite alors d'échanger une case avec elle-même, ce qui ne changerait rien mais coûterait trois affectations."
+      },
+      {
+       "note": "Le piège : faire l'échange dans la boucle sur j, à chaque fois qu'on trouve un élément plus petit. On ferait beaucoup plus d'échanges, et ce ne serait plus le tri par sélection. On cherche d'abord, on échange ensuite, une seule fois."
+      },
+      {
+       "h3": "3. Python"
+      },
+      {
+       "pre": "def tri_selection (T, n) :\n    for i in range(n - 1) :\n        indiceMin = i\n        for j in range(i + 1, n) :\n            if T[j] < T[indiceMin] :\n                indiceMin = j\n        if indiceMin != i :\n            aux = T[i]\n            T[i] = T[indiceMin]\n            T[indiceMin] = aux",
+       "lang": "Python"
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Tri par sélection : n − 1 parcours, et à chaque parcours au plus un échange.",
+        "On retient l'indice du minimum (indiceMin), pas sa valeur, pour savoir quelle case échanger."
+       ],
+       "cls": "retenir"
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Dans le livre Sahalha Bac, le chapitre du tri par sélection contient une série complète d'exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python."
+ },
+ {
+  "slug": "tri-par-insertion",
+  "num": 12,
+  "name": "Le tri par insertion",
+  "title": "Tri par insertion : algorithme et Python – cours et exercice corrigé | Bac Tunisie",
+  "h1": "Tri par insertion : algorithme et Python",
+  "sub": "Cours + exercice corrigé",
+  "desc": "Le tri par insertion expliqué simplement : principe, déroulement, algorithme et programme Python, exemple tour par tour, le dernier tour en détail, pièges et un exercice corrigé. Algorithme et programmation, Bac informatique Tunisie.",
+  "kw": "tri par insertion, tri par insertion python, tri par insertion algorithme, tri insertion exercice corrigé, algorithme de tri bac, décalage tableau, algorithme et programmation bac tunisie",
+  "classes": [
+   "bac"
+  ],
+  "levels": "4ème Math · Sciences exp · Technique",
+  "pdf": "/pdf/fiche-12-tri-par-insertion.pdf",
+  "related": [
+   "tri-par-selection",
+   "tri-a-bulles",
+   "algorithmes-de-recherche"
+  ],
+  "intro": "Le tri par insertion prend chaque élément et l'insère à sa place dans la partie gauche du tableau, déjà triée, comme on range une carte dans sa main. Voici le principe, le déroulement, l'algorithme et le programme Python, un exemple tour par tour, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. Le principe"
+   },
+   {
+    "p": "On prend le ie élément et on cherche sa place dans la partie qui le précède (de 0 à i-1), en considérant que cette partie est déjà triée et en la gardant triée. Si cet élément doit aller à la position j, on décale à droite tous les éléments de j à i-1, puis on insère l'élément dans la case j."
+   },
+   {
+    "h2": "2. Le déroulement de l'algorithme"
+   },
+   {
+    "p": "Pour T[i], on suppose que les éléments T[0] à T[i-1] sont triés :"
+   },
+   {
+    "olist": [
+     "Sauvegarder T[i] dans une autre variable Tmp.",
+     "Trouver où l'élément doit être inséré dans la partie du tableau de 0 à i-1.",
+     "Décaler les éléments vers la droite pour libérer la place de l'insertion.",
+     "Insérer l'élément à partir de Tmp dans la position trouvée."
+    ]
+   },
+   {
+    "note": "En pratique, les étapes 2 et 3 se font en même temps : on décale les éléments jusqu'à rencontrer un élément plus petit (ou égal)."
+   },
+   {
+    "h2": "3. L'algorithme et le programme Python"
+   },
+   {
+    "code": {
+     "algo": "Procédure tri_insertion (@T : Tab, n : entier)\nDébut\n  Pour i de 1 à n-1 Faire\n    Tmp ← T[i]\n    j ← i\n    Tant que ((j > 0) et (T[j-1] > Tmp)) Faire\n      T[j] ← T[j-1]\n      j ← j - 1\n    Fin Tant que\n    T[j] ← Tmp\n  Fin Pour\nFin",
+     "py": "def tri_insertion (T, n) :\n    for i in range(1, n) :\n        Tmp = T[i]\n        j = i\n        while (j > 0) and (T[j-1] > Tmp) :\n            T[j] = T[j-1]\n            j = j - 1\n        T[j] = Tmp"
+    }
+   },
+   {
+    "note": "TDOL : i, j, Tmp → Entier. La boucle Pour commence à i = 1 : un tableau d'un seul élément (T[0]) est déjà trié. Le test j > 0 est écrit en premier : il empêche de lire T[-1]."
+   },
+   {
+    "h2": "4. Exemple : T = 5 9 8 2 3 (n = 5)"
+   },
+   {
+    "table": {
+     "head": [
+      "Tour",
+      "Tmp",
+      "Ce qui se passe",
+      "T après"
+     ],
+     "rows": [
+      [
+       "Départ",
+       "—",
+       "T[0] seul est une partie triée",
+       "5 9 8 2 3"
+      ],
+      [
+       "i = 1",
+       "9",
+       "5 n'est pas supérieur à 9 → aucun décalage",
+       "5 9 8 2 3"
+      ],
+      [
+       "i = 2",
+       "8",
+       "on décale 9 ; 5 ≤ 8 → on insère 8 dans la case 1",
+       "5 8 9 2 3"
+      ],
+      [
+       "i = 3",
+       "2",
+       "on décale 9, 8 et 5 ; j = 0 → on insère 2 dans la case 0",
+       "2 5 8 9 3"
+      ],
+      [
+       "i = 4",
+       "3",
+       "on décale 9, 8 et 5 ; 2 ≤ 3 → on insère 3 dans la case 1",
+       "2 3 5 8 9"
+      ]
+     ],
+     "mono": [
+      3
+     ]
+    }
+   },
+   {
+    "h2": "5. Le dernier tour en détail : i = 4, Tmp = 3"
+   },
+   {
+    "table": {
+     "head": [
+      "j",
+      "Test : (j > 0) et (T[j-1] > Tmp)",
+      "Action",
+      "T"
+     ],
+     "rows": [
+      [
+       "4",
+       "T[3] = 9 > 3 → Vrai",
+       "T[4] ← T[3], j ← 3",
+       "2 5 8 9 9"
+      ],
+      [
+       "3",
+       "T[2] = 8 > 3 → Vrai",
+       "T[3] ← T[2], j ← 2",
+       "2 5 8 8 9"
+      ],
+      [
+       "2",
+       "T[1] = 5 > 3 → Vrai",
+       "T[2] ← T[1], j ← 1",
+       "2 5 5 8 9"
+      ],
+      [
+       "1",
+       "T[0] = 2 > 3 → Faux",
+       "Fin du Tant que : T[1] ← Tmp",
+       "2 3 5 8 9"
+      ]
+     ],
+     "mono": [
+      3
+     ]
+    }
+   },
+   {
+    "h2": "6. À retenir"
+   },
+   {
+    "list": [
+     "À chaque tour, la partie gauche T[0..i-1] est triée ; on y insère T[i] à sa place.",
+     "On sauvegarde T[i] dans Tmp avant de décaler : sinon le premier décalage l'écrase.",
+     "Le Tant que s'arrête dès que j = 0 ou que T[j-1] ≤ Tmp : la place est trouvée.",
+     "En Python, la boucle externe est range(1, n) : i va de 1 à n-1."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "Oublier Tmp ← T[i] : T[i] est écrasé par le premier décalage.",
+     "Écrire (T[j-1] > Tmp) et (j > 0) : avec j = 0, on lirait T[-1] avant de tester j.",
+     "Insérer avec T[j-1] ← Tmp au lieu de T[j] ← Tmp : la place libre est la case j.",
+     "Commencer la boucle Pour à i = 0 : T[0] n'a rien à sa gauche.",
+     "Pour un tri décroissant, on décale tant que T[j-1] < Tmp.",
+     "En Python, les deux conditions du while sont reliées par and."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : l'insertion pas à pas"
+   },
+   {
+    "p": "Objectif : suivre les décalages du tri par insertion et comprendre quand il est rapide. On reprend la procédure tri_insertion ci-dessus."
+   },
+   {
+    "olist": [
+     "Exécute tri_insertion(T, 5) à la main pour T = 4 1 3 9 2 : pour chaque valeur de i, donne Tmp, les éléments décalés, la case où Tmp est inséré et T après ce tour.",
+     "Combien de décalages au total ? Combien en ferait la procédure sur un tableau déjà trié, comme 1 2 3 4 9 ?",
+     "Traduis la procédure en Python."
+    ]
+   },
+   {
+    "note": "Indice : au tour i, la partie T[0..i−1] est déjà triée : on cherche la place de T[i] dans cette partie en partant de la droite."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "Au tour i, la partie gauche T[0..i−1] est déjà triée. On sauvegarde T[i] dans Tmp, puis on décale vers la droite tous les éléments de la partie triée qui sont plus grands que Tmp, en partant de la droite. Quand on rencontre un élément plus petit (ou qu'on arrive à la case 0), la place libre est la case j : on y insère Tmp."
+      },
+      {
+       "h3": "1. Exécution à la main de tri_insertion(T, 5)"
+      },
+      {
+       "table": {
+        "head": [
+         "i",
+         "Tmp",
+         "Éléments décalés",
+         "Insertion",
+         "T après le tour"
+        ],
+        "rows": [
+         [
+          "1",
+          "1",
+          "4 (1 décalage)",
+          "T[0] ← 1",
+          "1 4 3 9 2"
+         ],
+         [
+          "2",
+          "3",
+          "4 (1 décalage)",
+          "T[1] ← 3",
+          "1 3 4 9 2"
+         ],
+         [
+          "3",
+          "9",
+          "aucun",
+          "T[3] ← 9",
+          "1 3 4 9 2"
+         ],
+         [
+          "4",
+          "2",
+          "9, 4, 3 (3 décalages)",
+          "T[1] ← 2",
+          "1 2 3 4 9"
+         ]
+        ],
+        "mono": [
+         4
+        ]
+       }
+      },
+      {
+       "h3": "2. Nombre de décalages"
+      },
+      {
+       "p": "Au total : 1 + 1 + 0 + 3 = 5 décalages. Sur un tableau déjà trié, la condition T[j-1] > Tmp est fausse dès le premier test à chaque tour : aucun décalage. C'est la force du tri par insertion : il est très rapide sur un tableau presque trié."
+      },
+      {
+       "note": "Le piège : écrire (T[j-1] > Tmp) et (j > 0). Quand j vaut 0, on lirait T[−1] avant de tester j. En Python, T[-1] est la dernière case du tableau : pas d'erreur, mais un résultat faux possible. Le test j > 0 vient en premier."
+      },
+      {
+       "h3": "3. Python"
+      },
+      {
+       "pre": "def tri_insertion (T, n) :\n    for i in range(1, n) :\n        Tmp = T[i]\n        j = i\n        while (j > 0) and (T[j - 1] > Tmp) :\n            T[j] = T[j - 1]\n            j = j - 1\n        T[j] = Tmp",
+       "lang": "Python"
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Le tri par insertion insère T[i] dans la partie déjà triée, en décalant les plus grands vers la droite.",
+        "Sauvegarder T[i] dans Tmp d'abord : le premier décalage l'écrase.",
+        "Tableau presque trié → très peu de décalages."
+       ],
+       "cls": "retenir"
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Dans le livre Sahalha Bac, le chapitre du tri par insertion contient une série complète d'exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python."
+ },
+ {
+  "slug": "qt-designer-bac-pratique",
+  "num": 13,
+  "name": "Qt Designer et le Bac pratique",
+  "title": "Qt Designer et PyQt5 : préparer le Bac pratique informatique – exercice corrigé | Sahalha",
+  "h1": "Qt Designer et PyQt5 : préparer le Bac pratique",
+  "sub": "Interface graphique + programme Python – cours + exercice corrigé",
+  "desc": "Qt Designer et PyQt5 pour le Bac pratique informatique : installer, les widgets Label, Line Edit, Push Button, l'Object Name, signal et slot, loadUi, text(), setText(), clear(), une application complète et un exercice corrigé. Bac Tunisie.",
+  "kw": "qt designer bac pratique, pyqt5 bac tunisie, bac pratique informatique, loadUi python, interface graphique python, signal slot connect, exercice corrigé qt designer, algorithme et programmation bac tunisie",
+  "classes": [
+   "bac"
+  ],
+  "levels": "4ème Math · Sciences exp · Technique",
+  "pdf": "/pdf/fiche-13-qt-designer-bac-pratique.pdf",
+  "related": [
+   "sous-programmes",
+   "algorithmes-de-recherche",
+   "tri-a-bulles"
+  ],
+  "intro": "Au Bac pratique, on dessine une interface avec Qt Designer, puis on écrit le programme Python qui la fait fonctionner. Voici l'outil, les trois widgets de base, la programmation événementielle, la syntaxe Python avec PyQt5, une application complète, puis un exercice corrigé.",
+  "blocks": [
+   {
+    "h2": "1. Qu'est-ce que Qt Designer ?"
+   },
+   {
+    "p": "Qt Designer est un programme qui permet de construire rapidement une interface graphique par simple glisser / déposer, sans écrire une seule ligne de code. L'interface dessinée est enregistrée dans un fichier d'extension « .ui », que le programme Python vient ensuite charger."
+   },
+   {
+    "list": [
+     "Ouvrir Thonny et installer le paquet pyqt5 : Outils > Gérer les paquets > pyqt5.",
+     "Installer Qt Designer (lien : build-system.fman.io/qt-designer-download)."
+    ]
+   },
+   {
+    "h2": "2. Les parties de la fenêtre de Qt Designer"
+   },
+   {
+    "table": {
+     "head": [
+      "Partie",
+      "Rôle"
+     ],
+     "rows": [
+      [
+       "Boîte de widgets (Widget Box)",
+       "Contient tous les éléments graphiques disponibles : Label, Line Edit, Push Button…"
+      ],
+      [
+       "Zone de la fenêtre (Form)",
+       "Surface de travail sur laquelle on dépose les widgets"
+      ],
+      [
+       "Inspecteur d'objets",
+       "Affiche la liste des objets déjà déposés sur la fenêtre"
+      ],
+      [
+       "Éditeur de propriétés",
+       "Modifie les propriétés de l'objet sélectionné : Object Name, texte, taille, police, couleur…"
+      ],
+      [
+       "Éditeur de signaux et slots",
+       "Associe un signal (un clic) à un slot (clear(), close()…)"
+      ]
+     ]
+    }
+   },
+   {
+    "note": "L'Object Name se fixe dans l'éditeur de propriétés. C'est ce nom qu'utilise le programme Python : fenetreNom.ObjectName."
+   },
+   {
+    "h2": "3. Les trois widgets de base"
+   },
+   {
+    "table": {
+     "head": [
+      "Widget",
+      "Rôle",
+      "Exemple d'emploi"
+     ],
+     "rows": [
+      [
+       "Label",
+       "Étiquette de texte simple",
+       "Afficher « Taper votre nom », puis « Bonjour Ali »"
+      ],
+      [
+       "Line Edit",
+       "Zone de saisie de texte",
+       "Recevoir le nom tapé au clavier"
+      ],
+      [
+       "Push Button",
+       "Bouton poussoir",
+       "Le bouton « Appuyer » : son clic déclenche le traitement"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "Label = affichage · Line Edit = saisie · Push Button = action. Ctrl + R prévisualise la fenêtre sans exécuter le programme Python."
+   },
+   {
+    "h2": "4. La programmation événementielle"
+   },
+   {
+    "p": "Les modules du programme ne sont pas appelés dans un ordre fixé à l'avance : ils sont exécutés à la suite d'un événement déclenché par l'utilisateur. Ci-dessous, f est la fenêtre chargée par Python et b1 l'Object Name du bouton."
+   },
+   {
+    "table": {
+     "head": [
+      "Notion",
+      "Définition",
+      "Exemple"
+     ],
+     "rows": [
+      [
+       "Événement",
+       "Une action de l'utilisateur sur l'interface",
+       "Le clic sur un bouton"
+      ],
+      [
+       "Signal",
+       "L'événement réalisé sur un widget",
+       "clicked() sur un Push Button"
+      ],
+      [
+       "Slot",
+       "La fonction appelée en réponse à un signal",
+       "def play() : …"
+      ],
+      [
+       "Connexion",
+       "L'association d'un signal à un slot",
+       "f.b1.clicked.connect(play)"
+      ]
+     ]
+    }
+   },
+   {
+    "h2": "5. Le programme Python : la syntaxe générale"
+   },
+   {
+    "pre": "from PyQt5.QtWidgets import QApplication\nfrom PyQt5.uic import loadUi\n\nappNom = QApplication([])\nfenetreNom = loadUi(\"NomFichierInterface.ui\")\nfenetreNom.show()\nfenetreNom.buttonObjectName.clicked.connect(moduleNom)\nappNom.exec()",
+    "lang": "Python"
+   },
+   {
+    "table": {
+     "head": [
+      "Opération",
+      "Widget",
+      "Syntaxe Python",
+      "Exemple"
+     ],
+     "rows": [
+      [
+       "Lire une donnée",
+       "Line Edit",
+       "f.lineEditObjectName.text()",
+       "ch = f.c1.text()"
+      ],
+      [
+       "Afficher un résultat",
+       "Label",
+       "f.labelObjectName.setText(chaîne)",
+       "f.res.setText(\"Bonjour \" + ch)"
+      ],
+      [
+       "Vider une zone",
+       "Line Edit / Label",
+       "f.ObjectName.clear()",
+       "f.c1.clear()"
+      ]
+     ]
+    }
+   },
+   {
+    "list": [
+     "Les importations et la création de l'application viennent en premier ; appNom.exec() vient toujours en dernier.",
+     "Le nom du fichier « .ui » doit être écrit exactement comme il a été enregistré, extension comprise.",
+     "Les modules (slots) doivent être définis avant la ligne connect qui les utilise.",
+     ".text() renvoie toujours une chaîne : la vérifier, puis la convertir avec int() ou float() avant tout calcul.",
+     "setText() n'accepte qu'une chaîne : convertir un nombre avec str()."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "6. Application directe : « Bonjour »"
+   },
+   {
+    "p": "L'utilisateur saisit son nom (Line Edit c1), clique sur « Appuyer » (bouton b), et le label res affiche « Bonjour » suivi de ce nom. On vérifie que le nom est formé uniquement de lettres alphabétiques."
+   },
+   {
+    "pre": "from PyQt5.uic import *\nfrom PyQt5.QtWidgets import *\n\ndef verif (ch) :\n    i = 0\n    test = True\n    while (test == True) and (i < len(ch)) :\n        if \"A\" <= ch[i].upper() <= \"Z\" :\n            i = i + 1\n        else :\n            test = False\n    return test\n\ndef bonjour () :\n    prenom = f.c1.text()\n    if verif(prenom) :\n        resultat = \"Bonjour \" + prenom\n    else :\n        resultat = \"Le nom est invalide\"\n    f.res.setText(resultat)\n\napp = QApplication([])\nf = loadUi(\"ApplicationDirecte.ui\")\nf.show()\nf.b.clicked.connect(bonjour)\napp.exec()",
+    "lang": "Python"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "L'Object Name dans le code doit être exactement celui fixé dans Qt Designer (majuscules comprises).",
+     ".text() donne une chaîne : int(f.c1.text()) pour faire un calcul.",
+     "setText(5) provoque une erreur : écris setText(str(5)).",
+     "connect(bonjour()) exécute le module tout de suite : on écrit connect(bonjour)."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : le convertisseur Dinar → Euro"
+   },
+   {
+    "p": "Objectif : enchaîner les trois temps d'une application Qt : lire, traiter, afficher. On veut convertir un montant en dinars (DT) en euros (€), avec 1 € = 3.4 DT (une constante du programme). L'interface contient un titre « Convertisseur Dinar → Euro », un label « Montant en DT : », une zone de saisie md, un bouton « Convertir » b1, un bouton « Effacer » b2 et un label d'affichage res. Un clic sur « Convertir » vérifie le montant (uniquement des chiffres, avec au plus un point décimal) : s'il est valide, res affiche le montant en euros arrondi à 2 chiffres ; sinon, « Montant invalide ». Un clic sur « Effacer » vide la saisie et le label, puis remet le curseur dans la zone de saisie."
+   },
+   {
+    "olist": [
+     "Donne les propriétés des objets dans Qt Designer.",
+     "Écris le programme Python."
+    ]
+   },
+   {
+    "pre": "100    →  100 DT = 29.41 €\n250.5  →  250.5 DT = 73.68 €\n12a    →  Montant invalide\n3.5.1  →  Montant invalide\n(vide) →  Montant invalide",
+    "lang": "Exemples d'exécution"
+   },
+   {
+    "note": "Indice : f.md.text() donne toujours une chaîne : on la vérifie avant de la convertir avec float()."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "Le module convertir, relié au bouton b1, travaille en trois temps. 1) Il lit la saisie : f.md.text(), qui est toujours une chaîne. 2) Il la vérifie avec verif, puis la convertit en réel et la divise par le taux : 100 / 3.4 ≈ 29.41. 3) Il affiche le résultat avec setText, qui n'accepte qu'une chaîne : d'où str(round(e, 2)). La fonction verif compte les points : un deuxième point rend la saisie invalide, comme un caractère qui n'est pas un chiffre."
+      },
+      {
+       "note": "Le piège : écrire float(f.md.text()) sans vérifier. Avec « 12a » ou une zone vide, le programme s'arrête sur une erreur au lieu d'afficher « Montant invalide ». Au Bac pratique, une saisie invalide ne doit jamais faire planter l'application."
+      },
+      {
+       "h3": "1. Au niveau Qt Designer"
+      },
+      {
+       "table": {
+        "head": [
+         "Objet",
+         "Propriétés"
+        ],
+        "rows": [
+         [
+          "Fenêtre (Main Window)",
+          "Window title : Convertisseur"
+         ],
+         [
+          "Label (titre)",
+          "Text : Convertisseur Dinar → Euro · gras, centré"
+         ],
+         [
+          "Label",
+          "Text : Montant en DT :"
+         ],
+         [
+          "Line Edit",
+          "Object Name : md"
+         ],
+         [
+          "Push Button",
+          "Text : Convertir · Object Name : b1"
+         ],
+         [
+          "Push Button",
+          "Text : Effacer · Object Name : b2"
+         ],
+         [
+          "Label (affichage)",
+          "Text : \"\" · Object Name : res"
+         ]
+        ]
+       }
+      },
+      {
+       "h3": "2. Python"
+      },
+      {
+       "pre": "from PyQt5.uic import *\nfrom PyQt5.QtWidgets import *\n\nTAUX = 3.4\n\ndef verif (ch) :\n    nbp = 0\n    test = (len(ch) > 0) and (ch != \".\")\n    i = 0\n    while (test == True) and (i < len(ch)) :\n        if ch[i] == \".\" :\n            nbp = nbp + 1\n            test = nbp <= 1\n        elif not (\"0\" <= ch[i] <= \"9\") :\n            test = False\n        i = i + 1\n    return test\n\ndef convertir () :\n    ch = f.md.text()\n    if verif(ch) :\n        e = float(ch) / TAUX\n        f.res.setText(ch + \" DT = \" + str(round(e, 2)) + \" €\")\n    else :\n        f.res.setText(\"Montant invalide\")\n\ndef effacer () :\n    f.md.clear()\n    f.res.setText(\"\")\n    f.md.setFocus()\n\napp = QApplication([])\nf = loadUi(\"Convertisseur.ui\")\nf.show()\nf.b1.clicked.connect(convertir)\nf.b2.clicked.connect(effacer)\napp.exec()",
+       "lang": "Python"
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "text() renvoie une chaîne → on vérifie, puis float() ; setText() attend une chaîne → str().",
+        "Un bouton = un module = une ligne connect. On connecte le nom du module, sans parenthèses.",
+        "setFocus() replace le curseur dans la zone de saisie : l'utilisateur peut retaper tout de suite."
+       ],
+       "cls": "retenir"
+      },
+      {
+       "note": "Va plus loin : ajoute un deuxième bouton qui fait la conversion inverse, Euro → Dinar."
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Dans le livre Sahalha Bac, le chapitre Qt Designer contient des sujets de Bac pratique corrigés : l'interface avec chaque Object Name et le programme Python complet."
+ }
+]
