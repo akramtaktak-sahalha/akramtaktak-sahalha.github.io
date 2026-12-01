@@ -203,9 +203,9 @@ def home():
          "areaServed": "TN", "founder": {"@type": "Person", "name": "Akram Taktak"}, "sameAs": [YT, TIKTOK, FB]},
         {"@type": "WebSite", "name": "Sahalha", "url": BASE + "/", "inLanguage": "fr-TN"},
         faq_ld(HOME_FAQ)]}
-    title = "Sahalha – Algorithme & Python au lycée : 2ème, 3ème, Bac Informatique Tunisie"
-    desc = "Algorithmique et programmation Python expliquées en tunisien, de la 2ème année secondaire au Bac Tunisie : vidéos, lives, fiches PDF gratuites, exercices et sujets Bac corrigés. تسهال مع أكرم"
-    kw = "algorithme, python, programmation, informatique tunisie, bac tunisie, bac informatique, algorithmique bac, cours python tunisie, exercices corrigés algorithme, sujets bac corrigés, 2ème sciences, 3ème sciences, tunisie"
+    title = "Algorithme et programmation Tunisie – Séries corrigées, Python, 2ème au Bac | Sahalha"
+    desc = "Algorithme et programmation (Python) expliqués en tunisien, de la 2ème au Bac informatique Tunisie : séries corrigées, fiches PDF gratuites, vidéos, lives et sujets Bac corrigés. تسهال مع أكرم"
+    kw = "algorithme et programmation tunisie, algorithme et programmation, séries corrigées, séries corrigées algorithme, informatique lycée tunisie, algorithme, python, programmation, informatique tunisie, bac tunisie, bac informatique, algorithmique bac, cours python tunisie, exercices corrigés algorithme, sujets bac corrigés, 2ème sciences, 3ème sciences, tunisie"
     body = f"""{nav("")}
 <main id="main">
 <section class="hero"><div class="hero-blob b1"></div><div class="hero-blob b2"></div>
