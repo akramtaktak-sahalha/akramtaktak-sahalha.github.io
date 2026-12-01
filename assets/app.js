@@ -181,6 +181,7 @@ document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('
   const open=()=>{
     if(subbed()){s('sh-joined',1);return}
     const other=document.getElementById('sheet');if(other&&!other.hidden){setTimeout(open,8000);return}
+    if(document.querySelector('.chat.on')){setTimeout(open,15000);return}
     s('sh-inv',shown+1);s('sh-inv-at',views);
     const el=document.createElement('div');el.className='invite';el.innerHTML=
       '<div class="inv-card" role="dialog" aria-label="Ne rate aucun live"><button class="x" aria-label="Fermer">✕</button>'+
