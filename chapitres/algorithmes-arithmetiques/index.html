@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algorithmes arithmétiques : PGCD, nombre premier, parfait, factorielle… en algorithme et Python | Sahalha</title>
+<meta name="description" content="Les fonctions arithmétiques du Bac en algorithme et en Python : somme des chiffres, inverse et palindrome, nombre premier, PGCD (Euclide et différences), PPCM, factorielle, nombre parfait, conversion en binaire, nombre d&#x27;Armstrong. Avec un exercice corrigé. Bac Tunisie.">
+<meta name="keywords" content="algorithmes arithmétiques bac, pgcd algorithme python, nombre premier algorithme python, nombre parfait algorithme, factorielle python, ppcm algorithme, somme des chiffres python, palindrome nombre algorithme, conversion binaire algorithme, nombre armstrong, algorithme et programmation tunisie">
+<meta name="author" content="Akram Taktak – Sahalha">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sahalha.tn/chapitres/algorithmes-arithmetiques/">
+<meta name="theme-color" content="#c2501f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_TN">
+<meta property="og:site_name" content="Sahalha – تسهال مع أكرم">
+<meta property="og:title" content="Algorithmes arithmétiques : PGCD, nombre premier, parfait, factorielle… en algorithme et Python | Sahalha">
+<meta property="og:description" content="Les fonctions arithmétiques du Bac en algorithme et en Python : somme des chiffres, inverse et palindrome, nombre premier, PGCD (Euclide et différences), PPCM, factorielle, nombre parfait, conversion en binaire, nombre d&#x27;Armstrong. Avec un exercice corrigé. Bac Tunisie.">
+<meta property="og:url" content="https://sahalha.tn/chapitres/algorithmes-arithmetiques/">
+<meta property="og:image" content="https://sahalha.tn/img/og-sahalha.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23c2501f'/><g transform='translate(14 24) scale(1.15)' fill='white'><path d='M2 15 33 3l29 10-31 12z'/><path d='M14 20v10c0 7 34 7 34 0V20l-17 7z'/><path d='M8 17.5 6.5 33' stroke='white' stroke-width='2.6'/><rect x='3.5' y='32' width='6' height='7' rx='2'/></g></svg>">
+<link rel="preload" href="/assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v=b8004f89">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sahalha">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LearningResource", "name": "Les algorithmes arithmétiques les plus fréquents", "description": "Les fonctions arithmétiques du Bac en algorithme et en Python : somme des chiffres, inverse et palindrome, nombre premier, PGCD (Euclide et différences), PPCM, factorielle, nombre parfait, conversion en binaire, nombre d'Armstrong. Avec un exercice corrigé. Bac Tunisie.", "inLanguage": "fr-TN", "url": "https://sahalha.tn/chapitres/algorithmes-arithmetiques/", "educationalLevel": "3ème · Bac", "learningResourceType": "Cours et exercice corrigé", "teaches": "Les algorithmes arithmétiques", "isAccessibleForFree": true, "provider": {"@type": "EducationalOrganization", "name": "Sahalha", "url": "https://sahalha.tn/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://sahalha.tn/"}, {"@type": "ListItem", "position": 2, "name": "Chapitres", "item": "https://sahalha.tn/chapitres/"}, {"@type": "ListItem", "position": 3, "name": "Les algorithmes arithmétiques", "item": "https://sahalha.tn/chapitres/algorithmes-arithmetiques/"}]}]}</script>
+<script>window.__late=function(){if(window.__lateDone)return;window.__lateDone=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1085747067843707');fbq('track','PageView');!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load('DBQRJAJC77UFHI4PL7N0');ttq.page();}(window,document,'ttq');var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)};(function(){var go=function(){window.__late()};addEventListener("load",function(){setTimeout(go,1500)});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){addEventListener(e,go,{once:true,passive:true})})})();</script>
+<script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"786ddca5-4470-4993-8717-a3594fc52366",safari_web_id:"web.onesignal.auto.5ecc7e9f-2540-4c26-bcd6-80ea5ac40604",serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:"/"}});window.__os=OneSignal;document.dispatchEvent(new Event("os-ready"));});</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a><header class="nav"><div class="wrap">
+<a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
+<nav class="links" aria-label="Menu"><a href="/">Accueil</a><a href="/algorithme-python-2eme-sciences/">2ème Sciences</a><a href="/algorithme-python-2eme-informatique/">2ème Informatique</a><a href="/algorithme-python-3eme-sciences/">3ème Sciences</a><a href="/bac-algorithme-python-tunisie/">Bac</a><a href="/chapitres/">Chapitres</a><a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="https://sahalha-teshel.converty.shop" target="_blank" rel="noopener">🛒 Boutique</a></nav>
+<button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span></button>
+</div></header>
+<main id="main" class="chap">
+<div class="wrap ch-wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/chapitres/">Chapitres</a> › Les algorithmes arithmétiques</nav>
+<h1>Les algorithmes arithmétiques les plus fréquents <small>PGCD, PPCM, premier, parfait, factorielle, binaire… – algorithme + Python + exercice corrigé</small></h1>
+<div class="ch-tags"><a class="ch-tag" href="/algorithme-python-3eme-sciences/">3ème Sciences</a><a class="ch-tag" href="/bac-algorithme-python-tunisie/">Bac</a><span class="ch-tag muted">3ème · Bac</span></div>
+<p class="ch-intro">Nombre premier, PGCD, nombre parfait, somme des chiffres… Ces fonctions reviennent sans arrêt dans les devoirs et au Bac, seules ou à l&#x27;intérieur d&#x27;un problème plus grand. Voici les plus fréquentes, chacune en algorithme et en Python, avec un exemple. Un exercice corrigé t&#x27;attend à la fin.</p>
+<article class="ch-body"><h2>Les trois outils de base : div, mod et la boucle</h2><div class="ch-table"><table><thead><tr><th>Opération</th><th>Algorithme</th><th>Python</th><th>Exemple avec n = 2027</th></tr></thead><tbody><tr><td>Dernier chiffre</td><td class="mono">n mod 10</td><td class="mono">n % 10</td><td>7</td></tr><tr><td>Enlever le dernier chiffre</td><td class="mono">n div 10</td><td class="mono">n // 10</td><td>202</td></tr><tr><td>a est divisible par b</td><td class="mono">a mod b = 0</td><td class="mono">a % b == 0</td><td>2027 mod 2 = 1 → non</td></tr></tbody></table></div><p>Presque toutes les fonctions ci-dessous combinent ces trois idées : extraire les chiffres avec mod 10 et div 10, ou tester des diviseurs avec mod.</p><h2>1. La somme des chiffres</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction somme_chiffres (n : entier) : entier
+Début
+  s ← 0
+  Tant que n ≠ 0 Faire
+    s ← s + n mod 10
+    n ← n div 10
+  Fin Tant que
+  Retourner s
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def somme_chiffres (n) :
+    s = 0
+    while n != 0 :
+        s = s + n % 10
+        n = n // 10
+    return s</code></pre></figure></div><p>somme_chiffres(2027) = 2 + 0 + 2 + 7 = 11. Autre méthode : parcourir la chaîne convch(n) et additionner valeur(ch[i]).</p><h2>2. L&#x27;inverse d&#x27;un nombre et le palindrome</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction inverse (n : entier) : entier
+Début
+  r ← 0
+  Tant que n ≠ 0 Faire
+    r ← r * 10 + n mod 10
+    n ← n div 10
+  Fin Tant que
+  Retourner r
+Fin
+
+Fonction palindrome (n : entier) : booléen
+Début
+  Retourner inverse(n) = n
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def inverse (n) :
+    r = 0
+    while n != 0 :
+        r = r * 10 + n % 10
+        n = n // 10
+    return r
+
+def palindrome (n) :
+    return inverse(n) == n</code></pre></figure></div><p>inverse(1230) = 321 (le zéro de tête disparaît) ; 121 est un palindrome.</p><h2>3. Le nombre premier</h2><p>n est premier s&#x27;il a exactement deux diviseurs : 1 et lui-même. On cherche un diviseur entre 2 et n div 2, et on s&#x27;arrête dès qu&#x27;on en trouve un.</p><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction premier (n : entier) : booléen
+Début
+  test ← n &gt; 1
+  i ← 2
+  Tant que (test = Vrai) et (i ≤ n div 2) Faire
+    Si n mod i = 0 Alors
+      test ← Faux
+    Sinon
+      i ← i + 1
+    Fin Si
+  Fin Tant que
+  Retourner test
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def premier (n) :
+    test = n &gt; 1
+    i = 2
+    while (test == True) and (i &lt;= n // 2) :
+        if n % i == 0 :
+            test = False
+        else :
+            i = i + 1
+    return test</code></pre></figure></div><p>Les nombres premiers inférieurs à 30 : 2 3 5 7 11 13 17 19 23 29. test ← n &gt; 1 écarte 0 et 1, qui ne sont pas premiers.</p><h2>4. Le PGCD</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction pgcd (a, b : entier) : entier
+Début
+  Tant que b ≠ 0 Faire
+    r ← a mod b
+    a ← b
+    b ← r
+  Fin Tant que
+  Retourner a
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def pgcd (a, b) :
+    while b != 0 :
+        r = a % b
+        a = b
+        b = r
+    return a</code></pre></figure></div><p>Méthode d&#x27;Euclide (divisions successives) : pgcd(84, 36) → (36, 12) → (12, 0) → 12.</p><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction pgcd (a, b : entier) : entier
+Début
+  Tant que a ≠ b Faire
+    Si a &gt; b Alors
+      a ← a - b
+    Sinon
+      b ← b - a
+    Fin Si
+  Fin Tant que
+  Retourner a
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def pgcd (a, b) :
+    while a != b :
+        if a &gt; b :
+            a = a - b
+        else :
+            b = b - a
+    return a</code></pre></figure></div><p>Méthode des différences : on retranche le plus petit du plus grand jusqu&#x27;à l&#x27;égalité. Elle donne aussi 12 pour (84, 36), mais avec plus de tours. Elle suppose a et b ≥ 1.</p><h2>5. Le PPCM</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction ppcm (a, b : entier) : entier
+Début
+  Retourner (a * b) div pgcd(a, b)
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def ppcm (a, b) :
+    return (a * b) // pgcd(a, b)</code></pre></figure></div><p>ppcm(12, 18) = 216 div 6 = 36. Autre méthode : partir du plus grand des deux et ajouter ce nombre jusqu&#x27;à obtenir un multiple de l&#x27;autre.</p><h2>6. La factorielle</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction factorielle (n : entier) : entier
+Début
+  f ← 1
+  Pour i de 2 à n Faire
+    f ← f * i
+  Fin Pour
+  Retourner f
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def factorielle (n) :
+    f = 1
+    for i in range(2, n + 1) :
+        f = f * i
+    return f</code></pre></figure></div><p>5! = 1 × 2 × 3 × 4 × 5 = 120, et 0! = 1 (la boucle ne fait aucun tour).</p><h2>7. Le nombre parfait</h2><p>n est parfait s&#x27;il est égal à la somme de ses diviseurs autres que lui-même : 6 = 1 + 2 + 3.</p><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction parfait (n : entier) : booléen
+Début
+  s ← 0
+  Pour i de 1 à n div 2 Faire
+    Si n mod i = 0 Alors
+      s ← s + i
+    Fin Si
+  Fin Pour
+  Retourner s = n
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def parfait (n) :
+    s = 0
+    for i in range(1, n // 2 + 1) :
+        if n % i == 0 :
+            s = s + i
+    return s == n</code></pre></figure></div><p>Les nombres parfaits inférieurs à 10000 : 6, 28, 496 et 8128.</p><h2>8. La conversion en binaire (base 2)</h2><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction binaire (n : entier) : chaîne
+Début
+  ch ← &quot;&quot;
+  Répéter
+    ch ← convch(n mod 2) + ch
+    n ← n div 2
+  Jusqu&#x27;à n = 0
+  Retourner ch
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def binaire (n) :
+    ch = str(n % 2)
+    n = n // 2
+    while n != 0 :
+        ch = str(n % 2) + ch
+        n = n // 2
+    return ch</code></pre></figure></div><p>binaire(13) = &quot;1101&quot; : on divise par 2 et on écrit les restes de droite à gauche. Le Répéter garantit que binaire(0) donne &quot;0&quot;.</p><h2>9. Le nombre d&#x27;Armstrong</h2><p>Un nombre est d&#x27;Armstrong s&#x27;il est égal à la somme de ses chiffres, chacun élevé à la puissance du nombre de chiffres : 153 = 1³ + 5³ + 3³.</p><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Fonction armstrong (n : entier) : booléen
+Début
+  ch ← convch(n)
+  k ← long(ch)
+  s ← 0
+  Pour i de 0 à k-1 Faire
+    s ← s + valeur(ch[i]) ^ k
+  Fin Pour
+  Retourner s = n
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def armstrong (n) :
+    ch = str(n)
+    k = len(ch)
+    s = 0
+    for i in range(k) :
+        s = s + int(ch[i]) ** k
+    return s == n</code></pre></figure></div><p>Les nombres d&#x27;Armstrong à 3 chiffres : 153, 370, 371 et 407.</p><h2>À retenir</h2><ul class="ch-list retenir"><li>n mod 10 donne le dernier chiffre, n div 10 l&#x27;enlève : c&#x27;est la clé de la somme des chiffres et de l&#x27;inverse.</li><li>Une fonction de test (premier, parfait, palindrome) retourne un booléen.</li><li>Pour s&#x27;arrêter au premier diviseur trouvé, on utilise Tant que avec un booléen.</li><li>PGCD d&#x27;Euclide : sauvegarder le reste dans r avant de changer a et b.</li><li>PPCM = (a × b) div PGCD(a, b).</li><li>Chaque fonction s&#x27;écrit une fois puis se réutilise partout : c&#x27;est l&#x27;intérêt des sous-programmes.</li></ul><h2>Les pièges les plus fréquents</h2><ul class="ch-list pieges"><li>Oublier que 0 et 1 ne sont pas premiers.</li><li>Dans Euclide, écrire a ← b puis b ← a mod b : a a déjà changé, le reste est faux.</li><li>Initialiser la factorielle à 0 : le produit vaut alors toujours 0.</li><li>Dans parfait, compter n lui-même parmi ses diviseurs : aucun nombre ne serait parfait.</li><li>En Python, / donne un réel : pour les entiers, utilise // et %.</li><li>Construire le binaire dans le mauvais sens : le nouveau reste s&#x27;ajoute à gauche (convch(n mod 2) + ch).</li></ul><h2>Exercice corrigé : les nombres premiers jumeaux</h2><p>Objectif : réutiliser une fonction booléenne classique (premier) dans un nouveau problème. Deux nombres premiers sont jumeaux s&#x27;ils ne diffèrent que de 2, comme 11 et 13. Écris un programme qui lit deux entiers a et b (avec 2 ≤ a &lt; b) et affiche tous les couples (p, p + 2) de nombres premiers jumeaux tels que a ≤ p et p + 2 ≤ b, puis leur nombre. Utilise une fonction premier(n) qui retourne Vrai si n est premier, et une procédure jumeaux(a, b) qui affiche les couples et leur nombre.</p><figure class="ch-code one"><figcaption>Exemple d&#x27;exécution</figcaption><pre><code>Donner a : 2
+Donner b : 50
+(3, 5) (5, 7) (11, 13) (17, 19) (29, 31) (41, 43)
+Nombre de couples : 6</code></pre></figure><p class="ch-note">Indice : p parcourt les entiers de a à b − 2 ; on teste à chaque fois premier(p) et premier(p + 2).</p><details class="ch-corr"><summary>Voir la correction</summary><div><h3>Idée clé</h3><p>La fonction premier (module 3 ci-dessus) cherche un diviseur de n entre 2 et n div 2. Le drapeau test part de n &gt; 1, ce qui écarte 0 et 1, et passe à Faux au premier diviseur trouvé. La procédure jumeaux réutilise cette fonction deux fois par tour. Elle s&#x27;arrête à b − 2, pour que p + 2 ne dépasse pas b.</p><p class="ch-note">Le piège : faire aller p jusqu&#x27;à b au lieu de b − 2. Avec a = 2 et b = 41, on afficherait le couple (41, 43), alors que 43 dépasse b. En Python, range(a, b - 1) va bien jusqu&#x27;à b − 2 inclus, car la valeur finale est exclue.</p><div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>Procédure jumeaux (a, b : entier)
+Début
+  nb ← 0
+  Pour i de a à b-2 Faire
+    Si premier(i) et premier(i + 2) Alors
+      ch ← convch(i) + &quot;, &quot; + convch(i + 2)
+      Écrire(&quot;(&quot; + ch + &quot;)&quot;, &quot; &quot;)
+      nb ← nb + 1
+    Fin Si
+  Fin Pour
+  Écrire(&quot;Nombre de couples : &quot;, nb)
+Fin
+
+Algorithme Ex1
+Début
+  Répéter
+    Écrire(&quot;Donner a : &quot;)
+    Lire(a)
+    Écrire(&quot;Donner b : &quot;)
+    Lire(b)
+  Jusqu&#x27;à (a ≥ 2) et (a &lt; b)
+  jumeaux(a, b)
+Fin</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>def jumeaux (a, b) :
+    nb = 0
+    for i in range(a, b - 1) :
+        if premier(i) and premier(i + 2) :
+            ch = str(i) + &quot;, &quot; + str(i + 2)
+            print(&quot;(&quot; + ch + &quot;)&quot;, end=&quot; &quot;)
+            nb = nb + 1
+    print()
+    print(&quot;Nombre de couples :&quot;, nb)
+
+a = int(input(&quot;Donner a : &quot;))
+b = int(input(&quot;Donner b : &quot;))
+while not ((a &gt;= 2) and (a &lt; b)) :
+    a = int(input(&quot;Donner a : &quot;))
+    b = int(input(&quot;Donner b : &quot;))
+jumeaux(a, b)</code></pre></figure></div><div class="ch-table"><table><caption>TDOL et TDOG</caption><thead><tr><th>Module</th><th>Objet</th><th>Type / Nature</th></tr></thead><tbody><tr><td>premier</td><td>i</td><td>Entier</td></tr><tr><td>premier</td><td>test</td><td>Booléen</td></tr><tr><td>jumeaux</td><td>i, nb</td><td>Entier</td></tr><tr><td>jumeaux</td><td>ch</td><td>Chaîne</td></tr><tr><td>jumeaux</td><td>premier</td><td>Fonction</td></tr><tr><td>principal</td><td>a, b</td><td>Entier</td></tr><tr><td>principal</td><td>jumeaux</td><td>Procédure</td></tr></tbody></table></div><p>Avec a = 100 et b = 110, le programme affiche (101, 103) (107, 109) et Nombre de couples : 2.</p><h3>À retenir</h3><ul class="ch-list retenir"><li>Une fonction comme premier s&#x27;écrit une fois et se réutilise partout : c&#x27;est tout l&#x27;intérêt des sous-programmes.</li><li>print() sans argument passe simplement à la ligne après les affichages avec end=&quot; &quot;.</li></ul><p class="ch-note">Va plus loin : modifie le programme pour afficher les nombres premiers cousins : ceux qui diffèrent de 4, comme 3 et 7.</p></div></details></article>
+<div class="ch-cta">
+<a class="ch-box" href="/chapitres/"><b>📚 Tous les chapitres gratuits</b><span>Cours, algorithme + Python et exercices corrigés</span></a>
+<a class="ch-box hot" href="https://sahalha-teshel.converty.shop/category/bac" target="_blank" rel="noopener"><b>📘 Toutes les séries corrigées</b><span>Dans le livre Sahalha, le chapitre des algorithmes arithmétiques contient la Série N°14 : 13 exercices corrigés pas à pas, avec idée clé, piège, algorithme + TDO et script Python.</span></a>
+</div>
+<p class="ch-rel"><b>Chapitres liés :</b> <a href="/chapitres/sous-programmes/">Les sous-programmes : fonctions et procédures</a> · <a href="/chapitres/repeter-tant-que/">Les boucles Répéter et Tant que</a> · <a href="/chapitres/boucle-pour/">La boucle Pour</a></p>
+</div>
+</main><footer><div class="wrap"><div class="cols">
+<div><h3>Sahalha <span class="ar">تسهال مع أكرم</span></h3><p>Algorithmique et programmation Python expliquées en tunisien, de la 2ème année secondaire jusqu'au Bac. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
+<div><h3>Les classes</h3><a href="/algorithme-python-2eme-sciences/">Algorithme & Python 2ème Sciences</a><a href="/algorithme-python-2eme-informatique/">Algorithme & Python 2ème Informatique</a><a href="/algorithme-python-3eme-sciences/">Algorithme & Python 3ème Sciences</a><a href="/bac-algorithme-python-tunisie/">Algorithme & Python Bac</a></div>
+<div><h3>Suivre Sahalha</h3><a href="https://www.youtube.com/@Sahalha_Teshel" target="_blank" rel="noopener">YouTube</a><a href="https://www.tiktok.com/@sahalha.teshal.akram" target="_blank" rel="noopener">TikTok</a><a href="https://www.facebook.com/sahalha.teshal.akram" target="_blank" rel="noopener">Facebook</a><a href="https://wa.me/21623235642" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="https://sahalha-teshel.converty.shop" target="_blank" rel="noopener">Boutique (livres)</a></div>
+</div><div class="copy">© 2026 Sahalha · Akram Taktak · Algorithme, Python, informatique – Tunisie</div></div></footer>
+<div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big"><svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
+<button type="button" class="fab chat-fab" aria-label="Discuter avec Sahalha" aria-expanded="false" data-wa="https://wa.me/21623235642" data-v="ea633533" data-hat='<svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg>'><svg class="ico-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.4 21l3.6-1.8c1.2.4 2.6.6 4 .6 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+<script src="/assets/app.js?v=1df1e7ac" defer></script>
+<script src="/assets/chat.js?v=af5a4194" defer></script>
+</body></html>
