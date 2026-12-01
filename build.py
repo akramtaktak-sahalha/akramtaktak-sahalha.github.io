@@ -121,7 +121,7 @@ def footer():
     cls = "".join(f'<a href="/{c["slug"]}/">Algorithme & Python {c["short"]}</a>' for c in CLASSES)
     return f"""<footer><div class="wrap"><div class="cols">
 <div><h3>Sahalha <span class="ar">تسهال مع أكرم</span></h3><p>Algorithmique et programmation Python expliquées en tunisien, de la 2ème année secondaire jusqu'au Bac. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
-<div><h3>Les classes</h3>{cls}</div>
+<div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Informatique au lycée : le guide</a><a href="/chapitres/">Tous les chapitres</a></div>
 <div><h3>Suivre Sahalha</h3><a href="{YT}" target="_blank" rel="noopener">YouTube</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a><a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="{SHOP}" target="_blank" rel="noopener">Boutique (livres)</a></div>
 </div><div class="copy">© {datetime.date.today().year} Sahalha · Akram Taktak · Algorithme, Python, informatique – Tunisie</div></div></footer>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big">{HAT}</div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
@@ -205,9 +205,9 @@ def home():
          "areaServed": "TN", "founder": {"@type": "Person", "name": "Akram Taktak"}, "sameAs": [YT, TIKTOK, FB]},
         {"@type": "WebSite", "name": "Sahalha", "url": BASE + "/", "inLanguage": "fr-TN"},
         faq_ld(HOME_FAQ)]}
-    title = "Algorithme et programmation Tunisie – Séries corrigées, Python, 2ème au Bac | Sahalha"
-    desc = "Algorithme et programmation (Python) expliqués en tunisien, de la 2ème au Bac informatique Tunisie : séries corrigées, fiches PDF gratuites, vidéos, lives et sujets Bac corrigés. تسهال مع أكرم"
-    kw = "algorithme et programmation tunisie, algorithme et programmation, séries corrigées, séries corrigées algorithme, informatique lycée tunisie, algorithme, python, programmation, informatique tunisie, bac tunisie, bac informatique, algorithmique bac, cours python tunisie, exercices corrigés algorithme, sujets bac corrigés, 2ème sciences, 3ème sciences, tunisie"
+    title = "Informatique lycée Tunisie : algorithme et programmation Python, 2ème au Bac – séries corrigées | Sahalha"
+    desc = "Informatique au lycée en Tunisie : algorithme et programmation (Python) expliqués en tunisien, de la 2ème au Bac : séries corrigées, fiches PDF gratuites, vidéos, lives et sujets Bac corrigés. تسهال مع أكرم"
+    kw = "informatique lycée tunisie, algorithme lycée tunisie, cours informatique lycée, programme informatique lycée tunisie, algorithme et programmation tunisie, algorithme et programmation, séries corrigées, séries corrigées algorithme, informatique lycée tunisie, algorithme, python, programmation, informatique tunisie, bac tunisie, bac informatique, algorithmique bac, cours python tunisie, exercices corrigés algorithme, sujets bac corrigés, 2ème sciences, 3ème sciences, tunisie"
     body = f"""{nav("")}
 <main id="main">
 <section class="hero"><div class="hero-blob b1"></div><div class="hero-blob b2"></div>
@@ -226,6 +226,7 @@ def home():
 <section id="classes"><div class="wrap">
 <div class="center reveal"><span class="eyebrow">Ta classe</span><h2>Choisis ton niveau</h2><p class="sub">Chaque espace regroupe les vidéos, les lives, les fiches PDF et le livre adaptés à ta classe.</p></div>
 <div class="classes">{cards}</div>
+<p class="guide-link reveal">Tu veux savoir ce qu'on étudie en informatique dans chaque classe ? <a href="/informatique-lycee-tunisie/">Le guide de l'informatique au lycée en Tunisie →</a></p>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap"><div class="feats">
@@ -420,22 +421,100 @@ def chapters_index():
     path = "chapitres/"
     cards = "".join(f'<a class="cls" href="/chapitres/{ch["slug"]}/"><span class="tag">Chapitre {ch["num"]}</span><h3>{esc(ch["name"])}</h3><p>{esc(ch["desc"][:110].rsplit(" ",1)[0])}…</p><span class="go">Lire le cours <span>→</span></span></a>' for ch in CHAPS)
     pdfs = "".join(f'<li><a href="{f["pdf"]}" target="_blank" rel="noopener">{esc(f["title"])}</a></li>' for n, f in sorted(FICHE_BY_NUM.items()) if not any(ch["num"] == n for ch in CHAPS))
-    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Chapitres – algorithme et programmation", "url": f"{BASE}/{path}"}
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "name": "Chapitres d'informatique au lycée – algorithme et Python", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"},
+        {"@type": "ItemList", "name": "Chapitres d'algorithme et programmation", "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": ch["name"], "url": f"{BASE}/chapitres/{ch['slug']}/"} for k, ch in enumerate(CHAPS)]},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Chapitres", "item": f"{BASE}/{path}"}]}]}
     body = f"""{nav(path)}
 <main id="main" class="chap"><div class="wrap ch-wrap">
-<h1>Chapitres : algorithme et programmation <small>cours, Python et exercices corrigés</small></h1>
-<p class="ch-intro">Chaque chapitre du programme d'informatique, de la 2ème au Bac : le principe, l'algorithme et son équivalent Python, un exemple déroulé et un exercice corrigé.</p>
-<div class="classes">{cards}</div>
+<h1>Chapitres d'informatique <small>algorithme et Python, cours et exercices corrigés</small></h1>
+<p class="ch-intro">Chaque chapitre : le principe, l'algorithme + Python, un exemple déroulé et un exercice corrigé. Tout est gratuit. <a href="/informatique-lycee-tunisie/">Le guide de l'informatique au lycée →</a></p>
+{parcours_html()}
 {('<h2>Fiches PDF gratuites (bientôt en ligne comme cours)</h2><ul class="ch-list">' + pdfs + '</ul>') if pdfs else ''}
 </div></main>"""
-    return head("Chapitres algorithme et programmation – cours Python et exercices corrigés | Sahalha", "Tous les chapitres d'algorithme et programmation du lycée tunisien (2ème, 3ème, Bac) : cours, algorithme, Python et exercices corrigés.", path, "chapitres algorithme, cours algorithme et programmation, python lycée tunisie, exercices corrigés", ld) + body + footer()
+    return head("Cours informatique lycée Tunisie : chapitres algorithme et Python, section scientifique et informatique | Sahalha", "Cours d'informatique au lycée en Tunisie, chapitre par chapitre : section scientifique (2ème, 3ème Sciences, Bac Math, Sc exp, Technique) et section informatique (2ème Info). Algorithme + Python et exercices corrigés gratuits.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, python lycée tunisie, exercices corrigés", ld) + body + footer()
+
+SECTIONS = [
+    {"id": "scientifique", "name": "Section scientifique", "sub": "Math · Sciences exp · Technique",
+     "classes": [("2sc", "2ème Sciences", "2ème", "les bases"), ("3sc", "3ème Sciences", "3ème", "boucles & modules"), ("bac", "Bac scientifique", "Bac", "tris, recherche, Qt")], "soon": []},
+    {"id": "info", "name": "Section informatique", "sub": "Sciences de l'informatique",
+     "classes": [("2info", "2ème Info", "2ème", "les bases")], "soon": [("3ème Info", "bientôt"), ("Bac Info", "bientôt")]},
+]
+
+def parcours_html():
+    secs, panels = [], []
+    for si, sec in enumerate(SECTIONS):
+        keys = [k for k, *_ in sec["classes"]]
+        on = si == 0
+        secs.append(f'<button type="button" class="st{" on" if on else ""}" data-sec="{sec["id"]}" aria-selected="{"true" if on else "false"}"><b>{esc(sec["name"])}</b><small>{esc(sec["sub"])}</small></button>')
+        steps = []
+        for i, (k, lab, short, hint) in enumerate(sec["classes"]):
+            steps.append(f'<span class="ps lv{i+2}">{esc(short)}<small>{esc(hint)}</small></span>')
+        for lab, hint in sec["soon"]:
+            steps.append(f'<span class="ps soon">{esc(lab)}<small>{esc(hint)}</small></span>')
+        steps_html = "<i></i>".join(steps)
+        last = keys[-1]
+        tabs = "".join(f'<button type="button" role="tab" class="pt{" on" if k == last else ""}" data-k="{k}" aria-selected="{"true" if k == last else "false"}">{esc(lab)}</button>' for k, lab, *_ in sec["classes"])
+        tabs += "".join(f'<span class="pt pt-soon">{esc(lab)} · bientôt</span>' for lab, _ in sec["soon"])
+        chs = [ch for ch in CHAPS if any(k in ch.get("classes", []) for k in keys)]
+        cards = "".join(f'<a class="pc" href="/chapitres/{ch["slug"]}/" data-cls="{" ".join(ch.get("classes", []))}"><span class="pc-n">{ch["num"]:02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t"></span></span><span class="pc-go">→</span></a>' for ch in chs)
+        panels.append(f'<div class="path-panel" data-sec="{sec["id"]}" data-track="{" ".join(keys)}" data-short="{"|".join(x[2] for x in sec["classes"])}"><h2 class="sr-only">Chapitres d\'informatique – {esc(sec["name"].lower())} ({esc(sec["sub"])})</h2><div class="path-steps" aria-hidden="true">{steps_html}</div><p class="path-q">Choisis ta classe 👇</p><div class="path-tabs" role="tablist">{tabs}</div><p class="path-sum" aria-live="polite"></p><div class="path-grid">{cards}</div></div>')
+    js = """<script>(function(){var r=document.getElementById("parcours");if(!r)return;
+function cls(panel,b){var track=panel.dataset.track.split(" "),sh=panel.dataset.short.split("|"),k=b.dataset.k,idx=track.indexOf(k),n=0,nw=0;
+panel.querySelectorAll(".pt[data-k]").forEach(function(x){var a=x===b;x.classList.toggle("on",a);x.setAttribute("aria-selected",a)});
+panel.querySelectorAll(".pc").forEach(function(c){var cl=c.dataset.cls.split(" "),ok=cl.indexOf(k)>-1,t=c.querySelector(".pc-t");c.hidden=!ok;if(!ok)return;n++;var f=idx;for(var i=0;i<=idx;i++){if(cl.indexOf(track[i])>-1){f=i;break}}c.className="pc lv"+(f+2);if(f===idx){nw++;t.textContent="✨ Nouveau cette année";c.classList.add("new")}else{t.textContent="Révision · vu en "+sh[f]}});
+panel.querySelector(".path-sum").innerHTML="<b>"+b.textContent+"</b> : "+n+" chapitres au programme, dont <b>"+nw+" nouveaux</b>."}
+function sec(id){var ok=false;r.querySelectorAll(".st").forEach(function(x){var a=x.dataset.sec===id;if(a)ok=true;x.classList.toggle("on",a);x.setAttribute("aria-selected",a)});if(!ok)return;r.querySelectorAll(".path-panel").forEach(function(p){p.hidden=p.dataset.sec!==id})}
+r.querySelectorAll(".st").forEach(function(b){b.addEventListener("click",function(){sec(b.dataset.sec);try{history.replaceState(null,"","#"+b.dataset.sec)}catch(e){}})});
+r.querySelectorAll(".path-panel").forEach(function(p){p.querySelectorAll(".pt[data-k]").forEach(function(b){b.addEventListener("click",function(){cls(p,b)})});cls(p,p.querySelector(".pt.on"))});
+sec(location.hash&&r.querySelector('.st[data-sec="'+location.hash.slice(1)+'"]')?location.hash.slice(1):r.querySelector(".st.on").dataset.sec);})();</script>"""
+    return f'<div class="path" id="parcours"><div class="sec-tabs">{"".join(secs)}</div>{"".join(panels)}</div>{js}'
+
+def guide_page():
+    path = "informatique-lycee-tunisie/"
+    order = ["2sc", "2info", "3sc", "bac"]
+    cmap = {c["notif"]: c for c in CLASSES}
+    lab = lambda c: "Bac scientifique" if c["notif"] == "bac" else c["short"].replace("Informatique", "Info")
+    parcours = parcours_html()
+    cls_blocks = "".join(f'<h3>{esc("Bac scientifique (4ème Math, Sciences exp, Technique)" if c["notif"] == "bac" else c["short"])}</h3><p>{esc(c["lead"])} <a href="/{c["slug"]}/">Fiches, exercices et livre {esc(c["short"])} →</a></p>' for c in CLASSES)
+    faq = [
+        ("Quel langage de programmation au lycée en Tunisie ?", "Python. En informatique, chaque notion est écrite en algorithme puis traduite en Python ; au Bac on utilise aussi Qt Designer pour les interfaces graphiques."),
+        ("En quelle classe commence l'algorithme ?", "Dès la 2ème année secondaire (Sciences et Informatique) : opérations élémentaires, Si/Sinon et boucle Pour. La 3ème ajoute les boucles Répéter/Tant que et les sous-programmes, et le Bac les tris et les recherches."),
+        ("Comment réviser pour les devoirs et le Bac ?", "Comprendre le principe, savoir écrire l'algorithme et son équivalent Python, puis s'entraîner sur des exercices corrigés et faire des exécutions à la main (tableaux de déroulement)."),
+        ("Les cours de Sahalha sont-ils gratuits ?", "Oui : chaque chapitre a un cours en ligne gratuit avec un exercice corrigé, et des fiches PDF gratuites. Les livres Sahalha ajoutent les séries complètes corrigées pas à pas."),
+    ]
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Article", "headline": "Informatique au lycée en Tunisie : le programme d'algorithme et Python de la 2ème au Bac", "inLanguage": "fr-TN", "url": f"{BASE}/{path}", "author": {"@type": "Person", "name": "Akram Taktak"}, "publisher": {"@type": "EducationalOrganization", "name": "Sahalha"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Informatique au lycée", "item": f"{BASE}/{path}"}]},
+        faq_ld(faq)]}
+    faq_html = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
+    body = f"""{nav(path)}
+<main id="main" class="chap"><div class="wrap ch-wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Informatique au lycée</span></nav>
+<h1>Informatique au lycée en Tunisie <small>le programme d'algorithme et de Python, de la 2ème au Bac</small></h1>
+<p class="ch-intro">En informatique au lycée, tu apprends à résoudre un problème avec un algorithme, puis à le traduire en Python. Voici ce qu'on étudie dans chaque classe (2ème Sciences, 2ème Info, 3ème Math / Sciences exp / Technique, Bac scientifique), avec un lien vers le cours gratuit de chaque chapitre.</p>
+<article>
+<h2>Ton parcours en informatique, de la 2ème au Bac</h2>
+{parcours}
+<p class="ch-note-small">Bac scientifique = 4ème Mathématiques, Sciences expérimentales et Sciences techniques. Le Bac Sciences de l'informatique aura bientôt sa propre page.</p>
+<h2>Le programme classe par classe</h2>
+{cls_blocks}
+<h2>Comment bien réviser l'informatique</h2>
+<ul class="retenir"><li>Comprendre le principe de chaque notion avant d'écrire le code.</li><li>Savoir écrire l'algorithme et son équivalent Python, côte à côte.</li><li>Faire des exécutions à la main (tableaux de déroulement) : c'est demandé dans les devoirs.</li><li>S'entraîner sur des exercices corrigés, du plus simple au plus difficile.</li><li>Pour le Bac, préparer aussi la partie pratique sur machine (Python et Qt Designer).</li></ul>
+<h2>Questions fréquentes</h2>
+<div class="ch-faq">{faq_html}</div>
+</article>
+<div class="ch-cta"><a class="ch-box" href="/chapitres/"><b>📚 Tous les chapitres</b><span>Cours, algorithme + Python et exercices corrigés</span></a><a class="ch-box hot" href="{SHOP}" target="_blank" rel="noopener"><b>📘 Les livres Sahalha</b><span>Séries complètes corrigées pas à pas, de la 2ème au Bac</span></a></div>
+</div></main>"""
+    return head("Informatique au lycée en Tunisie : programme d'algorithme et Python de la 2ème au Bac | Sahalha", "Informatique lycée Tunisie : quels chapitres d'algorithme et de Python en 2ème Sciences, 2ème Info, 3ème (Math, Sc exp, Technique) et au Bac scientifique, avec un cours gratuit et un exercice corrigé pour chaque chapitre.", path, "informatique lycée tunisie, programme informatique lycée tunisie, algorithme lycée tunisie, informatique 2ème 3ème 4ème, cours informatique lycée, python lycée tunisie, algorithme et programmation lycée", ld) + body + footer()
 
 write("index.html", home())
 for c in CLASSES: write(c["slug"] + "/index.html", class_page(c))
 if CHAPS:
     write("chapitres/index.html", chapters_index())
     for ch in CHAPS: write("chapitres/" + ch["slug"] + "/index.html", chapter_page(ch))
-urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + ([f"{BASE}/chapitres/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
+    write("informatique-lycee-tunisie/index.html", guide_page())
+urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{'1.0' if u.endswith(BASE+'/') else '0.8'}</priority></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
