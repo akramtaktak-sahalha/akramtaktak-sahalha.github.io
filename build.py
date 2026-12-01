@@ -56,6 +56,8 @@ for _f in FICHES + EXOS:
         except Exception as e:
             print("miniature impossible :", _f.get("pdf"), e)
 CLASSES = DATA["classes"]
+_CP = os.path.join(OUT, "content", "chapitres.json")
+CHAPS = json.load(open(_CP, encoding="utf-8")) if os.path.exists(_CP) else []
 
 HAT = '<svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg>'
 WA_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.6 5.8 5 2.1.9 3 1 4 .8.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4z"/></svg>'
@@ -107,7 +109,7 @@ def head(title, desc, path, kw, extra_ld):
 <a class="skip" href="#main">Aller au contenu</a>"""
 
 def nav(active):
-    items = [("", "Accueil")] + [(c["slug"] + "/", c["short"]) for c in CLASSES]
+    items = [("", "Accueil")] + [(c["slug"] + "/", c["short"]) for c in CLASSES] + ([("chapitres/", "Chapitres")] if CHAPS else [])
     links = "".join(f'<a href="/{p}"{" aria-current=page" if p==active else ""}>{n}</a>' for p, n in items)
     return f"""<header class="nav"><div class="wrap">
 <a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
@@ -319,7 +321,7 @@ def class_page(c):
 {apercu_block(c)}
 <section style="padding-top:0"><div class="wrap"><div class="reveal"><span class="eyebrow">Programme</span><h2>Les chapitres</h2></div><div class="chaps reveal">{chips}</div></div></section>
 
-<section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
+{chap_links(c)}<section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
 </main>"""
     return head(c["title"], c["desc"], c["slug"] + "/", c["kw"] + ", algorithme, python, programmation, informatique tunisie, bac tunisie", ld) + body + footer()
 
@@ -339,9 +341,93 @@ def _chat_json():
                        "classes": cl, "fiches": fl}, ensure_ascii=False, separators=(",", ":"))
 write("assets/chat.json", _chat_json())
 
+
+# ---------------- Pages chapitres (cours + exercice corrigé, en texte pour Google)
+FICHE_BY_NUM = {int(__import__("re").search(r"fiche-(\d+)", f["pdf"]).group(1)): f for f in FICHES if "fiche-" in f["pdf"]}
+CHAP_FALLBACK = {"tri-par-selection": 11, "tri-par-insertion": 12, "algorithmes-de-recherche": 9, "boucle-pour": 3, "tableaux": 4,
+                 "si-sinon": 2, "repeter-tant-que": 5, "sous-programmes": 6, "operations-elementaires": 1, "qt-designer-bac-pratique": 13}
+CHAP_BY_SLUG = {ch["slug"]: ch for ch in CHAPS}
+
+def chap_links(c):
+    lst = [ch for ch in CHAPS if c["notif"] in ch.get("classes", [])]
+    if not lst: return ""
+    li = "".join(f'<a class="chip-link" href="/chapitres/{ch["slug"]}/">{esc(ch["name"])} <span>→</span></a>' for ch in lst)
+    return f'<section style="padding-top:0"><div class="wrap"><div class="reveal"><span class="eyebrow">Cours en ligne</span><h2>Chapitres expliqués + exercice corrigé</h2></div><div class="chap-links">{li}</div></div></section>'
+
+def _blocks(bl):
+    out = []
+    for b in bl:
+        if "h2" in b: out.append(f'<h2>{esc(b["h2"])}</h2>')
+        elif "h3" in b: out.append(f'<h3>{esc(b["h3"])}</h3>')
+        elif "p" in b: out.append(f'<p>{esc(b["p"])}</p>')
+        elif "note" in b: out.append(f'<p class="ch-note">{esc(b["note"])}</p>')
+        elif "list" in b: out.append(f'<ul class="ch-list {b.get("cls","")}">' + "".join(f"<li>{esc(x)}</li>" for x in b["list"]) + "</ul>")
+        elif "olist" in b: out.append('<ol class="ch-list">' + "".join(f"<li>{esc(x)}</li>" for x in b["olist"]) + "</ol>")
+        elif "pre" in b: out.append(f'<figure class="ch-code one"><figcaption>{esc(b.get("lang","Algorithme"))}</figcaption><pre><code>{esc(b["pre"])}</code></pre></figure>')
+        elif "code" in b: out.append(f'<div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>{esc(b["code"]["algo"])}</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>{esc(b["code"]["py"])}</code></pre></figure></div>')
+        elif "table" in b:
+            t = b["table"]; mono = set(t.get("mono", []))
+            cap = f'<caption>{esc(t["caption"])}</caption>' if t.get("caption") else ""
+            head = "".join(f"<th>{esc(h)}</th>" for h in t["head"])
+            rows = "".join("<tr>" + "".join(f'<td{" class=mono" if j in mono else ""}>{esc(x)}</td>' for j, x in enumerate(r)) + "</tr>" for r in t["rows"])
+            out.append(f'<div class="ch-table"><table>{cap}<thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>')
+        elif "details" in b: out.append(f'<details class="ch-corr"><summary>{esc(b["details"]["summary"])}</summary><div>{_blocks(b["details"]["blocks"])}</div></details>')
+    return "".join(out)
+
+def chapter_page(ch):
+    cls = [c for c in CLASSES if c["notif"] in ch.get("classes", [])]
+    main = cls[-1] if cls else CLASSES[-1]
+    path = f'chapitres/{ch["slug"]}/'
+    crumbs = [("Accueil", "/"), ("Chapitres", "/chapitres/"), (ch["name"], "/" + path)]
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "LearningResource", "name": ch["h1"], "description": ch["desc"], "inLanguage": "fr-TN", "url": f"{BASE}/{path}",
+         "educationalLevel": ch.get("levels", ""), "learningResourceType": "Cours et exercice corrigé", "teaches": ch["name"],
+         "isAccessibleForFree": True, "provider": {"@type": "EducationalOrganization", "name": "Sahalha", "url": BASE + "/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + u} for i, (n, u) in enumerate(crumbs)]}]}
+    rel = []
+    for sl in ch.get("related", []):
+        if sl in CHAP_BY_SLUG: rel.append(f'<a href="/chapitres/{sl}/">{esc(CHAP_BY_SLUG[sl]["name"])}</a>')
+        elif CHAP_FALLBACK.get(sl) in FICHE_BY_NUM:
+            f = FICHE_BY_NUM[CHAP_FALLBACK[sl]]; rel.append(f'<a href="{f["pdf"]}" target="_blank" rel="noopener">{esc(f["title"].split("–")[-1].strip())} (fiche PDF)</a>')
+    tags = "".join(f'<a class="ch-tag" href="/{c["slug"]}/">{esc(c["short"])}</a>' for c in cls) + (f'<span class="ch-tag muted">{esc(ch["levels"])}</span>' if ch.get("levels") else "")
+    bc = " › ".join(f'<a href="{u}">{esc(n)}</a>' if i < len(crumbs) - 1 else esc(n) for i, (n, u) in enumerate(crumbs))
+    body = f"""{nav(path)}
+<main id="main" class="chap">
+<div class="wrap ch-wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane">{bc}</nav>
+<h1>{esc(ch["h1"])} <small>{esc(ch.get("sub",""))}</small></h1>
+<div class="ch-tags">{tags}</div>
+<p class="ch-intro">{esc(ch["intro"])}</p>
+<article class="ch-body">{_blocks(ch["blocks"])}</article>
+<div class="ch-cta">
+<a class="ch-box" href="{ch["pdf"]}" target="_blank" rel="noopener"><b>📄 Fiche PDF gratuite</b><span>À télécharger et partager avec ta classe</span></a>
+<a class="ch-box hot" href="{main["shop"]}" target="_blank" rel="noopener"><b>📘 Toutes les séries corrigées</b><span>{esc(ch.get("more",""))}</span></a>
+</div>
+{('<p class="ch-rel"><b>Chapitres liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
+</div>
+</main>"""
+    return head(ch["title"], ch["desc"], path, ch["kw"], ld) + body + footer()
+
+def chapters_index():
+    path = "chapitres/"
+    cards = "".join(f'<a class="cls" href="/chapitres/{ch["slug"]}/"><span class="tag">Chapitre {ch["num"]}</span><h3>{esc(ch["name"])}</h3><p>{esc(ch["desc"][:110].rsplit(" ",1)[0])}…</p><span class="go">Lire le cours <span>→</span></span></a>' for ch in CHAPS)
+    pdfs = "".join(f'<li><a href="{f["pdf"]}" target="_blank" rel="noopener">{esc(f["title"])}</a></li>' for n, f in sorted(FICHE_BY_NUM.items()) if not any(ch["num"] == n for ch in CHAPS))
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Chapitres – algorithme et programmation", "url": f"{BASE}/{path}"}
+    body = f"""{nav(path)}
+<main id="main" class="chap"><div class="wrap ch-wrap">
+<h1>Chapitres : algorithme et programmation <small>cours, Python et exercices corrigés</small></h1>
+<p class="ch-intro">Chaque chapitre du programme d'informatique, de la 2ème au Bac : le principe, l'algorithme et son équivalent Python, un exemple déroulé et un exercice corrigé.</p>
+<div class="classes">{cards}</div>
+{('<h2>Fiches PDF gratuites (bientôt en ligne comme cours)</h2><ul class="ch-list">' + pdfs + '</ul>') if pdfs else ''}
+</div></main>"""
+    return head("Chapitres algorithme et programmation – cours Python et exercices corrigés | Sahalha", "Tous les chapitres d'algorithme et programmation du lycée tunisien (2ème, 3ème, Bac) : cours, algorithme, Python et exercices corrigés.", path, "chapitres algorithme, cours algorithme et programmation, python lycée tunisie, exercices corrigés", ld) + body + footer()
+
 write("index.html", home())
 for c in CLASSES: write(c["slug"] + "/index.html", class_page(c))
-urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES]
+if CHAPS:
+    write("chapitres/index.html", chapters_index())
+    for ch in CHAPS: write("chapitres/" + ch["slug"] + "/index.html", chapter_page(ch))
+urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + ([f"{BASE}/chapitres/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{'1.0' if u.endswith(BASE+'/') else '0.8'}</priority></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
