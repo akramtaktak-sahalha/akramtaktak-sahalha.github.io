@@ -283,7 +283,7 @@
    {
     "table": {
      "head": [
-      "Algorithme",
+      "Algo",
       "Python",
       "Rôle",
       "Exemple"
@@ -345,7 +345,7 @@
    {
     "table": {
      "head": [
-      "Algorithme",
+      "Algo",
       "Python",
       "Rôle",
       "Exemple (ch = \"tester\")"
@@ -1919,6 +1919,656 @@
    }
   ],
   "more": "Les livres Sahalha (3ème Sc, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python."
+ },
+ {
+  "slug": "sous-programmes-et-tableaux",
+  "num": 7,
+  "name": "Les sous-programmes et les tableaux",
+  "title": "Sous-programmes et tableaux : remplir, afficher, somme, max… en algorithme et Python | Sahalha",
+  "h1": "Les sous-programmes et les tableaux : les modules les plus utilisés",
+  "sub": "remplir, afficher, somme, maximum, recherche… – algorithme + Python + exercice corrigé",
+  "desc": "Les modules les plus utilisés sur les tableaux, en algorithme et en Python : saisie de n, remplir avec contrôle, afficher, somme et moyenne, maximum, indice du minimum, occurrences, existe, inverser, tableau trié. Avec un exercice corrigé. 3ème et Bac Tunisie.",
+  "kw": "procédure remplir tableau, procédure afficher tableau, sous-programmes tableaux algorithme, fonction maximum tableau python, somme tableau python, moyenne tableau, recherche dans un tableau fonction, saisie n contrôle, numpy array bac, algorithme et programmation tunisie",
+  "classes": [
+   "3sc",
+   "bac"
+  ],
+  "levels": "3ème · Bac",
+  "pdf": "",
+  "related": [
+   "tableaux",
+   "sous-programmes",
+   "algorithmes-de-recherche"
+  ],
+  "intro": "Au Bac, presque tous les problèmes sur les tableaux réutilisent les mêmes petits modules : saisir n, remplir T, l'afficher, puis calculer quelque chose (somme, maximum, nombre d'occurrences…). Les voici, chacun en algorithme et en Python. Apprends-les par cœur : tu les écriras dans chaque devoir. Un exercice corrigé t'attend à la fin.",
+  "blocks": [
+   {
+    "h2": "La règle d'or : procédure ou fonction ?"
+   },
+   {
+    "table": {
+     "head": [
+      "Le module…",
+      "C'est une…",
+      "Le tableau"
+     ],
+     "rows": [
+      [
+       "modifie le tableau (remplir, inverser, trier)",
+       "Procédure",
+       "@T (passage par adresse)"
+      ],
+      [
+       "calcule un seul résultat (somme, max, existe)",
+       "Fonction",
+       "T (sans @)"
+      ],
+      [
+       "affiche seulement",
+       "Procédure",
+       "T (sans @)"
+      ]
+     ]
+    }
+   },
+   {
+    "p": "Dans tous les modules ci-dessous, le type est déclaré dans le TDNT : TAB = Tableau de 20 entiers. En Python, le tableau est créé une seule fois dans le programme principal : T = array([0] * 20), après from numpy import array. Les tableaux sont passés par référence : une procédure qui modifie T[i] modifie bien le tableau du programme principal."
+   },
+   {
+    "h2": "1. Saisir la taille n (avec contrôle)"
+   },
+   {
+    "code": {
+     "algo": "Procédure saisie_n (@n : entier)\nDébut\n  Répéter\n    Écrire(\"Donner n (2 à 20) : \")\n    Lire(n)\n  Jusqu'à (n ≥ 2) et (n ≤ 20)\nFin",
+     "py": "def saisie_n () :\n    n = int(input(\"Donner n (2 à 20) : \"))\n    while not (2 <= n <= 20) :\n        n = int(input(\"Donner n (2 à 20) : \"))\n    return n\n\n# appel : n = saisie_n()"
+    }
+   },
+   {
+    "note": "En Python, un entier ne passe pas par adresse : la procédure saisie_n(@n) devient une fonction qui retourne n."
+   },
+   {
+    "h2": "2. Remplir le tableau (avec contrôle de chaque case)"
+   },
+   {
+    "code": {
+     "algo": "Procédure remplir (@T : TAB, n : entier)\nDébut\n  Pour i de 0 à n-1 Faire\n    Répéter\n      Écrire(\"T[\", i, \"] = \")\n      Lire(T[i])\n    Jusqu'à T[i] > 0\n  Fin Pour\nFin",
+     "py": "def remplir (T, n) :\n    for i in range(n) :\n        T[i] = int(input(\"T[\" + str(i) + \"] = \"))\n        while not (T[i] > 0) :\n            T[i] = int(input(\"T[\" + str(i) + \"] = \"))"
+    }
+   },
+   {
+    "p": "La condition du Jusqu'à change selon l'énoncé : T[i] > 0, une note entre 0 et 20, un nombre de 3 chiffres… La structure, elle, reste toujours la même."
+   },
+   {
+    "h2": "3. Afficher le tableau"
+   },
+   {
+    "code": {
+     "algo": "Procédure afficher (T : TAB, n : entier)\nDébut\n  Pour i de 0 à n-1 Faire\n    Écrire(T[i], \" \")\n  Fin Pour\nFin",
+     "py": "def afficher (T, n) :\n    for i in range(n) :\n        print(T[i], end=\" \")\n    print()"
+    }
+   },
+   {
+    "h2": "4. La somme et la moyenne"
+   },
+   {
+    "code": {
+     "algo": "Fonction somme (T : TAB, n : entier) : entier\nDébut\n  s ← 0\n  Pour i de 0 à n-1 Faire\n    s ← s + T[i]\n  Fin Pour\n  Retourner s\nFin\n\nmoy ← somme(T, n) / n",
+     "py": "def somme (T, n) :\n    s = 0\n    for i in range(n) :\n        s = s + T[i]\n    return s\n\nmoy = somme(T, n) / n"
+    }
+   },
+   {
+    "h2": "5. Le maximum (la valeur)"
+   },
+   {
+    "code": {
+     "algo": "Fonction maximum (T : TAB, n : entier) : entier\nDébut\n  m ← T[0]\n  Pour i de 1 à n-1 Faire\n    Si T[i] > m Alors\n      m ← T[i]\n    Fin Si\n  Fin Pour\n  Retourner m\nFin",
+     "py": "def maximum (T, n) :\n    m = T[0]\n    for i in range(1, n) :\n        if T[i] > m :\n            m = T[i]\n    return m"
+    }
+   },
+   {
+    "note": "On part de T[0], jamais de 0 : si toutes les valeurs sont négatives, un maximum initialisé à 0 serait faux."
+   },
+   {
+    "h2": "6. L'indice du minimum (la position)"
+   },
+   {
+    "code": {
+     "algo": "Fonction indice_min (T : TAB, n : entier) : entier\nDébut\n  p ← 0\n  Pour i de 1 à n-1 Faire\n    Si T[i] < T[p] Alors\n      p ← i\n    Fin Si\n  Fin Pour\n  Retourner p\nFin",
+     "py": "def indice_min (T, n) :\n    p = 0\n    for i in range(1, n) :\n        if T[i] < T[p] :\n            p = i\n    return p"
+    }
+   },
+   {
+    "p": "Retourner la position plutôt que la valeur est plus utile : avec p, on a aussi la valeur (T[p]). C'est ce module qu'utilise le tri par sélection."
+   },
+   {
+    "h2": "7. Compter les occurrences d'une valeur x"
+   },
+   {
+    "code": {
+     "algo": "Fonction occurrence (T : TAB, n, x : entier) : entier\nDébut\n  nb ← 0\n  Pour i de 0 à n-1 Faire\n    Si T[i] = x Alors\n      nb ← nb + 1\n    Fin Si\n  Fin Pour\n  Retourner nb\nFin",
+     "py": "def occurrence (T, n, x) :\n    nb = 0\n    for i in range(n) :\n        if T[i] == x :\n            nb = nb + 1\n    return nb"
+    }
+   },
+   {
+    "h2": "8. Vérifier si x existe (on s'arrête dès qu'on le trouve)"
+   },
+   {
+    "code": {
+     "algo": "Fonction existe (T : TAB, n, x : entier) : booléen\nDébut\n  i ← 0\n  trouve ← Faux\n  Tant que (trouve = Faux) et (i < n) Faire\n    Si T[i] = x Alors\n      trouve ← Vrai\n    Sinon\n      i ← i + 1\n    Fin Si\n  Fin Tant que\n  Retourner trouve\nFin",
+     "py": "def existe (T, n, x) :\n    i = 0\n    trouve = False\n    while (trouve == False) and (i < n) :\n        if T[i] == x :\n            trouve = True\n        else :\n            i = i + 1\n    return trouve"
+    }
+   },
+   {
+    "p": "C'est la recherche séquentielle : pas de boucle Pour ici, car on veut s'arrêter dès que x est trouvé."
+   },
+   {
+    "h2": "9. Inverser le tableau"
+   },
+   {
+    "code": {
+     "algo": "Procédure inverser (@T : TAB, n : entier)\nDébut\n  Pour i de 0 à (n div 2) - 1 Faire\n    aux ← T[i]\n    T[i] ← T[n-1-i]\n    T[n-1-i] ← aux\n  Fin Pour\nFin",
+     "py": "def inverser (T, n) :\n    for i in range(n // 2) :\n        aux = T[i]\n        T[i] = T[n - 1 - i]\n        T[n - 1 - i] = aux"
+    }
+   },
+   {
+    "note": "On s'arrête à la moitié : en allant jusqu'à n-1, chaque paire serait échangée deux fois et le tableau reviendrait à son état de départ."
+   },
+   {
+    "h2": "10. Le tableau est-il trié (croissant) ?"
+   },
+   {
+    "code": {
+     "algo": "Fonction est_croissant (T : TAB, n : entier) : booléen\nDébut\n  i ← 0\n  Tant que (i < n-1) et (T[i] ≤ T[i+1]) Faire\n    i ← i + 1\n  Fin Tant que\n  Retourner i = n-1\nFin",
+     "py": "def est_croissant (T, n) :\n    i = 0\n    while (i < n - 1) and (T[i] <= T[i + 1]) :\n        i = i + 1\n    return i == n - 1"
+    }
+   },
+   {
+    "h2": "Exemple : T = 7 3 9 3 5 (n = 5)"
+   },
+   {
+    "table": {
+     "head": [
+      "Appel",
+      "Résultat"
+     ],
+     "rows": [
+      [
+       "somme(T, 5)",
+       "27 (moyenne 5.4)"
+      ],
+      [
+       "maximum(T, 5)",
+       "9"
+      ],
+      [
+       "indice_min(T, 5)",
+       "1 (car T[1] = 3)"
+      ],
+      [
+       "occurrence(T, 5, 3)",
+       "2"
+      ],
+      [
+       "existe(T, 5, 9) · existe(T, 5, 4)",
+       "Vrai · Faux"
+      ],
+      [
+       "est_croissant(T, 5)",
+       "Faux"
+      ],
+      [
+       "inverser(T, 5)",
+       "T devient 5 3 9 3 7"
+      ]
+     ],
+     "mono": [
+      0
+     ]
+    }
+   },
+   {
+    "h2": "Le programme principal type"
+   },
+   {
+    "code": {
+     "algo": "Algorithme principal\nDébut\n  saisie_n(n)\n  remplir(T, n)\n  afficher(T, n)\n  Écrire(\"Maximum : \", maximum(T, n))\nFin",
+     "py": "from numpy import array\n\n# … les modules ici …\n\nn = saisie_n()\nT = array([0] * 20)\nremplir(T, n)\nafficher(T, n)\nprint(\"Maximum :\", maximum(T, n))"
+    }
+   },
+   {
+    "h2": "À retenir"
+   },
+   {
+    "list": [
+     "Modifier le tableau → procédure avec @T ; calculer un résultat → fonction ; afficher → procédure.",
+     "Seuls les n premiers éléments sont utilisés : les boucles vont de 0 à n-1 (range(n)).",
+     "Maximum et minimum partent de T[0], et la boucle commence à 1.",
+     "Pour s'arrêter dès qu'on trouve, on utilise Tant que avec un booléen, pas une boucle Pour.",
+     "Chaque module a son propre TDOL (i, s, m, nb, aux…) ; le TDOG liste les procédures et les fonctions."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "Oublier @ devant T dans remplir ou inverser : à l'écrit, c'est une faute.",
+     "Initialiser le maximum à 0 au lieu de T[0].",
+     "Afficher dans une fonction : une fonction retourne, c'est le programme principal qui affiche.",
+     "Calculer un pourcentage avec div : 3 div 5 = 0. Multiplier d'abord, puis diviser avec /.",
+     "Inverser jusqu'à n-1 au lieu de n div 2 : le tableau ne change pas.",
+     "En Python, créer le tableau dans remplir : il doit être créé une fois dans le programme principal."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : le bilan de la classe"
+   },
+   {
+    "p": "Objectif : passer un tableau à des sous-programmes, le remplir par une procédure et le traiter par des fonctions. Un professeur veut le bilan de sa classe. Écris un programme modulaire qui lit le nombre n d'élèves, entre 2 et 40 (procédure saisie_n), remplit un tableau T avec les n notes, chacune entre 0 et 20 (procédure remplir), calcule la moyenne de la classe (fonction moyenne) et le nombre d'admis, c'est-à-dire de notes ≥ 10 (fonction nb_admis), puis affiche la moyenne arrondie à 2 chiffres, le nombre d'admis et leur pourcentage arrondi à 1 chiffre."
+   },
+   {
+    "pre": "Nombre d'élèves : 5\nNote de l'élève 1 : 12\nNote de l'élève 2 : 8.5\nNote de l'élève 3 : 21\nNote de l'élève 3 : 15\nNote de l'élève 4 : 9.75\nNote de l'élève 5 : 11\nMoyenne de la classe : 11.25\nAdmis : 3 sur 5 soit 60.0 %",
+    "lang": "Exemple d'exécution"
+   },
+   {
+    "note": "Indice : les fonctions reçoivent T et n et retournent un nombre ; seul le programme principal affiche."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "On sépare les rôles. remplir modifie le tableau : c'est une procédure, et T est passé par adresse (@T). moyenne et nb_admis ne font que lire T pour calculer un seul résultat : ce sont des fonctions. Le pourcentage se calcule dans le programme principal : 3 admis sur 5, soit 3 × 100 / 5 = 60 %. La note 21 de l'exemple est refusée par le contrôle de saisie et redemandée."
+      },
+      {
+       "note": "Le piège : calculer le pourcentage avec nb div n * 100. 3 div 5 vaut 0, et on obtiendrait 0 %. Il faut multiplier d'abord, puis diviser avec /."
+      },
+      {
+       "table": {
+        "caption": "TDNT et TDOG",
+        "head": [
+         "Objet / Type",
+         "Type / Nature"
+        ],
+        "rows": [
+         [
+          "TAB (type)",
+          "Tableau de 40 réels"
+         ],
+         [
+          "n, nb",
+          "Entier"
+         ],
+         [
+          "moy",
+          "Réel"
+         ],
+         [
+          "T",
+          "TAB"
+         ],
+         [
+          "saisie_n, remplir",
+          "Procédure"
+         ],
+         [
+          "moyenne, nb_admis",
+          "Fonction"
+         ]
+        ]
+       }
+      },
+      {
+       "pre": "Algorithme Ex1\nDébut\n  saisie_n(n)\n  remplir(T, n)\n  moy ← moyenne(T, n)\n  nb ← nb_admis(T, n)\n  Écrire(\"Moyenne de la classe : \", Arrondi(moy, 2))\n  Écrire(\"Admis : \", nb, \" sur \", n, \" soit \", Arrondi(nb * 100 / n, 1), \" %\")\nFin\n\nProcédure saisie_n (@n : entier)\nDébut\n  Répéter\n    Écrire(\"Nombre d'élèves : \")\n    Lire(ch)\n  Jusqu'à (estnum(ch)) et (valeur(ch) ≥ 2) et (valeur(ch) ≤ 40)\n  n ← valeur(ch)\nFin\n\nProcédure remplir (@T : TAB, n : entier)\nDébut\n  Pour i de 0 à n-1 Faire\n    Répéter\n      Écrire(\"Note de l'élève \", i + 1, \" : \")\n      Lire(T[i])\n    Jusqu'à (T[i] ≥ 0) et (T[i] ≤ 20)\n  Fin Pour\nFin\n\nFonction moyenne (T : TAB, n : entier) : réel\nDébut\n  s ← 0\n  Pour i de 0 à n-1 Faire\n    s ← s + T[i]\n  Fin Pour\n  Retourner s / n\nFin\n\nFonction nb_admis (T : TAB, n : entier) : entier\nDébut\n  nb ← 0\n  Pour i de 0 à n-1 Faire\n    Si T[i] ≥ 10 Alors\n      nb ← nb + 1\n    Fin Si\n  Fin Pour\n  Retourner nb\nFin"
+      },
+      {
+       "note": "TDOL : saisie_n → ch : Chaîne · remplir → i : Entier · moyenne → i : Entier, s : Réel · nb_admis → i, nb : Entier."
+      },
+      {
+       "pre": "from numpy import array\n\ndef saisie_n () :\n    ch = input(\"Nombre d'élèves : \")\n    while not (ch.isdecimal() and 2 <= int(ch) <= 40) :\n        ch = input(\"Nombre d'élèves : \")\n    return int(ch)\n\ndef remplir (T, n) :\n    for i in range(n) :\n        T[i] = float(input(\"Note de l'élève \" + str(i + 1) + \" : \"))\n        while not (0 <= T[i] <= 20) :\n            T[i] = float(input(\"Note de l'élève \" + str(i + 1) + \" : \"))\n\ndef moyenne (T, n) :\n    s = 0\n    for i in range(n) :\n        s = s + T[i]\n    return s / n\n\ndef nb_admis (T, n) :\n    nb = 0\n    for i in range(n) :\n        if T[i] >= 10 :\n            nb = nb + 1\n    return nb\n\nn = saisie_n()\nT = array([0.0] * 40)\nremplir(T, n)\nmoy = moyenne(T, n)\nnb = nb_admis(T, n)\nprint(\"Moyenne de la classe :\", round(moy, 2))\nprint(\"Admis :\", nb, \"sur\", n, \"soit\", round(nb * 100 / n, 1), \"%\")",
+       "lang": "Python"
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Le sous-programme modifie le tableau → procédure avec @T. Il calcule un résultat à partir du tableau → fonction, T sans @.",
+        "En Python, le tableau est créé une fois dans le programme principal (array([0.0] * 40)) ; la procédure remplir le modifie directement.",
+        "Le tableau est déclaré pour 40 cases, mais on n'utilise que les n premières."
+       ],
+       "cls": "retenir"
+      },
+      {
+       "note": "Va plus loin : ajoute une fonction meilleure qui retourne la meilleure note, et une procédure qui affiche les numéros des élèves qui l'ont obtenue."
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Dans le livre Sahalha, ce chapitre contient la Série N°12 [Débutant] (6 exercices) et la Série N°13 [Maîtrise] (5 exercices), corrigées pas à pas : idée clé, piège, algorithme + TDO et script Python."
+ },
+ {
+  "slug": "algorithmes-arithmetiques",
+  "num": 8,
+  "name": "Les algorithmes arithmétiques",
+  "title": "Algorithmes arithmétiques : PGCD, nombre premier, parfait, factorielle… en algorithme et Python | Sahalha",
+  "h1": "Les algorithmes arithmétiques les plus fréquents",
+  "sub": "PGCD, PPCM, premier, parfait, factorielle, binaire… – algorithme + Python + exercice corrigé",
+  "desc": "Les fonctions arithmétiques du Bac en algorithme et en Python : somme des chiffres, inverse et palindrome, nombre premier, PGCD (Euclide et différences), PPCM, factorielle, nombre parfait, conversion en binaire, nombre d'Armstrong. Avec un exercice corrigé. Bac Tunisie.",
+  "kw": "algorithmes arithmétiques bac, pgcd algorithme python, nombre premier algorithme python, nombre parfait algorithme, factorielle python, ppcm algorithme, somme des chiffres python, palindrome nombre algorithme, conversion binaire algorithme, nombre armstrong, algorithme et programmation tunisie",
+  "classes": [
+   "3sc",
+   "bac"
+  ],
+  "levels": "3ème · Bac",
+  "pdf": "",
+  "related": [
+   "sous-programmes",
+   "repeter-tant-que",
+   "boucle-pour"
+  ],
+  "intro": "Nombre premier, PGCD, nombre parfait, somme des chiffres… Ces fonctions reviennent sans arrêt dans les devoirs et au Bac, seules ou à l'intérieur d'un problème plus grand. Voici les plus fréquentes, chacune en algorithme et en Python, avec un exemple. Un exercice corrigé t'attend à la fin.",
+  "blocks": [
+   {
+    "h2": "Les trois outils de base : div, mod et la boucle"
+   },
+   {
+    "table": {
+     "head": [
+      "Opération",
+      "Algorithme",
+      "Python",
+      "Exemple avec n = 2027"
+     ],
+     "rows": [
+      [
+       "Dernier chiffre",
+       "n mod 10",
+       "n % 10",
+       "7"
+      ],
+      [
+       "Enlever le dernier chiffre",
+       "n div 10",
+       "n // 10",
+       "202"
+      ],
+      [
+       "a est divisible par b",
+       "a mod b = 0",
+       "a % b == 0",
+       "2027 mod 2 = 1 → non"
+      ]
+     ],
+     "mono": [
+      1,
+      2
+     ]
+    }
+   },
+   {
+    "p": "Presque toutes les fonctions ci-dessous combinent ces trois idées : extraire les chiffres avec mod 10 et div 10, ou tester des diviseurs avec mod."
+   },
+   {
+    "h2": "1. La somme des chiffres"
+   },
+   {
+    "code": {
+     "algo": "Fonction somme_chiffres (n : entier) : entier\nDébut\n  s ← 0\n  Tant que n ≠ 0 Faire\n    s ← s + n mod 10\n    n ← n div 10\n  Fin Tant que\n  Retourner s\nFin",
+     "py": "def somme_chiffres (n) :\n    s = 0\n    while n != 0 :\n        s = s + n % 10\n        n = n // 10\n    return s"
+    }
+   },
+   {
+    "p": "somme_chiffres(2027) = 2 + 0 + 2 + 7 = 11. Autre méthode : parcourir la chaîne convch(n) et additionner valeur(ch[i])."
+   },
+   {
+    "h2": "2. L'inverse d'un nombre et le palindrome"
+   },
+   {
+    "code": {
+     "algo": "Fonction inverse (n : entier) : entier\nDébut\n  r ← 0\n  Tant que n ≠ 0 Faire\n    r ← r * 10 + n mod 10\n    n ← n div 10\n  Fin Tant que\n  Retourner r\nFin\n\nFonction palindrome (n : entier) : booléen\nDébut\n  Retourner inverse(n) = n\nFin",
+     "py": "def inverse (n) :\n    r = 0\n    while n != 0 :\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n\ndef palindrome (n) :\n    return inverse(n) == n"
+    }
+   },
+   {
+    "p": "inverse(1230) = 321 (le zéro de tête disparaît) ; 121 est un palindrome."
+   },
+   {
+    "h2": "3. Le nombre premier"
+   },
+   {
+    "p": "n est premier s'il a exactement deux diviseurs : 1 et lui-même. On cherche un diviseur entre 2 et n div 2, et on s'arrête dès qu'on en trouve un."
+   },
+   {
+    "code": {
+     "algo": "Fonction premier (n : entier) : booléen\nDébut\n  test ← n > 1\n  i ← 2\n  Tant que (test = Vrai) et (i ≤ n div 2) Faire\n    Si n mod i = 0 Alors\n      test ← Faux\n    Sinon\n      i ← i + 1\n    Fin Si\n  Fin Tant que\n  Retourner test\nFin",
+     "py": "def premier (n) :\n    test = n > 1\n    i = 2\n    while (test == True) and (i <= n // 2) :\n        if n % i == 0 :\n            test = False\n        else :\n            i = i + 1\n    return test"
+    }
+   },
+   {
+    "p": "Les nombres premiers inférieurs à 30 : 2 3 5 7 11 13 17 19 23 29. test ← n > 1 écarte 0 et 1, qui ne sont pas premiers."
+   },
+   {
+    "h2": "4. Le PGCD"
+   },
+   {
+    "code": {
+     "algo": "Fonction pgcd (a, b : entier) : entier\nDébut\n  Tant que b ≠ 0 Faire\n    r ← a mod b\n    a ← b\n    b ← r\n  Fin Tant que\n  Retourner a\nFin",
+     "py": "def pgcd (a, b) :\n    while b != 0 :\n        r = a % b\n        a = b\n        b = r\n    return a"
+    }
+   },
+   {
+    "p": "Méthode d'Euclide (divisions successives) : pgcd(84, 36) → (36, 12) → (12, 0) → 12."
+   },
+   {
+    "code": {
+     "algo": "Fonction pgcd (a, b : entier) : entier\nDébut\n  Tant que a ≠ b Faire\n    Si a > b Alors\n      a ← a - b\n    Sinon\n      b ← b - a\n    Fin Si\n  Fin Tant que\n  Retourner a\nFin",
+     "py": "def pgcd (a, b) :\n    while a != b :\n        if a > b :\n            a = a - b\n        else :\n            b = b - a\n    return a"
+    }
+   },
+   {
+    "p": "Méthode des différences : on retranche le plus petit du plus grand jusqu'à l'égalité. Elle donne aussi 12 pour (84, 36), mais avec plus de tours. Elle suppose a et b ≥ 1."
+   },
+   {
+    "h2": "5. Le PPCM"
+   },
+   {
+    "code": {
+     "algo": "Fonction ppcm (a, b : entier) : entier\nDébut\n  Retourner (a * b) div pgcd(a, b)\nFin",
+     "py": "def ppcm (a, b) :\n    return (a * b) // pgcd(a, b)"
+    }
+   },
+   {
+    "p": "ppcm(12, 18) = 216 div 6 = 36. Autre méthode : partir du plus grand des deux et ajouter ce nombre jusqu'à obtenir un multiple de l'autre."
+   },
+   {
+    "h2": "6. La factorielle"
+   },
+   {
+    "code": {
+     "algo": "Fonction factorielle (n : entier) : entier\nDébut\n  f ← 1\n  Pour i de 2 à n Faire\n    f ← f * i\n  Fin Pour\n  Retourner f\nFin",
+     "py": "def factorielle (n) :\n    f = 1\n    for i in range(2, n + 1) :\n        f = f * i\n    return f"
+    }
+   },
+   {
+    "p": "5! = 1 × 2 × 3 × 4 × 5 = 120, et 0! = 1 (la boucle ne fait aucun tour)."
+   },
+   {
+    "h2": "7. Le nombre parfait"
+   },
+   {
+    "p": "n est parfait s'il est égal à la somme de ses diviseurs autres que lui-même : 6 = 1 + 2 + 3."
+   },
+   {
+    "code": {
+     "algo": "Fonction parfait (n : entier) : booléen\nDébut\n  s ← 0\n  Pour i de 1 à n div 2 Faire\n    Si n mod i = 0 Alors\n      s ← s + i\n    Fin Si\n  Fin Pour\n  Retourner s = n\nFin",
+     "py": "def parfait (n) :\n    s = 0\n    for i in range(1, n // 2 + 1) :\n        if n % i == 0 :\n            s = s + i\n    return s == n"
+    }
+   },
+   {
+    "p": "Les nombres parfaits inférieurs à 10000 : 6, 28, 496 et 8128."
+   },
+   {
+    "h2": "8. La conversion en binaire (base 2)"
+   },
+   {
+    "code": {
+     "algo": "Fonction binaire (n : entier) : chaîne\nDébut\n  ch ← \"\"\n  Répéter\n    ch ← convch(n mod 2) + ch\n    n ← n div 2\n  Jusqu'à n = 0\n  Retourner ch\nFin",
+     "py": "def binaire (n) :\n    ch = str(n % 2)\n    n = n // 2\n    while n != 0 :\n        ch = str(n % 2) + ch\n        n = n // 2\n    return ch"
+    }
+   },
+   {
+    "p": "binaire(13) = \"1101\" : on divise par 2 et on écrit les restes de droite à gauche. Le Répéter garantit que binaire(0) donne \"0\"."
+   },
+   {
+    "h2": "9. Le nombre d'Armstrong"
+   },
+   {
+    "p": "Un nombre est d'Armstrong s'il est égal à la somme de ses chiffres, chacun élevé à la puissance du nombre de chiffres : 153 = 1³ + 5³ + 3³."
+   },
+   {
+    "code": {
+     "algo": "Fonction armstrong (n : entier) : booléen\nDébut\n  ch ← convch(n)\n  k ← long(ch)\n  s ← 0\n  Pour i de 0 à k-1 Faire\n    s ← s + valeur(ch[i]) ^ k\n  Fin Pour\n  Retourner s = n\nFin",
+     "py": "def armstrong (n) :\n    ch = str(n)\n    k = len(ch)\n    s = 0\n    for i in range(k) :\n        s = s + int(ch[i]) ** k\n    return s == n"
+    }
+   },
+   {
+    "p": "Les nombres d'Armstrong à 3 chiffres : 153, 370, 371 et 407."
+   },
+   {
+    "h2": "À retenir"
+   },
+   {
+    "list": [
+     "n mod 10 donne le dernier chiffre, n div 10 l'enlève : c'est la clé de la somme des chiffres et de l'inverse.",
+     "Une fonction de test (premier, parfait, palindrome) retourne un booléen.",
+     "Pour s'arrêter au premier diviseur trouvé, on utilise Tant que avec un booléen.",
+     "PGCD d'Euclide : sauvegarder le reste dans r avant de changer a et b.",
+     "PPCM = (a × b) div PGCD(a, b).",
+     "Chaque fonction s'écrit une fois puis se réutilise partout : c'est l'intérêt des sous-programmes."
+    ],
+    "cls": "retenir"
+   },
+   {
+    "h2": "Les pièges les plus fréquents"
+   },
+   {
+    "list": [
+     "Oublier que 0 et 1 ne sont pas premiers.",
+     "Dans Euclide, écrire a ← b puis b ← a mod b : a a déjà changé, le reste est faux.",
+     "Initialiser la factorielle à 0 : le produit vaut alors toujours 0.",
+     "Dans parfait, compter n lui-même parmi ses diviseurs : aucun nombre ne serait parfait.",
+     "En Python, / donne un réel : pour les entiers, utilise // et %.",
+     "Construire le binaire dans le mauvais sens : le nouveau reste s'ajoute à gauche (convch(n mod 2) + ch)."
+    ],
+    "cls": "pieges"
+   },
+   {
+    "h2": "Exercice corrigé : les nombres premiers jumeaux"
+   },
+   {
+    "p": "Objectif : réutiliser une fonction booléenne classique (premier) dans un nouveau problème. Deux nombres premiers sont jumeaux s'ils ne diffèrent que de 2, comme 11 et 13. Écris un programme qui lit deux entiers a et b (avec 2 ≤ a < b) et affiche tous les couples (p, p + 2) de nombres premiers jumeaux tels que a ≤ p et p + 2 ≤ b, puis leur nombre. Utilise une fonction premier(n) qui retourne Vrai si n est premier, et une procédure jumeaux(a, b) qui affiche les couples et leur nombre."
+   },
+   {
+    "pre": "Donner a : 2\nDonner b : 50\n(3, 5) (5, 7) (11, 13) (17, 19) (29, 31) (41, 43)\nNombre de couples : 6",
+    "lang": "Exemple d'exécution"
+   },
+   {
+    "note": "Indice : p parcourt les entiers de a à b − 2 ; on teste à chaque fois premier(p) et premier(p + 2)."
+   },
+   {
+    "details": {
+     "summary": "Voir la correction",
+     "blocks": [
+      {
+       "h3": "Idée clé"
+      },
+      {
+       "p": "La fonction premier (module 3 ci-dessus) cherche un diviseur de n entre 2 et n div 2. Le drapeau test part de n > 1, ce qui écarte 0 et 1, et passe à Faux au premier diviseur trouvé. La procédure jumeaux réutilise cette fonction deux fois par tour. Elle s'arrête à b − 2, pour que p + 2 ne dépasse pas b."
+      },
+      {
+       "note": "Le piège : faire aller p jusqu'à b au lieu de b − 2. Avec a = 2 et b = 41, on afficherait le couple (41, 43), alors que 43 dépasse b. En Python, range(a, b - 1) va bien jusqu'à b − 2 inclus, car la valeur finale est exclue."
+      },
+      {
+       "code": {
+        "algo": "Procédure jumeaux (a, b : entier)\nDébut\n  nb ← 0\n  Pour i de a à b-2 Faire\n    Si premier(i) et premier(i + 2) Alors\n      ch ← convch(i) + \", \" + convch(i + 2)\n      Écrire(\"(\" + ch + \")\", \" \")\n      nb ← nb + 1\n    Fin Si\n  Fin Pour\n  Écrire(\"Nombre de couples : \", nb)\nFin\n\nAlgorithme Ex1\nDébut\n  Répéter\n    Écrire(\"Donner a : \")\n    Lire(a)\n    Écrire(\"Donner b : \")\n    Lire(b)\n  Jusqu'à (a ≥ 2) et (a < b)\n  jumeaux(a, b)\nFin",
+        "py": "def jumeaux (a, b) :\n    nb = 0\n    for i in range(a, b - 1) :\n        if premier(i) and premier(i + 2) :\n            ch = str(i) + \", \" + str(i + 2)\n            print(\"(\" + ch + \")\", end=\" \")\n            nb = nb + 1\n    print()\n    print(\"Nombre de couples :\", nb)\n\na = int(input(\"Donner a : \"))\nb = int(input(\"Donner b : \"))\nwhile not ((a >= 2) and (a < b)) :\n    a = int(input(\"Donner a : \"))\n    b = int(input(\"Donner b : \"))\njumeaux(a, b)"
+       }
+      },
+      {
+       "table": {
+        "caption": "TDOL et TDOG",
+        "head": [
+         "Module",
+         "Objet",
+         "Type / Nature"
+        ],
+        "rows": [
+         [
+          "premier",
+          "i",
+          "Entier"
+         ],
+         [
+          "premier",
+          "test",
+          "Booléen"
+         ],
+         [
+          "jumeaux",
+          "i, nb",
+          "Entier"
+         ],
+         [
+          "jumeaux",
+          "ch",
+          "Chaîne"
+         ],
+         [
+          "jumeaux",
+          "premier",
+          "Fonction"
+         ],
+         [
+          "principal",
+          "a, b",
+          "Entier"
+         ],
+         [
+          "principal",
+          "jumeaux",
+          "Procédure"
+         ]
+        ]
+       }
+      },
+      {
+       "p": "Avec a = 100 et b = 110, le programme affiche (101, 103) (107, 109) et Nombre de couples : 2."
+      },
+      {
+       "h3": "À retenir"
+      },
+      {
+       "list": [
+        "Une fonction comme premier s'écrit une fois et se réutilise partout : c'est tout l'intérêt des sous-programmes.",
+        "print() sans argument passe simplement à la ligne après les affichages avec end=\" \"."
+       ],
+       "cls": "retenir"
+      },
+      {
+       "note": "Va plus loin : modifie le programme pour afficher les nombres premiers cousins : ceux qui diffèrent de 4, comme 3 et 7."
+      }
+     ]
+    }
+   }
+  ],
+  "more": "Dans le livre Sahalha, le chapitre des algorithmes arithmétiques contient la Série N°14 : 13 exercices corrigés pas à pas, avec idée clé, piège, algorithme + TDO et script Python."
  },
  {
   "slug": "algorithmes-de-recherche",
