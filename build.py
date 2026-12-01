@@ -409,7 +409,7 @@ def chapter_page(ch):
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
 <div class="ch-cta">
 {('<a class="ch-box" href="' + ch["pdf"] + '" target="_blank" rel="noopener"><b>📄 Fiche PDF gratuite</b><span>À télécharger et partager avec ta classe</span></a>') if ch.get("pdf") else '<a class="ch-box" href="/chapitres/"><b>📚 Tous les chapitres gratuits</b><span>Cours, algorithme + Python et exercices corrigés</span></a>'}
-<a class="ch-box hot" href="{main["shop"]}" target="_blank" rel="noopener"><b>📘 Toutes les séries corrigées</b><span>{esc(ch.get("more",""))}</span></a>
+{('<a class="ch-box hot" href="' + main["shop"] + '" target="_blank" rel="noopener"><b>📘 Toutes les séries corrigées</b><span>' + esc(ch.get("more","")) + '</span></a>') if len(cls) == 1 else ('<div class="ch-box hot"><b>📘 Toutes les séries corrigées : choisis ta classe</b><span>' + esc(ch.get("more","")) + '</span><div class="ch-shops">' + "".join('<a href="' + c["shop"] + '" target="_blank" rel="noopener">' + esc(c["short"]) + '</a>' for c in cls) + '</div></div>')}
 </div>
 {('<p class="ch-rel"><b>Chapitres liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
 </div>
