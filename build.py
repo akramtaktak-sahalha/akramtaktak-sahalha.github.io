@@ -354,6 +354,13 @@ def chap_links(c):
     li = "".join(f'<a class="chip-link" href="/chapitres/{ch["slug"]}/">{esc(ch["name"])} <span>→</span></a>' for ch in lst)
     return f'<section style="padding-top:0"><div class="wrap"><div class="reveal"><span class="eyebrow">Cours en ligne</span><h2>Chapitres expliqués + exercice corrigé</h2></div><div class="chap-links">{li}</div></div></section>'
 
+def _code(t):
+    out = []
+    for ln in t.split("\n"):
+        body = ln.lstrip(" "); ind = len(ln) - len(body)
+        out.append(f'<span class="ln" style="--i:{ind}">{esc(ln) if body else "&#8203;"}</span>')
+    return "".join(out)
+
 def _blocks(bl):
     out = []
     for b in bl:
@@ -363,8 +370,8 @@ def _blocks(bl):
         elif "note" in b: out.append(f'<p class="ch-note">{esc(b["note"])}</p>')
         elif "list" in b: out.append(f'<ul class="ch-list {b.get("cls","")}">' + "".join(f"<li>{esc(x)}</li>" for x in b["list"]) + "</ul>")
         elif "olist" in b: out.append('<ol class="ch-list">' + "".join(f"<li>{esc(x)}</li>" for x in b["olist"]) + "</ol>")
-        elif "pre" in b: out.append(f'<figure class="ch-code one"><figcaption>{esc(b.get("lang","Algorithme"))}</figcaption><pre><code>{esc(b["pre"])}</code></pre></figure>')
-        elif "code" in b: out.append(f'<div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>{esc(b["code"]["algo"])}</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>{esc(b["code"]["py"])}</code></pre></figure></div>')
+        elif "pre" in b: out.append(f'<figure class="ch-code one"><figcaption>{esc(b.get("lang","Algorithme"))}</figcaption><pre><code>{_code(b["pre"])}</code></pre></figure>')
+        elif "code" in b: out.append(f'<div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>{_code(b["code"]["algo"])}</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>{_code(b["code"]["py"])}</code></pre></figure></div>')
         elif "table" in b:
             t = b["table"]; mono = set(t.get("mono", []))
             cap = f'<caption>{esc(t["caption"])}</caption>' if t.get("caption") else ""
