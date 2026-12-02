@@ -24,12 +24,13 @@ document.querySelectorAll('.video-wrap').forEach(w=>{
   });
 });
 
-// Événements pixels (Meta + TikTok) : clic WhatsApp = Lead, clic boutique = intérêt d'achat, PDF = téléchargement
-const fire=(meta,tt,p={})=>{try{window.fbq&&fbq('track',meta,p)}catch(e){}try{window.ttq&&ttq.track(tt,p)}catch(e){}};
+// Événements pixels (Meta + TikTok) : clic WhatsApp = Lead, clic boutique = ClickBoutique (personnalisé ; InitiateCheckout et Purchase restent réservés à Converty), PDF = DownloadFiche (ViewContent reste réservé aux pages livre de Converty)
+const STD=['Lead','ViewContent','Contact','Subscribe','Purchase','InitiateCheckout','AddToCart','CompleteRegistration','Search'];
+const fire=(meta,tt,p={})=>{try{window.fbq&&fbq(STD.includes(meta)?'track':'trackCustom',meta,p)}catch(e){}try{window.ttq&&ttq.track(tt,p)}catch(e){}};
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.href||'';
   if(/wa\.me|chat\.whatsapp/.test(h))fire('Lead','Contact');
-  else if(/converty\.shop/.test(h))fire('InitiateCheckout','ClickButton',{content_name:document.title});
-  else if(/\.pdf$/.test(h))fire('ViewContent','Download',{content_name:a.textContent.trim().slice(0,80)});
+  else if(/converty\.shop/.test(h))fire('ClickBoutique','ClickButton',{content_name:document.title,page:location.pathname});
+  else if(/\.pdf$/.test(h))fire('DownloadFiche','Download',{content_name:a.textContent.trim().slice(0,80)});
 });
 
 // Code animé : Algorithme <-> Python
