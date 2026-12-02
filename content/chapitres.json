@@ -739,11 +739,11 @@
    },
    {
     "list": [
-     "En Python, on compare avec == : if n % 2 == 0 :",
+     "En Python, on compare avec == : if x == 0 : (le = seul est une affectation).",
      "Les deux-points : sont obligatoires après la condition, après else et après chaque case.",
      "Sinon Si s'écrit elif en Python, jamais else if.",
      "Pas de Fin Si en Python : c'est l'indentation qui ferme le bloc.",
-     "mod devient % : n mod 2 = 0 → n % 2 == 0.",
+     "Selon devient match … case en Python : le Sinon s'écrit case _ (match existe à partir de Python 3.10).",
      "Dans la forme généralisée, l'ordre des conditions compte."
     ],
     "cls": "pieges"
@@ -2156,7 +2156,7 @@
      "Oublier @ devant T dans remplir ou inverser : à l'écrit, c'est une faute.",
      "Initialiser le maximum à 0 au lieu de T[0].",
      "Afficher dans une fonction : une fonction retourne, c'est le programme principal qui affiche.",
-     "Calculer un pourcentage avec div : 3 div 5 = 0. Multiplier d'abord, puis diviser avec /.",
+     "Parcourir tout le tableau déclaré (range(20)) au lieu des n cases remplies (range(n)) : on traite des cases vides.",
      "Inverser jusqu'à n-1 au lieu de n div 2 : le tableau ne change pas.",
      "En Python, créer le tableau dans remplir : il doit être créé une fois dans le programme principal."
     ],
