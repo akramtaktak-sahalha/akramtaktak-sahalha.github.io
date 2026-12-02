@@ -132,7 +132,7 @@ async function open(){
   if(!D){try{D=await (await fetch('/assets/chat.json?v='+(fab.dataset.v||''))).json()}catch(e){say("Mochkla fel connexion 😅 Ab3athli 3al WhatsApp 👇",{links:[{t:'💬 WhatsApp',href:fab.dataset.wa}]});return}
     const saved=ls.g('sh-cls');const pageCls=(D.classes.find(c=>location.pathname.startsWith(c.url))||{}).k;
     cls=D.classes.some(c=>c.k===saved)?saved:null;
-    if(cls)say(`Ahla bik men jdid 👋 (${C().short})\nChnowa t7eb ? Ekhtar 👇`,{chips:menu()});
+    if(cls)say(`Ahla bik men jdid 👋\nChnowa t7eb ? Ekhtar 👇`,{chips:menu()});
     else if(pageCls){welcome()}
     else welcome();
     try{window.fbq&&fbq('trackCustom','ChatOpen')}catch(e){}
