@@ -159,7 +159,7 @@ def exo_section(items, title, bg=""):
 def apercu_block(c):
     ok, flou = c.get("apercu") or [], c.get("apercu_flou") or []
     if not ok: return ""
-    data = json.dumps({"ok": ok, "lock": [_blur(u) for u in flou], "total": c.get("pages_livre") or 0,
+    data = json.dumps({"ok": ok, "okm": [_mid(u) for u in ok], "lock": [_blur(u) for u in flou], "total": c.get("pages_livre") or 0,
                        "shop": c["shop"], "name": c["short"]}, ensure_ascii=False)
     return (f'<section id="apercu" class="apercu-sec"><div class="wrap"><div class="center reveal"><span class="eyebrow">Aperçu gratuit</span><h2>Feuillette le livre</h2>'
             f'<p class="sub">Tourne les pages comme un vrai livre : le menu, le cours, une série et sa correction.</p></div>'
@@ -167,6 +167,20 @@ def apercu_block(c):
             f'<div class="fb-bar"><button class="fb-prev" aria-label="Page précédente">‹</button><div class="fb-info"><span class="fb-count"></span><div class="fb-prog"><i class="fb-free"></i><i class="fb-pos"></i></div></div><button class="fb-zoom" aria-label="Agrandir">🔍</button><button class="fb-next" aria-label="Page suivante">›</button></div>'
             f'<p class="fb-hint">👆 Clique sur une page pour la lire en grand · ‹ › ou glisse pour tourner</p></div></div></section>'
             '<div class="lb" hidden><button aria-label="Fermer">✕</button><img alt="Page du livre"></div>')
+
+def _mid(u):
+    """Version 700 px des pages d'aperçu, pour l'affichage dans le livre (l'original reste pour le zoom)."""
+    src = os.path.join(OUT, u.lstrip("/")); base = os.path.splitext(os.path.basename(u))[0]
+    dst = os.path.join(OUT, "img", "apercu", base + "-700.webp")
+    if not os.path.exists(dst):
+        try:
+            from PIL import Image
+            im = Image.open(src).convert("RGB")
+            if im.width <= 760: return u
+            im.resize((700, int(700 * im.height / im.width)), Image.LANCZOS).save(dst, "WEBP", quality=80)
+        except Exception as e:
+            print("réduction impossible :", u, e); return u
+    return "/img/apercu/" + base + "-700.webp"
 
 def _blur(u):
     """Les pages verrouillées sont floutées ici : seule la version floue est publiée sur la page."""
@@ -446,7 +460,7 @@ def parcours_html():
     for si, sec in enumerate(SECTIONS):
         keys = [k for k, *_ in sec["classes"]]
         on = si == 0
-        secs.append(f'<button type="button" class="st{" on" if on else ""}" data-sec="{sec["id"]}" aria-selected="{"true" if on else "false"}"><b>{esc(sec["name"])}</b><small>{esc(sec["sub"])}</small></button>')
+        secs.append(f'<button type="button" role="tab" class="st{" on" if on else ""}" data-sec="{sec["id"]}" aria-selected="{"true" if on else "false"}"><b>{esc(sec["name"])}</b><small>{esc(sec["sub"])}</small></button>')
         steps = []
         for i, (k, lab, short, hint) in enumerate(sec["classes"]):
             steps.append(f'<span class="ps lv{i+2}">{esc(short)}<small>{esc(hint)}</small></span>')
@@ -468,7 +482,7 @@ function sec(id){var ok=false;r.querySelectorAll(".st").forEach(function(x){var 
 r.querySelectorAll(".st").forEach(function(b){b.addEventListener("click",function(){sec(b.dataset.sec);try{history.replaceState(null,"","#"+b.dataset.sec)}catch(e){}})});
 r.querySelectorAll(".path-panel").forEach(function(p){p.querySelectorAll(".pt[data-k]").forEach(function(b){b.addEventListener("click",function(){cls(p,b)})});cls(p,p.querySelector(".pt.on"))});
 sec(location.hash&&r.querySelector('.st[data-sec="'+location.hash.slice(1)+'"]')?location.hash.slice(1):r.querySelector(".st.on").dataset.sec);})();</script>"""
-    return f'<div class="path" id="parcours"><div class="sec-tabs">{"".join(secs)}</div>{"".join(panels)}</div>{js}'
+    return f'<div class="path" id="parcours"><div class="sec-tabs" role="tablist" aria-label="Section">{"".join(secs)}</div>{"".join(panels)}</div>{js}'
 
 def guide_page():
     path = "informatique-lycee-tunisie/"
