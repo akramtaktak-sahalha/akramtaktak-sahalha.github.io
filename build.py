@@ -71,6 +71,14 @@ def esc(s): return html.escape(s, quote=True)
 def head(title, desc, path, kw, extra_ld):
     url = f"{BASE}/{path}"
     ld = json.dumps(extra_ld, ensure_ascii=False)
+    # Image de partage propre à la page si img/og/<chemin>.jpg existe (1200x630, texte centré pour le recadrage carré)
+    ogk = path.strip("/").replace("/", "-") or "accueil"
+    if os.path.exists(os.path.join(OUT, "img", "og", ogk + ".jpg")):
+        ogi = f"{BASE}/img/og/{ogk}.jpg?v=" + __import__("hashlib").md5(open(os.path.join(OUT, "img", "og", ogk + ".jpg"), "rb").read()).hexdigest()[:8]
+        ogwh = '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
+    else:
+        ogi, ogwh = f"{BASE}/img/og-sahalha.jpg", ""
+    ogi_alt = esc(title.split(" | ")[0])
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -89,8 +97,10 @@ def head(title, desc, path, kw, extra_ld):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}/img/og-sahalha.jpg">
+<meta property="og:image" content="{ogi}">{ogwh}
+<meta property="og:image:alt" content="{ogi_alt}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{ogi}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23c2501f'/><g transform='translate(14 24) scale(1.15)' fill='white'><path d='M2 15 33 3l29 10-31 12z'/><path d='M14 20v10c0 7 34 7 34 0V20l-17 7z'/><path d='M8 17.5 6.5 33' stroke='white' stroke-width='2.6'/><rect x='3.5' y='32' width='6' height='7' rx='2'/></g></svg>">
 <link rel="preload" href="/assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
