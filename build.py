@@ -38,8 +38,17 @@ def pixels():
     return s
 
 FICHES = DATA["fiches"]
-import hashlib
+import hashlib, re
 _V = lambda f: hashlib.md5(open(os.path.join(OUT, "assets", f), "rb").read()).hexdigest()[:8]
+
+def _css_inline():
+    """La feuille de style directement dans la page : un aller-retour réseau de moins à la 1re visite (pubs)."""
+    css = open(os.path.join(OUT, "assets", "style.css"), encoding="utf-8").read()
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)          # commentaires
+    css = re.sub(r"\s+", " ", css).strip()                  # espaces et retours à la ligne
+    css = css.replace("url(../img/", "url(/img/")             # chemins relatifs à /assets/
+    assert "</style" not in css
+    return css
 EXOS = DATA.setdefault("exercices", [])
 # Miniature auto : si une fiche n'a pas d'image, on la crée depuis la 1re page du PDF
 for _f in FICHES + EXOS:
@@ -105,7 +114,7 @@ def head(title, desc, path, kw, extra_ld):
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23c2501f'/><g transform='translate(14 24) scale(1.15)' fill='white'><path d='M2 15 33 3l29 10-31 12z'/><path d='M14 20v10c0 7 34 7 34 0V20l-17 7z'/><path d='M8 17.5 6.5 33' stroke='white' stroke-width='2.6'/><rect x='3.5' y='32' width='6' height='7' rx='2'/></g></svg>">
 <link rel="preload" href="/assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v={_V("style.css")}">
+<style>{_css_inline()}</style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
