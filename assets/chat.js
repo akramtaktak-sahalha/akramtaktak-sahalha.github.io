@@ -13,7 +13,11 @@ const any=(t,ks)=>ks.some(k=>has(t,k));
 const LEVEL_KW={'2sc':['2eme sc','2eme sciences','2eme science','2 sc','2sc','2 eme sc','deuxieme sc','2eme scien'],
   '2info':['2eme info','2eme informatique','2 info','2info','2 eme info','deuxieme info'],
   '3sc':['3eme','3eme sc','3eme sciences','3 sc','3sc','3 eme','troisieme'],
-  'bac':['bac','4eme','4 eme','4eme sc','bac sc','terminale','quatrieme']};
+  '3info':['3eme info','3eme informatique','3 info','3info','3 eme info','3eme si','3si','troisieme info','3eme sciences informatique','3eme sciences de l informatique'],
+  'bac':['bac','4eme','4 eme','4eme sc','bac sc','terminale','quatrieme'],
+  'baceco':['bac eco','baceco','4eme eco','4 eme eco','4eme economie','bac economie','eco gestion','economie et gestion','eco']};
+// « 3ème info » contient aussi « 3ème », « bac éco » contient aussi « bac » : la classe la plus précise gagne
+const MORE_PRECISE={'3info':'3sc','baceco':'bac'};
 const KW={
   fiches:['fiche','pdf','resume','rappel','telecharger','download','document','cours','gratuit'],
   exos:['exercice','exo','serie','correction','corrige','devoir','entrainement','feuillete','apercu'],
@@ -53,7 +57,7 @@ function menu(){const c=C();return [
   ['📥 Fiches gratuites',fiches],['👀 Feuillette le livre',exos],['📘 Livre & offres',livre],['🎥 Vidéos & lives',videos],
   ['🎓 Formation perso',formation],['📢 Groupe WhatsApp',groupe],['🙋 Parler à Akram',akram],['🔄 '+(c?'Changer de classe':'Ma classe'),change]]}
 function welcome(){
-  say("Ahla bik fi Sahalha Teshel 👋📘\nEna m3ak bech n3awnek fel révision mta3 l'Algorithmique & Programmation 💪\n9olli, chnoua ta9ra el 3am hedha ? 👇",{chips:levelChips()});
+  say("Ahla bik fi Sahalha Teshel 👋📘\nEna m3ak bech n3awnek fel révision mta3 l'informatique 💪\n9olli, chnoua ta9ra el 3am hedha ? 👇",{chips:levelChips()});
 }
 function pick(k){cls=k;ls.s('sh-cls',k);const c=C();
   try{window.fbq&&fbq('trackCustom','ChatClasse',{classe:c.short})}catch(e){}
@@ -89,11 +93,13 @@ function change(){say("F anahi classe ? 👇",{chips:levelChips()})}
 // ---------- texte libre
 function answer(raw){const t=norm(raw);if(!t)return;lastQ=raw.trim().slice(0,300);
   // classe
-  const lv=Object.keys(LEVEL_KW).filter(k=>any(t,LEVEL_KW[k]));
+  let lv=Object.keys(LEVEL_KW).filter(k=>any(t,LEVEL_KW[k]));
+  lv=lv.filter(k=>!lv.some(p=>MORE_PRECISE[p]===k));
   // fiche précise ?
   const num=(t.match(/fiche (\d{1,2})/)||[])[1];
   let best=null,score=0;
-  D.fiches.forEach(f=>{let s=0;if(num&&f.n===+num)s=5;
+  const ck=lv.length===1?lv[0]:cls,pool=(D.classes.find(x=>x.k===ck)||{}).fiches||D.fiches;  // « fiche 3 » = numéro dans la classe
+  pool.forEach(f=>{let s=0;if(num&&f.n===+num)s=5;
     norm(f.t).split(' ').filter(w=>w.length>2&&!STOP.has(w)&&!/^\d+$/.test(w)).forEach(w=>{if(has(t,w))s++});
     if(s>score){score=s;best=f}});
   if(lv.length===1&&!any(t,KW.fiches)&&!any(t,KW.livre)&&score<2&&!num)return pick(lv[0]);

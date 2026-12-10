@@ -8,141 +8,384 @@
     "facebook": "https://www.facebook.com/sahalha.teshal.akram",
     "meta_pixel": "1085747067843707",
     "tiktok_pixel": "DBQRJAJC77UFHI4PL7N0",
-    "whatsapp_community": "https://chat.whatsapp.com/HFkKLOljykmEAK5NuE3Ppn"
+    "whatsapp_community": "https://chat.whatsapp.com/HFkKLOljykmEAK5NuE3Ppn",
+    "offre": {"promo": "-33 % sur toutes nos offres", "fin": "", "fin_txt": "", "livraison": "Livraison gratuite", "paiement": "Paiement à la livraison", "pdf": "PDF inclus"}
   },
   "fiches": [
     {
-      "title": "Rappel complet – Algorithme & Programmation 3ème Sciences",
-      "pdf": "/pdf/rappel-algorithme-programmation-3eme-sciences.pdf",
-      "thumb": "/img/fiches/rappel-algorithme-programmation-3eme-sciences.webp",
-      "pages": 12,
-      "classes": [
-        "3sc"
-      ],
-      "home": false
-    },
-    {
-      "title": "Fiche 01 – Opérations élémentaires & structures de données",
+      "title": "Opérations élémentaires & structures de données",
       "pdf": "/pdf/fiche-01-operations-elementaires-structures-de-donnees.pdf",
       "thumb": "/img/fiches/fiche-01-operations-elementaires-structures-de-donnees.webp",
       "pages": 2,
       "classes": [
         "2sc",
-        "2info",
-        "3sc",
-        "bac"
+        "2info"
       ],
-      "home": true
+      "home": true,
+      "num": {
+        "2sc": 1,
+        "2info": 1
+      }
     },
     {
-      "title": "Fiche 02 – Les structures conditionnelles (Si … Sinon)",
+      "title": "Les structures conditionnelles (Si … Sinon)",
       "pdf": "/pdf/fiche-02-structures-conditionnelles-si-sinon.pdf",
       "thumb": "/img/fiches/fiche-02-structures-conditionnelles-si-sinon.webp",
       "pages": 2,
       "classes": [
         "2sc",
-        "2info",
-        "3sc",
-        "bac"
+        "2info"
       ],
-      "home": true
+      "home": true,
+      "num": {
+        "2sc": 2,
+        "2info": 2
+      }
     },
     {
-      "title": "Fiche 03 – La boucle Pour",
+      "title": "La boucle Pour",
       "pdf": "/pdf/fiche-03-boucle-pour.pdf",
       "thumb": "/img/fiches/fiche-03-boucle-pour.webp",
       "pages": 2,
       "classes": [
         "2sc",
-        "2info",
-        "3sc",
-        "bac"
+        "2info"
       ],
-      "home": true
+      "home": true,
+      "num": {
+        "2sc": 3,
+        "2info": 3
+      }
     },
     {
-      "title": "Fiche 04 – Les tableaux à une dimension",
+      "title": "Les tableaux à une dimension",
       "pdf": "/pdf/fiche-04-tableaux.pdf",
       "thumb": "/img/fiches/fiche-04-tableaux.webp",
       "pages": 2,
       "classes": [
         "2info",
-        "3sc",
-        "bac"
+        "3sc"
       ],
-      "home": true
+      "home": true,
+      "num": {
+        "2info": 4,
+        "3sc": 2
+      }
     },
     {
-      "title": "Fiche 05 – Les boucles Répéter et Tant que",
+      "title": "Les boucles Répéter et Tant que",
       "pdf": "/pdf/fiche-05-boucles-repeter-tant-que.pdf",
       "thumb": "/img/fiches/fiche-05-boucles-repeter-tant-que.webp",
       "pages": 2,
       "classes": [
-        "3sc",
-        "bac"
+        "2info",
+        "3sc"
       ],
-      "home": false
+      "home": false,
+      "num": {
+        "2info": 5,
+        "3sc": 3
+      }
     },
     {
-      "title": "Fiche 06 – Les sous-programmes (fonctions & procédures)",
+      "title": "Les sous-programmes (fonctions & procédures)",
       "pdf": "/pdf/fiche-06-sous-programmes-fonctions-procedures.pdf",
       "thumb": "/img/fiches/fiche-06-sous-programmes-fonctions-procedures.webp",
       "pages": 2,
       "classes": [
-        "3sc",
-        "bac"
+        "2info",
+        "3sc"
       ],
-      "home": false
+      "home": false,
+      "num": {
+        "2info": 6,
+        "3sc": 4
+      }
     },
     {
-      "title": "Fiche 09 – Les algorithmes de recherche",
+      "title": "Les algorithmes de recherche",
       "pdf": "/pdf/fiche-09-algorithmes-de-recherche.pdf",
       "thumb": "/img/fiches/fiche-09-algorithmes-de-recherche.webp",
       "pages": 3,
       "classes": [
-        "bac"
+        "3sc",
+        "3info"
       ],
-      "home": true
+      "home": true,
+      "num": {
+        "3sc": 5,
+        "3info": 2
+      }
     },
     {
-      "title": "Fiche 10 – Le tri à bulles",
+      "title": "Le tri à bulles",
       "pdf": "/pdf/fiche-10-tri-a-bulles.pdf",
       "thumb": "/img/fiches/fiche-10-tri-a-bulles.webp",
       "pages": 2,
       "classes": [
+        "3info",
         "bac"
       ],
-      "home": false
+      "home": false,
+      "num": {
+        "3info": 4,
+        "bac": 2
+      }
     },
     {
-      "title": "Fiche 11 – Le tri par sélection",
+      "title": "Le tri par sélection",
       "pdf": "/pdf/fiche-11-tri-par-selection.pdf",
       "thumb": "/img/fiches/fiche-11-tri-par-selection.webp",
       "pages": 2,
       "classes": [
+        "3info",
         "bac"
       ],
-      "home": false
+      "home": false,
+      "num": {
+        "3info": 5,
+        "bac": 3
+      }
     },
     {
-      "title": "Fiche 12 – Le tri par insertion",
+      "title": "Le tri par insertion",
       "pdf": "/pdf/fiche-12-tri-par-insertion.pdf",
       "thumb": "/img/fiches/fiche-12-tri-par-insertion.webp",
       "pages": 2,
       "classes": [
         "bac"
       ],
-      "home": false
+      "home": false,
+      "num": {
+        "bac": 4
+      }
     },
     {
-      "title": "Fiche 13 – Qt Designer & Bac pratique",
+      "title": "Qt Designer & Bac pratique",
       "pdf": "/pdf/fiche-13-qt-designer-bac-pratique.pdf",
       "thumb": "/img/fiches/fiche-13-qt-designer-bac-pratique.webp",
       "pages": 4,
       "classes": [
+        "3info",
         "bac"
       ],
-      "home": true
+      "home": true,
+      "num": {
+        "3info": 11,
+        "bac": 5
+      }
+    },
+    {
+      "title": "Les matrices (tableaux à deux dimensions)",
+      "pdf": "/pdf/fiche-14-matrices.pdf",
+      "thumb": "/img/fiches/fiche-14-matrices.webp",
+      "pages": 3,
+      "classes": [
+        "3info"
+      ],
+      "home": false,
+      "num": {
+        "3info": 3
+      }
+    },
+    {
+      "title": "Les conversions de bases",
+      "pdf": "/pdf/fiche-15-conversions-de-bases.pdf",
+      "thumb": "/img/fiches/fiche-15-conversions-de-bases.webp",
+      "pages": 3,
+      "classes": [
+        "3info"
+      ],
+      "home": false,
+      "num": {
+        "3info": 6
+      }
+    },
+    {
+      "title": "Les enregistrements",
+      "pdf": "/pdf/fiche-16-enregistrements.pdf",
+      "thumb": "/img/fiches/fiche-16-enregistrements.webp",
+      "pages": 3,
+      "classes": [
+        "3info"
+      ],
+      "home": false,
+      "num": {
+        "3info": 7
+      }
+    },
+    {
+      "title": "Les algorithmes récurrents",
+      "pdf": "/pdf/fiche-17-algorithmes-recurrents.pdf",
+      "thumb": "/img/fiches/fiche-17-algorithmes-recurrents.webp",
+      "pages": 3,
+      "classes": [
+        "3info"
+      ],
+      "home": false,
+      "num": {
+        "3info": 8
+      }
+    },
+    {
+      "title": "Approximation et optimisation",
+      "pdf": "/pdf/fiche-18-approximation-optimisation.pdf",
+      "thumb": "/img/fiches/fiche-18-approximation-optimisation.webp",
+      "pages": 3,
+      "classes": [
+        "3info"
+      ],
+      "home": false,
+      "num": {
+        "3info": 9
+      }
+    },
+    {
+      "title": "Les fichiers (texte et d'enregistrements)",
+      "pdf": "/pdf/fiche-19-fichiers.pdf",
+      "thumb": "/img/fiches/fiche-19-fichiers.webp",
+      "pages": 3,
+      "classes": [
+        "3info"
+      ],
+      "home": false,
+      "num": {
+        "3info": 10
+      }
+    },
+    {
+      "title": "Concepts et création d'une base de données",
+      "pdf": "/pdf/fiche-eco-01-bases-de-donnees.pdf",
+      "thumb": "/img/fiches/fiche-eco-01-bases-de-donnees.webp",
+      "pages": 3,
+      "classes": [
+        "baceco"
+      ],
+      "home": false,
+      "num": {
+        "baceco": 1
+      }
+    },
+    {
+      "title": "Les requêtes de sélection",
+      "pdf": "/pdf/fiche-eco-02-requetes-selection.pdf",
+      "thumb": "/img/fiches/fiche-eco-02-requetes-selection.webp",
+      "pages": 3,
+      "classes": [
+        "baceco"
+      ],
+      "home": false,
+      "num": {
+        "baceco": 2
+      }
+    },
+    {
+      "title": "Requêtes action et importation",
+      "pdf": "/pdf/fiche-eco-03-requetes-action-importation.pdf",
+      "thumb": "/img/fiches/fiche-eco-03-requetes-action-importation.webp",
+      "pages": 3,
+      "classes": [
+        "baceco"
+      ],
+      "home": false,
+      "num": {
+        "baceco": 3
+      }
+    },
+    {
+      "title": "Exporter les données d'Access",
+      "pdf": "/pdf/fiche-eco-04-exporter-access.pdf",
+      "thumb": "/img/fiches/fiche-eco-04-exporter-access.webp",
+      "pages": 2,
+      "classes": [
+        "baceco"
+      ],
+      "home": false,
+      "num": {
+        "baceco": 4
+      }
+    },
+    {
+      "title": "Python et premiers pas avec Pandas",
+      "pdf": "/pdf/fiche-eco-05-pandas-premiers-pas.pdf",
+      "thumb": "/img/fiches/fiche-eco-05-pandas-premiers-pas.webp",
+      "pages": 3,
+      "classes": [
+        "baceco"
+      ],
+      "home": false,
+      "num": {
+        "baceco": 5
+      }
+    },
+    {
+      "title": "Manipuler un DataFrame",
+      "pdf": "/pdf/fiche-eco-06-manipuler-dataframe.pdf",
+      "thumb": "/img/fiches/fiche-eco-06-manipuler-dataframe.webp",
+      "pages": 3,
+      "classes": [
+        "baceco"
+      ],
+      "home": false,
+      "num": {
+        "baceco": 6
+      }
+    },
+    {
+      "title": "Analyser et représenter les données",
+      "pdf": "/pdf/fiche-eco-07-analyser-representer.pdf",
+      "thumb": "/img/fiches/fiche-eco-07-analyser-representer.webp",
+      "pages": 3,
+      "classes": [
+        "baceco"
+      ],
+      "home": false,
+      "num": {
+        "baceco": 7
+      }
+    },
+    {
+      "title": "Rappel de 2ème Sciences",
+      "pdf": "/pdf/rappel-2eme-sciences.pdf",
+      "thumb": "/img/fiches/rappel-2eme-sciences.webp",
+      "pages": 7,
+      "classes": [
+        "3sc"
+      ],
+      "num": {
+        "3sc": 1
+      },
+      "home": false
+    },
+    {
+      "title": "Rappel de 2ème Info",
+      "pdf": "/pdf/rappel-2eme-informatique.pdf",
+      "thumb": "/img/fiches/rappel-2eme-informatique.webp",
+      "pages": 13,
+      "classes": [
+        "3info"
+      ],
+      "num": {
+        "3info": 1
+      },
+      "home": false
+    },
+    {
+      "title": "Rappel de 2ème et 3ème Sciences",
+      "pdf": "/pdf/rappel-2eme-3eme-sciences.pdf",
+      "thumb": "/img/fiches/rappel-2eme-3eme-sciences.webp",
+      "pages": 16,
+      "classes": [
+        "bac",
+        "3sc"
+      ],
+      "num": {
+        "bac": 1
+      },
+      "home": false,
+      "names": {
+        "3sc": "Rappel complet de l'année (2ème + 3ème Sciences)"
+      }
     }
   ],
   "classes": [
@@ -152,7 +395,8 @@
       "short": "2ème Sciences",
       "num": "2",
       "tag": "2ème année",
-      "title": "Informatique 2ème Sciences : algorithme et Python – cours et séries corrigées | Sahalha",
+      "title": "Informatique 2ème Sciences : cours et séries corrigées | Sahalha",
+      "meta": "Informatique 2ème Sciences : cours animés d'algorithme et Python expliqués en tunisien, fiches PDF gratuites, séries corrigées et le livre Sahalha.",
       "desc": "Informatique lycée Tunisie – Algorithmique et programmation Python pour la 2ème année secondaire Sciences en Tunisie : vidéos expliquées en tunisien, fiches de révision PDF gratuites, exercices corrigés et livre Sahalha. Séries d'exercices corrigées en algorithme et programmation (Python), informatique lycée Tunisie.",
       "h1": "Informatique 2ème Sciences : <em>Algorithme & Python</em>",
       "lead": "Tout pour démarrer l'algorithmique et Python en 2ème année secondaire (Sciences) : les bases expliquées simplement, en tunisien.",
@@ -186,7 +430,9 @@
         "/img/apercu/flou-2sc-p36.webp",
         "/img/apercu/flou-2sc-p46.webp"
       ],
-      "pages_livre": 68
+      "pages_livre": 68,
+      "nav": "2ème Sc",
+      "foot": "Informatique 2ème Sciences"
     },
     {
       "slug": "algorithme-python-2eme-informatique",
@@ -195,6 +441,7 @@
       "num": "2",
       "tag": "Section Info",
       "title": "Informatique 2ème Info : algorithme et Python – cours et séries corrigées | Sahalha",
+      "meta": "Informatique 2ème Info : cours animés d'algorithme et Python en tunisien, fiches PDF gratuites, séries corrigées et le livre Sahalha.",
       "desc": "Informatique lycée Tunisie – Programmation Python et algorithmique pour la 2ème année secondaire section Informatique (Technologies de l'informatique) en Tunisie : vidéos en tunisien, fiches PDF gratuites, exercices corrigés. Séries d'exercices corrigées en algorithme et programmation (Python), informatique lycée Tunisie.",
       "h1": "Informatique 2ème Info : <em>Algorithme & Python</em>",
       "lead": "La section Informatique demande de bonnes bases en algorithmique et en Python : on avance pas à pas, avec des exemples et des exercices corrigés.",
@@ -212,7 +459,8 @@
         "Boucle Pour",
         "Boucles Répéter / Tant que",
         "Tableaux",
-        "Chaînes de caractères"
+        "Chaînes de caractères",
+        "Sous-programmes"
       ],
       "kw": "informatique 2ème info, 2ème technologie de l'informatique, devoir informatique 2ème info, informatique lycée tunisie, cours informatique 2ème info, algorithme 2ème informatique, python 2ème TI, technologies de l'informatique tunisie, algorithme et programmation 2ème informatique, séries corrigées algorithme, séries corrigées informatique 2ème informatique, exercices corrigés python, informatique lycée tunisie, série corrigée algorithme 2ème info, exercices corrigés programmation 2ème informatique, cours algorithme 2ème info pdf, python 2ème info exercices, 2ème technologies de l'informatique",
       "cover": "/img/livre-2eme-informatique.webp",
@@ -230,7 +478,9 @@
         "/img/apercu/flou-2info-p95.webp",
         "/img/apercu/flou-2info-p146.webp"
       ],
-      "pages_livre": 154
+      "pages_livre": 154,
+      "nav": "2ème Info",
+      "foot": "Informatique 2ème Info"
     },
     {
       "slug": "algorithme-python-3eme-sciences",
@@ -238,7 +488,8 @@
       "short": "3ème Sciences",
       "num": "3",
       "tag": "3ème année",
-      "title": "Informatique 3ème Sciences (Math, Sc exp, Technique) : algorithme et Python – séries corrigées | Sahalha",
+      "title": "Informatique 3ème Math, Sc exp, Technique : cours et séries corrigées",
+      "meta": "Informatique 3ème Math, Sc exp et Technique : cours animés algo et Python, fiches PDF gratuites, séries et exercices de devoirs corrigés, livre Sahalha.",
       "desc": "Informatique lycée Tunisie – Algorithmique et programmation Python 3ème année secondaire (Math, Sciences expérimentales, Technique) en Tunisie : rappel de cours PDF gratuit, fiches, exercices corrigés et livre Sahalha. Séries d'exercices corrigées en algorithme et programmation (Python), informatique lycée Tunisie.",
       "h1": "Informatique 3ème Sciences : <em>Algorithme & Python</em>",
       "lead": "Math, Sciences exp ou Technique : prépare le terrain pour le Bac avec un rappel complet, des fiches PDF et des exercices corrigés.",
@@ -256,7 +507,8 @@
         "Boucles Pour / Répéter / Tant que",
         "Tableaux",
         "Chaînes de caractères",
-        "Sous-programmes"
+        "Sous-programmes",
+        "Algorithmes de recherche"
       ],
       "kw": "informatique 3ème sciences, informatique 3ème math, informatique 3ème sciences exp, informatique 3ème technique, devoir informatique 3ème, informatique lycée tunisie, algorithme 3ème sciences, python 3ème année secondaire, informatique 3ème math tunisie, algorithme et programmation 3ème sciences, séries corrigées algorithme, séries corrigées informatique 3ème sciences, exercices corrigés python, informatique lycée tunisie, série corrigée algorithme 3ème sciences, exercices corrigés informatique 3ème math, informatique 3ème sciences exp, cours algorithme 3ème pdf, python 3ème année secondaire",
       "cover": "/img/livre-3eme-sciences.webp",
@@ -276,19 +528,81 @@
         "/img/apercu/flou-3sc-p114.webp",
         "/img/apercu/flou-3sc-p174.webp"
       ],
-      "pages_livre": 186
+      "pages_livre": 186,
+      "nav": "3ème Sc",
+      "foot": "Informatique 3ème Sciences"
+    },
+    {
+      "slug": "algorithme-python-3eme-informatique",
+      "notif": "3info",
+      "short": "3ème Informatique",
+      "num": "3",
+      "tag": "Section Info",
+      "title": "Informatique 3ème Info (3ème SI) : cours, séries et devoirs corrigés",
+      "meta": "Informatique 3ème Info (3ème SI) : 18 cours gratuits animés pas à pas (matrices, tris, fichiers), Qt Designer, fiches PDF et le livre en 2 tomes.",
+      "desc": "Informatique lycée Tunisie – Algorithmique et programmation Python pour la 3ème Sciences de l'informatique : matrices, tris, enregistrements, fichiers, Qt Designer. Fiches PDF gratuites, cours en ligne, exercices et devoirs corrigés, livre Sahalha en 2 tomes.",
+      "h1": "Informatique 3ème Info : <em>Algorithme & Python</em>",
+      "lead": "3ème Sciences de l'informatique : matrices, tris, enregistrements, fichiers et Qt Designer, expliqués pas à pas en algorithme et en Python, avec des séries et des devoirs corrigés.",
+      "shop": "https://sahalha-teshel.converty.shop/category/3eme-informatique",
+      "book": "Le livre Algorithme & Programmation 3ème Info (2 tomes)",
+      "bookpts": [
+        "Résumé du cours de chaque chapitre",
+        "22 séries progressives (Tome 1 + Tome 2)",
+        "186+ exercices corrigés",
+        "16+ devoirs de contrôle et de synthèse corrigés",
+        "Scripts Python détaillés"
+      ],
+      "chaps": [
+        "Rappel : les bases",
+        "Algorithmes de recherche",
+        "Matrices",
+        "Tri à bulles",
+        "Tri par sélection",
+        "Algorithmes arithmétiques",
+        "Conversions de bases",
+        "Enregistrements",
+        "Algorithmes récurrents",
+        "Approximation et optimisation",
+        "Fichiers",
+        "Qt Designer"
+      ],
+      "kw": "informatique 3ème info, 3ème sciences de l'informatique, 3ème si, devoir informatique 3ème info, algorithme 3ème info, python 3ème info, informatique lycée tunisie, algorithme et programmation 3ème informatique, séries corrigées 3ème info, exercices corrigés python 3ème info, matrices python, enregistrements python, fichiers python, qt designer 3ème info, devoir de synthèse 3ème info, devoir de contrôle 3ème info",
+      "cover": "/img/livre-3eme-informatique.webp",
+      "cover2": "/img/livre-3eme-informatique-tome2.webp",
+      "apercu": [
+        "/img/apercu/3info-p1.webp",
+        "/img/apercu/3info-p2.webp",
+        "/img/apercu/3info-p4.webp",
+        "/img/apercu/3info-p13.webp",
+        "/img/apercu/3info-p40.webp",
+        "/img/apercu/3info-p78.webp",
+        "/img/apercu/3info-p83.webp",
+        "/img/apercu/3info-p173.webp"
+      ],
+      "apercu_flou": [
+        "/img/apercu/flou-3info-p57.webp",
+        "/img/apercu/flou-3info-p112.webp",
+        "/img/apercu/flou-3info-p155.webp"
+      ],
+      "pages_livre": 175,
+      "apercu2": ["/img/apercu/3info2-p1.webp", "/img/apercu/3info2-p2.webp", "/img/apercu/3info2-p3.webp", "/img/apercu/3info2-p6.webp", "/img/apercu/3info2-p38.webp", "/img/apercu/3info2-p41.webp", "/img/apercu/3info2-p44.webp", "/img/apercu/3info2-p163.webp"],
+      "apercu2_flou": ["/img/apercu/flou-3info2-p57.webp", "/img/apercu/flou-3info2-p112.webp", "/img/apercu/flou-3info2-p202.webp"],
+      "pages_livre2": 230,
+      "nav": "3ème Info",
+      "foot": "Informatique 3ème Info"
     },
     {
       "slug": "bac-algorithme-python-tunisie",
       "notif": "bac",
-      "short": "Bac",
+      "short": "Bac Scientifique",
       "num": "4",
       "tag": "Bac 2027",
-      "title": "Bac informatique Tunisie (4ème Math, Sc exp, Technique) : algorithme et Python – séries et sujets corrigés | Sahalha",
+      "title": "Bac informatique Math, Sc exp, Technique : cours et sujets corrigés",
+      "meta": "Bac informatique Math, Sc exp, Technique : cours animés (tris, recherche), Bac pratique Qt Designer, fiches gratuites et sujets Bac corrigés.",
       "desc": "Informatique lycée Tunisie – Réussir l'épreuve d'Algorithmique et Programmation au Bac Tunisie (Math, Sciences expérimentales, Technique) : fiches de révision PDF gratuites, tris, recherche, Qt Designer pour le Bac pratique, sujets Bac corrigés. Séries d'exercices corrigées en algorithme et programmation (Python), informatique lycée Tunisie.",
       "h1": "Bac informatique : <em>Algorithme & Python</em>",
       "lead": "Bac Math, Sciences exp ou Technique : révise tout le programme, du cours aux sujets Bac corrigés, avec la préparation du Bac pratique (Python + Qt Designer).",
-      "shop": "https://sahalha-teshel.converty.shop/category/bac",
+      "shop": "https://sahalha-teshel.converty.shop/category/bac-scientifique",
       "book": "Le livre Algorithme & Programmation Bac (4ème)",
       "bookpts": [
         "Résumé du cours de chaque chapitre",
@@ -330,21 +644,85 @@
         "/img/apercu/flou-bac-p153.webp",
         "/img/apercu/flou-bac-p212.webp"
       ],
-      "pages_livre": 228
+      "pages_livre": 228,
+      "nav": "Bac Sc",
+      "sub": "Bac Scientifique",
+      "foot": "Informatique Bac Scientifique"
+    },
+    {
+      "slug": "informatique-bac-economie-gestion",
+      "notif": "baceco",
+      "short": "Bac Éco",
+      "num": "4",
+      "tag": "Éco & Gestion",
+      "title": "Informatique Bac Éco : cours Access et Pandas, sujets corrigés",
+      "meta": "Informatique Bac Éco : cours Access et Pandas pas à pas avec captures, fiches PDF gratuites, sujets Bac corrigés et le livre Sahalha.",
+      "desc": "Informatique Bac Économie et Gestion en Tunisie : bases de données Access (tables, relations, requêtes, export) et analyse de données Python Pandas. Fiches PDF gratuites, cours en ligne et sujets Bac pratique et théorique corrigés 2022-2026.",
+      "h1": "Informatique Bac Éco : <em>Access & Pandas</em>",
+      "lead": "4ème Économie et Gestion : bases de données avec Access, puis analyse de données avec Python et Pandas, jusqu'aux sujets Bac pratique et théorique corrigés.",
+      "shop": "https://sahalha-teshel.converty.shop/category/bac-economie-gestion",
+      "book": "Le livre Informatique Bac Éco : Access & Pandas",
+      "bookpts": [
+        "Résumé du cours de chaque chapitre",
+        "10 séries progressives",
+        "6+ devoirs réels corrigés",
+        "12+ sujets Bac théorique et pratique 2022-2026 corrigés",
+        "Fichiers élèves : bases Access et scripts Python"
+      ],
+      "chaps": [
+        "Concepts et création d'une base de données",
+        "Requêtes de sélection",
+        "Requêtes action et importation",
+        "Exporter vers CSV et Excel",
+        "Python et premiers pas avec Pandas",
+        "Manipuler un DataFrame",
+        "Analyser et représenter les données"
+      ],
+      "kw": "informatique bac éco, informatique bac économie et gestion, bac éco informatique, 4ème économie et gestion informatique, access bac éco, pandas bac éco, bac pratique informatique éco, bac théorique informatique éco, sujets bac éco corrigés, base de données access bac, requêtes access bac, python pandas bac, devoir informatique 4ème éco, informatique lycée tunisie",
+      "cover": "/img/livre-bac-eco.webp",
+      "apercu": [
+        "/img/apercu/baceco-p1.webp",
+        "/img/apercu/baceco-p2.webp",
+        "/img/apercu/baceco-p4.webp",
+        "/img/apercu/baceco-p5.webp",
+        "/img/apercu/baceco-p15.webp",
+        "/img/apercu/baceco-p23.webp",
+        "/img/apercu/baceco-p126.webp",
+        "/img/apercu/baceco-p165.webp",
+        "/img/apercu/baceco-p198.webp"
+      ],
+      "apercu_flou": [
+        "/img/apercu/flou-baceco-p34.webp",
+        "/img/apercu/flou-baceco-p77.webp",
+        "/img/apercu/flou-baceco-p137.webp"
+      ],
+      "pages_livre": 203,
+      "subject": "Informatique : bases de données (Access) et analyse de données (Python Pandas)",
+      "course": "Informatique Bac Éco – Access et Python Pandas",
+      "toks": [
+        "Requête",
+        "df.head()",
+        "Clé primaire"
+      ],
+      "video_sub": "Les vidéos Sahalha expliquent chaque notion en tunisien : Access, puis Python et Pandas.",
+      "faq_prog": "Oui : il suit le programme tunisien d'informatique de 4ème Économie et Gestion : bases de données avec Access, puis analyse de données avec Python et Pandas, avec les séries, les devoirs et les sujets Bac corrigés.",
+      "foot": "Informatique Bac Éco",
+      "nav": "Bac Éco",
+      "sub": "Bac Économie et Gestion"
     }
   ],
   "home_faq": [
     {
       "q": "Le contenu Sahalha est-il gratuit ?",
-      "a": "Oui : les vidéos, les lives et les fiches de révision PDF sont gratuits. Seuls les livres (PDF ou imprimés) sont payants, sur la boutique Sahalha."
+      "a": "Oui : les cours en ligne, les vidéos YouTube, les lives et les fiches de révision PDF sont gratuits. Seuls les livres (PDF ou imprimés) sont payants, sur la boutique Sahalha. Pour la 2ème (Informatique et Sciences), il existe aussi des packs livre + cours vidéo."
     },
     {
       "q": "Pour quelles classes ?",
-      "a": "2ème Sciences, 2ème Informatique, 3ème Sciences et Bac (Math, Sciences expérimentales, Technique), selon le programme officiel tunisien d'Algorithmique et Programmation."
+      "a": "2ème Sciences, 2ème Informatique, 3ème Sciences, 3ème Informatique, Bac scientifique (Math, Sciences expérimentales, Technique) et Bac Économie et Gestion, selon le programme officiel tunisien d'informatique."
     },
     {
-      "q": "Algorithme ou Python ?",
-      "a": "Les deux : chaque notion est expliquée en algorithme puis traduite en Python, côte à côte, comme demandé au Bac."
+      "q": "Algorithme, Python, Access : on apprend quoi ?",
+      "a": "Ça dépend de ta classe. De la 2ème au Bac Sciences, chaque notion est expliquée en algorithme puis traduite en Python, côte à côte, comme demandé au Bac. En Bac Éco, pas d'algorithme : on travaille avec Access, puis Python et Pandas."
     },
     {
       "q": "Comment suivre les lives ?",

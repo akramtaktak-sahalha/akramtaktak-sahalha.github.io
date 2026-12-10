@@ -2,10 +2,32 @@
 const nav=document.querySelector('.nav');
 document.querySelector('.burger')?.addEventListener('click',()=>{const o=nav.classList.toggle('open');document.querySelector('.burger').setAttribute('aria-expanded',o)});
 document.querySelectorAll('.links a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+// menu déroulant : tap (tablettes), clavier (Entrée, Échap), fermeture au clic dehors
+const DDS=[...document.querySelectorAll('.dd')];
+const ddClose=x=>DDS.forEach(d=>{if(d!==x){d.classList.remove('show');d.querySelector('.dd-t').setAttribute('aria-expanded','false')}});
+DDS.forEach(d=>{const t=d.querySelector('.dd-t');t.addEventListener('click',()=>{if(matchMedia('(max-width:900px)').matches)return;const o=d.classList.toggle('show');t.setAttribute('aria-expanded',o);ddClose(d)});
+  d.addEventListener('focusout',e=>{if(!d.contains(e.relatedTarget)){d.classList.remove('show');t.setAttribute('aria-expanded','false')}});
+  d.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches){d.classList.remove('show');t.setAttribute('aria-expanded','false')}})});
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))ddClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.activeElement?.closest('.dd');ddClose();o?.querySelector('.dd-t').focus()}});
 
 // Apparition au scroll
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// Accueil : filtre des fiches PDF par classe (le choix est retenu sur cet appareil)
+(()=>{const g=document.getElementById('fiches-grid'),bs=[...document.querySelectorAll('.fchip')];if(!g||!bs.length)return;
+  const cnt=document.querySelector('.fcount'),more=document.querySelector('.fmore'),cards=[...g.querySelectorAll('.fiche')];
+  const pick=(f,save)=>{const b=f?bs.find(x=>x.dataset.f===f):null;if(!b)f='';
+    bs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
+    let n=0;cards.forEach(c=>{const ok=c.dataset.cls===f;c.hidden=!ok;if(ok){n++;c.classList.add('in')}});
+    if(f){cnt.textContent=n+' fiche'+(n>1?'s':'')+' PDF gratuite'+(n>1?'s':'')+' pour '+b.textContent+'.';more.href=b.dataset.href;more.textContent='Tout l\'espace '+b.textContent+' →'}
+    else{cnt.textContent='Choisis ta classe pour voir toutes ses fiches.';more.href='#classes';more.textContent='Choisir ma classe →'}
+    if(b){const row=b.parentNode;row.scrollTo({left:b.offsetLeft-row.offsetLeft-12,behavior:save?'smooth':'auto'})}
+    if(save)try{localStorage.setItem('sh-fcls',f)}catch(e){}};
+  bs.forEach(b=>b.addEventListener('click',()=>pick(b.classList.contains('on')?'':b.dataset.f,true)));
+  let s='';try{s=localStorage.getItem('sh-fcls')||''}catch(e){}if(s)pick(s,false);
+})();
 
 // Vidéo YouTube : chargée au clic ; dans TikTok/Instagram/Facebook on ouvre l'app YouTube
 const INAPP=/BytedanceWebview|musical_ly|TikTok|trill|Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(navigator.userAgent);
@@ -29,21 +51,29 @@ const STD=['Lead','ViewContent','Contact','Subscribe','Purchase','InitiateChecko
 const fire=(meta,tt,p={})=>{try{window.fbq&&fbq(STD.includes(meta)?'track':'trackCustom',meta,p)}catch(e){}try{window.ttq&&ttq.track(tt,p)}catch(e){}};
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.href||'';
   if(/wa\.me|chat\.whatsapp/.test(h))fire('Lead','Contact');
-  else if(/converty\.shop/.test(h))fire('ClickBoutique','ClickButton',{content_name:document.title,page:location.pathname});
+  else if(/converty\.shop/.test(h)){fire('ClickBoutique','ClickButton',{content_name:document.title,page:location.pathname});
+    // Repères Converty / Analytics : quelle page et quel bouton ont amené la visite (ajoutés au moment du clic)
+    try{const u=new URL(h);if(!u.searchParams.has('utm_source')){const seg=location.pathname.split('/').filter(Boolean);
+      const sec=a.closest('section[id],.nx-book,.fb,.fb-unlock,.sbar,.ch-next,header,footer');
+      u.searchParams.set('utm_source','sahalha.tn');u.searchParams.set('utm_medium','site');
+      u.searchParams.set('utm_campaign',seg[seg.length-1]||'accueil');
+      u.searchParams.set('utm_content',sec?(sec.id||sec.className.split(' ')[0]||sec.tagName.toLowerCase()):'page');a.href=u.toString()}}catch(_){}}
   else if(/\.pdf$/.test(h))fire('DownloadFiche','Download',{content_name:a.textContent.trim().slice(0,80)});
 });
 
-// Code animé : Algorithme <-> Python
+// Code animé : le même calcul (moyenne des notes) en Algorithme, Python, Access et Pandas
 const pre=document.getElementById('code');
 if(pre){
   const tabs=document.querySelectorAll('.code .tabs b');const out=document.getElementById('out');
   const S=[
-    {t:0,lines:['<span class=c>// Somme de 1 à n</span>','<span class=k>Pour</span> i <span class=k>de</span> <span class=n>1</span> <span class=k>à</span> n <span class=k>Faire</span>','    s ← s + i','<span class=k>Fin Pour</span>','<span class=k>Écrire</span>(<span class=s>"S ="</span>, s)']},
-    {t:1,lines:['<span class=c># Somme de 1 à n</span>','<span class=k>for</span> i <span class=k>in</span> range(<span class=n>1</span>, n + <span class=n>1</span>) :','    s = s + i','','print(<span class=s>"S ="</span>, s)']}
+    {t:0,out:'>>> T = [12, 15, 9] &nbsp;→&nbsp; <b>Moy = 12.0</b>',lines:['<span class=c>// Moyenne des notes</span>','s ← <span class=n>0</span>','<span class=k>Pour</span> i <span class=k>de</span> <span class=n>0</span> <span class=k>à</span> n - <span class=n>1</span> <span class=k>Faire</span>','    s ← s + T[i]','<span class=k>Fin Pour</span>','<span class=k>Écrire</span>(<span class=s>"Moy ="</span>, s / n)']},
+    {t:1,out:'>>> T = [12, 15, 9] &nbsp;→&nbsp; <b>Moy = 12.0</b>',lines:['<span class=c># Moyenne des notes</span>','s = <span class=n>0</span>','<span class=k>for</span> i <span class=k>in</span> range(n) :','    s = s + T[i]','','print(<span class=s>"Moy ="</span>, s / n)']},
+    {t:2,out:'Exécuter ! &nbsp;→&nbsp; <b>4Eco1 : 13,5 · 4Eco2 : 12</b>',lines:['<span class=c>// Requête : moyenne par classe</span>','<span class=k>Champ</span>      Classe        Note','<span class=k>Table</span>      ELEVE         NOTE','<span class=k>Opération</span>  Regroupement  <span class=s>Moyenne</span>','<span class=k>Afficher</span>   ☑             ☑']},
+    {t:3,out:'>>> &nbsp;→&nbsp; <b>12.0</b>',lines:['<span class=c># Moyenne des notes avec Pandas</span>','<span class=k>import</span> pandas <span class=k>as</span> pd','df = pd.read_csv(<span class=s>"notes.csv"</span>, sep=<span class=s>";"</span>)','print(df[<span class=s>"Note"</span>].mean())']}
   ];
   let k=0;
-  const run=()=>{const s=S[k%2];tabs.forEach((x,i)=>x.classList.toggle('on',i===s.t));pre.innerHTML='';out.innerHTML='';let i=0;
-    const step=()=>{if(i<s.lines.length){pre.innerHTML+=(i?'\n':'')+s.lines[i++];setTimeout(step,520)}else{pre.innerHTML+='<span class=cur></span>';out.innerHTML='>>> n = 4 &nbsp;→&nbsp; <b>S = 10</b>';k++;setTimeout(run,3200)}};step()};
+  const run=()=>{const s=S[k%S.length];tabs.forEach((x,i)=>x.classList.toggle('on',i===s.t));pre.innerHTML='';out.innerHTML='';let i=0;
+    const step=()=>{if(i<s.lines.length){pre.innerHTML+=(i?'\n':'')+s.lines[i++];setTimeout(step,520)}else{pre.innerHTML+='<span class=cur></span>';out.innerHTML=s.out;k++;setTimeout(run,3200)}};step()};
   run();
 }
 
@@ -127,7 +157,7 @@ var mobile=matchMedia('(max-width:720px)').matches;
 var pages=D.ok.map(function(u,k){return{src:u,m:D.okm&&D.okm[k]}}).concat(D.lock.map(function(u){return{src:u,lock:1}})).concat([{end:1}]);
 function face(p,cls){var f=document.createElement('div');f.className='face '+cls;if(!p){f.classList.add('blank');return f}
  if(p.end){f.classList.add('end');f.innerHTML='<div class="big">🔓</div><h3>Tu as vu '+(D.total?Math.max(1,Math.round(D.ok.length*100/D.total)):5)+'% du livre</h3><p>Débloque les '+(D.total||'')+' pages : tout le cours, toutes les séries et leurs corrections.</p><a class="btn btn-main" href="'+D.shop+'" target="_blank" rel="noopener">Débloquer le livre</a>';return f}
- var i=new Image();if(p.m&&p.m!==p.src){i.srcset=p.m+' 700w, '+p.src+' 1400w';i.sizes='(max-width:760px) 88vw, 460px'}i.src=p.m||p.src;i.loading=(p.src===D.ok[0])?'eager':'lazy';i.alt='Aperçu du livre '+D.name;f.appendChild(i);if(p.lock)f.classList.add('lock');f._p=p;return f}
+ var i=new Image();if(p.m&&p.m!==p.src){i.srcset=p.m+' 700w, '+p.src+' 1400w';i.sizes='(max-width:760px) 88vw, 460px'}i.src=p.m||p.src;i.loading=(p.src===D.ok[0])?'eager':'lazy';i.alt='Aperçu du livre '+D.name;f.appendChild(i);if(p.lock){f.classList.add('lock');var u=document.createElement('div');u.className='fb-unlock';u.innerHTML='<b>🔒 Page réservée</b><span>La suite est dans le livre</span><a class="btn btn-main btn-sm" href="'+D.shop+'" target="_blank" rel="noopener">🛒 Débloquer le livre</a>';f.appendChild(u)}f._p=p;return f}
 var leaves=[],step=mobile?1:2;
 for(var k=0;k*step<pages.length;k++){var l=document.createElement('div');l.className='leaf';
  l.appendChild(face(pages[k*step],'front'));l.appendChild(face(mobile?null:(k===0?null:pages[k*step+1]),'back'));
@@ -144,11 +174,11 @@ function render(){leaves.forEach(function(l,i){var t=i<cur;l.classList.toggle('t
  var pg=Math.min(seen(),D.ok.length+D.lock.length);var real=pg;
  fb.querySelector('.fb-count').textContent=cur>=MAX?'Fin de l’aperçu gratuit':'Page '+real+(D.total?' / '+D.total:'')+' · aperçu gratuit';
  if(D.total){fb.querySelector('.fb-free').style.width=(D.ok.length*100/D.total)+'%';fb.querySelector('.fb-pos').style.width=(Math.min(real,D.ok.length)*100/D.total)+'%'}
- fb.querySelector('.fb-prev').disabled=cur===0;fb.querySelector('.fb-next').disabled=cur>=MAX}
+ fb.querySelector('.fb-prev').disabled=cur===0;fb.querySelector('.fb-next').disabled=cur>=MAX;var cta=fb.querySelector('.fb-cta');if(cta)cta.classList.toggle('hot',seen()>D.ok.length)}
 function go(d){cur=Math.max(0,Math.min(MAX,cur+d));render();fb.querySelector('.fb-hint').style.display='none'}
 fb.querySelector('.fb-next').onclick=function(){go(1)};fb.querySelector('.fb-prev').onclick=function(){go(-1)};
 var vis=D.ok.slice(),zi=0;
-function show(i){zi=(i+vis.length)%vis.length;lbi.src=vis[zi];lb.querySelector('.lb-c').textContent='Page '+(zi+1)+' / '+vis.length+' de l’aperçu';lb.hidden=false;lb.scrollTop=0}
+function show(i){zi=(i+vis.length)%vis.length;lbi.src=vis[zi];lb.querySelector('.lb-c').textContent='Page '+(zi+1)+' / '+vis.length+' de l’aperçu';lb.hidden=false;lb.scrollTop=0;lb.querySelector('.lb-p').onclick=function(e){e.stopPropagation();show(zi-1)};lb.querySelector('.lb-n').onclick=function(e){e.stopPropagation();show(zi+1)}}
 if(!lb.querySelector('.lb-p')){lb.insertAdjacentHTML('beforeend','<span class="lb-c"></span><button class="lb-nav lb-p" aria-label="Précédente">‹</button><button class="lb-nav lb-n" aria-label="Suivante">›</button>');}
 lb.querySelector('.lb-p').onclick=function(e){e.stopPropagation();show(zi-1)};lb.querySelector('.lb-n').onclick=function(e){e.stopPropagation();show(zi+1)};
 lbi.onclick=function(e){e.stopPropagation()};
@@ -161,7 +191,7 @@ fb.querySelector('.fb-zoom').onclick=function(){show(Math.min(Math.max(seen()-1,
 if(lb&&!lb._b){lb._b=1;lb.addEventListener('click',function(){lb.hidden=true});document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lb.hidden=true;})}
 if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){fb.classList.add('fb-peek');io.disconnect()}},{threshold:.5});io.observe(fb)}
 render();
-document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();fb.closest('section').scrollIntoView({behavior:'smooth'});setTimeout(function(){if(cur===0)go(1)},700)})});
+document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(fb.hidden)return;fb.closest('section').scrollIntoView({behavior:'smooth'});setTimeout(function(){if(cur===0)go(1)},700)})});
 });})();
 
 // Invitation « Ne rate aucun live » : 2 fois max pendant la navigation, plus jamais après inscription
@@ -204,3 +234,53 @@ document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('
   };
   setTimeout(open,delay);
 })();
+
+/* Parcours : classe mémorisée (sh-fcls, la même que le filtre de l'accueil), chapitres lus (sh-done), fin de chapitre */
+(()=>{
+  const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const done=()=>{try{return JSON.parse(get('sh-done')||'[]')}catch(e){return []}};
+  const cp=document.querySelector('.cpath');
+  if(cp){
+    set('sh-fcls',cp.dataset.cls);
+    const d=done(),cards=[...cp.querySelectorAll('.pc')];let n=0,first=null;
+    cards.forEach(c=>{if(d.includes(c.dataset.slug)){n++;c.classList.add('done');c.querySelector('.pc-go').textContent='✓'}else if(!first)first=c});
+    const tot=cards.length,go=cp.querySelector('.cp-go');
+    cp.querySelector('.cp-prog i').style.width=(n/tot*100)+'%';
+    cp.querySelector('.cp-txt').textContent=n+' / '+tot+' cours lus';
+    if(n===tot){go.href='#livre';go.textContent='🏆 Parcours terminé : passe aux séries du livre'}
+    else if(n&&first){go.href=first.href;go.textContent='▶ Continuer : '+first.querySelector('b').textContent}
+  }
+  const nb=document.querySelector('.ch-next');
+  if(nb){
+    const vs=[...nb.querySelectorAll('.nx-v')],chips=[...nb.querySelectorAll('.nx-pick .fchip')];
+    const pick=(k,save)=>{if(!vs.some(v=>v.dataset.cls===k))return;vs.forEach(v=>v.hidden=v.dataset.cls!==k);chips.forEach(c=>{const on=c.dataset.f===k;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});if(save)set('sh-fcls',k)};
+    chips.forEach(c=>c.addEventListener('click',()=>pick(c.dataset.f,true)));
+    const s=get('sh-fcls');if(s)pick(s,false);
+    const slug=location.pathname.split('/').filter(Boolean).pop();
+    const mark=()=>{const d=done();if(!d.includes(slug)){d.push(slug);set('sh-done',JSON.stringify(d))}};
+    if('IntersectionObserver' in window){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){mark();io.disconnect()}},{threshold:.3});io.observe(nb)}else mark();
+    /* moment fort : l'élève vient d'ouvrir la correction de l'exercice */
+    document.querySelectorAll('.ch-body details').forEach(dt=>dt.addEventListener('toggle',()=>{
+      if(!dt.open||(dt.nextElementSibling&&dt.nextElementSibling.classList.contains('ch-upsell')))return;
+      const v=vs.find(x=>!x.hidden)||vs[0];if(!v)return;
+      const p=document.createElement('p'),a=document.createElement('a');p.className='ch-upsell';
+      p.textContent="💪 D'autres exercices comme celui-ci, avec leur correction : ";
+      a.href=v.dataset.shop;a.target='_blank';a.rel='noopener';a.textContent=v.dataset.book+' →';p.append(a);dt.after(p);
+    }));
+  }
+})();
+
+/* Livre en 2 tomes : choix du tome à feuilleter */
+(function(){document.querySelectorAll('.fb-tomes').forEach(function(t){var sec=t.parentNode;
+ t.addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(!b)return;
+  t.querySelectorAll('button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  sec.querySelectorAll('.fb[data-tome]').forEach(function(f){f.hidden=f.dataset.tome!=='Tome '+b.dataset.t;if(!f.hidden)f.classList.add('in')})})})})();
+/* Barre d'achat téléphone : après le haut de page, sauf quand le livre est déjà à l'écran */
+(function(){var b=document.querySelector('.sbar');if(!b||!('IntersectionObserver'in window))return;
+ var hero=document.querySelector('.phero'),zones=[...document.querySelectorAll('#livre,#apercu')],past=false,near=new Set();
+ function upd(){b.classList.toggle('on',past&&!near.size)}
+ new IntersectionObserver(function(es){past=!es[0].isIntersecting;upd()}).observe(hero);
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?near.add(e.target):near.delete(e.target)});upd()},{threshold:.15});
+ zones.forEach(function(z){io.observe(z)});})();
+/* La promo s'efface seule après sa date de fin (même si le site n'a pas été reconstruit) */
+document.querySelectorAll('.of-promo[data-until]').forEach(function(e){var d=e.dataset.until;if(d&&new Date()>new Date(d+'T23:59:59')){var s=e.nextSibling;if(s&&s.nodeType===3&&/^\s*·/.test(s.textContent))s.remove();e.remove()}});

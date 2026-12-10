@@ -2,7 +2,7 @@
 """Génère le site Sahalha (pages statiques, SEO). Usage : python3 build.py https://USERNAME.github.io"""
 import json, sys, os, html, datetime
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://sahalha.github.io").rstrip("/")
+BASE = (sys.argv[1] if len(sys.argv) > 1 else ("https://" + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "CNAME")).read().strip())).rstrip("/")
 OUT = os.path.dirname(os.path.abspath(__file__))
 TODAY = datetime.date.today().isoformat()
 
@@ -63,7 +63,7 @@ HAT = '<svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="
 WA_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.6 5.8 5 2.1.9 3 1 4 .8.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4z"/></svg>'
 
 NOTIF = lambda cls: f'''<div class="notif" data-cls="{cls}"><b>🔔 Reçois une alerte avant chaque live</b><p>Choisis ta classe puis active les notifications : tu seras prévenu(e) des lives, des nouvelles fiches et des promos.</p>
-<div class="chips">{"".join(f'<button type="button" data-v="{v}"' + (' class="on"' if v==cls else '') + f'>{n}</button>' for v,n in [("2sc","2ème Sc"),("2info","2ème Info"),("3sc","3ème"),("bac","Bac")])}</div>
+<div class="chips">{"".join(f'<button type="button" data-v="{v}"' + (' class="on"' if v==cls else '') + f'>{n}</button>' for v,n in [("2sc","2ème Sc"),("2info","2ème Info"),("3sc","3ème Sc"),("3info","3ème Info"),("bac","Bac Sc"),("baceco","Bac Éco")])}</div>
 <button type="button" class="btn btn-main notif-go">🔔 Activer les notifications</button>{('<a class="btn btn-wa notif-wa" href="' + WA_COMM + '" target="_blank" rel="noopener">💬 Rejoindre la communauté WhatsApp</a>') if WA_COMM else ""}<small class="notif-msg"></small></div>'''
 
 def esc(s): return html.escape(s, quote=True)
@@ -77,7 +77,8 @@ def head(title, desc, path, kw, extra_ld):
         ogi = f"{BASE}/img/og/{ogk}.jpg?v=" + __import__("hashlib").md5(open(os.path.join(OUT, "img", "og", ogk + ".jpg"), "rb").read()).hexdigest()[:8]
         ogwh = '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
     else:
-        ogi, ogwh = f"{BASE}/img/og-sahalha.jpg", ""
+        ogi = f"{BASE}/img/og-sahalha-informatique.jpg"
+        ogwh = '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
     ogi_alt = esc(title.split(" | ")[0])
     return f"""<!DOCTYPE html>
 <html lang="fr">
@@ -93,7 +94,7 @@ def head(title, desc, path, kw, extra_ld):
 <meta name="theme-color" content="#c2501f">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_TN">
-<meta property="og:site_name" content="Sahalha – تسهال مع أكرم">
+<meta property="og:site_name" content="Sahalha Teshel – تسهال مع أكرم">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
@@ -119,8 +120,18 @@ def head(title, desc, path, kw, extra_ld):
 <a class="skip" href="#main">Aller au contenu</a>"""
 
 def nav(active):
-    items = [("", "Accueil")] + [(c["slug"] + "/", c["short"]) for c in CLASSES] + ([("chapitres/", "Chapitres")] if CHAPS else [])
-    links = "".join(f'<a href="/{p}"{" aria-current=page" if p==active else ""}>{n}</a>' for p, n in items)
+    cur = lambda p: " aria-current=page" if p == active else ""
+    groups = {}
+    for c in CLASSES:  # 2ème / 3ème / Bac : premier mot du libellé court
+        groups.setdefault((c.get("nav") or c["short"]).split()[0], []).append(c)
+    dds = ""
+    for i, (g, cs) in enumerate(groups.items()):
+        on = any(c["slug"] + "/" == active for c in cs)
+        subs = "".join(f'<a href="/{c["slug"]}/"{cur(c["slug"] + "/")}>{c.get("sub") or c["short"]}</a>' for c in cs)
+        dds += (f'<div class="dd{" on" if on else ""}"><button class="dd-t" type="button" aria-expanded="false" aria-controls="dd{i}">{g}'
+                f'<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>'
+                f'<div class="dd-m" id="dd{i}">{subs}</div></div>')
+    links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' if CHAPS else "")
     return f"""<header class="nav"><div class="wrap">
 <a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
 <nav class="links" aria-label="Menu">{links}<a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="{SHOP}" target="_blank" rel="noopener">🛒 Boutique</a></nav>
@@ -128,25 +139,35 @@ def nav(active):
 </div></header>"""
 
 def footer():
-    cls = "".join(f'<a href="/{c["slug"]}/">Algorithme & Python {c["short"]}</a>' for c in CLASSES)
+    cls = "".join(f'<a href="/{c["slug"]}/">{esc(c.get("foot") or "Algorithme & Python " + (c.get("sub") or c["short"]))}</a>' for c in CLASSES)
     return f"""<footer><div class="wrap"><div class="cols">
-<div><h3>Sahalha <span class="ar">تسهال مع أكرم</span></h3><p>Algorithmique et programmation Python expliquées en tunisien, de la 2ème année secondaire jusqu'au Bac. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
-<div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Informatique au lycée : le guide</a><a href="/chapitres/">Tous les chapitres</a></div>
+<div><h3>Sahalha <span class="ar">تسهال مع أكرم</span></h3><p>L'informatique au lycée expliquée en tunisien, de la 2ème année secondaire jusqu'au Bac : algorithme et Python, Access et Pandas en Bac Éco. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
+<div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Le programme de la 2ème au Bac</a><a href="/chapitres/">Tous les cours</a></div>
 <div><h3>Suivre Sahalha</h3><a href="{YT}" target="_blank" rel="noopener">YouTube</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a><a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="{SHOP}" target="_blank" rel="noopener">Boutique (livres)</a></div>
-</div><div class="copy">© {datetime.date.today().year} Sahalha · Akram Taktak · Algorithme, Python, informatique – Tunisie</div></div></footer>
+</div><div class="copy">© {datetime.date.today().year} Sahalha Teshel (تسهال مع أكرم) · Akram Taktak · Informatique au lycée – Tunisie</div></div></footer>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big">{HAT}</div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
 <button type="button" class="fab chat-fab" aria-label="Discuter avec Sahalha" aria-expanded="false" data-wa="{WA_DIRECT}" data-v="{_V("chat.json")}" data-hat='{HAT}'><svg class="ico-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.4 21l3.6-1.8c1.2.4 2.6.6 4 .6 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <script src="/assets/app.js?v={_V("app.js")}" defer></script>
 <script src="/assets/chat.js?v={_V("chat.js")}" defer></script>
 </body></html>"""
 
-def fiche_cards(items):
+def ftitle(f, cls=None):
+    """Fiche name as shown for a class: numbering restarts at 1 in each class (Fiche 1 = rappel of the previous years)."""
+    name = (f.get("names") or {}).get(cls) or f["title"]
+    n = (f.get("num") or {}).get(cls)
+    return f"Fiche {n} – {name}" if n else name
+
+def fiches_for(cls):
+    return sorted((f for f in FICHES if cls in (f.get("classes") or [])), key=lambda f: (f.get("num") or {}).get(cls, 99))
+
+def fiche_cards(items, cls=None, filt=None):
     out = []
     for i, f in enumerate(items):
-        t, pdf, thumb, pages = f["title"], f["pdf"], f.get("thumb") or "", f.get("pages") or ""
+        t, pdf, thumb, pages = ftitle(f, cls), f["pdf"], f.get("thumb") or "", f.get("pages") or ""
         img = f'<img src="{esc(thumb)}" alt="{esc(t)} – PDF gratuit Sahalha" loading="lazy" width="331" height="468">' if thumb else ""
         pg = f" · {pages} pages" if pages else ""
-        out.append(f'<a class="fiche reveal d{i%4}" href="{esc(pdf)}" target="_blank" rel="noopener" download>'
+        fa = (f' data-cls="{cls or ""}"' + (" hidden" if cls else "")) if filt else ""
+        out.append(f'<a class="fiche reveal d{i%4}" href="{esc(pdf)}"{fa} target="_blank" rel="noopener" download>'
                    f'<div class="th">{img}</div><div class="meta"><b>{esc(t)}</b><span>⬇ PDF gratuit{pg}</span></div></a>')
     return "".join(out)
 
@@ -166,16 +187,47 @@ def exo_section(items, title, bg=""):
     return (f'<section id="exercices"{bg}><div class="wrap"><div class="reveal"><span class="eyebrow">Gratuit</span><h2>{title}</h2>'
             f'<p class="sub">Entraîne-toi, puis vérifie avec la correction.</p></div><div class="fiches">{exo_cards(items)}</div></div></section>')
 
+def offer(compact=False):
+    """Bandeau d'offre près des boutons « Commander » (réglé dans settings.offre ; la promo disparaît seule après sa date)."""
+    o = _S.get("offre") or {}
+    if not o: return ""
+    import datetime
+    promo = ""
+    if o.get("promo") and (not o.get("fin") or datetime.date.today().isoformat() <= o["fin"]):
+        promo = f'<span class="of-promo" data-until="{o.get("fin","")}">🎓 {esc(o["promo"])}{(" " + esc(o["fin_txt"])) if o.get("fin_txt") else ""}</span>'
+    if compact:
+        return f'<span class="of-promo" data-until="{o.get("fin","")}">{esc(o.get("promo_court") or o["promo"])}</span>' if promo else ""
+    rest = " · ".join(esc(o[k]) for k in ("livraison", "paiement", "pdf") if o.get(k))
+    return f'<div class="offer">{promo}{f"<p class=of-rest>✓ {rest}</p>" if rest else ""}</div>'
+
+def duo(c, front, small=True):
+    """Livre en 2 tomes : la couverture du tome 2 derrière celle du tome 1."""
+    if not c.get("cover2"): return front
+    src = c["cover2"].replace(".webp", "-600.webp") if small else c["cover2"]
+    return (f'<span class="duo">{front}<img class="duo-2" src="{src}" alt="Couverture – {esc(c["book"])}, Tome 2" '
+            f'width="900" height="1200" loading="lazy" decoding="async"></span>')
+
 def apercu_block(c):
-    ok, flou = c.get("apercu") or [], c.get("apercu_flou") or []
+    ok = c.get("apercu") or []
     if not ok: return ""
-    data = json.dumps({"ok": ok, "okm": [_mid(u) for u in ok], "lock": [_blur(u) for u in flou], "total": c.get("pages_livre") or 0,
-                       "shop": c["shop"], "name": c["short"]}, ensure_ascii=False)
+    def fb(ok, flou, total, name, hidden=False, tome=""):
+        data = json.dumps({"ok": ok, "okm": [_mid(u) for u in ok], "lock": [_blur(u) for u in flou], "total": total or 0,
+                           "shop": c["shop"], "name": name}, ensure_ascii=False)
+        return (f'<div class="fb reveal" data-book="{esc(data)}"{f' data-tome="{tome}"' if tome else ""}{" hidden" if hidden else ""}><div class="fb-stage"><div class="fb-book"></div></div>'
+                f'<div class="fb-bar"><button class="fb-prev" aria-label="Page précédente">‹</button><div class="fb-info"><span class="fb-count"></span><div class="fb-prog"><i class="fb-free"></i><i class="fb-pos"></i></div></div><button class="fb-zoom" aria-label="Agrandir">🔍</button><button class="fb-next" aria-label="Page suivante">›</button></div>'
+                f'<p class="fb-hint">👆 Clique sur une page pour la lire en grand · ‹ › ou glisse pour tourner</p>'
+                f'<div class="fb-cta"><a class="btn btn-main" href="{c["shop"]}" target="_blank" rel="noopener">🛒 Commander le livre</a><span>Les {total or ""} pages{f" du {tome}" if tome else ""} : tout le cours, toutes les séries et leurs corrections</span>{offer()}</div></div>')
+    two = bool(c.get("apercu2"))
+    if two:
+        books = (f'<div class="fb-tomes reveal" role="tablist"><button class="fchip on" data-t="1" role="tab" aria-selected="true">📘 Tome 1</button><button class="fchip" data-t="2" role="tab" aria-selected="false">📗 Tome 2</button></div>'
+                 + fb(ok, c.get("apercu_flou") or [], c.get("pages_livre"), c["short"] + " Tome 1", tome="Tome 1")
+                 + fb(c["apercu2"], c.get("apercu2_flou") or [], c.get("pages_livre2"), c["short"] + " Tome 2", hidden=True, tome="Tome 2"))
+        sub = "Tourne les pages comme un vrai livre : le menu, le cours, une série et sa correction. Choisis le tome."
+    else:
+        books = fb(ok, c.get("apercu_flou") or [], c.get("pages_livre"), c["short"])
+        sub = "Tourne les pages comme un vrai livre : le menu, le cours, une série et sa correction."
     return (f'<section id="apercu" class="apercu-sec"><div class="wrap"><div class="center reveal"><span class="eyebrow">Aperçu gratuit</span><h2>Feuillette le livre</h2>'
-            f'<p class="sub">Tourne les pages comme un vrai livre : le menu, le cours, une série et sa correction.</p></div>'
-            f'<div class="fb reveal" data-book="{esc(data)}"><div class="fb-stage"><div class="fb-book"></div></div>'
-            f'<div class="fb-bar"><button class="fb-prev" aria-label="Page précédente">‹</button><div class="fb-info"><span class="fb-count"></span><div class="fb-prog"><i class="fb-free"></i><i class="fb-pos"></i></div></div><button class="fb-zoom" aria-label="Agrandir">🔍</button><button class="fb-next" aria-label="Page suivante">›</button></div>'
-            f'<p class="fb-hint">👆 Clique sur une page pour la lire en grand · ‹ › ou glisse pour tourner</p></div></div></section>'
+            f'<p class="sub">{sub}</p></div>{books}</div></section>'
             '<div class="lb" hidden><button aria-label="Fermer">✕</button><img alt="Page du livre"></div>')
 
 def _mid(u):
@@ -220,31 +272,51 @@ def faq_ld(items):
 
 HOME_FAQ = [(x["q"], x["a"]) for x in DATA["home_faq"]]
 
+def seo_block():
+    """Bas de l'accueil : 2-3 phrases + les chapitres en liens, groupés par niveau (mots clés + liens internes)."""
+    C = {c["notif"]: c for c in CLASSES}
+    base = {ch["slug"] for k in ("2sc", "2info") for ch in class_chaps(k)}
+    def chips(keys, skip=()):
+        out, seen = [], set(skip)
+        for k in keys:
+            for ch in class_chaps(k):
+                if ch["slug"] not in seen: seen.add(ch["slug"]); out.append(ch)
+        return "".join(f'<a href="/chapitres/{ch["slug"]}/">{esc(ch["name"])}</a>' for ch in out)
+    cl = lambda *ks: " · ".join(f'<a href="/{C[k]["slug"]}/">{esc(C[k]["short"])}</a>' for k in ks if k in C)
+    groups = [("2ème année", "Sciences et Informatique", cl("2sc", "2info"), chips(["2sc", "2info"]), ""),
+              ("3ème année", "Sciences et Informatique", cl("3sc", "3info"), chips(["3sc", "3info"], base), "+ tout le programme de 2ème"),
+              ("Bac Scientifique", "Math, Sciences expérimentales (Sc exp), Technique", cl("bac"), chips(["bac"], base), "+ les bases de 2ème (structures, boucles, tableaux, sous-programmes)"),
+              ("Bac Éco", "Économie et Gestion : Access et Pandas", cl("baceco"), chips(["baceco"]), "")]
+    g = "".join(f'<div class="sg"><h3>{t} <small>{esc(st)}</small></h3><p class="sg-cls">{links}</p><div class="sg-ch">{ch}</div>{f"<p class=sg-more>{esc(more)}</p>" if more else ""}</div>' for t, st, links, ch, more in groups)
+    return f"""<h2 style="font-size:22px;margin-top:40px" class="reveal">L'informatique au lycée en Tunisie</h2>
+<p class="reveal" style="color:var(--muted)"><strong>Sahalha Teshel</strong> (تسهال مع أكرم) explique l'informatique aux élèves tunisiens, en tunisien, de la 2ème année secondaire jusqu'au Bac. Pour chaque classe : des séries d'informatique corrigées, des fiches de révision PDF gratuites et des sujets d'examen du Bac corrigés pas à pas. Choisis ton niveau et ouvre un chapitre :</p>
+<div class="seo-groups reveal">{g}</div>"""
+
 def home():
     cards = "".join(f'''<a class="cls reveal d{i}" href="/{c["slug"]}/"><span class="tag">{c["tag"]}</span><span class="num">{c["num"]}</span><h3>{c["short"]}</h3><p>{esc(c["lead"][:96].rsplit(" ",1)[0])}…</p><span class="go">Commencer <span>→</span></span></a>''' for i, c in enumerate(CLASSES))
     allfiches = [f for f in FICHES if f.get("home")]
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "EducationalOrganization", "name": "Sahalha – تسهال مع أكرم", "url": BASE + "/", "logo": BASE + "/img/og-sahalha.jpg",
-         "description": "Cours d'algorithmique et de programmation Python pour les élèves tunisiens, de la 2ème année secondaire au Bac.",
+        {"@type": "EducationalOrganization", "name": "Sahalha Teshel", "alternateName": ["Sahalha", "Sahalha Teshal", "تسهال مع أكرم", "Sahalha Akram"], "url": BASE + "/", "logo": BASE + "/img/og-sahalha-informatique.jpg",
+         "description": "Cours d'informatique pour les élèves tunisiens, de la 2ème année secondaire au Bac : algorithmique et Python, Access et Pandas en Bac Éco.",
          "areaServed": "TN", "founder": {"@type": "Person", "name": "Akram Taktak"}, "sameAs": [YT, TIKTOK, FB]},
-        {"@type": "WebSite", "name": "Sahalha", "url": BASE + "/", "inLanguage": "fr-TN"},
+        {"@type": "WebSite", "name": "Sahalha Teshel", "alternateName": ["Sahalha", "Sahalha Teshal", "تسهال مع أكرم", "sahalha.tn"], "url": BASE + "/", "inLanguage": "fr-TN"},
         faq_ld(HOME_FAQ)]}
-    title = "Informatique lycée Tunisie : algorithme et programmation Python, 2ème au Bac – séries corrigées | Sahalha"
-    desc = "Informatique au lycée en Tunisie : algorithme et programmation (Python) expliqués en tunisien, de la 2ème au Bac : séries corrigées, fiches PDF gratuites, vidéos, lives et sujets Bac corrigés. تسهال مع أكرم"
-    kw = "informatique lycée tunisie, algorithme lycée tunisie, cours informatique lycée, programme informatique lycée tunisie, algorithme et programmation tunisie, algorithme et programmation, séries corrigées, séries corrigées algorithme, informatique lycée tunisie, algorithme, python, programmation, informatique tunisie, bac tunisie, bac informatique, algorithmique bac, cours python tunisie, exercices corrigés algorithme, sujets bac corrigés, 2ème sciences, 3ème sciences, tunisie"
+    title = "Informatique lycée Tunisie : cours, séries, examens et Bac corrigés | Sahalha Teshel"
+    desc = "Sahalha Teshel (تسهال مع أكرم) : l'informatique au lycée en Tunisie expliquée en tunisien. Cours, séries corrigées, fiches PDF et sujets du Bac."
+    kw = "sahalha, sahalha teshel, teshel, تسهال مع أكرم, informatique lycée tunisie, séries informatique, séries informatique corrigées, examen informatique, examens bac informatique, algorithme lycée tunisie, cours informatique lycée, programme informatique lycée tunisie, algorithme et programmation tunisie, algorithme et programmation, séries corrigées, séries corrigées algorithme, informatique lycée tunisie, algorithme, python, programmation, informatique tunisie, bac tunisie, bac informatique, algorithmique bac, cours python tunisie, exercices corrigés algorithme, sujets bac corrigés, 2ème sciences, 3ème sciences, tunisie"
     body = f"""{nav("")}
 <main id="main">
 <section class="hero"><div class="hero-blob b1"></div><div class="hero-blob b2"></div>
-<span class="tok" style="left:6%;top:16%">if</span><span class="tok" style="left:46%;top:80%;animation-delay:-3s">for i in range</span><span class="tok" style="left:30%;top:8%;animation-delay:-6s">Tant que</span><span class="tok" style="left:88%;top:86%;animation-delay:-2s">print(i)</span><span class="tok" style="left:3%;top:88%;animation-delay:-7s">len(ch)</span>
+<span class="tok" style="left:6%;top:16%">Tant que</span><span class="tok" style="left:46%;top:80%;animation-delay:-3s">df.head()</span><span class="tok" style="left:30%;top:8%;animation-delay:-6s">Comme "B*"</span><span class="tok" style="left:88%;top:86%;animation-delay:-2s">for i in range</span><span class="tok" style="left:3%;top:88%;animation-delay:-7s">Entre 10 Et 15</span><span class="tok" style="left:62%;top:12%;animation-delay:-4s">QPushButton</span>
 <div class="wrap">
 <div class="reveal in">
 <span class="pill"><i></i> Programme officiel tunisien · 2ème → Bac</span>
-<h1>Algorithme &amp; <em>Python</em>,<br>expliqués en tunisien</h1>
-<p class="lead">Cours, fiches PDF gratuites, exercices et sujets Bac corrigés pour réussir l'informatique au lycée en Tunisie.</p>
+<h1>L'<em>Informatique</em> au lycée, expliquée en tunisien</h1>
+<p class="lead">Toutes les classes, de la 2ème au Bac : cours, fiches gratuites et sujets corrigés.</p>
 <span class="ar">من الصفر حتى للباك · تسهال مع أكرم 💯</span>
-<div class="btns"><a class="btn btn-main" href="#classes">Choisir ma classe →</a><a class="btn btn-ghost" href="#fiches">Fiches PDF gratuites</a></div>
+<div class="btns"><a class="btn btn-main" href="#classes">Choisir ma classe →</a></div>
 </div>
-<div class="reveal in d2"><div class="code" aria-hidden="true"><div class="bar"><span></span><span></span><span></span><div class="tabs"><b class="on">ALGORITHME</b><b>PYTHON</b></div></div><pre id="code"></pre><div class="out" id="out"></div></div></div>
+<div class="reveal in d2"><div class="code" aria-hidden="true"><div class="bar"><span></span><span></span><span></span><div class="tabs"><b class="on">ALGO</b><b>PYTHON</b><b>ACCESS</b><b>PANDAS</b></div></div><pre id="code"></pre><div class="out" id="out"></div></div></div>
 </div></section>
 
 <section id="classes"><div class="wrap">
@@ -256,50 +328,50 @@ def home():
 <section style="padding-top:0"><div class="wrap"><div class="feats">
 <div class="feat reveal"><div class="ic">🎥</div><h3>Vidéos en tunisien</h3><p>Chaque notion expliquée simplement, avec des exemples et des astuces.</p></div>
 <div class="feat reveal d1"><div class="ic">🔴</div><h3>Lives & replays</h3><p>Questions/réponses en direct sur YouTube, et le replay reste disponible.</p></div>
-<div class="feat reveal d2"><div class="ic">📄</div><h3>Fiches PDF gratuites</h3><p>Résumé du cours + « À retenir » en algorithme et en Python.</p></div>
+<div class="feat reveal d2"><div class="ic">📄</div><h3>Fiches PDF gratuites</h3><p>Résumé du cours + « À retenir » en algorithme et en Python (Access et Pandas en Bac Éco).</p></div>
 <div class="feat reveal d3"><div class="ic">📚</div><h3>Livres corrigés</h3><p>Séries d'exercices, corrections détaillées et sujets Bac.</p></div>
 </div></div></section>
 
-<section style="background:var(--cream2)"><div class="wrap split">
-<div class="reveal"><span class="eyebrow">Les vidéos</span><h2>Apprends à ton rythme, gratuitement</h2><p class="sub">Les dernières vidéos de la chaîne YouTube Sahalha : algorithmique, Python, pièges classiques du Bac… <span class="ar">شوف وافهم على روحك</span></p><a class="btn btn-dark" href="{YT}" target="_blank" rel="noopener">▶ S'abonner à la chaîne</a></div>
-{video_block()}
-</div></section>
 
 <section id="fiches"><div class="wrap">
-<div class="reveal"><span class="eyebrow">Gratuit</span><h2>Fiches de révision PDF</h2><p class="sub">Télécharge les fiches Sahalha : l'essentiel du cours, en algorithme et en Python, sur 2 à 4 pages.</p></div>
-<div class="fiches">{fiche_cards(allfiches)}</div>
-<p style="margin-top:22px"><a class="btn btn-light" href="/bac-algorithme-python-tunisie/#fiches">Voir toutes les fiches →</a></p>
+<div class="reveal"><span class="eyebrow">Gratuit</span><h2>Fiches de révision PDF</h2><p class="sub">L'essentiel de chaque cours sur 2 à 4 pages, en algorithme et en Python (ou Access et Pandas pour le Bac Éco). Choisis ta classe pour télécharger ses fiches gratuites.</p></div>
+<div class="ft-cls reveal">{"".join(f'<a href="/{c["slug"]}/#fiches"><b>{esc(c.get("nav") or c["short"])}</b><span>{len(fiches_for(c["notif"]))} fiches PDF →</span></a>' for c in CLASSES)}</div>
 </div></section>
 
+
+<section style="padding-top:0"><div class="wrap split">
+<img class="banner-img reveal" src="/img/sahalha-informatique-lycee-tunisie.webp" alt="Sahalha : de la confusion au Bac – cours, exercices et corrigés d'informatique au lycée en Tunisie (algorithme, Python, Access, Pandas)" width="1400" height="787" loading="lazy">
+<div class="reveal d1"><span class="eyebrow">Pourquoi Sahalha</span><h2>Du « ma fhemt chay » au Bac</h2><ul class="checks"><li>Le cours de ta classe pas à pas : algorithme et Python, ou Access et Pandas</li><li>Les termes exacts du programme officiel tunisien</li><li>Tableaux de déroulement pour comprendre chaque boucle</li><li>Des exercices progressifs, du plus simple aux sujets Bac</li></ul><a class="btn btn-main" href="{SHOP}" target="_blank" rel="noopener">🛒 Découvrir les livres</a></div>
+</div></section>
+
+<section style="background:var(--cream2)"><div class="wrap split">
+<div class="reveal"><span class="eyebrow">Les vidéos</span><h2>Apprends à ton rythme, gratuitement</h2><p class="sub">Les dernières vidéos de la chaîne YouTube Sahalha : les notions du programme, les pièges classiques du Bac… <span class="ar">شوف وافهم على روحك</span></p><a class="btn btn-dark" href="{YT}" target="_blank" rel="noopener">▶ S'abonner à la chaîne</a></div>
+{video_block()}
+</div></section>
 <section><div class="wrap"><div class="live reveal">
 <span class="dot"><i></i> Lives</span><h2>Ne rate aucun live</h2><p class="sub">Les lives se font sur la chaîne YouTube Sahalha, et le replay reste disponible. Pour être prévenu(e) avant chaque live, rejoins la communauté WhatsApp Sahalha. <span class="ar">باش يوصلك تنبيه قبل كل لايف، ادخل للكوميونيتي متاعنا على الواتساب 👇</span></p>
 <div class="btns"><a class="btn btn-ghost" href="{YT}" target="_blank" rel="noopener">Chaîne YouTube</a></div>
 {NOTIF('')}
 </div></div></section>
-
-<section style="padding-top:0"><div class="wrap split">
-<img class="banner-img reveal" src="/img/sahalha-algorithme-python-tunisie.webp" alt="Sahalha : de la confusion au Bac – cours, exercices et corrigés d'algorithme et Python en Tunisie" width="1400" height="787" loading="lazy">
-<div class="reveal d1"><span class="eyebrow">Pourquoi Sahalha</span><h2>Du « ma fhemt chay » au Bac</h2><ul class="checks"><li>Algorithme et Python côte à côte, comme au Bac</li><li>Les termes exacts du programme officiel tunisien</li><li>Tableaux de déroulement pour comprendre chaque boucle</li><li>Des exercices progressifs, du plus simple aux sujets Bac</li></ul><a class="btn btn-main" href="{SHOP}" target="_blank" rel="noopener">🛒 Découvrir les livres</a></div>
-</div></section>
-
 <section class="faq"><div class="wrap" style="max-width:820px">
 <div class="center reveal"><span class="eyebrow">Questions</span><h2>Questions fréquentes</h2></div>
 {faq_block(HOME_FAQ)}
-<h2 style="font-size:22px;margin-top:40px" class="reveal">Algorithme et programmation Python en Tunisie</h2>
-<p class="reveal" style="color:var(--muted)">Sahalha aide les élèves tunisiens à comprendre l'algorithmique et la programmation Python, de la 2ème année secondaire jusqu'au Bac : 2ème Sciences, 2ème Informatique, 3ème Sciences et Bac Tunisie (Mathématiques, Sciences expérimentales, Technique). Au programme : structures de données, structures conditionnelles, boucles Pour / Répéter / Tant que, tableaux, chaînes, sous-programmes, algorithmes de recherche et de tri (tri à bulles, tri par sélection, tri par insertion) et préparation au Bac pratique avec Python et Qt Designer.</p>
+{seo_block()}
 </div></section>
 </main>"""
     return head(title, desc, "", kw, ld) + body + footer()
 
 def class_page(c):
+    cov_hero = duo(c, f'''<img class="cover" src="{c['cover']}" srcset="{c['cover'].replace('.webp','-600.webp')} 600w, {c['cover']} 900w" sizes="(max-width:700px) 82vw, 440px" fetchpriority="high" alt="{esc(c['book'])} – Sahalha, Tunisie" width="900" height="1200">''', small=False)
+    cov_small = duo(c, f'''<img src="{c['cover'].replace('.webp','-600.webp')}" alt="Couverture – {esc(c['book'])}" width="900" height="1200" loading="lazy" decoding="async">''')
     faq = [
      (f"Les fiches PDF {c['short']} sont-elles gratuites ?", "Oui, toutes les fiches de cette page se téléchargent gratuitement en PDF."),
-     (f"Le livre {c['short']} suit-il le programme officiel ?", "Oui : il suit le programme tunisien d'Algorithmique et Programmation, avec le cours, les séries d'exercices et les corrections en algorithme et en Python."),
+     (f"Le livre {c['short']} suit-il le programme officiel ?", c.get("faq_prog") or "Oui : il suit le programme tunisien d'Algorithmique et Programmation, avec le cours, les séries d'exercices et les corrections en algorithme et en Python."),
      ("Comment être informé des lives ?", "Rejoins la communauté WhatsApp Sahalha (bouton vert « Rejoindre la communauté WhatsApp » sur cette page) : tu reçois une alerte avant chaque live et à chaque nouvelle fiche. Les lives se font sur YouTube. Pour toute question, écris-moi sur WhatsApp (23 235 642)."),
     ]
     url = f"{BASE}/{c['slug']}/"
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "Course", "name": f"Algorithme et programmation Python – {c['short']}", "description": c["desc"], "inLanguage": "fr-TN",
+        {"@type": "Course", "name": c.get("course") or f"Algorithme et programmation Python – {c['short']}", "description": c["desc"], "inLanguage": "fr-TN",
          "educationalLevel": c["short"], "url": url,
          "provider": {"@type": "EducationalOrganization", "name": "Sahalha", "url": BASE + "/"},
          "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT1H"},
@@ -309,46 +381,48 @@ def class_page(c):
             {"@type": "ListItem", "position": 2, "name": c["short"], "item": url}]},
         faq_ld(faq)]}
     chips = "".join(f"<span>{esc(x)}</span>" for x in c["chaps"])
+    toks = c.get("toks") or ["Si … Sinon", "def f(x):", "Pour i de 1 à n"]
     pts = "".join(f"<li>{esc(x)}</li>" for x in c["bookpts"])
     body = f"""{nav(c['slug'] + '/')}
 <main id="main">
 <section class="hero phero"><div class="hero-blob b1"></div><div class="hero-blob b2"></div>
-<span class="tok" style="left:8%;top:20%">Si … Sinon</span><span class="tok" style="left:52%;top:82%;animation-delay:-4s">def f(x):</span><span class="tok" style="left:40%;top:10%;animation-delay:-2s">Pour i de 1 à n</span>
+<span class="tok" style="left:8%;top:20%">{esc(toks[0])}</span><span class="tok" style="left:52%;top:82%;animation-delay:-4s">{esc(toks[1])}</span><span class="tok" style="left:40%;top:10%;animation-delay:-2s">{esc(toks[2])}</span>
 <div class="wrap">
 <div class="reveal in"><div class="crumbs"><a href="/">Accueil</a> › {c['short']}</div>
 <h1>{c['h1']}</h1><p class="lead">{esc(c['lead'])}</p><span class="ar">مرحبا بيك، هنا تلقى كل شي باش تفهم وتنجح 💯</span>
-<div class="btns"><a class="btn btn-main" href="#livre">📚 Le livre</a><a class="btn btn-ghost btn-sm" href="#fiches">📄 Fiches PDF gratuites</a></div></div>
-<div class="reveal in d2"><a href="#apercu" class="open-book" aria-label="Feuilleter le livre"><img class="cover" src="{c['cover']}" srcset="{c['cover'].replace('.webp','-600.webp')} 600w, {c['cover']} 900w" sizes="(max-width:700px) 82vw, 440px" fetchpriority="high" alt="{esc(c['book'])} – Sahalha, Tunisie" width="900" height="1200"></a></div>
+<div class="btns">{'<a class="btn btn-main" href="#parcours">▶ Commencer le cours</a><a class="btn btn-hero-book" href="#livre">📘 Découvrir le livre</a>' if class_chaps(c['notif']) else '<a class="btn btn-main" href="#livre">📘 Découvrir le livre</a>'}</div></div>
+<div class="reveal in d2"><a href="#apercu" class="open-book" aria-label="Feuilleter le livre">{cov_hero}</a></div>
 </div></section>
-
-<section><div class="wrap split">
-<div class="reveal"><span class="eyebrow">Vidéos</span><h2>Comprends en vidéo</h2><p class="sub">Les vidéos Sahalha expliquent chaque notion en tunisien, en algorithme puis en Python.</p><a class="btn btn-dark" href="{YT}" target="_blank" rel="noopener">▶ Chaîne YouTube</a></div>
-{video_block()}
-</div></section>
+{parcours(c)}
 
 <section id="fiches" style="background:var(--cream2)"><div class="wrap">
 <div class="reveal"><span class="eyebrow">Gratuit</span><h2>Fiches PDF – {c['short']}</h2><p class="sub">Clique pour ouvrir ou télécharger. Chaque fiche résume le cours avec les points « À retenir ».</p></div>
-<div class="fiches">{fiche_cards([f for f in FICHES if c['notif'] in (f.get('classes') or [])])}</div>
+<div class="fiches">{fiche_cards(fiches_for(c['notif']), cls=c['notif'])}</div>
 </div></section>
 {exo_section([f for f in EXOS if c['notif'] in (f.get('classes') or [])], "Exercices gratuits – " + c['short'])}
 
+
+<section id="livre"><div class="wrap"><div class="book reveal">
+{cov_small}
+<div><span class="eyebrow">Le livre</span><h2>{esc(c['book'])}</h2><ul class="checks">{pts}</ul>
+<div class="btns"><a class="btn btn-main" href="{c['shop']}" target="_blank" rel="noopener">🛒 Commander le livre</a><a class="btn btn-sm btn-fiches" href="#fiches">📄 Fiches gratuites</a>{'<a class="btn btn-book open-book" href="#apercu">📖 Feuilleter le livre</a>' if c.get('apercu') else ''}<a class="btn btn-light" href="{WA_DIRECT}" target="_blank" rel="noopener">Une question ?</a></div>{offer()}</div>
+</div></div></section>
+
+{apercu_block(c)}
+<section style="padding-top:0"><div class="wrap"><div class="reveal"><span class="eyebrow">Programme</span><h2>Les cours</h2></div><div class="chaps reveal">{chips}</div></div></section>
+
+<section><div class="wrap split">
+<div class="reveal"><span class="eyebrow">Vidéos</span><h2>Comprends en vidéo</h2><p class="sub">{esc(c.get("video_sub") or "Les vidéos Sahalha expliquent chaque notion en tunisien, en algorithme puis en Python.")}</p><a class="btn btn-dark" href="{YT}" target="_blank" rel="noopener">▶ Chaîne YouTube</a></div>
+{video_block()}
+</div></section>
 <section><div class="wrap"><div class="live reveal">
 <span class="dot"><i></i> Lives {c['short']}</span><h2>Lives et replays</h2><p class="sub">Les lives se font sur YouTube, avec questions/réponses. Chaque live reste enregistré : si tu le rates, tu le revois quand tu veux. Pour être prévenu(e) avant chaque live, rejoins la communauté WhatsApp Sahalha. <span class="ar">باش يوصلك تنبيه قبل كل لايف، ادخل للكوميونيتي متاعنا على الواتساب 👇</span></p>
 {NOTIF(c['notif'])}
 </div></div></section>
-
-<section id="livre"><div class="wrap"><div class="book reveal">
-<img src="{c['cover'].replace('.webp','-600.webp')}" alt="Couverture – {esc(c['book'])}" width="900" height="1200" loading="lazy" decoding="async">
-<div><span class="eyebrow">Le livre</span><h2>{esc(c['book'])}</h2><ul class="checks">{pts}</ul>
-<div class="btns"><a class="btn btn-main" href="{c['shop']}" target="_blank" rel="noopener">🛒 Commander le livre</a><a class="btn btn-sm btn-fiches" href="#fiches">📄 Fiches gratuites</a>{'<a class="btn btn-book open-book" href="#apercu">📖 Feuilleter le livre</a>' if c.get('apercu') else ''}<a class="btn btn-light" href="{WA_DIRECT}" target="_blank" rel="noopener">Une question ?</a></div></div>
-</div></div></section>
-
-{apercu_block(c)}
-<section style="padding-top:0"><div class="wrap"><div class="reveal"><span class="eyebrow">Programme</span><h2>Les chapitres</h2></div><div class="chaps reveal">{chips}</div></div></section>
-
-{chap_links(c)}<section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
+<section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
+<div class="sbar" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="{c['shop']}" target="_blank" rel="noopener" data-ev="shop">Commander</a></div>
 </main>"""
-    return head(c["title"], c["desc"], c["slug"] + "/", c["kw"] + ", algorithme, python, programmation, informatique tunisie, bac tunisie", ld) + body + footer()
+    return head(c["title"], c.get("meta") or c["desc"], c["slug"] + "/", c["kw"] + (", python, pandas, access, informatique tunisie, bac tunisie" if c["slug"] == "informatique-bac-economie-gestion" else ", algorithme, python, programmation, informatique tunisie, bac tunisie"), ld) + body + footer()
 
 def write(path, s):
     p = os.path.join(OUT, path); os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -361,17 +435,53 @@ def _chat_json():
     fl = [{"t": f["title"], "pdf": f["pdf"], "p": f.get("pages") or 0, "c": f.get("classes", []),
            "n": int((_re.search(r"fiche-(\d+)", f["pdf"]) or [0, 0])[1])} for f in FICHES]
     cl = [{"k": c["notif"], "short": c["short"], "url": "/" + c["slug"] + "/", "shop": c["shop"],
-           "fiches": [x for x in fl if c["notif"] in x["c"]]} for c in CLASSES]
+           "fiches": [{"t": ftitle(f, c["notif"]), "pdf": f["pdf"], "p": f.get("pages") or 0, "c": f.get("classes", []),
+                       "n": (f.get("num") or {}).get(c["notif"], 0)} for f in fiches_for(c["notif"])]} for c in CLASSES]
     return json.dumps({"wa": WA_DIRECT, "wa_comm": WA_COMM, "shop": SHOP, "pack": pack, "yt": YT, "tiktok": TIKTOK,
                        "classes": cl, "fiches": fl}, ensure_ascii=False, separators=(",", ":"))
 write("assets/chat.json", _chat_json())
 
 
 # ---------------- Pages chapitres (cours + exercice corrigé, en texte pour Google)
-FICHE_BY_NUM = {int(__import__("re").search(r"fiche-(\d+)", f["pdf"]).group(1)): f for f in FICHES if "fiche-" in f["pdf"]}
+FICHE_BY_NUM = {int(__import__("re").search(r"fiche-(\d+)", f["pdf"]).group(1)): f for f in FICHES if __import__("re").search(r"fiche-(\d+)", f["pdf"])}
 CHAP_FALLBACK = {"tri-par-selection": 11, "tri-par-insertion": 12, "algorithmes-de-recherche": 9, "boucle-pour": 3, "tableaux": 4,
                  "si-sinon": 2, "repeter-tant-que": 5, "sous-programmes": 6, "operations-elementaires": 1, "qt-designer-bac-pratique": 13}
 CHAP_BY_SLUG = {ch["slug"]: ch for ch in CHAPS}
+# Parcours : chapitres d'une classe, fiche liée à un chapitre, chapitre suivant
+RAPPEL_PARTS = {"rappel-2eme-sciences": {1, 2, 3}, "rappel-2eme-informatique": {1, 2, 3, 4, 5, 6}, "rappel-2eme-3eme-sciences": {1, 2, 3, 4, 5, 6, 9}}
+def class_chaps(notif):
+    """Chapitres d'une classe dans l'ordre de ses fiches (Fiche 1 = rappel, puis les nouvelles notions)."""
+    lst, key, out = [ch for ch in CHAPS if notif in ch.get("classes", [])], 1, []
+    for k, ch in enumerate(lst):
+        f = next((x for x in FICHES if ch.get("pdf") and x["pdf"] == ch["pdf"]), None)
+        if f and notif in (f.get("num") or {}): key = f["num"][notif]
+        elif ch.get("pdf"): key = 1          # couvert par la fiche de rappel
+        out.append((key, k, ch))             # sans fiche : garde la place de son voisin
+    return [ch for _, _, ch in sorted(out)]
+def chap_fiche(ch, notif):
+    """(fiche, est_un_rappel) pour ce chapitre dans cette classe, ou (None, False)."""
+    f = next((x for x in FICHES if ch.get("pdf") and x["pdf"] == ch["pdf"]), None)
+    if f and notif in (f.get("num") or {}): return f, False
+    m = __import__("re").search(r"fiche-(\d+)", ch.get("pdf") or "")
+    if m:
+        for r in fiches_for(notif):
+            key = r["pdf"].rsplit("/", 1)[-1][:-4]
+            if int(m.group(1)) in RAPPEL_PARTS.get(key, ()): return r, True
+    return None, False
+def chap_next(ch, notif):
+    lst = class_chaps(notif); i = next((k for k, x in enumerate(lst) if x["slug"] == ch["slug"]), -1)
+    return lst[i + 1] if 0 <= i < len(lst) - 1 else None
+def parcours(c):
+    lst = class_chaps(c["notif"])
+    if not lst: return ""
+    cards = "".join(f'<a class="pc" href="/chapitres/{ch["slug"]}/" data-slug="{ch["slug"]}"><span class="pc-n">{i:02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t">{esc(ch.get("sub") or "Cours + exercice corrigé")}</span></span><span class="pc-go">→</span></a>' for i, ch in enumerate(lst, 1))
+    return f"""<section id="parcours" class="cpath" data-cls="{c['notif']}" data-total="{len(lst)}"><div class="wrap">
+<div class="reveal in"><span class="eyebrow">Ton parcours</span><h2>Les cours de {esc(c['short'])}, dans l'ordre</h2><p class="sub">Lis un cours (explications, animation, exercice corrigé), puis télécharge sa fiche pour réviser. Ta progression est gardée sur cet appareil.</p></div>
+<div class="cp-bar reveal in"><div class="cp-prog"><i style="width:0"></i></div><span class="cp-txt">0 / {len(lst)} cours lus</span><a class="btn btn-main btn-sm cp-go" href="/chapitres/{lst[0]['slug']}/">▶ Commencer : {esc(lst[0]['name'])}</a></div>
+<div class="cp-list">{cards}</div>
+<p class="cp-book reveal">📘 Pour t'entraîner sur <b>tout</b> le programme : <a href="#livre">{esc(c['book'])}</a>, avec les séries d'exercices et toutes les corrections.</p>
+</div></section>
+"""
 
 def chap_links(c):
     lst = [ch for ch in CHAPS if c["notif"] in ch.get("classes", [])]
@@ -393,10 +503,17 @@ def _blocks(bl):
         elif "h3" in b: out.append(f'<h3>{esc(b["h3"])}</h3>')
         elif "p" in b: out.append(f'<p>{esc(b["p"])}</p>')
         elif "note" in b: out.append(f'<p class="ch-note">{esc(b["note"])}</p>')
+        elif "viz" in b:
+            g = b["viz"]; out.append(f'<div class="viz" data-viz="{esc(g["kind"])}"' + "".join(f' data-{k}="{esc(",".join(map(str, v)) if isinstance(v, list) else str(v))}"' for k, v in g.items() if k != "kind") + '></div>')
+        elif "steps" in b:
+            out.append('<ol class="ch-steps">' + "".join("<li><p>" + esc(st["t"]) + "</p>" + (_blocks([{"img": st["img"]}]) if st.get("img") else "") + "</li>" for st in b["steps"]) + "</ol>")
+        elif "img" in b:
+            g = b["img"]; ss = f' srcset="{esc(g["small"])} 800w, {esc(g["src"])} {g["w"]}w" sizes="(max-width:860px) 94vw, 780px"' if g.get("small") else ""
+            out.append(f'<figure class="ch-fig"><a href="{esc(g["src"])}" target="_blank" rel="noopener" aria-label="Agrandir l\'image"><img src="{esc(g["src"])}"{ss} alt="{esc(g["alt"])}" width="{g["w"]}" height="{g["h"]}" loading="lazy" decoding="async"></a>' + (f'<figcaption>{esc(g["cap"])}</figcaption>' if g.get("cap") else "") + '</figure>')
         elif "list" in b: out.append(f'<ul class="ch-list {b.get("cls","")}">' + "".join(f"<li>{esc(x)}</li>" for x in b["list"]) + "</ul>")
         elif "olist" in b: out.append('<ol class="ch-list">' + "".join(f"<li>{esc(x)}</li>" for x in b["olist"]) + "</ol>")
         elif "pre" in b: out.append(f'<figure class="ch-code one"><figcaption>{esc(b.get("lang","Algorithme"))}</figcaption><pre><code>{_code(b["pre"])}</code></pre></figure>')
-        elif "code" in b: out.append(f'<div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>{_code(b["code"]["algo"])}</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>{_code(b["code"]["py"])}</code></pre></figure></div>')
+        elif "code" in b: out.append(f'<div class="ch-codes"><figure class="ch-code"><figcaption>{esc(b["code"].get("la","Algorithme"))}</figcaption><pre><code>{_code(b["code"]["algo"])}</code></pre></figure><figure class="ch-code"><figcaption>{esc(b["code"].get("lb","Python"))}</figcaption><pre><code>{_code(b["code"]["py"])}</code></pre></figure></div>')
         elif "table" in b:
             t = b["table"]; mono = set(t.get("mono", []))
             cap = f'<caption>{esc(t["caption"])}</caption>' if t.get("caption") else ""
@@ -407,11 +524,32 @@ def _blocks(bl):
         elif "details" in b: out.append(f'<details class="ch-corr"><summary>{esc(b["details"]["summary"])}</summary><div>{_blocks(b["details"]["blocks"])}</div></details>')
     return "".join(out)
 
+def ch_next_block(ch, cls):
+    """Fin de chapitre : fiche liée, chapitre suivant, livre de la classe (une variante par classe)."""
+    if not cls: return ""
+    vs = []
+    for k, c in enumerate(cls):
+        f, rap = chap_fiche(ch, c["notif"]); nx = chap_next(ch, c["notif"])
+        if f:
+            fiche = f'<a class="nx-card" href="{f["pdf"]}" target="_blank" rel="noopener" data-ev="fiche"><span class="nx-n">1</span><span><b>📄 {esc(ftitle(f, c["notif"]))}</b><small>{"Ce chapitre est résumé dans ta fiche de rappel" if rap else "Révise ce chapitre en quelques minutes"} · PDF gratuit</small></span></a>'
+        else:
+            fiche = f'<a class="nx-card" href="/{c["slug"]}/#fiches"><span class="nx-n">1</span><span><b>📄 Les fiches PDF de {esc(c["short"])}</b><small>Toutes gratuites, à télécharger</small></span></a>'
+        if nx:
+            nxt = f'<a class="nx-card" href="/chapitres/{nx["slug"]}/"><span class="nx-n">2</span><span><b>➡️ Cours suivant : {esc(nx["name"])}</b><small>{esc(nx.get("sub") or "Cours + exercice corrigé")}</small></span></a>'
+        else:
+            nxt = f'<a class="nx-card" href="/{c["slug"]}/#parcours"><span class="nx-n">2</span><span><b>🏁 Dernier cours de {esc(c["short"])} !</b><small>Revois ton parcours et les cours à reprendre</small></span></a>'
+        pts = "".join(f"<li>{esc(x)}</li>" for x in c["bookpts"][:3])
+        cov_small = duo(c, f'''<img src="{c['cover'].replace('.webp','-600.webp')}" alt="Couverture – {esc(c['book'])}" width="900" height="1200" loading="lazy" decoding="async">''')
+        book = f'''<div class="nx-book"><span class="nx-n">3</span>{cov_small}<div><b>📘 Passe aux séries d'exercices</b><p>{esc(c['book'])} :</p><ul>{pts}</ul><div class="nx-btns"><a class="btn btn-main btn-sm" href="{c['shop']}" target="_blank" rel="noopener" data-ev="shop">🛒 Commander le livre</a>{f'<a class="btn btn-light btn-sm" href="/{c["slug"]}/#apercu">📖 Feuilleter</a>' if c.get("apercu") else ""}</div>{offer()}</div></div>'''
+        vs.append(f'<div class="nx-v" data-cls="{c["notif"]}" data-shop="{c["shop"]}" data-book="{esc(c["book"])}"{"" if k == 0 else " hidden"}>{fiche}{nxt}{book}</div>')
+    chooser = "" if len(cls) == 1 else '<div class="nx-pick" role="group" aria-label="Ta classe"><span>Ta classe :</span>' + "".join(f'<button type="button" class="fchip{" on" if k == 0 else ""}" data-f="{c["notif"]}" aria-pressed="{"true" if k == 0 else "false"}">{esc(c["short"])}</button>' for k, c in enumerate(cls)) + "</div>"
+    return f'<section class="ch-next" aria-labelledby="nx-h"><h2 id="nx-h">🎉 Cours terminé ! Et maintenant ?</h2>{chooser}{"".join(vs)}</section>'
+
 def chapter_page(ch):
     cls = [c for c in CLASSES if c["notif"] in ch.get("classes", [])]
     main = cls[-1] if cls else CLASSES[-1]
     path = f'chapitres/{ch["slug"]}/'
-    crumbs = [("Accueil", "/"), ("Chapitres", "/chapitres/"), (ch["name"], "/" + path)]
+    crumbs = [("Accueil", "/"), ("Cours", "/chapitres/"), (ch["name"], "/" + path)]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "LearningResource", "name": ch["h1"], "description": ch["desc"], "inLanguage": "fr-TN", "url": f"{BASE}/{path}",
          "educationalLevel": ch.get("levels", ""), "learningResourceType": "Cours et exercice corrigé", "teaches": ch["name"],
@@ -432,37 +570,39 @@ def chapter_page(ch):
 <div class="ch-tags">{tags}</div>
 <p class="ch-intro">{esc(ch["intro"])}</p>
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
-<div class="ch-cta">
-{('<a class="ch-box" href="' + ch["pdf"] + '" target="_blank" rel="noopener"><b>📄 Fiche PDF gratuite</b><span>À télécharger et partager avec ta classe</span></a>') if ch.get("pdf") else '<a class="ch-box" href="/chapitres/"><b>📚 Tous les chapitres gratuits</b><span>Cours, algorithme + Python et exercices corrigés</span></a>'}
-{('<a class="ch-box hot" href="' + main["shop"] + '" target="_blank" rel="noopener"><b>📘 Toutes les séries corrigées</b><span>' + esc(ch.get("more","")) + '</span></a>') if len(cls) == 1 else ('<div class="ch-box hot"><b>📘 Toutes les séries corrigées : choisis ta classe</b><span>' + esc(ch.get("more","")) + '</span><div class="ch-shops">' + "".join('<a href="' + c["shop"] + '" target="_blank" rel="noopener">' + esc(c["short"]) + '</a>' for c in cls) + '</div></div>')}
-</div>
-{('<p class="ch-rel"><b>Chapitres liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
+{ch_next_block(ch, cls)}
+{('<p class="ch-rel"><b>Cours liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
 </div>
 </main>"""
-    return head(ch["title"], ch["desc"], path, ch["kw"], ld) + body + footer()
+    page = head(ch["title"], ch.get("meta") or ch["desc"], path, ch["kw"], ld) + body + footer()
+    if 'class="viz"' in body:
+        page = page.replace("</body>", f'<script src="/assets/viz.js?v={_V("viz.js")}" defer></script>\n</body>', 1)
+    return page
 
 def chapters_index():
     path = "chapitres/"
-    cards = "".join(f'<a class="cls" href="/chapitres/{ch["slug"]}/"><span class="tag">Chapitre {ch["num"]}</span><h3>{esc(ch["name"])}</h3><p>{esc(ch["desc"][:110].rsplit(" ",1)[0])}…</p><span class="go">Lire le cours <span>→</span></span></a>' for ch in CHAPS)
+    cards = "".join(f'<a class="cls" href="/chapitres/{ch["slug"]}/"><span class="tag">Chapitre {ch.get("disp", ch["num"])}</span><h3>{esc(ch["name"])}</h3><p>{esc(ch["desc"][:110].rsplit(" ",1)[0])}…</p><span class="go">Lire le cours <span>→</span></span></a>' for ch in CHAPS)
     pdfs = "".join(f'<li><a href="{f["pdf"]}" target="_blank" rel="noopener">{esc(f["title"])}</a></li>' for n, f in sorted(FICHE_BY_NUM.items()) if not any(ch["num"] == n for ch in CHAPS))
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "CollectionPage", "name": "Chapitres d'informatique au lycée – algorithme et Python", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"},
-        {"@type": "ItemList", "name": "Chapitres d'algorithme et programmation", "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": ch["name"], "url": f"{BASE}/chapitres/{ch['slug']}/"} for k, ch in enumerate(CHAPS)]},
-        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Chapitres", "item": f"{BASE}/{path}"}]}]}
+        {"@type": "CollectionPage", "name": "Chapitres d'informatique au lycée – algorithme, Python, Access et Pandas", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"},
+        {"@type": "ItemList", "name": "Chapitres d'informatique au lycée", "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": ch["name"], "url": f"{BASE}/chapitres/{ch['slug']}/"} for k, ch in enumerate(CHAPS)]},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Cours", "item": f"{BASE}/{path}"}]}]}
     body = f"""{nav(path)}
 <main id="main" class="chap"><div class="wrap ch-wrap">
-<h1>Chapitres d'informatique <small>algorithme et Python, cours et exercices corrigés</small></h1>
-<p class="ch-intro">Chaque chapitre : le principe, l'algorithme + Python, un exemple déroulé et un exercice corrigé. Tout est gratuit. <a href="/informatique-lycee-tunisie/">Le guide de l'informatique au lycée →</a></p>
+<h1>Cours d'informatique <small>algorithme, Python, Access et Pandas : cours et exercices corrigés</small></h1>
+<p class="ch-intro">Chaque chapitre : le cours, l'algorithme + Python (ou Access + Pandas en Bac Éco), un exemple déroulé et un exercice corrigé. Tout est gratuit. <a href="/informatique-lycee-tunisie/">Le guide de l'informatique au lycée →</a></p>
 {parcours_html()}
 {('<h2>Fiches PDF gratuites (bientôt en ligne comme cours)</h2><ul class="ch-list">' + pdfs + '</ul>') if pdfs else ''}
 </div></main>"""
-    return head("Cours informatique lycée Tunisie : chapitres algorithme et Python, section scientifique et informatique | Sahalha", "Cours d'informatique au lycée en Tunisie, chapitre par chapitre : section scientifique (2ème, 3ème Sciences, Bac Math, Sc exp, Technique) et section informatique (2ème Info). Algorithme + Python et exercices corrigés gratuits.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, python lycée tunisie, exercices corrigés", ld) + body + footer()
+    return head("Cours d'informatique au lycée : algorithme, Python, Access, Pandas", "Tous les cours d'informatique du lycée en Tunisie, de la 2ème au Bac : algorithme, Python, Access et Pandas, avec animations et exercices corrigés.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, 3ème info, bac éco informatique, access pandas bac, python lycée tunisie, exercices corrigés", ld) + body + footer()
 
 SECTIONS = [
     {"id": "scientifique", "name": "Section scientifique", "sub": "Math · Sciences exp · Technique",
      "classes": [("2sc", "2ème Sciences", "2ème", "les bases"), ("3sc", "3ème Sciences", "3ème", "boucles & modules"), ("bac", "Bac scientifique", "Bac", "tris, recherche, Qt")], "soon": []},
     {"id": "info", "name": "Section informatique", "sub": "Sciences de l'informatique",
-     "classes": [("2info", "2ème Info", "2ème", "les bases")], "soon": [("3ème Info", "bientôt"), ("Bac Info", "bientôt")]},
+     "classes": [("2info", "2ème Info", "2ème", "les bases"), ("3info", "3ème Info", "3ème", "matrices, fichiers, Qt")], "soon": [("Bac Info", "bientôt")]},
+    {"id": "eco", "name": "Section économie et gestion", "sub": "Bac Éco · Access et Pandas",
+     "classes": [("baceco", "Bac Éco", "Bac", "Access & Pandas")], "soon": []},
 ]
 
 def parcours_html():
@@ -471,9 +611,10 @@ def parcours_html():
         keys = [k for k, *_ in sec["classes"]]
         on = si == 0
         secs.append(f'<button type="button" role="tab" class="st{" on" if on else ""}" data-sec="{sec["id"]}" aria-selected="{"true" if on else "false"}"><b>{esc(sec["name"])}</b><small>{esc(sec["sub"])}</small></button>')
+        lvs = [{"2ème": 2, "3ème": 3, "Bac": 4}.get(short, i + 2) for i, (k, lab, short, hint) in enumerate(sec["classes"])]
         steps = []
         for i, (k, lab, short, hint) in enumerate(sec["classes"]):
-            steps.append(f'<span class="ps lv{i+2}">{esc(short)}<small>{esc(hint)}</small></span>')
+            steps.append(f'<span class="ps lv{lvs[i]}">{esc(short)}<small>{esc(hint)}</small></span>')
         for lab, hint in sec["soon"]:
             steps.append(f'<span class="ps soon">{esc(lab)}<small>{esc(hint)}</small></span>')
         steps_html = "<i></i>".join(steps)
@@ -481,12 +622,12 @@ def parcours_html():
         tabs = "".join(f'<button type="button" role="tab" class="pt{" on" if k == last else ""}" data-k="{k}" aria-selected="{"true" if k == last else "false"}">{esc(lab)}</button>' for k, lab, *_ in sec["classes"])
         tabs += "".join(f'<span class="pt pt-soon">{esc(lab)} · bientôt</span>' for lab, _ in sec["soon"])
         chs = [ch for ch in CHAPS if any(k in ch.get("classes", []) for k in keys)]
-        cards = "".join(f'<a class="pc" href="/chapitres/{ch["slug"]}/" data-cls="{" ".join(ch.get("classes", []))}"><span class="pc-n">{ch["num"]:02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t"></span></span><span class="pc-go">→</span></a>' for ch in chs)
-        panels.append(f'<div class="path-panel" data-sec="{sec["id"]}" data-track="{" ".join(keys)}" data-short="{"|".join(x[2] for x in sec["classes"])}"><h2 class="sr-only">Chapitres d\'informatique – {esc(sec["name"].lower())} ({esc(sec["sub"])})</h2><div class="path-steps" aria-hidden="true">{steps_html}</div><p class="path-q">Choisis ta classe 👇</p><div class="path-tabs" role="tablist">{tabs}</div><p class="path-sum" aria-live="polite"></p><div class="path-grid">{cards}</div></div>')
+        cards = "".join(f'<a class="pc" href="/chapitres/{ch["slug"]}/" data-cls="{" ".join(ch.get("classes", []))}"><span class="pc-n">{ch.get("disp", ch["num"]):02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t"></span></span><span class="pc-go">→</span></a>' for ch in chs)
+        panels.append(f'<div class="path-panel" data-sec="{sec["id"]}" data-track="{" ".join(keys)}" data-short="{"|".join(x[2] for x in sec["classes"])}" data-lv="{" ".join(map(str, lvs))}"><h2 class="sr-only">Chapitres d\'informatique – {esc(sec["name"].lower())} ({esc(sec["sub"])})</h2><div class="path-steps" aria-hidden="true">{steps_html}</div><p class="path-q">Choisis ta classe 👇</p><div class="path-tabs" role="tablist">{tabs}</div><p class="path-sum" aria-live="polite"></p><div class="path-grid">{cards}</div></div>')
     js = """<script>(function(){var r=document.getElementById("parcours");if(!r)return;
-function cls(panel,b){var track=panel.dataset.track.split(" "),sh=panel.dataset.short.split("|"),k=b.dataset.k,idx=track.indexOf(k),n=0,nw=0;
+function cls(panel,b){var track=panel.dataset.track.split(" "),sh=panel.dataset.short.split("|"),lv=panel.dataset.lv.split(" "),k=b.dataset.k,idx=track.indexOf(k),n=0,nw=0;
 panel.querySelectorAll(".pt[data-k]").forEach(function(x){var a=x===b;x.classList.toggle("on",a);x.setAttribute("aria-selected",a)});
-panel.querySelectorAll(".pc").forEach(function(c){var cl=c.dataset.cls.split(" "),ok=cl.indexOf(k)>-1,t=c.querySelector(".pc-t");c.hidden=!ok;if(!ok)return;n++;var f=idx;for(var i=0;i<=idx;i++){if(cl.indexOf(track[i])>-1){f=i;break}}c.className="pc lv"+(f+2);if(f===idx){nw++;t.textContent="✨ Nouveau cette année";c.classList.add("new")}else{t.textContent="Révision · vu en "+sh[f]}});
+panel.querySelectorAll(".pc").forEach(function(c){var cl=c.dataset.cls.split(" "),ok=cl.indexOf(k)>-1,t=c.querySelector(".pc-t");c.hidden=!ok;if(!ok)return;n++;var f=idx;for(var i=0;i<=idx;i++){if(cl.indexOf(track[i])>-1){f=i;break}}c.className="pc lv"+lv[f];if(f===idx){nw++;t.textContent="✨ Nouveau cette année";c.classList.add("new")}else{t.textContent="Révision · vu en "+sh[f]}});
 panel.querySelector(".path-sum").innerHTML="<b>"+b.textContent+"</b> : "+n+" chapitres au programme, dont <b>"+nw+" nouveaux</b>."}
 function sec(id){var ok=false;r.querySelectorAll(".st").forEach(function(x){var a=x.dataset.sec===id;if(a)ok=true;x.classList.toggle("on",a);x.setAttribute("aria-selected",a)});if(!ok)return;r.querySelectorAll(".path-panel").forEach(function(p){p.hidden=p.dataset.sec!==id})}
 r.querySelectorAll(".st").forEach(function(b){b.addEventListener("click",function(){sec(b.dataset.sec);try{history.replaceState(null,"","#"+b.dataset.sec)}catch(e){}})});
@@ -499,38 +640,51 @@ def guide_page():
     order = ["2sc", "2info", "3sc", "bac"]
     cmap = {c["notif"]: c for c in CLASSES}
     lab = lambda c: "Bac scientifique" if c["notif"] == "bac" else c["short"].replace("Informatique", "Info")
-    parcours = parcours_html()
-    cls_blocks = "".join(f'<h3>{esc("Bac scientifique (4ème Math, Sciences exp, Technique)" if c["notif"] == "bac" else c["short"])}</h3><p>{esc(c["lead"])} <a href="/{c["slug"]}/">Fiches, exercices et livre {esc(c["short"])} →</a></p>' for c in CLASSES)
+    def sec_sum(sec):
+        keys = [k for k, *_ in sec["classes"]]
+        chs = [ch for ch in CHAPS if any(k in ch.get("classes", []) for k in keys)]
+        path = " → ".join(esc(short) for k, lab, short, hint in sec["classes"])
+        base = {ch["slug"] for ch in CHAPS if set(ch.get("classes", [])) & {"2sc", "2info"}}
+        own = [ch for ch in chs if ch["slug"] not in base] or chs
+        others = {k for o in SECTIONS if o is not sec for k, *_ in o["classes"]}
+        own.sort(key=lambda ch: bool(set(ch.get("classes", [])) & others))  # d'abord ce qui est propre à la section
+        topics = ("Les bases (Si, boucles, tableaux, sous-programmes), puis : " if len(own) < len(chs) else "") + ", ".join(esc(ch["name"].split(" (")[0].replace("Les algorithmes ", "algorithmes ").replace("Le ", "").replace("Les ", "").replace("La ", "")) for ch in own[:6]) + ("…" if len(own) > 6 else "")
+        return (f'<div class="gsum"><h3>{esc(sec["name"])} <small>{esc(sec["sub"])}</small></h3>'
+                f'<p><b>{path}</b> · {len(chs)} cours</p><p class="gsum-t">{topics}</p>'
+                f'<a href="/chapitres/#parcours">Voir les {len(chs)} cours →</a></div>')
+    parcours = '<div class="gsums">' + "".join(sec_sum(sec) for sec in SECTIONS) + '</div>'
+    glab = {"bac": "Bac scientifique (4ème Math, Sciences exp, Technique)", "3info": "3ème Sciences de l'informatique", "baceco": "Bac Économie et Gestion"}
+    cls_blocks = "".join(f'<h3>{esc(glab.get(c["notif"], c["short"]))}</h3><p>{esc(c["lead"])} <a href="/{c["slug"]}/">Fiches, exercices et livre {esc(c["short"])} →</a></p>' for c in CLASSES)
     faq = [
-        ("Quel langage de programmation au lycée en Tunisie ?", "Python. En informatique, chaque notion est écrite en algorithme puis traduite en Python ; au Bac on utilise aussi Qt Designer pour les interfaces graphiques."),
+        ("Quel langage de programmation au lycée en Tunisie ?", "Python. En informatique, chaque notion est écrite en algorithme puis traduite en Python ; en 3ème Info et au Bac on utilise aussi Qt Designer pour les interfaces graphiques. En Bac Économie et Gestion, on travaille sur les bases de données avec Access puis on analyse les données avec Python et la bibliothèque Pandas."),
         ("En quelle classe commence l'algorithme ?", "Dès la 2ème année secondaire (Sciences et Informatique) : opérations élémentaires, Si/Sinon et boucle Pour. La 3ème ajoute les boucles Répéter/Tant que et les sous-programmes, et le Bac les tris et les recherches."),
-        ("Comment réviser pour les devoirs et le Bac ?", "Comprendre le principe, savoir écrire l'algorithme et son équivalent Python, puis s'entraîner sur des exercices corrigés et faire des exécutions à la main (tableaux de déroulement)."),
+        ("Comment réviser pour les devoirs et le Bac ?", "Comprendre le principe, savoir écrire l'algorithme et son équivalent Python (en Bac Éco : la requête Access ou le script Pandas), puis s'entraîner sur des exercices corrigés et faire des exécutions à la main (tableaux de déroulement)."),
         ("Les cours de Sahalha sont-ils gratuits ?", "Oui : chaque chapitre a un cours en ligne gratuit avec un exercice corrigé, et des fiches PDF gratuites. Les livres Sahalha ajoutent les séries complètes corrigées pas à pas."),
     ]
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "Article", "headline": "Informatique au lycée en Tunisie : le programme d'algorithme et Python de la 2ème au Bac", "inLanguage": "fr-TN", "url": f"{BASE}/{path}", "author": {"@type": "Person", "name": "Akram Taktak"}, "publisher": {"@type": "EducationalOrganization", "name": "Sahalha"}},
+        {"@type": "Article", "headline": "Informatique au lycée en Tunisie : le programme de la 2ème au Bac (algorithme, Python, Access, Pandas)", "inLanguage": "fr-TN", "url": f"{BASE}/{path}", "author": {"@type": "Person", "name": "Akram Taktak"}, "publisher": {"@type": "EducationalOrganization", "name": "Sahalha"}},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Informatique au lycée", "item": f"{BASE}/{path}"}]},
         faq_ld(faq)]}
     faq_html = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
     body = f"""{nav(path)}
 <main id="main" class="chap"><div class="wrap ch-wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Informatique au lycée</span></nav>
-<h1>Informatique au lycée en Tunisie <small>le programme d'algorithme et de Python, de la 2ème au Bac</small></h1>
-<p class="ch-intro">En informatique au lycée, tu apprends à résoudre un problème avec un algorithme, puis à le traduire en Python. Voici ce qu'on étudie dans chaque classe (2ème Sciences, 2ème Info, 3ème Math / Sciences exp / Technique, Bac scientifique), avec un lien vers le cours gratuit de chaque chapitre.</p>
+<h1>Informatique au lycée en Tunisie <small>le programme de la 2ème au Bac : algorithme, Python, Access et Pandas</small></h1>
+<p class="ch-intro">En informatique au lycée, tu apprends à résoudre un problème avec un algorithme, puis à le traduire en Python. En Bac Économie et Gestion, pas d'algorithme : tu travailles sur des bases de données avec Access, puis tu analyses des données avec Python et Pandas. Voici ce qu'on étudie dans chaque classe (2ème Sciences, 2ème Info, 3ème Math / Sciences exp / Technique, 3ème Info, Bac scientifique, Bac Économie et Gestion), avec un lien vers le cours gratuit de chaque chapitre.</p>
 <article>
 <h2>Ton parcours en informatique, de la 2ème au Bac</h2>
 {parcours}
-<p class="ch-note-small">Bac scientifique = 4ème Mathématiques, Sciences expérimentales et Sciences techniques. Le Bac Sciences de l'informatique aura bientôt sa propre page.</p>
+<p class="ch-note-small">Bac scientifique = 4ème Mathématiques, Sciences expérimentales et Sciences techniques. Bac Éco = 4ème Économie et Gestion (Access et Pandas). Le Bac Sciences de l'informatique aura bientôt sa propre page.</p>
 <h2>Le programme classe par classe</h2>
 {cls_blocks}
 <h2>Comment bien réviser l'informatique</h2>
-<ul class="retenir"><li>Comprendre le principe de chaque notion avant d'écrire le code.</li><li>Savoir écrire l'algorithme et son équivalent Python, côte à côte.</li><li>Faire des exécutions à la main (tableaux de déroulement) : c'est demandé dans les devoirs.</li><li>S'entraîner sur des exercices corrigés, du plus simple au plus difficile.</li><li>Pour le Bac, préparer aussi la partie pratique sur machine (Python et Qt Designer).</li></ul>
+<ul class="retenir"><li>Comprendre le principe de chaque notion avant d'écrire le code.</li><li>Savoir écrire l'algorithme et son équivalent Python, côte à côte (en Bac Éco : la requête Access et le script Pandas).</li><li>Faire des exécutions à la main (tableaux de déroulement) : c'est demandé dans les devoirs.</li><li>S'entraîner sur des exercices corrigés, du plus simple au plus difficile.</li><li>Pour le Bac, préparer aussi la partie pratique sur machine (Python et Qt Designer).</li></ul>
 <h2>Questions fréquentes</h2>
 <div class="ch-faq">{faq_html}</div>
 </article>
-<div class="ch-cta"><a class="ch-box" href="/chapitres/"><b>📚 Tous les chapitres</b><span>Cours, algorithme + Python et exercices corrigés</span></a><a class="ch-box hot" href="{SHOP}" target="_blank" rel="noopener"><b>📘 Les livres Sahalha</b><span>Séries complètes corrigées pas à pas, de la 2ème au Bac</span></a></div>
+<div class="ch-cta"><a class="ch-box" href="/chapitres/"><b>📚 Tous les cours</b><span>Cours, exemples et exercices corrigés</span></a><a class="ch-box hot" href="{SHOP}" target="_blank" rel="noopener"><b>📘 Les livres Sahalha</b><span>Séries complètes corrigées pas à pas, de la 2ème au Bac</span></a></div>
 </div></main>"""
-    return head("Informatique au lycée en Tunisie : programme d'algorithme et Python de la 2ème au Bac | Sahalha", "Informatique lycée Tunisie : quels chapitres d'algorithme et de Python en 2ème Sciences, 2ème Info, 3ème (Math, Sc exp, Technique) et au Bac scientifique, avec un cours gratuit et un exercice corrigé pour chaque chapitre.", path, "informatique lycée tunisie, programme informatique lycée tunisie, algorithme lycée tunisie, informatique 2ème 3ème 4ème, cours informatique lycée, python lycée tunisie, algorithme et programmation lycée", ld) + body + footer()
+    return head("Programme informatique lycée Tunisie, de la 2ème au Bac | Sahalha", "Le programme d'informatique au lycée en Tunisie, classe par classe de la 2ème au Bac Sc et Bac Éco, avec un cours gratuit pour chaque chapitre.", path, "informatique lycée tunisie, programme informatique lycée tunisie, algorithme lycée tunisie, informatique 2ème 3ème 4ème, cours informatique lycée, python lycée tunisie, algorithme et programmation lycée, 3ème info, bac éco informatique", ld) + body + footer()
 
 write("index.html", home())
 for c in CLASSES: write(c["slug"] + "/index.html", class_page(c))
