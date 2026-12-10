@@ -153,7 +153,7 @@ def footer():
 <div><h3>Sahalha <span class="ar">تسهال مع أكرم</span></h3><p>L'informatique au lycée expliquée en tunisien, de la 2ème année secondaire jusqu'au Bac : algorithme et Python, Access et Pandas en Bac Éco. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
 <div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Le programme de la 2ème au Bac</a><a href="/chapitres/">Tous les cours</a></div>
 <div><h3>Suivre Sahalha</h3><a href="{YT}" target="_blank" rel="noopener">YouTube</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a><a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="{SHOP}" target="_blank" rel="noopener">Boutique (livres)</a></div>
-</div><div class="copy">© {datetime.date.today().year} Sahalha Teshel (تسهال مع أكرم) · Akram Taktak · Informatique au lycée – Tunisie</div></div></footer>
+</div><div class="copy">© {datetime.date.today().year} Sahalha Teshel (تسهال مع أكرم) · Akram Taktak · Informatique au lycée – Tunisie · <a href="/confidentialite/">Confidentialité et mentions légales</a></div></div></footer>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big">{HAT}</div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
 <button type="button" class="fab chat-fab" aria-label="Discuter avec Sahalha" aria-expanded="false" data-wa="{WA_DIRECT}" data-v="{_V("chat.json")}" data-hat='{HAT}'><svg class="ico-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.4 21l3.6-1.8c1.2.4 2.6.6 4 .6 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <script src="/assets/app.js?v={_V("app.js")}" defer></script>
@@ -370,6 +370,24 @@ def home():
 </main>"""
     return head(title, desc, "", kw, ld) + body + footer()
 
+# « Les cours » d'une page classe : chaque pastille ouvre son cours (sinon le parcours de la classe).
+CHIP_LINK = {k: "/chapitres/" + v + "/" for k, v in {
+    "Opérations élémentaires": "operations-elementaires", "Variables et types": "operations-elementaires",
+    "Entrées / sorties": "operations-elementaires", "Structures de données": "operations-elementaires",
+    "Structures conditionnelles": "si-sinon", "Boucle Pour": "boucle-pour", "Boucles": "boucle-pour",
+    "Boucles Pour / Répéter / Tant que": "boucle-pour", "Boucles Répéter / Tant que": "repeter-tant-que",
+    "Tableaux": "tableaux", "Sous-programmes": "sous-programmes", "Algorithmes de recherche": "algorithmes-de-recherche",
+    "Matrices": "matrices", "Tri à bulles": "tri-a-bulles", "Tri par sélection": "tri-par-selection",
+    "Tri par insertion": "tri-par-insertion", "Algorithmes arithmétiques": "algorithmes-arithmetiques",
+    "Conversions de bases": "conversions-de-bases", "Enregistrements": "enregistrements",
+    "Algorithmes récurrents": "algorithmes-recurrents", "Approximation et optimisation": "approximation-optimisation",
+    "Fichiers": "fichiers", "Qt Designer": "qt-designer-bac-pratique", "Qt Designer & Bac pratique": "qt-designer-bac-pratique",
+    "Concepts et création d'une base de données": "bases-de-donnees-access", "Requêtes de sélection": "requetes-selection-access",
+    "Requêtes action et importation": "requetes-action-access", "Exporter vers CSV et Excel": "exporter-access-csv-excel",
+    "Python et premiers pas avec Pandas": "pandas-premiers-pas", "Manipuler un DataFrame": "manipuler-dataframe-pandas",
+    "Analyser et représenter les données": "analyser-donnees-pandas",
+}.items()}
+
 def class_page(c):
     cov_hero = duo(c, f'''<img class="cover" src="{c['cover']}" srcset="{c['cover'].replace('.webp','-600.webp')} 600w, {c['cover']} 900w" sizes="(max-width:700px) 82vw, 440px" fetchpriority="high" alt="{esc(c['book'])} – Sahalha, Tunisie" width="900" height="1200">''', small=False)
     cov_small = duo(c, f'''<img src="{c['cover'].replace('.webp','-600.webp')}" alt="Couverture – {esc(c['book'])}" width="900" height="1200" loading="lazy" decoding="async">''')
@@ -389,7 +407,7 @@ def class_page(c):
             {"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"},
             {"@type": "ListItem", "position": 2, "name": c["short"], "item": url}]},
         faq_ld(faq)]}
-    chips = "".join(f"<span>{esc(x)}</span>" for x in c["chaps"])
+    chips = "".join(f'<a href="{CHIP_LINK.get(x, "#parcours")}">{esc(x)}</a>' for x in c["chaps"])
     toks = c.get("toks") or ["Si … Sinon", "def f(x):", "Pour i de 1 à n"]
     pts = "".join(f"<li>{esc(x)}</li>" for x in c["bookpts"])
     body = f"""{nav(c['slug'] + '/')}
@@ -695,16 +713,56 @@ def guide_page():
 </div></main>"""
     return head("Programme informatique lycée Tunisie, de la 2ème au Bac | Sahalha", "Le programme d'informatique au lycée en Tunisie, classe par classe de la 2ème au Bac Sc et Bac Éco, avec un cours gratuit pour chaque chapitre.", path, "informatique lycée tunisie, programme informatique lycée tunisie, algorithme lycée tunisie, informatique 2ème 3ème 4ème, cours informatique lycée, python lycée tunisie, algorithme et programmation lycée, 3ème info, bac éco informatique", ld) + body + footer()
 
+def legal_page():
+    path = "confidentialite/"
+    maj = "10 décembre 2026"
+    S = lambda t, *ps: f"<h2>{t}</h2>" + "".join(p if p.startswith("<ul") else f"<p>{p}</p>" for p in ps)
+    art = "".join([
+        S("1. Qui publie ce site",
+          "<b>sahalha.tn</b> est publié par <b>Akram Taktak</b>, auteur des livres Sahalha (<span class=\"ar\">تسهال مع أكرم</span>), Tunisie.",
+          f'Contact : WhatsApp <a href="{WA_DIRECT}" target="_blank" rel="noopener">23 235 642</a> · <a href="{FB}" target="_blank" rel="noopener">page Facebook Sahalha</a>.'),
+        S("2. Hébergement",
+          "Le site est hébergé par <b>GitHub Pages</b> (GitHub, Inc., San Francisco, États-Unis). Le nom de domaine sahalha.tn est enregistré chez OVHcloud. Toutes les pages sont servies en connexion sécurisée (HTTPS)."),
+        S("3. Ce que le site collecte (et ce qu'il ne collecte pas)",
+          "Le site ne demande <b>ni compte, ni mot de passe, ni nom, ni numéro de téléphone</b>. Il n'y a aucun formulaire. Tu peux lire tous les cours et télécharger les fiches sans rien donner.",
+          "<ul class=\"retenir\">"
+          "<li><b>Sur ton téléphone uniquement</b> : le site retient ta classe choisie et si tu as déjà fermé un message (« installer l'app », invitation). Ces petites informations restent dans ton navigateur et ne sont envoyées à personne.</li>"
+          "<li><b>Mesure d'audience publicitaire</b> : nous utilisons le <b>pixel Meta</b> (Facebook, Instagram) et le <b>pixel TikTok</b>. Ils indiquent de façon anonyme combien de personnes visitent le site après une publicité, et quelles actions sont faites (page vue, ouverture du chat, clic vers WhatsApp). Meta et TikTok peuvent déposer leurs propres cookies, selon leurs politiques de confidentialité.</li>"
+          "<li><b>Notifications</b> (service OneSignal) : seulement si tu appuies sur « Activer » et acceptes. On enregistre alors ta classe et l'année scolaire, pour t'envoyer les lives et les nouvelles fiches de ta classe. Tu peux les couper à tout moment dans les réglages de ton navigateur.</li>"
+          "<li><b>Assistant du site</b> : il répond directement dans ton navigateur ; ce que tu choisis n'est pas envoyé. Si tu cliques sur WhatsApp, tu écris directement à Sahalha sur WhatsApp.</li>"
+          "<li><b>Commandes</b> : les livres se commandent sur la <b>boutique Sahalha</b> (Converty). Les informations de livraison (nom, téléphone, adresse) sont saisies sur la boutique et servent uniquement à livrer ta commande.</li>"
+          "</ul>",
+          "Nous ne vendons aucune donnée."),
+        S("4. Élèves",
+          "Le site s'adresse aux élèves du lycée. Il ne demande aucune information personnelle pour apprendre : les cours, fiches, vidéos et lives sont gratuits."),
+        S("5. Tes droits",
+          "Conformément à la loi organique tunisienne n° 2004-63 du 27 juillet 2004 sur la protection des données à caractère personnel, tu peux demander l'accès, la correction ou la suppression des informations qui te concernent (par exemple une commande ou un abonnement aux notifications) en écrivant sur WhatsApp au 23 235 642. Tu peux aussi saisir l'Instance nationale de protection des données personnelles (INPDP).",
+          "Pour effacer ce que le site a gardé sur ton téléphone : réglages du navigateur → Paramètres des sites → sahalha.tn → Effacer les données."),
+        S("6. Contenus et droits d'auteur",
+          "Les cours, exercices, animations, fiches, vidéos et livres Sahalha sont la propriété d'Akram Taktak. Les fiches gratuites sont pour ton usage personnel : tu peux les télécharger, les imprimer et les partager avec le lien du site, mais pas les vendre ni les publier comme si elles venaient d'ailleurs.",
+          "Les programmes et sujets officiels cités appartiennent au ministère de l'Éducation."),
+    ])
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Confidentialité et mentions légales", "url": f"{BASE}/{path}", "inLanguage": "fr-TN", "dateModified": "2026-12-10"}
+    body = f"""{nav(path)}
+<main id="main" class="chap"><div class="wrap ch-wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Confidentialité</span></nav>
+<h1>Confidentialité et mentions légales <small>mis à jour le {maj}</small></h1>
+<p class="ch-intro">En bref : tu peux tout lire sans compte et sans donner ton nom ni ton numéro. Le site mesure de façon anonyme les visites venant des publicités Facebook et TikTok, et t'envoie des notifications seulement si tu les actives.</p>
+<article>{art}</article>
+</div></main>"""
+    return head("Confidentialité et mentions légales | Sahalha", "Qui publie sahalha.tn, ce que le site collecte (pixels Meta et TikTok, notifications), tes droits et les droits d'auteur des contenus Sahalha.", path, "sahalha confidentialité, mentions légales", ld) + body + footer()
+
 write("index.html", home())
 for c in CLASSES: write(c["slug"] + "/index.html", class_page(c))
 if CHAPS:
     write("chapitres/index.html", chapters_index())
     for ch in CHAPS: write("chapitres/" + ch["slug"] + "/index.html", chapter_page(ch))
     write("informatique-lycee-tunisie/index.html", guide_page())
-urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
+urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{'1.0' if u.endswith(BASE+'/') else '0.8'}</priority></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
 write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}) + nav("") + '<main id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
+write("confidentialite/index.html", legal_page())
 write(".nojekyll", "")
 print("OK", BASE)
