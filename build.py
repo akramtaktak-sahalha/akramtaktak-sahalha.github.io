@@ -205,7 +205,7 @@ def duo(c, front, small=True):
     if not c.get("cover2"): return front
     src = c["cover2"].replace(".webp", "-600.webp") if small else c["cover2"]
     return (f'<span class="duo">{front}<img class="duo-2" src="{src}" alt="Couverture – {esc(c["book"])}, Tome 2" '
-            f'width="900" height="1200" loading="lazy" decoding="async"></span>')
+            f'width="900" height="1200" loading="lazy" decoding="async"' + ("" if small else f' srcset="{c["cover2"].replace(".webp", "-600.webp")} 600w, {c["cover2"]} 900w" sizes="(max-width:700px) 54vw, 290px"') + '></span>')
 
 def apercu_block(c):
     ok = c.get("apercu") or []
