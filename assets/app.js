@@ -284,3 +284,35 @@ document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('
  zones.forEach(function(z){io.observe(z)});})();
 /* La promo s'efface seule après sa date de fin (même si le site n'a pas été reconstruit) */
 document.querySelectorAll('.of-promo[data-until]').forEach(function(e){var d=e.dataset.until;if(d&&new Date()>new Date(d+'T23:59:59')){var s=e.nextSibling;if(s&&s.nodeType===3&&/^\s*·/.test(s.textContent))s.remove();e.remove()}});
+
+/* Temps de chargement réel des visiteurs → pixel Meta (événement « Chargement »), une fois par page vue.
+   Envoyé 5 s après le chargement, ou dès que le visiteur quitte la page (même s'il part avant l'affichage). */
+(function(){
+  if(!window.__px||!('performance' in window))return;
+  var fcp=0,lcp=0,sent=0,t0=Date.now();
+  try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.name==='first-contentful-paint')fcp=e.startTime})}).observe({type:'paint',buffered:true})}catch(e){}
+  try{new PerformanceObserver(function(l){var e=l.getEntries();if(e.length)lcp=e[e.length-1].startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch(e){}
+  var s=function(ms){return Math.round(ms/100)/10};
+  function data(left){
+    var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+    var shown=lcp||fcp, ua=navigator.userAgent, c=navigator.connection||{};
+    var app=/Instagram/i.test(ua)?'Instagram':/FBAN|FBAV|FB_IAB/i.test(ua)?'Facebook':/Messenger/i.test(ua)?'Messenger':/TikTok|BytedanceWebview|musical_ly/i.test(ua)?'TikTok':'Navigateur';
+    var p=location.pathname, page=p==='/'?'accueil':p.indexOf('/chapitres/')===0?'cours':p.split('/')[1]||'autre';
+    var src=(location.search.match(/[?&]utm_source=([^&]+)/)||[])[1]||(document.referrer?'lien':'direct');
+    var v=!shown?(left?'parti avant affichage':'pas mesuré'):shown<1000?'moins de 1 s':shown<2000?'1 à 2 s':shown<3000?'2 à 3 s':shown<5000?'3 à 5 s':'plus de 5 s';
+    return {vitesse:v,affichage_s:s(shown),texte_s:s(fcp),serveur_s:s(nav.responseStart||0),temps_sur_page_s:s(Date.now()-t0+(nav.startTime||0)),
+      app:app,reseau:c.effectiveType||'inconnu',visite:navigator.serviceWorker&&navigator.serviceWorker.controller?'retour':'1re visite',page:page,source:decodeURIComponent(src)};
+  }
+  function send(left){
+    if(sent)return;sent=1;var d=data(left);
+    try{
+      if(!left&&window.fbq){fbq('trackCustom','Chargement',d);return}
+      var q='https://www.facebook.com/tr?id='+window.__px+'&ev=Chargement&noscript=1&dl='+encodeURIComponent(location.href);
+      for(var k in d)q+='&cd['+k+']='+encodeURIComponent(d[k]);
+      if(!(navigator.sendBeacon&&navigator.sendBeacon(q)))new Image().src=q;
+    }catch(e){}
+  }
+  addEventListener('load',function(){setTimeout(function(){send(false)},5000)});
+  addEventListener('pagehide',function(){send(true)});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')send(true)});
+})();
