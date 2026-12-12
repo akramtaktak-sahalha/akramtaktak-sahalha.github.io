@@ -821,7 +821,11 @@ function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p
 document.querySelectorAll('.lp-cls').forEach(function(b){b.classList.toggle('on',b.dataset.c===k)});document.body.classList.add('lp-chosen');ls.s('sh-cls',k);
 bar.querySelector('b').textContent='Livre '+p.dataset.n;bar.querySelector('a').href=p.querySelector('.lp-go').href;
 if(history.replaceState)history.replaceState(null,'','#'+k);if(scroll)setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'start'})},120)}
-document.querySelectorAll('.lp-cls').forEach(function(b){b.onclick=function(){show(b.dataset.c,true);T('ChoixClasse',{classe:b.dataset.c})}});
+var warmed={};function warm(k){if(warmed[k])return;warmed[k]=1;var p=document.getElementById('o-'+k);if(!p)return;
+p.querySelectorAll('img').forEach(function(i,j){if(j<3){i.loading='eager';var x=new Image();x.src=i.currentSrc||i.src}});
+var l=document.createElement('link');l.rel='prefetch';l.href=p.querySelector('.lp-go').href.split('?')[0];document.head.appendChild(l)}
+document.querySelectorAll('.lp-cls').forEach(function(b){b.addEventListener('pointerdown',function(){warm(b.dataset.c)},{passive:true});b.addEventListener('touchstart',function(){warm(b.dataset.c)},{passive:true});
+b.onclick=function(){warm(b.dataset.c);show(b.dataset.c,true);T('ChoixClasse',{classe:b.dataset.c})}});
 document.querySelectorAll('.lp-change').forEach(function(b){b.onclick=function(){document.body.classList.remove('lp-chosen');cur=null;bar.classList.remove('up');document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'})}});
 function order(k){try{window.fbq&&fbq('track','InitiateCheckout',{content_name:k});window.ttq&&ttq.track('InitiateCheckout',{content_name:k})}catch(e){}}
 document.querySelectorAll('.lp-offer a[data-act]').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
@@ -843,7 +847,7 @@ lb.querySelector('.lb-p').onclick=function(){pi=(pi+pg.length-1)%pg.length;lbSho
 lb.querySelector('.lb-go').addEventListener('click',function(){order(lk)});
 addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lbClose();if(e.key==='ArrowRight')lb.querySelector('.lb-n').click();if(e.key==='ArrowLeft')lb.querySelector('.lb-p').click()});
 var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)(d<0?lb.querySelector('.lb-n'):lb.querySelector('.lb-p')).click()});
-var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h))show(h,false);
+var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h)){warm(h);show(h,false)}
 else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'"]');if(b)b.classList.add('mine')}})();"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Choisis ta classe – livres Sahalha", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"}
     body = f"""{nav(path)}
@@ -863,7 +867,11 @@ else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'
 <div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">🛒 Commander</a></div>
 <script>{js}</script>"""
     page = head("Livres Sahalha : choisis ta classe | Informatique lycée", "Choisis ta classe (2ème, 3ème, Bac) et découvre ton livre Sahalha d'informatique : cours, séries et corrections. Livraison gratuite, paiement à la livraison.", path, "livre informatique tunisie, livre algorithme bac", ld) + body + footer()
-    return page.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
+    fast = ('<meta name="robots" content="noindex">\n'
+            '<link rel="preconnect" href="https://sahalha-teshel.converty.shop">\n'
+            + "".join(f'<link rel="preload" href="/assets/fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>\n'
+                      for f in ("tajawal-arabic-700-normal", "tajawal-arabic-500-normal", "poppins-latin-800-normal")))
+    return page.replace("<head>", "<head>\n" + fast, 1)
 
 write("index.html", home())
 for c in CLASSES: write(c["slug"] + "/index.html", class_page(c))
