@@ -448,7 +448,7 @@ def class_page(c):
 {NOTIF(c['notif'])}
 </div></div></section>
 <section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
-<div class="sbar" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="{c['shop']}" target="_blank" rel="noopener" data-ev="shop">Commander</a></div>
+<div class="sbar" data-cls="{c["notif"]}" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="{c['shop']}" target="_blank" rel="noopener" data-ev="shop">Commander</a></div>
 </main>"""
     return head(c["title"], c.get("meta") or c["desc"], c["slug"] + "/", c["kw"] + (", python, pandas, access, informatique tunisie, bac tunisie" if c["slug"] == "informatique-bac-economie-gestion" else ", algorithme, python, programmation, informatique tunisie, bac tunisie"), ld) + body + footer()
 
@@ -573,6 +573,15 @@ def ch_next_block(ch, cls):
     chooser = "" if len(cls) == 1 else '<div class="nx-pick" role="group" aria-label="Ta classe"><span>Ta classe :</span>' + "".join(f'<button type="button" class="fchip{" on" if k == 0 else ""}" data-f="{c["notif"]}" aria-pressed="{"true" if k == 0 else "false"}">{esc(c["short"])}</button>' for k, c in enumerate(cls)) + "</div>"
     return f'<section class="ch-next" aria-labelledby="nx-h"><h2 id="nx-h">🎉 Cours terminé ! Et maintenant ?</h2>{chooser}{"".join(vs)}</section>'
 
+def ch_sbar(cls):
+    """Barre « Commander » fixe sur les cours : le livre de la classe de l'élève (dernière page de classe visitée, sinon la classe choisie)."""
+    if not cls: return ""
+    data = {c["notif"]: {"n": c.get("nav") or c["short"], "s": c["shop"]} for c in cls}
+    c = cls[0]
+    return (f'<div class="sbar ch-sb" hidden data-c="{esc(json.dumps(data, ensure_ascii=False))}"><span><b>Livre {esc(c.get("nav") or c["short"])}</b>'
+            f'<small>{offer(True)}<span class="sb-liv">{" · " if offer(True) else ""}Livraison gratuite</span></small></span>'
+            f'<a class="btn btn-main btn-sm" href="{c["shop"]}" target="_blank" rel="noopener" data-ev="shop">🛒 Commander</a></div>')
+
 def chapter_page(ch):
     cls = [c for c in CLASSES if c["notif"] in ch.get("classes", [])]
     main = cls[-1] if cls else CLASSES[-1]
@@ -599,6 +608,7 @@ def chapter_page(ch):
 <p class="ch-intro">{esc(ch["intro"])}</p>
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
 {ch_next_block(ch, cls)}
+{ch_sbar(cls)}
 {('<p class="ch-rel"><b>Cours liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
 </div>
 </main>"""
@@ -759,7 +769,7 @@ def landing_page():
     cmap = {c["notif"]: c for c in CLASSES}
     o = _S.get("offre") or {}
     rows = [("2ème", [("2sc", "Sciences", ""), ("2info", "Informatique", "")]),
-            ("3ème", [("3sc", "Sciences", "Math · Sc exp · Tech"), ("3info", "Informatique", "")]),
+            ("3ème", [("3sc", "Scientifique", "Math · Sc exp · Tech"), ("3info", "Informatique", "")]),
             ("Bac", [("bac", "Scientifique", "Math · Sc exp · Tech"), ("baceco", "Éco & Gestion", "")])]
     grid = "".join(f'<div class="lp-row"><b class="lp-yr">{y}</b>' + "".join(
         f'<button type="button" class="lp-cls" data-c="{k}"><span>{esc(lab)}</span>{f"<small>{esc(s)}</small>" if s else ""}<i aria-hidden="true">›</i></button>'
@@ -777,10 +787,14 @@ def landing_page():
         pages = (c.get("pages_livre") or 0) + (c.get("pages_livre2") or 0)
         badge = f'<span class="lp-pages">{pages} pages{" · 2 tomes" if c.get("cover2") else ""}</span>' if pages else ""
         inside = [u for u in (c.get("apercu") or [])[1:6]]
-        strip = ("".join(f'<img src="{_mid(u)}" alt="Page du livre {esc(c["short"])}" width="700" height="990" loading="lazy" decoding="async">' for u in inside))
-        strip_html = (f'<div class="lp-in"><p class="lp-h3">👀 Jette un œil à l\'intérieur</p><div class="lp-strip">{strip}</div>'
+        strip = ("".join(f'<button type="button" class="lp-pg" data-full="{u}" aria-label="Agrandir la page {i + 1}"><img src="{_mid(u)}" alt="Page du livre {esc(c["short"])}" width="700" height="990" loading="lazy" decoding="async"><span>🔍</span></button>' for i, u in enumerate(inside)))
+        strip_html = (f'<div class="lp-in"><p class="lp-h3">👀 Jette un œil à l\'intérieur <small>· touche une page pour l\'agrandir</small></p><div class="lp-strip">{strip}</div>'
                       f'<a class="lp-more" href="/{c["slug"]}/#apercu" data-act="apercu">Feuilleter plus de pages →</a></div>') if strip else ""
-        pack = (f'<p class="lp-pack">🎬 Existe aussi en <a href="/pack/" data-act="pack">pack livre + cours vidéo</a></p>' if k in ("2sc", "2info") else "")
+        pk = {"2sc": "2eme-sciences", "2info": "2eme-informatique"}.get(k)
+        P = "https://sahalha-teshel.converty.shop/product/pack-livre-"
+        pack = (f'<p class="lp-pack">🎬 Existe aussi en pack avec cours vidéo :<br>'
+                f'<a href="{P}imprime-cours-video-algorithme-programmation-{pk}" data-act="pack" target="_blank" rel="noopener">Livre imprimé + vidéo</a> · '
+                f'<a href="{P}pdf-cours-video-algorithme-programmation-{pk}" data-act="pack" target="_blank" rel="noopener">PDF + vidéo</a></p>' if pk else "")
         return (f'<section class="lp-offer" id="o-{k}" data-c="{k}" data-n="{esc(c.get("nav") or c["short"])}" hidden>'
                 f'<p class="lp-step">Étape 2 sur 2 · Ton livre</p>'
                 f'<div class="lp-top"><div class="lp-book"><img src="{small}" alt="{esc(c["book"])}" width="600" height="800" loading="lazy" decoding="async">{badge}</div>'
@@ -819,6 +833,16 @@ addEventListener('scroll',function(){if(!cur)return;var r=cur.getBoundingClientR
 document.querySelectorAll('.lp-cd').forEach(function(e){var f=new Date(e.dataset.fin+'T23:59:59'),n=Math.ceil((f-new Date())/864e5);
 if(n<1){document.querySelectorAll('.lp-promo,.lp-cd').forEach(function(x){x.hidden=true;x.style.display='none'});var s=document.querySelector('.lp-sbar small');if(s)s.textContent='Livraison gratuite';return}
 var dd=e.dataset.fin.split('-');e.textContent='⏳ Offre valable jusqu\u2019au '+dd[2]+'/'+dd[1]+(n<=10?' · plus que '+n+(n>1?' jours':' jour'):'');e.hidden=false});
+var lb=document.getElementById('lp-lb'),li=lb.querySelector('img'),lc=lb.querySelector('.lb-c'),pg=[],pi=0,lk='';
+function lbShow(){li.src=pg[pi];lc.textContent='Page '+(pi+1)+' / '+pg.length+' · aperçu gratuit'}
+document.querySelectorAll('.lp-pg').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer');lk=o.dataset.c;pg=[].map.call(o.querySelectorAll('.lp-pg'),function(x){return x.dataset.full});pi=pg.indexOf(b.dataset.full);lbShow();
+lb.querySelector('.lb-go').href=o.querySelector('.lp-go').href;lb.hidden=false;document.body.style.overflow='hidden';T('Apercu',{classe:lk})}});
+function lbClose(){lb.hidden=true;document.body.style.overflow=''}
+lb.querySelector('.lb-x').onclick=lbClose;lb.onclick=function(e){if(e.target===lb)lbClose()};
+lb.querySelector('.lb-p').onclick=function(){pi=(pi+pg.length-1)%pg.length;lbShow()};lb.querySelector('.lb-n').onclick=function(){pi=(pi+1)%pg.length;lbShow()};
+lb.querySelector('.lb-go').addEventListener('click',function(){order(lk)});
+addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lbClose();if(e.key==='ArrowRight')lb.querySelector('.lb-n').click();if(e.key==='ArrowLeft')lb.querySelector('.lb-p').click()});
+var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)(d<0?lb.querySelector('.lb-n'):lb.querySelector('.lb-p')).click()});
 var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h))show(h,false);
 else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'"]');if(b)b.classList.add('mine')}})();"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Choisis ta classe – livres Sahalha", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"}
@@ -835,6 +859,7 @@ else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'
 <section class="lp-faq"><div class="wrap"><h2>Questions fréquentes</h2><div class="ch-faq">{faq_html}</div>
 <p class="lp-wa"><a class="btn" href="{WA_DIRECT}" target="_blank" rel="noopener">💬 Une question ? WhatsApp</a></p></div></section>
 </main>
+<div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">🛒 Je commande mon livre</a></div>
 <div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">🛒 Commander</a></div>
 <script>{js}</script>"""
     page = head("Livres Sahalha : choisis ta classe | Informatique lycée", "Choisis ta classe (2ème, 3ème, Bac) et découvre ton livre Sahalha d'informatique : cours, séries et corrections. Livraison gratuite, paiement à la livraison.", path, "livre informatique tunisie, livre algorithme bac", ld) + body + footer()

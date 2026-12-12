@@ -188,7 +188,9 @@ var x0=null;book.addEventListener('touchstart',function(e){x0=e.touches[0].clien
 book.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?1:-1);x0=null});
 fb.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});fb.tabIndex=0;
 fb.querySelector('.fb-zoom').onclick=function(){show(Math.min(Math.max(seen()-1,0),vis.length-1))};
-if(lb&&!lb._b){lb._b=1;lb.addEventListener('click',function(){lb.hidden=true});document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lb.hidden=true;})}
+if(lb&&!lb._b){lb._b=1;lb.addEventListener('click',function(){lb.hidden=true});document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lb.hidden=true;if(e.key==='ArrowRight')lb.querySelector('.lb-n').click();if(e.key==='ArrowLeft')lb.querySelector('.lb-p').click()});
+ var lx=null,ly=0;lb.addEventListener('touchstart',function(e){if(e.touches.length>1){lx=null;return}lx=e.touches[0].clientX;ly=e.touches[0].clientY},{passive:true});
+ lb.addEventListener('touchend',function(e){if(lx===null)return;var dx=e.changedTouches[0].clientX-lx,dy=e.changedTouches[0].clientY-ly;lx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)lb.querySelector(dx<0?'.lb-n':'.lb-p').click()})}
 if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){fb.classList.add('fb-peek');io.disconnect()}},{threshold:.5});io.observe(fb)}
 render();
 document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(fb.hidden)return;fb.closest('section').scrollIntoView({behavior:'smooth'});setTimeout(function(){if(cur===0)go(1)},700)})});
@@ -276,7 +278,7 @@ document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('
   t.querySelectorAll('button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
   sec.querySelectorAll('.fb[data-tome]').forEach(function(f){f.hidden=f.dataset.tome!=='Tome '+b.dataset.t;if(!f.hidden)f.classList.add('in')})})})})();
 /* Barre d'achat téléphone : après le haut de page, sauf quand le livre est déjà à l'écran */
-(function(){var b=document.querySelector('.sbar');if(!b||!('IntersectionObserver'in window))return;
+(function(){var b=document.querySelector('.sbar');if(b&&b.dataset.cls){try{localStorage.setItem('sh-last',b.dataset.cls)}catch(e){}}if(!b||b.classList.contains('ch-sb')||!document.querySelector('.phero')||!('IntersectionObserver'in window))return;
  var hero=document.querySelector('.phero'),zones=[...document.querySelectorAll('#livre,#apercu')],past=false,near=new Set();
  function upd(){b.classList.toggle('on',past&&!near.size)}
  new IntersectionObserver(function(es){past=!es[0].isIntersecting;upd()}).observe(hero);
@@ -316,3 +318,13 @@ document.querySelectorAll('.of-promo[data-until]').forEach(function(e){var d=e.d
   addEventListener('pagehide',function(){send(true)});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')send(true)});
 })();
+
+/* Cours : barre « Commander » fixe avec le livre de la classe de l'élève */
+(function(){var b=document.querySelector('.ch-sb');if(!b)return;var D=JSON.parse(b.dataset.c),g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+function set(k){if(!D[k])return;b.querySelector('b').textContent='Livre '+D[k].n;b.querySelector('a').href=D[k].s;b.dataset.k=k}
+var k=[g('sh-last'),g('sh-cls')].filter(function(x){return x&&D[x]})[0];
+if(k){set(k);var chip=document.querySelector('.nx-pick .fchip[data-f="'+k+'"]');if(chip&&!chip.classList.contains('on'))chip.click()}else set(Object.keys(D)[0]);
+document.querySelectorAll('.nx-pick .fchip').forEach(function(c){c.addEventListener('click',function(){set(c.dataset.f)})});
+var end=document.querySelector('.ch-next'),near=false;
+if(end&&'IntersectionObserver'in window)new IntersectionObserver(function(es){near=es[0].isIntersecting;upd()},{threshold:.05}).observe(end);
+function upd(){b.classList.toggle('on',scrollY>500&&!near)}addEventListener('scroll',upd,{passive:true});upd()})();

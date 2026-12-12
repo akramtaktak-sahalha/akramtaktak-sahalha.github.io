@@ -770,3 +770,18 @@ body:has(main.lp) .chat-fab{bottom:86px}
 .lp-buy .lp-cd{margin:0 0 10px}
 .lp-ask{display:block;margin:12px auto 0;font-size:14px;color:var(--ink);text-decoration:none}
 .lp-ask u{color:#128c4a;font-weight:700;text-decoration-thickness:1px}
+.lp-h3 small{font-weight:500;font-size:12.5px;color:var(--muted)}
+.lp-strip .lp-pg{flex:0 0 auto;width:42%;max-width:180px;padding:0;border:0;background:none;cursor:zoom-in;position:relative;scroll-snap-align:start}
+.lp-strip .lp-pg img{width:100%;max-width:none}
+.lp-pg span{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.lp-lb{position:fixed;inset:0;z-index:100;background:rgba(20,10,5,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:54px 10px 16px;gap:10px}
+.lp-lb[hidden]{display:none}
+.lp-lb img{max-width:min(96vw,720px);max-height:calc(100vh - 170px);width:auto;height:auto;border-radius:6px;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.lp-lb button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;width:46px;height:46px;border-radius:50%;cursor:pointer}
+.lb-x{top:10px;right:10px;font-size:20px!important}
+.lb-p{left:8px;top:50%;transform:translateY(-50%)}.lb-n{right:8px;top:50%;transform:translateY(-50%)}
+.lb-c{color:#f3e5da;font-size:13px;margin:0}
+.lp-lb .lb-go{width:auto;margin:0;padding:13px 22px}
+.lp-pack a{white-space:nowrap}
+.lp-lb .lb-p,.lp-lb .lb-n{background:rgba(0,0,0,.62);z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.lb .lb-nav{background:rgba(0,0,0,.62)!important;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35)}
