@@ -794,3 +794,5 @@ body:has(main.lp) .chat-fab{bottom:86px}
 .lp-yr{font-size:17px;font-weight:800;color:#c2410c;background:#fff1e6;border:1.5px solid #fed7aa;border-radius:12px;font-variant-numeric:lining-nums;letter-spacing:.2px}
 @media(max-width:360px){.lp-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}.lp-yr{grid-column:1/-1;justify-self:start;padding:3px 12px;font-size:15px;margin-top:4px}}
 @media(max-width:440px){.lp-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.lp-yr{grid-column:1/-1;justify-self:start;padding:3px 12px;font-size:15.5px;margin-top:4px}.lp-cls{padding:10px 8px}.lp-cls i{display:none}}
+.lp-go{animation:none;position:relative;box-shadow:0 14px 30px -12px rgba(232,116,58,.9)}.lp-go::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 14px 36px -8px rgba(232,116,58,1),0 0 0 6px rgba(232,116,58,.15);opacity:0;pointer-events:none;animation:lpglow2 2.4s ease-in-out infinite;will-change:opacity}
+@keyframes lpglow2{0%,100%{opacity:0}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.lp-go::after{animation:none}}

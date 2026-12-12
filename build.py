@@ -836,8 +836,11 @@ if(history.replaceState)history.replaceState(null,'','#'+k);if(scroll)setTimeout
 var warmed={};function warm(k){if(warmed[k])return;warmed[k]=1;var p=document.getElementById('o-'+k);if(!p)return;
 p.querySelectorAll('img').forEach(function(i,j){if(j<3){i.loading='eager';var x=new Image();x.src=i.currentSrc||i.src}});
 var l=document.createElement('link');l.rel='prefetch';l.href=p.querySelector('.lp-go').href.split('?')[0];document.head.appendChild(l)}
-document.querySelectorAll('.lp-cls').forEach(function(b){b.addEventListener('pointerdown',function(){warm(b.dataset.c)},{passive:true});b.addEventListener('touchstart',function(){warm(b.dataset.c)},{passive:true});
-b.onclick=function(){warm(b.dataset.c);show(b.dataset.c,true);T('ChoixClasse',{classe:b.dataset.c})}});
+var later=function(f){setTimeout(f,0)};
+document.querySelectorAll('.lp-cls').forEach(function(b){var w=function(){later(function(){warm(b.dataset.c)})};b.addEventListener('pointerdown',w,{passive:true});b.addEventListener('touchstart',w,{passive:true});
+b.onclick=function(){var k=b.dataset.c;document.querySelectorAll('.lp-cls').forEach(function(x){x.classList.toggle('on',x===b)});
+/* réaction immédiate : le bouton s'allume tout de suite, le reste suit juste après l'affichage */
+requestAnimationFrame(function(){later(function(){warm(k);show(k,true);later(function(){T('ChoixClasse',{classe:k})})})})}});
 document.querySelectorAll('.lp-change').forEach(function(b){b.onclick=function(){document.body.classList.remove('lp-chosen');cur=null;bar.classList.remove('up');document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'})}});
 function order(k){try{window.fbq&&fbq('track','InitiateCheckout',{content_name:k});window.ttq&&ttq.track('InitiateCheckout',{content_name:k})}catch(e){}}
 document.querySelectorAll('.lp-offer a[data-act]').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
