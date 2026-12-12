@@ -169,7 +169,9 @@ if(!mobile){book.innerHTML='';leaves=[];var seq=[pages[0]];var rest=pages.slice(
  leaves.forEach(function(l){book.appendChild(l)})}
 var cur=0,n=leaves.length;var MAX=mobile?n-1:n;leaves.forEach(function(l,i){if(!mobile&&l.querySelector('.front.end'))MAX=i});
 function seen(){return mobile?cur+1:(cur===0?1:Math.min(pages.length,cur*2+1))}
-function render(){leaves.forEach(function(l,i){var t=i<cur;l.classList.toggle('turned',t);l.style.zIndex=t?i+1:n-i});
+function render(){leaves.forEach(function(l,i){var t=i<cur;l.classList.toggle('turned',t);l.style.zIndex=t?i+1:n-i;
+ /* seule la face tournée vers le lecteur garde son bandeau « Débloquer » (Safari / TikTok le laissent sinon transparaître à travers la page) */
+ var fr=l.querySelector('.front'),bk=l.querySelector('.back');if(fr)fr.classList.toggle('away',i!==cur);if(bk)bk.classList.toggle('away',mobile||i!==cur-1)});
  book.classList.toggle('closed',!mobile&&cur===0);
  var pg=Math.min(seen(),D.ok.length+D.lock.length);var real=pg;
  fb.querySelector('.fb-count').textContent=cur>=MAX?'Fin de l’aperçu gratuit':'Page '+real+(D.total?' / '+D.total:'')+' · aperçu gratuit';

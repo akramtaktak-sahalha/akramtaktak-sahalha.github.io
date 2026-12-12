@@ -240,6 +240,17 @@ def apercu_block(c):
             f'<p class="sub">{sub}</p></div>{books}</div></section>'
             '<div class="lb" hidden><button aria-label="Fermer">✕</button><img alt="Page du livre"></div>')
 
+# Pages choisies à la main dans chaque livre pour la page /offre/ (cours, exercices, corrections, Bac)
+C, E, R, B = "📘 Cours", "✏️ Exercices", "✅ Correction", "🎯 Sujet Bac"
+LP_PAGES = {
+    "2sc": [("2sc-p4", C), ("2sc-p32", C), ("2sc-p49", C), ("2sc-p42", E), ("2sc-p12", R), ("2sc-p58", R)],
+    "2info": [("2info-p4", C), ("2info-p61", C), ("2info-p88", C), ("2info-p64", R), ("2info-p12", R), ("2info-p60", R)],
+    "3sc": [("3sc-p4", C), ("3sc-p31", C), ("3sc-p134", C), ("3sc-p33", E), ("3sc-p96", E), ("3sc-p11", R)],
+    "3info": [("3info-t1-p4", "📘 Cours · Tome 1"), ("3info-t1-p78", C), ("3info-t1-p132", C), ("3info-t1-p155", "📝 Sujet de devoir"), ("3info-t2-p6", "📘 Cours · Tome 2"), ("3info-t2-p163", "🖥️ Qt Designer")],
+    "bac": [("bac-p5", C), ("bac-p59", C), ("bac-p126", "🖥️ Qt Designer"), ("bac-p11", R), ("bac-p162", "🎯 Bac pratique"), ("bac-p209", "✅ Correction Bac 2024")],
+    "baceco": [("baceco-p8", "📘 Cours Access"), ("baceco-p16", "📘 Requêtes"), ("baceco-p13", E), ("baceco-p49", "🐍 Python Pandas"), ("baceco-p76", "📊 Graphiques"), ("baceco-p130", "✅ Correction Bac")],
+}
+
 def _mid(u):
     """Version 700 px des pages d'aperçu, pour l'affichage dans le livre (l'original reste pour le zoom)."""
     src = os.path.join(OUT, u.lstrip("/")); base = os.path.splitext(os.path.basename(u))[0]
@@ -786,8 +797,8 @@ def landing_page():
         pts = "".join(f"<li>{esc(p)}</li>" for p in c.get("bookpts", []))
         pages = (c.get("pages_livre") or 0) + (c.get("pages_livre2") or 0)
         badge = f'<span class="lp-pages">{pages} pages{" · 2 tomes" if c.get("cover2") else ""}</span>' if pages else ""
-        inside = [u for u in (c.get("apercu") or [])[1:6]]
-        strip = ("".join(f'<button type="button" class="lp-pg" data-full="{u}" aria-label="Agrandir la page {i + 1}"><img src="{_mid(u)}" alt="Page du livre {esc(c["short"])}" width="700" height="990" loading="lazy" decoding="async"><span>🔍</span></button>' for i, u in enumerate(inside)))
+        inside = LP_PAGES.get(k, [])
+        strip = ("".join(f'<button type="button" class="lp-pg" data-full="/img/offre/{n}.webp" aria-label="Agrandir : {esc(t)}"><img src="/img/offre/{n}-480.webp" alt="{esc(t)} – livre {esc(c["short"])}" width="480" height="679" loading="lazy" decoding="async"><b>{esc(t)}</b><span>🔍</span></button>' for n, t in inside))
         strip_html = (f'<div class="lp-in"><p class="lp-h3">👀 Jette un œil à l\'intérieur <small>· touche une page pour l\'agrandir</small></p><div class="lp-strip">{strip}</div>'
                       f'<a class="lp-more" href="/{c["slug"]}/#apercu" data-act="apercu">Feuilleter plus de pages →</a></div>') if strip else ""
         pk = {"2sc": "2eme-sciences", "2info": "2eme-informatique"}.get(k)
