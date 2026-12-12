@@ -142,7 +142,7 @@ def nav(active):
                 f'<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>'
                 f'<div class="dd-m" id="dd{i}">{subs}</div></div>')
     links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' if CHAPS else "")
-    return f"""<header class="nav"><div class="wrap">
+    return f"""<header class="nav" data-clarity-unmask="true"><div class="wrap">
 <a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
 <nav class="links" aria-label="Menu">{links}<a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="{SHOP}" target="_blank" rel="noopener">🛒 Boutique</a></nav>
 <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span></button>
@@ -326,7 +326,7 @@ def home():
     desc = "Sahalha Teshel (تسهال مع أكرم) : l'informatique au lycée en Tunisie expliquée en tunisien. Cours, séries corrigées, fiches PDF et sujets du Bac."
     kw = "sahalha, sahalha teshel, teshel, تسهال مع أكرم, informatique lycée tunisie, séries informatique, séries informatique corrigées, examen informatique, examens bac informatique, algorithme lycée tunisie, cours informatique lycée, programme informatique lycée tunisie, algorithme et programmation tunisie, algorithme et programmation, séries corrigées, séries corrigées algorithme, informatique lycée tunisie, algorithme, python, programmation, informatique tunisie, bac tunisie, bac informatique, algorithmique bac, cours python tunisie, exercices corrigés algorithme, sujets bac corrigés, 2ème sciences, 3ème sciences, tunisie"
     body = f"""{nav("")}
-<main id="main">
+<main data-clarity-unmask="true" id="main">
 <section class="hero"><div class="hero-blob b1"></div><div class="hero-blob b2"></div>
 <span class="tok" style="left:6%;top:16%">Tant que</span><span class="tok" style="left:46%;top:80%;animation-delay:-3s">df.head()</span><span class="tok" style="left:30%;top:8%;animation-delay:-6s">Comme "B*"</span><span class="tok" style="left:88%;top:86%;animation-delay:-2s">for i in range</span><span class="tok" style="left:3%;top:88%;animation-delay:-7s">Entre 10 Et 15</span><span class="tok" style="left:62%;top:12%;animation-delay:-4s">QPushButton</span>
 <div class="wrap">
@@ -423,7 +423,7 @@ def class_page(c):
     toks = c.get("toks") or ["Si … Sinon", "def f(x):", "Pour i de 1 à n"]
     pts = "".join(f"<li>{esc(x)}</li>" for x in c["bookpts"])
     body = f"""{nav(c['slug'] + '/')}
-<main id="main">
+<main data-clarity-unmask="true" id="main">
 <section class="hero phero"><div class="hero-blob b1"></div><div class="hero-blob b2"></div>
 <span class="tok" style="left:8%;top:20%">{esc(toks[0])}</span><span class="tok" style="left:52%;top:82%;animation-delay:-4s">{esc(toks[1])}</span><span class="tok" style="left:40%;top:10%;animation-delay:-2s">{esc(toks[2])}</span>
 <div class="wrap">
@@ -611,7 +611,7 @@ def chapter_page(ch):
     tags = "".join(f'<a class="ch-tag" href="/{c["slug"]}/">{esc(c["short"])}</a>' for c in cls) + (f'<span class="ch-tag muted">{esc(ch["levels"])}</span>' if ch.get("levels") else "")
     bc = " › ".join(f'<a href="{u}">{esc(n)}</a>' if i < len(crumbs) - 1 else esc(n) for i, (n, u) in enumerate(crumbs))
     body = f"""{nav(path)}
-<main id="main" class="chap">
+<main data-clarity-unmask="true" id="main" class="chap">
 <div class="wrap ch-wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane">{bc}</nav>
 <h1>{esc(ch["h1"])} <small>{esc(ch.get("sub",""))}</small></h1>
@@ -637,7 +637,7 @@ def chapters_index():
         {"@type": "ItemList", "name": "Chapitres d'informatique au lycée", "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": ch["name"], "url": f"{BASE}/chapitres/{ch['slug']}/"} for k, ch in enumerate(CHAPS)]},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Cours", "item": f"{BASE}/{path}"}]}]}
     body = f"""{nav(path)}
-<main id="main" class="chap"><div class="wrap ch-wrap">
+<main data-clarity-unmask="true" id="main" class="chap"><div class="wrap ch-wrap">
 <h1>Cours d'informatique <small>algorithme, Python, Access et Pandas : cours et exercices corrigés</small></h1>
 <p class="ch-intro">Chaque chapitre : le cours, l'algorithme + Python (ou Access + Pandas en Bac Éco), un exemple déroulé et un exercice corrigé. Tout est gratuit. <a href="/informatique-lycee-tunisie/">Le guide de l'informatique au lycée →</a></p>
 {parcours_html()}
@@ -716,7 +716,7 @@ def guide_page():
         faq_ld(faq)]}
     faq_html = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
     body = f"""{nav(path)}
-<main id="main" class="chap"><div class="wrap ch-wrap">
+<main data-clarity-unmask="true" id="main" class="chap"><div class="wrap ch-wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Informatique au lycée</span></nav>
 <h1>Informatique au lycée en Tunisie <small>le programme de la 2ème au Bac : algorithme, Python, Access et Pandas</small></h1>
 <p class="ch-intro">En informatique au lycée, tu apprends à résoudre un problème avec un algorithme, puis à le traduire en Python. En Bac Économie et Gestion, pas d'algorithme : tu travailles sur des bases de données avec Access, puis tu analyses des données avec Python et Pandas. Voici ce qu'on étudie dans chaque classe (2ème Sciences, 2ème Info, 3ème Math / Sciences exp / Technique, 3ème Info, Bac scientifique, Bac Économie et Gestion), avec un lien vers le cours gratuit de chaque chapitre.</p>
@@ -767,7 +767,7 @@ def legal_page():
     ])
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Confidentialité et mentions légales", "url": f"{BASE}/{path}", "inLanguage": "fr-TN", "dateModified": "2026-12-12"}
     body = f"""{nav(path)}
-<main id="main" class="chap"><div class="wrap ch-wrap">
+<main data-clarity-unmask="true" id="main" class="chap"><div class="wrap ch-wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Confidentialité</span></nav>
 <h1>Confidentialité et mentions légales <small>mis à jour le {maj}</small></h1>
 <p class="ch-intro">En bref : tu peux tout lire sans compte et sans donner ton nom ni ton numéro. Le site mesure de façon anonyme les visites venant des publicités Facebook et TikTok, et t'envoie des notifications seulement si tu les actives.</p>
@@ -863,7 +863,7 @@ var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h)){warm(h);show
 else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'"]');if(b)b.classList.add('mine')}})();"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Choisis ta classe – livres Sahalha", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"}
     body = f"""{nav(path)}
-<main id="main" class="lp">
+<main data-clarity-unmask="true" id="main" class="lp">
 <section class="lp-hero"><div class="wrap">
 <p class="lp-ar">في آنا قسم تقرا؟ 🎓<br><span>إختار قسمك، و شوف كيفاه تنجم تسلكها في الانفو؟</span></p>
 <h1>Informatique : <em>ton livre, ta classe</em></h1>
@@ -895,7 +895,7 @@ urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/conf
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{'1.0' if u.endswith(BASE+'/') else '0.8'}</priority></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
-write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}) + nav("") + '<main id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
+write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}) + nav("") + '<main data-clarity-unmask="true" id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
 write("confidentialite/index.html", legal_page())
 write("offre/index.html", landing_page())
 write(".nojekyll", "")
