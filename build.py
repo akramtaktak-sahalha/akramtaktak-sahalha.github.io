@@ -248,7 +248,7 @@ LP_PAGES = {
     "3sc": [("3sc-p4", C), ("3sc-p31", C), ("3sc-p134", C), ("3sc-p33", E), ("3sc-p96", E), ("3sc-p11", R)],
     "3info": [("3info-t1-p4", "📘 Cours · Tome 1"), ("3info-t1-p78", C), ("3info-t1-p132", C), ("3info-t1-p155", "📝 Sujet de devoir"), ("3info-t2-p6", "📘 Cours · Tome 2"), ("3info-t2-p163", "🖥️ Qt Designer")],
     "bac": [("bac-p5", C), ("bac-p59", C), ("bac-p126", "🖥️ Qt Designer"), ("bac-p11", R), ("bac-p162", "🎯 Bac pratique"), ("bac-p209", "✅ Correction Bac 2024")],
-    "baceco": [("baceco-p8", "📘 Cours Access"), ("baceco-p16", "📘 Requêtes"), ("baceco-p13", E), ("baceco-p49", "🐍 Python Pandas"), ("baceco-p76", "📊 Graphiques"), ("baceco-p130", "✅ Correction Bac")],
+    "baceco": [("baceco-p8", "📘 Cours Access"), ("baceco-p16", "📘 Requêtes"), ("baceco-p13", E), ("baceco-p51", "🐍 Python Pandas"), ("baceco-p78", "📊 Graphiques"), ("baceco-p133", "✅ Correction Bac")],
 }
 
 def _mid(u):
