@@ -123,7 +123,7 @@ def head(title, desc, path, kw, extra_ld):
 <meta name="apple-mobile-web-app-title" content="Sahalha">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script type="application/ld+json">{ld}</script>
-<script>window.__px="{META_PIXEL_ID}";window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;{pixels_js()}var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)}};(function(){{var go=function(){{window.__late()}};addEventListener("load",function(){{setTimeout(go,1500)}});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){{addEventListener(e,go,{{once:true,passive:true}})}})}})();</script>
+<script>window.__px="{META_PIXEL_ID}";window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;if(location.hostname.indexOf("sahalha.tn")>-1)(function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","zs3a1g2yq7");{pixels_js()}var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)}};(function(){{var go=function(){{window.__late()}};addEventListener("load",function(){{setTimeout(go,1500)}});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){{addEventListener(e,go,{{once:true,passive:true}})}})}})();</script>
 <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){{await OneSignal.init({{appId:"786ddca5-4470-4993-8717-a3594fc52366",safari_web_id:"web.onesignal.auto.5ecc7e9f-2540-4c26-bcd6-80ea5ac40604",serviceWorkerPath:"sw.js",serviceWorkerParam:{{scope:"/"}}}});window.__os=OneSignal;document.dispatchEvent(new Event("os-ready"));}});</script>
 </head>
 <body>
@@ -750,6 +750,7 @@ def legal_page():
           "<ul class=\"retenir\">"
           "<li><b>Sur ton téléphone uniquement</b> : le site retient ta classe choisie et si tu as déjà fermé un message (« installer l'app », invitation). Ces petites informations restent dans ton navigateur et ne sont envoyées à personne.</li>"
           "<li><b>Mesure d'audience publicitaire</b> : nous utilisons le <b>pixel Meta</b> (Facebook, Instagram) et le <b>pixel TikTok</b>. Ils indiquent de façon anonyme combien de personnes visitent le site après une publicité, et quelles actions sont faites (page vue, temps de chargement de la page, ouverture du chat, clic vers WhatsApp). Meta et TikTok peuvent déposer leurs propres cookies, selon leurs politiques de confidentialité.</li>"
+          "<li><b>Amélioration du site</b> : nous utilisons <b>Microsoft Clarity</b> pour comprendre comment le site est utilisé (clics, défilement, pages vues), sous forme de statistiques et d'enregistrements de navigation anonymes. Les champs de saisie sont masqués. Microsoft peut déposer ses propres cookies, selon sa politique de confidentialité.</li>"
           "<li><b>Notifications</b> (service OneSignal) : seulement si tu appuies sur « Activer » et acceptes. On enregistre alors ta classe et l'année scolaire, pour t'envoyer les lives et les nouvelles fiches de ta classe. Tu peux les couper à tout moment dans les réglages de ton navigateur.</li>"
           "<li><b>Assistant du site</b> : il répond directement dans ton navigateur ; ce que tu choisis n'est pas envoyé. Si tu cliques sur WhatsApp, tu écris directement à Sahalha sur WhatsApp.</li>"
           "<li><b>Commandes</b> : les livres se commandent sur la <b>boutique Sahalha</b> (Converty). Les informations de livraison (nom, téléphone, adresse) sont saisies sur la boutique et servent uniquement à livrer ta commande.</li>"
@@ -764,7 +765,7 @@ def legal_page():
           "Les cours, exercices, animations, fiches, vidéos et livres Sahalha sont la propriété d'Akram Taktak. Les fiches gratuites sont pour ton usage personnel : tu peux les télécharger, les imprimer et les partager avec le lien du site, mais pas les vendre ni les publier comme si elles venaient d'ailleurs.",
           "Les programmes et sujets officiels cités appartiennent au ministère de l'Éducation."),
     ])
-    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Confidentialité et mentions légales", "url": f"{BASE}/{path}", "inLanguage": "fr-TN", "dateModified": "2026-12-10"}
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Confidentialité et mentions légales", "url": f"{BASE}/{path}", "inLanguage": "fr-TN", "dateModified": "2026-12-12"}
     body = f"""{nav(path)}
 <main id="main" class="chap"><div class="wrap ch-wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Confidentialité</span></nav>
@@ -772,7 +773,7 @@ def legal_page():
 <p class="ch-intro">En bref : tu peux tout lire sans compte et sans donner ton nom ni ton numéro. Le site mesure de façon anonyme les visites venant des publicités Facebook et TikTok, et t'envoie des notifications seulement si tu les actives.</p>
 <article>{art}</article>
 </div></main>"""
-    return head("Confidentialité et mentions légales | Sahalha", "Qui publie sahalha.tn, ce que le site collecte (pixels Meta et TikTok, notifications), tes droits et les droits d'auteur des contenus Sahalha.", path, "sahalha confidentialité, mentions légales", ld) + body + footer()
+    return head("Confidentialité et mentions légales | Sahalha", "Qui publie sahalha.tn, ce que le site collecte (pixels Meta et TikTok, Microsoft Clarity, notifications), tes droits et les droits d'auteur des contenus Sahalha.", path, "sahalha confidentialité, mentions légales", ld) + body + footer()
 
 def landing_page():
     """Page d'atterrissage des publicités : 1) l'élève choisit sa classe 2) il voit SON livre, l'intérieur, l'offre et un seul bouton Commander."""
