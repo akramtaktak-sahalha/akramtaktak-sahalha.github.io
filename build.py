@@ -753,6 +753,93 @@ def legal_page():
 </div></main>"""
     return head("Confidentialité et mentions légales | Sahalha", "Qui publie sahalha.tn, ce que le site collecte (pixels Meta et TikTok, notifications), tes droits et les droits d'auteur des contenus Sahalha.", path, "sahalha confidentialité, mentions légales", ld) + body + footer()
 
+def landing_page():
+    """Page d'atterrissage des publicités : 1) l'élève choisit sa classe 2) il voit SON livre, l'intérieur, l'offre et un seul bouton Commander."""
+    path = "offre/"
+    cmap = {c["notif"]: c for c in CLASSES}
+    o = _S.get("offre") or {}
+    rows = [("2ème", [("2sc", "Sciences", ""), ("2info", "Informatique", "")]),
+            ("3ème", [("3sc", "Sciences", "Math · Sc exp · Tech"), ("3info", "Informatique", "")]),
+            ("Bac", [("bac", "Scientifique", "Math · Sc exp · Tech"), ("baceco", "Éco & Gestion", "")])]
+    grid = "".join(f'<div class="lp-row"><b class="lp-yr">{y}</b>' + "".join(
+        f'<button type="button" class="lp-cls" data-c="{k}"><span>{esc(lab)}</span>{f"<small>{esc(s)}</small>" if s else ""}<i aria-hidden="true">›</i></button>'
+        for k, lab, s in items if k in cmap) + '</div>' for y, items in rows)
+    promo = esc(o.get("promo", ""))
+    fin = o.get("fin") or "2026-12-31"  # la boutique affiche « -33% jusqu'au 31/12 »
+    trust = ('<ul class="lp-trust"><li>📘 Programme officiel</li>'
+             + (f'<li>🚚 {esc(o["livraison"])}</li>' if o.get("livraison") else "")
+             + (f'<li>💵 {esc(o["paiement"])}</li>' if o.get("paiement") else "")
+             + (f'<li>📄 {esc(o["pdf"])}</li>' if o.get("pdf") else "") + '</ul>')
+    def panel(c):
+        k = c["notif"]
+        small = c.get("cover", "").replace(".webp", "-600.webp")
+        pts = "".join(f"<li>{esc(p)}</li>" for p in c.get("bookpts", []))
+        pages = (c.get("pages_livre") or 0) + (c.get("pages_livre2") or 0)
+        badge = f'<span class="lp-pages">{pages} pages{" · 2 tomes" if c.get("cover2") else ""}</span>' if pages else ""
+        inside = [u for u in (c.get("apercu") or [])[1:6]]
+        strip = ("".join(f'<img src="{_mid(u)}" alt="Page du livre {esc(c["short"])}" width="700" height="990" loading="lazy" decoding="async">' for u in inside))
+        strip_html = (f'<div class="lp-in"><p class="lp-h3">👀 Jette un œil à l\'intérieur</p><div class="lp-strip">{strip}</div>'
+                      f'<a class="lp-more" href="/{c["slug"]}/#apercu" data-act="apercu">Feuilleter plus de pages →</a></div>') if strip else ""
+        pack = (f'<p class="lp-pack">🎬 Existe aussi en <a href="/pack/" data-act="pack">pack livre + cours vidéo</a></p>' if k in ("2sc", "2info") else "")
+        return (f'<section class="lp-offer" id="o-{k}" data-c="{k}" data-n="{esc(c.get("nav") or c["short"])}" hidden>'
+                f'<p class="lp-step">Étape 2 sur 2 · Ton livre</p>'
+                f'<div class="lp-top"><div class="lp-book"><img src="{small}" alt="{esc(c["book"])}" width="600" height="800" loading="lazy" decoding="async">{badge}</div>'
+                f'<div class="lp-info"><span class="lp-for">✅ Pour toi : {esc(c["short"])}</span><h2>{esc(c["book"])}</h2><ul class="lp-pts">{pts}</ul></div></div>'
+                f'{strip_html}'
+                f'<div class="lp-buy">{f"<span class=lp-promo>🔥 {promo}</span>" if promo else ""}'
+                f'<a class="btn btn-main lp-go" href="{c["shop"]}" data-act="order" target="_blank" rel="noopener">🛒 Je commande mon livre</a>'
+                f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo else ""}'
+                f'<p class="lp-micro">Commande en 1 minute · tu paies seulement à la réception</p>{pack}'
+                f'<a class="lp-ask" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener">💬 Une question avant de commander ? <u>Écris-nous sur WhatsApp</u></a></div>'
+                f'<ol class="lp-how"><li><b>1</b><span>Tu commandes sur notre boutique</span></li><li><b>2</b><span>On te livre chez toi, gratuitement</span></li><li><b>3</b><span>Tu paies à la livraison{" + PDF inclus" if o.get("pdf") else ""}</span></li></ol>'
+                f'<p class="lp-free">Pas encore sûr(e) ? <a href="/{c["slug"]}/" data-act="free">Essaie d\'abord les cours gratuits →</a></p>'
+                f'<button type="button" class="lp-change">↺ Changer de classe</button></section>')
+    panels = "".join(panel(cmap[k]) for _, items in rows for k, *_ in items if k in cmap)
+    faq = [("Comment je reçois le livre ?", "Le livre imprimé est livré chez toi, livraison gratuite et paiement à la livraison. La version PDF est envoyée tout de suite après la commande."),
+           ("C'est le programme officiel ?", "Oui : chaque livre suit le programme officiel tunisien de ta classe, avec le cours, des séries progressives et toutes les corrections."),
+           ("Je peux poser une question avant de commander ?", "Oui, écris-nous sur WhatsApp au 23 235 642, on te répond.")]
+    faq_html = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
+    js = """(function(){var ls={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var q=location.search,src=(q.match(/[?&]utm_source=([^&]+)/)||[])[1]||'site',camp=(q.match(/[?&]utm_campaign=([^&]+)/)||[])[1]||'offre';
+var T=function(n,p){try{window.fbq&&fbq('trackCustom',n,p)}catch(e){}try{window.ttq&&ttq.track('ClickButton',Object.assign({content_name:n},p))}catch(e){}};
+var bar=document.getElementById('lp-sbar'),cur=null;
+function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p;document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
+document.querySelectorAll('.lp-cls').forEach(function(b){b.classList.toggle('on',b.dataset.c===k)});document.body.classList.add('lp-chosen');ls.s('sh-cls',k);
+bar.querySelector('b').textContent='Livre '+p.dataset.n;bar.querySelector('a').href=p.querySelector('.lp-go').href;
+if(history.replaceState)history.replaceState(null,'','#'+k);if(scroll)setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'start'})},120)}
+document.querySelectorAll('.lp-cls').forEach(function(b){b.onclick=function(){show(b.dataset.c,true);T('ChoixClasse',{classe:b.dataset.c})}});
+document.querySelectorAll('.lp-change').forEach(function(b){b.onclick=function(){document.body.classList.remove('lp-chosen');cur=null;bar.classList.remove('up');document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'})}});
+function order(k){try{window.fbq&&fbq('track','InitiateCheckout',{content_name:k});window.ttq&&ttq.track('InitiateCheckout',{content_name:k})}catch(e){}}
+document.querySelectorAll('.lp-offer a[data-act]').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
+if(a.dataset.act==='order'){a.href+=(a.href.indexOf('?')<0?'?':'&')+'utm_source='+src+'&utm_medium=landing&utm_campaign='+camp+'&utm_content='+k}
+a.addEventListener('click',function(){if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
+bar.querySelector('a').addEventListener('click',function(){cur&&order(cur.dataset.c)});
+var vis=false;if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting})});document.querySelectorAll('.lp-go').forEach(function(g){io.observe(g)})}
+addEventListener('scroll',function(){if(!cur)return;var r=cur.getBoundingClientRect();bar.classList.toggle('up',!vis&&r.top<innerHeight*.4&&r.bottom>innerHeight*.5)},{passive:true});
+document.querySelectorAll('.lp-cd').forEach(function(e){var f=new Date(e.dataset.fin+'T23:59:59'),n=Math.ceil((f-new Date())/864e5);
+if(n<1){document.querySelectorAll('.lp-promo,.lp-cd').forEach(function(x){x.hidden=true;x.style.display='none'});var s=document.querySelector('.lp-sbar small');if(s)s.textContent='Livraison gratuite';return}
+var dd=e.dataset.fin.split('-');e.textContent='⏳ Offre valable jusqu\u2019au '+dd[2]+'/'+dd[1]+(n<=10?' · plus que '+n+(n>1?' jours':' jour'):'');e.hidden=false});
+var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h))show(h,false);
+else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'"]');if(b)b.classList.add('mine')}})();"""
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Choisis ta classe – livres Sahalha", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"}
+    body = f"""{nav(path)}
+<main id="main" class="lp">
+<section class="lp-hero"><div class="wrap">
+<p class="lp-ar">في آنا قسم تقرا؟ 🎓<br><span>إختار قسمك، و شوف كيفاه تنجم تسلكها في الانفو؟</span></p>
+<h1>Informatique : <em>ton livre, ta classe</em></h1>
+<p class="lp-step">Étape 1 sur 2 · 👇 Tape sur ta classe</p>
+<div id="classes" class="lp-grid">{grid}</div>
+{f'<p class="lp-promo lp-promo-h">🔥 {promo}</p><p class="lp-cd" data-fin="{fin}" hidden></p>' if promo else ''}{trust}
+</div></section>
+<div class="wrap">{panels}</div>
+<section class="lp-faq"><div class="wrap"><h2>Questions fréquentes</h2><div class="ch-faq">{faq_html}</div>
+<p class="lp-wa"><a class="btn" href="{WA_DIRECT}" target="_blank" rel="noopener">💬 Une question ? WhatsApp</a></p></div></section>
+</main>
+<div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">🛒 Commander</a></div>
+<script>{js}</script>"""
+    page = head("Livres Sahalha : choisis ta classe | Informatique lycée", "Choisis ta classe (2ème, 3ème, Bac) et découvre ton livre Sahalha d'informatique : cours, séries et corrections. Livraison gratuite, paiement à la livraison.", path, "livre informatique tunisie, livre algorithme bac", ld) + body + footer()
+    return page.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
+
 write("index.html", home())
 for c in CLASSES: write(c["slug"] + "/index.html", class_page(c))
 if CHAPS:
@@ -765,5 +852,6 @@ write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
 write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}) + nav("") + '<main id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
 write("confidentialite/index.html", legal_page())
+write("offre/index.html", landing_page())
 write(".nojekyll", "")
 print("OK", BASE)

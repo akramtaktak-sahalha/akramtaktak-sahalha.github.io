@@ -89,7 +89,7 @@ if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.se
   const mark=()=>{try{localStorage.setItem('sh-sheet',Date.now())}catch(e){}};
   const open=()=>{sheet.hidden=false};const close=()=>{sheet.hidden=true;mark()};
   sheet.querySelector('.x').onclick=close;sheet.onclick=e=>{if(e.target===sheet)close()};
-  if(standalone)return;
+  if(standalone||document.querySelector('main.lp'))return;
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false;
     txt.textContent="Ajoute Sahalha sur ton écran d'accueil : accès direct aux vidéos, fiches et lives, comme une vraie application.";
     if(!seen())setTimeout(open,9000)});
@@ -196,7 +196,7 @@ document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('
 
 // Invitation « Ne rate aucun live » : 2 fois max pendant la navigation, plus jamais après inscription
 (()=>{
-  const wa=document.querySelector('.notif-wa'),box=document.querySelector('.notif');if(!wa||!box)return;
+  const wa=document.querySelector('.notif-wa'),box=document.querySelector('.notif');if(!wa||!box||document.querySelector('main.lp'))return;
   const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const g=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 99}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const views=g('sh-v')+1;s('sh-v',views);
