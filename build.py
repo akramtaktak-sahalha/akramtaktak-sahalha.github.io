@@ -32,7 +32,7 @@ def pixels_js():
 def pixels():
     s = ""
     if META_PIXEL_ID:
-        s += f"""<script>!function(f,b,e,v,n,t,s){{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{META_PIXEL_ID}');fbq('track','PageView');</script>"""
+        s += f"""<script>!function(f,b,e,v,n,t,s){{if(f.fbq)return;n=f.fbq=function(){{n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{META_PIXEL_ID}');fbq('track','PageView');(window.__pxq||[]).splice(0).forEach(function(x){{fbq.apply(null,x)}});</script>"""
     if TIKTOK_PIXEL_ID:
         s += f"""<script>!function(w,d,t){{w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){{t[e]=function(){{t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){{for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e}};ttq.load=function(e,n){{var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{{}};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{{}};ttq._t[e]=+new Date;ttq._o=ttq._o||{{}};ttq._o[e]=n||{{}};var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)}};ttq.load('{TIKTOK_PIXEL_ID}');ttq.page();}}(window,document,'ttq');</script>"""
     return s
@@ -123,7 +123,9 @@ def head(title, desc, path, kw, extra_ld):
 <meta name="apple-mobile-web-app-title" content="Sahalha">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script type="application/ld+json">{ld}</script>
-<script>window.__px="{META_PIXEL_ID}";window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;if(location.hostname.indexOf("sahalha.tn")>-1)(function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","zs3a1g2yq7");{pixels_js()}var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)}};(function(){{var go=function(){{window.__late()}};addEventListener("load",function(){{setTimeout(go,1500)}});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){{addEventListener(e,go,{{once:true,passive:true}})}})}})();</script>
+<script>window.__px="{META_PIXEL_ID}";window.shPx=function(){{if(window.fbq)fbq.apply(null,arguments);else(window.__pxq=window.__pxq||[]).push(arguments)}};
+window.shVC=function(n){{if(window.__vc)return;window.__vc=1;var p={{content_category:"Livre informatique",content_type:"product"}};if(n)p.content_name=n;shPx("track","ViewContent",p);try{{window.ttq&&ttq.track("ViewContent",p)}}catch(e){{}}}};
+window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;if(location.hostname.indexOf("sahalha.tn")>-1)(function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","zs3a1g2yq7");{pixels_js()}var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)}};(function(){{var go=function(){{window.__late()}};addEventListener("load",function(){{setTimeout(go,1500)}});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){{addEventListener(e,go,{{once:true,passive:true}})}})}})();</script>
 <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){{await OneSignal.init({{appId:"786ddca5-4470-4993-8717-a3594fc52366",safari_web_id:"web.onesignal.auto.5ecc7e9f-2540-4c26-bcd6-80ea5ac40604",serviceWorkerPath:"sw.js",serviceWorkerParam:{{scope:"/"}}}});window.__os=OneSignal;document.dispatchEvent(new Event("os-ready"));}});</script>
 </head>
 <body>
@@ -459,7 +461,7 @@ def class_page(c):
 {NOTIF(c['notif'])}
 </div></div></section>
 <section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
-<div class="sbar" data-cls="{c["notif"]}" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="{c['shop']}" target="_blank" rel="noopener" data-ev="shop">Commander</a></div>
+<div class="sbar" data-cls="{c["notif"]}" data-cname="{esc(c["short"])}" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="{c['shop']}" target="_blank" rel="noopener" data-ev="shop">Commander</a></div>
 </main>"""
     return head(c["title"], c.get("meta") or c["desc"], c["slug"] + "/", c["kw"] + (", python, pandas, access, informatique tunisie, bac tunisie" if c["slug"] == "informatique-bac-economie-gestion" else ", algorithme, python, programmation, informatique tunisie, bac tunisie"), ld) + body + footer()
 
@@ -830,7 +832,7 @@ var q=location.search,src=(q.match(/[?&]utm_source=([^&]+)/)||[])[1]||'site',cam
 var T=function(n,p){try{window.fbq&&fbq('trackCustom',n,p)}catch(e){}try{window.ttq&&ttq.track('ClickButton',Object.assign({content_name:n},p))}catch(e){}};
 var bar=document.getElementById('lp-sbar'),cur=null;
 function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p;document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
-document.querySelectorAll('.lp-cls').forEach(function(b){b.classList.toggle('on',b.dataset.c===k)});document.body.classList.add('lp-chosen');ls.s('sh-cls',k);
+document.querySelectorAll('.lp-cls').forEach(function(b){b.classList.toggle('on',b.dataset.c===k)});document.body.dataset.cname=p.dataset.s;document.body.classList.add('lp-chosen');ls.s('sh-cls',k);
 bar.querySelector('b').textContent='Livre '+p.dataset.n;bar.querySelector('a').href=p.querySelector('.lp-go').href;
 if(history.replaceState)history.replaceState(null,'','#'+k);if(scroll)setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'start'})},120)}
 var warmed={};function warm(k){if(warmed[k])return;warmed[k]=1;var p=document.getElementById('o-'+k);if(!p)return;
@@ -840,12 +842,12 @@ var later=function(f){setTimeout(f,0)};
 document.querySelectorAll('.lp-cls').forEach(function(b){var w=function(){later(function(){warm(b.dataset.c)})};b.addEventListener('pointerdown',w,{passive:true});b.addEventListener('touchstart',w,{passive:true});
 b.onclick=function(){var k=b.dataset.c;document.querySelectorAll('.lp-cls').forEach(function(x){x.classList.toggle('on',x===b)});
 /* réaction immédiate : le bouton s'allume tout de suite, le reste suit juste après l'affichage */
-requestAnimationFrame(function(){later(function(){warm(k);show(k,true);later(function(){T('ChoixClasse',{classe:k})})})})}});
+requestAnimationFrame(function(){later(function(){warm(k);show(k,true);later(function(){T('ChoixClasse',{classe:k});shVC(document.getElementById('o-'+k).dataset.s)})})})}});
 document.querySelectorAll('.lp-change').forEach(function(b){b.onclick=function(){document.body.classList.remove('lp-chosen');cur=null;bar.classList.remove('up');document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'})}});
-function order(k){try{window.fbq&&fbq('track','InitiateCheckout',{content_name:k});window.ttq&&ttq.track('InitiateCheckout',{content_name:k})}catch(e){}}
+function order(){} /* AddToCart : géré pour tous les liens boutique dans app.js ; InitiateCheckout reste à Converty */
+var vcs=function(){var d=document.documentElement;if((scrollY+innerHeight)/d.scrollHeight>=.5){removeEventListener('scroll',vcs);shVC(cur?cur.dataset.s:'')}};addEventListener('scroll',vcs,{passive:true});
 document.querySelectorAll('.lp-offer a[data-act]').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
-if(a.dataset.act==='order'){a.href+=(a.href.indexOf('?')<0?'?':'&')+'utm_source='+src+'&utm_medium=landing&utm_campaign='+camp+'&utm_content='+k}
-a.addEventListener('click',function(){if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
+a.addEventListener('click',function(){if(a.dataset.act==='apercu')shVC(a.closest('.lp-offer').dataset.s);if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
 bar.querySelector('a').addEventListener('click',function(){cur&&order(cur.dataset.c)});
 var vis=false;if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting})});document.querySelectorAll('.lp-go').forEach(function(g){io.observe(g)})}
 addEventListener('scroll',function(){if(!cur)return;var r=cur.getBoundingClientRect();bar.classList.toggle('up',!vis&&r.top<innerHeight*.4&&r.bottom>innerHeight*.5)},{passive:true});
@@ -858,7 +860,7 @@ function lbShow(){var end=pi===pg.length;le.hidden=!end;li.hidden=end;lb.querySe
 if(end){lc.textContent='';if(lo){le.querySelector('.lb-cov').src=lo.querySelector('.lp-book img').src;le.querySelector('.lb-t').innerHTML='Tu as vu '+pg.length+' pages'+(lo.dataset.p>0?' sur '+lo.dataset.p:'')+'.<br><b>La suite est dans le livre 📖</b>';le.querySelector('.lb-sh').dataset.c=lo.dataset.c}T('ApercuFin',{classe:lk})}
 else{li.src=pg[pi];lc.textContent='Page '+(pi+1)+' / '+pg.length+' · aperçu gratuit'}}
 document.querySelectorAll('.lp-pg').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer');lk=o.dataset.c;pg=[].map.call(o.querySelectorAll('.lp-pg'),function(x){return x.dataset.full});pi=pg.indexOf(b.dataset.full);lbShow();
-lo=o;lb.querySelector('.lb-go').href=le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lb.hidden=false;document.body.style.overflow='hidden';T('Apercu',{classe:lk})}});
+lo=o;lb.querySelector('.lb-go').href=le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lb.hidden=false;document.body.style.overflow='hidden';T('Apercu',{classe:lk});shVC(o.dataset.s)}});
 function lbClose(){lb.hidden=true;document.body.style.overflow=''}
 lb.querySelector('.lb-x').onclick=lbClose;lb.onclick=function(e){if(e.target===lb)lbClose()};
 lb.querySelector('.lb-p').onclick=function(){pi=(pi+N()-1)%N();lbShow()};lb.querySelector('.lb-n').onclick=function(){pi=(pi+1)%N();lbShow()};

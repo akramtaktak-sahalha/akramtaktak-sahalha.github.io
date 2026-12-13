@@ -46,20 +46,38 @@ document.querySelectorAll('.video-wrap').forEach(w=>{
   });
 });
 
-// Événements pixels (Meta + TikTok) : clic WhatsApp = Lead, clic boutique = ClickBoutique (personnalisé ; InitiateCheckout et Purchase restent réservés à Converty), PDF = DownloadFiche (ViewContent reste réservé aux pages livre de Converty)
+// Événements pixels (Meta + TikTok). Entonnoir Meta : ViewContent → AddToCart ici, InitiateCheckout → Purchase sur Converty.
+// WhatsApp = Lead, PDF = DownloadFiche, clic vers la boutique = AddToCart (+ ClickBoutique pour le détail).
 const STD=['Lead','ViewContent','Contact','Subscribe','Purchase','InitiateCheckout','AddToCart','CompleteRegistration','Search'];
-const fire=(meta,tt,p={})=>{try{window.fbq&&fbq(STD.includes(meta)?'track':'trackCustom',meta,p)}catch(e){}try{window.ttq&&ttq.track(tt,p)}catch(e){}};
+const fire=(meta,tt,p={})=>{try{window.shPx?shPx(STD.includes(meta)?'track':'trackCustom',meta,p):window.fbq&&fbq(STD.includes(meta)?'track':'trackCustom',meta,p)}catch(e){}try{window.ttq&&ttq.track(tt,p)}catch(e){}};
+// UTMs et identifiants de pub de l'arrivée (TikTok, Meta…) gardés pour la session, puis transmis à la boutique
+const KEEP=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','ttclid'];
+const arrive=(()=>{let o={};try{o=JSON.parse(sessionStorage.getItem('sh-utm')||'{}')}catch(_){}const q=new URLSearchParams(location.search);
+  if(q.get('utm_source')&&q.get('utm_source')!=='partage'||q.get('fbclid')||q.get('ttclid')){o={};KEEP.forEach(k=>{if(q.get(k))o[k]=q.get(k)})}
+  else if(q.get('utm_source')==='partage'&&!o.utm_source){KEEP.forEach(k=>{if(q.get(k))o[k]=q.get(k)})}
+  try{sessionStorage.setItem('sh-utm',JSON.stringify(o))}catch(_){}return o})();
+const cname=a=>{const o=a.closest('.lp-offer');return o?o.dataset.s:(document.body.dataset.cname||document.querySelector('.sbar[data-cname]')?.dataset.cname||'')};
+const shopUrl=a=>{try{const u=new URL(a.href);const seg=location.pathname.split('/').filter(Boolean);
+  const sec=a.closest('section[id],.nx-book,.fb,.fb-unlock,.sbar,.lp-sbar,.lp-lb,.ch-next,header,footer');
+  KEEP.forEach(k=>{if(arrive[k]&&!u.searchParams.has(k))u.searchParams.set(k,arrive[k])});
+  if(!u.searchParams.has('utm_source'))u.searchParams.set('utm_source','sahalha.tn');
+  if(!u.searchParams.has('utm_medium'))u.searchParams.set('utm_medium',seg[0]==='offre'?'landing':'site');
+  if(!u.searchParams.has('utm_campaign'))u.searchParams.set('utm_campaign',seg[seg.length-1]||'accueil');
+  if(!u.searchParams.has('utm_content'))u.searchParams.set('utm_content',sec?(sec.id||sec.className.split(' ')[0]||sec.tagName.toLowerCase()):'page');
+  return u.toString()}catch(_){return a.href}};
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.href||'';
   if(/wa\.me|chat\.whatsapp/.test(h))fire('Lead','Contact');
-  else if(/converty\.shop/.test(h)){fire('ClickBoutique','ClickButton',{content_name:document.title,page:location.pathname});
-    // Repères Converty / Analytics : quelle page et quel bouton ont amené la visite (ajoutés au moment du clic)
-    try{const u=new URL(h);if(!u.searchParams.has('utm_source')){const seg=location.pathname.split('/').filter(Boolean);
-      const sec=a.closest('section[id],.nx-book,.fb,.fb-unlock,.sbar,.ch-next,header,footer');
-      u.searchParams.set('utm_source','sahalha.tn');u.searchParams.set('utm_medium','site');
-      u.searchParams.set('utm_campaign',seg[seg.length-1]||'accueil');
-      u.searchParams.set('utm_content',sec?(sec.id||sec.className.split(' ')[0]||sec.tagName.toLowerCase()):'page');a.href=u.toString()}}catch(_){}}
+  else if(/converty\.shop/.test(h)){const n=cname(a),p={currency:'TND'};if(n)p.content_name=n;
+    a.href=shopUrl(a);fire('AddToCart','AddToCart',p);fire('ClickBoutique','ClickButton',{content_name:n||document.title,page:location.pathname});
+    // même onglet : on laisse ~300 ms au pixel avant de quitter la page
+    if(a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();const to=a.href;setTimeout(()=>{location.href=to},300)}}
   else if(/\.pdf$/.test(h))fire('DownloadFiche','Download',{content_name:a.textContent.trim().slice(0,80)});
 });
+// Pages de niveau : ViewContent (une fois par page) au clic sur l'aperçu / un cours, ou après 50 % de la page
+const lvl=document.querySelector('.sbar[data-cname]');
+if(lvl&&window.shVC){const n=lvl.dataset.cname;
+  document.addEventListener('click',e=>{if(e.target.closest('a[href*="/chapitres/"],a[href*="#apercu"],#apercu,.fb'))shVC(n)});
+  const sc=()=>{const d=document.documentElement;if((scrollY+innerHeight)/d.scrollHeight>=.5){removeEventListener('scroll',sc);shVC(n)}};addEventListener('scroll',sc,{passive:true})}
 
 // Code animé : le même calcul (moyenne des notes) en Algorithme, Python, Access et Pandas
 const pre=document.getElementById('code');
