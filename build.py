@@ -807,7 +807,7 @@ def landing_page():
         pack = (f'<p class="lp-pack">🎬 Existe aussi en pack avec cours vidéo :<br>'
                 f'<a href="{P}imprime-cours-video-algorithme-programmation-{pk}" data-act="pack" target="_blank" rel="noopener">Livre imprimé + vidéo</a> · '
                 f'<a href="{P}pdf-cours-video-algorithme-programmation-{pk}" data-act="pack" target="_blank" rel="noopener">PDF + vidéo</a></p>' if pk else "")
-        return (f'<section class="lp-offer" id="o-{k}" data-c="{k}" data-n="{esc(c.get("nav") or c["short"])}" hidden>'
+        return (f'<section class="lp-offer" id="o-{k}" data-c="{k}" data-p="{pages}" data-s="{esc(c["short"])}" data-n="{esc(c.get("nav") or c["short"])}" hidden>'
                 f'<p class="lp-step">Étape 2 sur 2 · Ton livre</p>'
                 f'<div class="lp-top"><div class="lp-book"><img src="{small}" alt="{esc(c["book"])}" width="600" height="800" loading="lazy" decoding="async">{badge}</div>'
                 f'<div class="lp-info"><span class="lp-for">✅ Pour toi : {esc(c["short"])}</span><h2>{esc(c["book"])}</h2><ul class="lp-pts">{pts}</ul></div></div>'
@@ -816,7 +816,7 @@ def landing_page():
                 f'<a class="btn btn-main lp-go" href="{c["shop"]}" data-act="order" target="_blank" rel="noopener">🛒 Je commande mon livre</a>'
                 f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo else ""}'
                 f'<p class="lp-micro">Commande en 1 minute · tu paies seulement à la réception</p>{pack}'
-                f'<a class="lp-ask" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener">💬 Une question avant de commander ? <u>Écris-nous sur WhatsApp</u></a></div>'
+                f'<a class="lp-ask" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener">💬 Une question avant de commander ? <u>Écris-nous sur WhatsApp</u></a><button type="button" class="lp-share" data-c="{k}">📲 Envoie-le à un ami</button></div>'
                 f'<ol class="lp-how"><li><b>1</b><span>Tu commandes sur notre boutique</span></li><li><b>2</b><span>On te livre chez toi, gratuitement</span></li><li><b>3</b><span>Tu paies à la livraison{" + PDF inclus" if o.get("pdf") else ""}</span></li></ol>'
                 f'<p class="lp-free">Pas encore sûr(e) ? <a href="/{c["slug"]}/" data-act="free">Essaie d\'abord les cours gratuits →</a></p>'
                 f'<button type="button" class="lp-change">↺ Changer de classe</button></section>')
@@ -853,12 +853,29 @@ document.querySelectorAll('.lp-cd').forEach(function(e){var f=new Date(e.dataset
 if(n<1){document.querySelectorAll('.lp-promo,.lp-cd').forEach(function(x){x.hidden=true;x.style.display='none'});var s=document.querySelector('.lp-sbar small');if(s)s.textContent='Livraison gratuite';return}
 var dd=e.dataset.fin.split('-');e.textContent='⏳ Offre valable jusqu\u2019au '+dd[2]+'/'+dd[1]+(n<=10?' · plus que '+n+(n>1?' jours':' jour'):'');e.hidden=false});
 var lb=document.getElementById('lp-lb'),li=lb.querySelector('img'),lc=lb.querySelector('.lb-c'),pg=[],pi=0,lk='';
-function lbShow(){li.src=pg[pi];lc.textContent='Page '+(pi+1)+' / '+pg.length+' · aperçu gratuit'}
+var le=lb.querySelector('.lb-end'),lo=null,N=function(){return pg.length+1};
+function lbShow(){var end=pi===pg.length;le.hidden=!end;li.hidden=end;lb.querySelector('.lb-go').hidden=end;lb.classList.toggle('at-end',end);
+if(end){lc.textContent='';if(lo){le.querySelector('.lb-cov').src=lo.querySelector('.lp-book img').src;le.querySelector('.lb-t').innerHTML='Tu as vu '+pg.length+' pages'+(lo.dataset.p>0?' sur '+lo.dataset.p:'')+'.<br><b>La suite est dans le livre 📖</b>';le.querySelector('.lb-sh').dataset.c=lo.dataset.c}T('ApercuFin',{classe:lk})}
+else{li.src=pg[pi];lc.textContent='Page '+(pi+1)+' / '+pg.length+' · aperçu gratuit'}}
 document.querySelectorAll('.lp-pg').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer');lk=o.dataset.c;pg=[].map.call(o.querySelectorAll('.lp-pg'),function(x){return x.dataset.full});pi=pg.indexOf(b.dataset.full);lbShow();
-lb.querySelector('.lb-go').href=o.querySelector('.lp-go').href;lb.hidden=false;document.body.style.overflow='hidden';T('Apercu',{classe:lk})}});
+lo=o;lb.querySelector('.lb-go').href=le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lb.hidden=false;document.body.style.overflow='hidden';T('Apercu',{classe:lk})}});
 function lbClose(){lb.hidden=true;document.body.style.overflow=''}
 lb.querySelector('.lb-x').onclick=lbClose;lb.onclick=function(e){if(e.target===lb)lbClose()};
-lb.querySelector('.lb-p').onclick=function(){pi=(pi+pg.length-1)%pg.length;lbShow()};lb.querySelector('.lb-n').onclick=function(){pi=(pi+1)%pg.length;lbShow()};
+lb.querySelector('.lb-p').onclick=function(){pi=(pi+N()-1)%N();lbShow()};lb.querySelector('.lb-n').onclick=function(){pi=(pi+1)%N();lbShow()};
+le.querySelector('.lb-more').addEventListener('click',function(){order(lk);T('PlusDetails',{classe:lk})});
+var sh=document.getElementById('lp-sh'),shk='';
+function shareData(k){var o=document.getElementById('o-'+k),u=location.origin+'/offre/?utm_source=partage&utm_medium=ami&utm_content='+k+'#'+k;
+return{u:u,t:'Chouf chnou l9it 👀 Kteb info '+(o?o.dataset.s:'')+' 📘👉'}}
+document.querySelectorAll('.lp-share').forEach(function(b){b.onclick=function(){var k=b.dataset.c||lk,d=shareData(k);shk=k;
+if(navigator.share){navigator.share({title:'Livre Sahalha',text:d.t,url:d.u}).then(function(){T('Partage',{classe:k,via:'menu'})},function(e){if(e&&e.name!=='AbortError')openSh(d)})}else openSh(d)}});
+function openSh(d){sh.querySelector('.sh-wa').href='https://wa.me/?text='+encodeURIComponent(d.t+' '+d.u);sh.querySelector('.sh-ms').href='fb-messenger://share/?link='+encodeURIComponent(d.u);sh.querySelector('.sh-ok').hidden=true;sh.dataset.u=d.t+' '+d.u;sh.hidden=false}
+sh.querySelector('.sh-x').onclick=function(){sh.hidden=true};sh.onclick=function(e){if(e.target===sh)sh.hidden=true};
+sh.querySelector('.sh-wa').addEventListener('click',function(){T('Partage',{classe:shk,via:'whatsapp'})});sh.querySelector('.sh-ms').addEventListener('click',function(){T('Partage',{classe:shk,via:'messenger'})});
+sh.querySelector('.sh-cp').onclick=function(){var u=sh.dataset.u,ok=function(){sh.querySelector('.sh-ok').hidden=false;T('Partage',{classe:shk,via:'copie'})};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,function(){fb(u);ok()});else{fb(u);ok()}};
+function cp(u,then){var ok=function(){then&&then()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,function(){fb(u);ok()});else{fb(u);ok()}}
+sh.querySelector('.sh-ig').onclick=function(){T('Partage',{classe:shk,via:'instagram'});cp(sh.dataset.u,function(){sh.querySelector('.sh-ok').hidden=false;setTimeout(function(){location.href='https://www.instagram.com/direct/inbox/'},700)})};
+function fb(u){var t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
 lb.querySelector('.lb-go').addEventListener('click',function(){order(lk)});
 addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lbClose();if(e.key==='ArrowRight')lb.querySelector('.lb-n').click();if(e.key==='ArrowLeft')lb.querySelector('.lb-p').click()});
 var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)(d<0?lb.querySelector('.lb-n'):lb.querySelector('.lb-p')).click()});
@@ -878,7 +895,8 @@ else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'
 <section class="lp-faq"><div class="wrap"><h2>Questions fréquentes</h2><div class="ch-faq">{faq_html}</div>
 <p class="lp-wa"><a class="btn" href="{WA_DIRECT}" target="_blank" rel="noopener">💬 Une question ? WhatsApp</a></p></div></section>
 </main>
-<div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">🛒 Je commande mon livre</a></div>
+<div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><div class="lb-end" hidden><img class="lb-cov" alt="Couverture du livre" width="600" height="800"><p class="lb-t"></p><a class="btn btn-main lb-more" target="_blank" rel="noopener">👀 Plus de détails</a><button type="button" class="lp-share lb-sh">📲 Envoie-le à un ami</button></div><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">🛒 Je commande mon livre</a></div>
+<div id="lp-sh" class="lp-sh" hidden><div class="sh-box"><button type="button" class="sh-x" aria-label="Fermer">✕</button><p class="sh-h">📲 Envoie-le à un ami</p><button type="button" class="sh-b sh-ig">Instagram</button><a class="sh-b sh-wa" target="_blank" rel="noopener">WhatsApp</a><a class="sh-b sh-ms">Messenger</a><button type="button" class="sh-b sh-cp">📋 Copier le lien</button><p class="sh-ok" hidden>✅ Lien copié ! Colle-le à ton ami sur Instagram, TikTok ou Snap.</p></div></div>
 <div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">🛒 Commander</a></div>
 <script>{js}</script>"""
     page = head("Livres Sahalha : choisis ta classe | Informatique lycée", "Choisis ta classe (2ème, 3ème, Bac) et découvre ton livre Sahalha d'informatique : cours, séries et corrections. Livraison gratuite, paiement à la livraison.", path, "livre informatique tunisie, livre algorithme bac", ld) + body + footer()
