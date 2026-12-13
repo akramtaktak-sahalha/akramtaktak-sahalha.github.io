@@ -844,7 +844,7 @@ b.onclick=function(){var k=b.dataset.c;document.querySelectorAll('.lp-cls').forE
 /* réaction immédiate : le bouton s'allume tout de suite, le reste suit juste après l'affichage */
 requestAnimationFrame(function(){later(function(){warm(k);show(k,true);later(function(){T('ChoixClasse',{classe:k});shVC(document.getElementById('o-'+k).dataset.s)})})})}});
 document.querySelectorAll('.lp-change').forEach(function(b){b.onclick=function(){document.body.classList.remove('lp-chosen');cur=null;bar.classList.remove('up');document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'})}});
-function order(){} /* AddToCart : géré pour tous les liens boutique dans app.js ; InitiateCheckout reste à Converty */
+function order(){} /* clic boutique = ClickBoutique (app.js) ; AddToCart, InitiateCheckout et Purchase restent à Converty */
 var vcs=function(){var d=document.documentElement;if((scrollY+innerHeight)/d.scrollHeight>=.5){removeEventListener('scroll',vcs);shVC(cur?cur.dataset.s:'')}};addEventListener('scroll',vcs,{passive:true});
 document.querySelectorAll('.lp-offer a[data-act]').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
 a.addEventListener('click',function(){if(a.dataset.act==='apercu')shVC(a.closest('.lp-offer').dataset.s);if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
