@@ -525,7 +525,7 @@ def class_page(c):
 </main>
 <script>(function(){{var fmT=function(n,p){{window.shPx&&shPx('trackCustom',n,p);try{{window.ttq&&ttq.track(n,p)}}catch(e){{}}}};
 {FM_JS}document.querySelectorAll('.fm[data-until]').forEach(function(f){{if(new Date()>new Date(f.dataset.until+'T23:59:59')){{f.classList.add('fm-end');f.querySelector('.lp-go').textContent='🛒 Commander';fmSet(f)}}}});
-var sb=document.querySelector('.sbar a[href^="#f-"]'),fid=sb&&sb.getAttribute('href');sb&&sb.addEventListener('click',function(e){{var f=document.querySelector(fid);if(!f)return;if(f.dataset.t){{var g=f.querySelector('.lp-go');sb.href=g.href;sb.target='_blank';sb.rel='noopener';sb.dataset.value=g.dataset.value;sb.dataset.fm=g.dataset.fm;return}}e.preventDefault();e.stopPropagation();f.scrollIntoView({{behavior:'smooth',block:'center'}});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}},true)}})()</script>"""
+var sb=document.querySelector('.sbar a[href^="#f-"]'),fid=sb&&sb.getAttribute('href');sb&&sb.addEventListener('click',function(e){{var f=document.querySelector(fid);if(!f)return;{{var g=f.querySelector('.lp-go');sb.href=g.href;sb.target='_blank';sb.rel='noopener';sb.dataset.value=g.dataset.value;sb.dataset.fm=g.dataset.fm;return}}e.preventDefault();e.stopPropagation();f.scrollIntoView({{behavior:'smooth',block:'center'}});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}},true)}})()</script>"""
     return head(c["title"], c.get("meta") or c["desc"], c["slug"] + "/", c["kw"] + (", python, pandas, access, informatique tunisie, bac tunisie" if c["slug"] == "informatique-bac-economie-gestion" else ", algorithme, python, programmation, informatique tunisie, bac tunisie"), ld) + body + footer()
 
 def write(path, s):
@@ -929,8 +929,8 @@ var vcs=function(){var d=document.documentElement;if((scrollY+innerHeight)/d.scr
 document.querySelectorAll('.lp-des').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=a.closest('.lp-offer').dataset.c;toCard(k);T('PrixDes',{classe:k})})});
 document.querySelectorAll('.lp-offer a[data-act]:not(.lp-des)').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
 a.addEventListener('click',function(){if(a.dataset.act==='apercu')shVC(a.closest('.lp-offer').dataset.s);if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
-/* barre du bas : si l'élève a déjà choisi sa formule, elle ouvre CE produit ; sinon elle l'amène à la carte */
-bar.querySelector('a').addEventListener('click',function(e){if(!cur)return;var a=this,f=cur.querySelector('.fm'),g=cur.querySelector('.lp-go');a.href=g.href;if(g.dataset.value){a.dataset.value=g.dataset.value;a.dataset.fm=g.dataset.fm}if(f&&f.dataset.t)return;if(toCard(cur.dataset.c))e.preventDefault()});
+/* barre du bas : ouvre le produit de la classe ; si l'élève a choisi une formule dans la carte, c'est cette formule */
+bar.querySelector('a').addEventListener('click',function(e){if(!cur)return;var a=this,f=cur.querySelector('.fm'),g=cur.querySelector('.lp-go');a.href=g.href;if(g.dataset.value){a.dataset.value=g.dataset.value;a.dataset.fm=g.dataset.fm}});
 var vis=false;if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting})});document.querySelectorAll('.lp-go').forEach(function(g){io.observe(g)})}
 addEventListener('scroll',function(){if(!cur)return;var r=cur.getBoundingClientRect();bar.classList.toggle('up',!vis&&r.top<innerHeight*.4&&r.bottom>innerHeight*.5)},{passive:true});
 document.querySelectorAll('.lp-cd').forEach(function(e){var f=new Date(e.dataset.fin+'T23:59:59'),n=Math.ceil((f-new Date())/864e5);
