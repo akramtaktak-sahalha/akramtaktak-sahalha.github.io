@@ -490,7 +490,7 @@ def class_page(c):
 <span class="tok" style="left:8%;top:20%">{esc(toks[0])}</span><span class="tok" style="left:52%;top:82%;animation-delay:-4s">{esc(toks[1])}</span><span class="tok" style="left:40%;top:10%;animation-delay:-2s">{esc(toks[2])}</span>
 <div class="wrap">
 <div class="reveal in"><div class="crumbs"><a href="/">Accueil</a> › {c['short']}</div>
-<h1>{c['h1']}</h1><p class="lead">{esc(c['lead'])}</p><span class="ar">مرحبا بيك، هنا تلقى كل شي باش تفهم وتنجح 💯</span>
+<h1>{c['h1']}</h1><p class="lead">{esc(c['lead'])}</p><span class="ar">مرحبا بيك، هنا تلقى كل شي باش تسلكها في الانفو 💯</span>
 <div class="btns">{'<a class="btn btn-main" href="#parcours">▶ Commencer le cours</a><a class="btn btn-hero-book" href="#livre">📘 Découvrir le livre</a>' if class_chaps(c['notif']) else '<a class="btn btn-main" href="#livre">📘 Découvrir le livre</a>'}</div></div>
 <div class="reveal in d2"><a href="#apercu" class="open-book" aria-label="Feuilleter le livre">{cov_hero}</a></div>
 </div></section>
