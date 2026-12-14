@@ -865,3 +865,25 @@ body:has(main.lp) .chat-fab{bottom:86px}
 @media(max-width:360px){.lp-des b{font-size:19px}.lp-des span{font-size:11px}}
 .lp-book:has(.lp-play)+.lp-des{margin-top:-4px}.lp-des span{white-space:nowrap}.lp-book:has(.lp-play){margin-bottom:46px}
 @media(max-width:360px){.lp-play span{font-size:11px;padding:5px 8px}}
+
+/* Carte formule : étapes numérotées + choix vidéo ; version pages classe */
+.fm-l i{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#e8743a;color:#fff;font-style:normal;font-size:11px;margin-right:7px;letter-spacing:0;vertical-align:1px}
+.book .fm{margin:18px 0 14px;max-width:460px}
+.book .fm .lp-go{width:100%;justify-content:center;font-size:17px;padding:15px 18px;box-sizing:border-box}
+
+/* Étape 2 sur téléphone : une colonne, prix en une ligne, 3 points, la carte formule juste après le titre */
+.lp-des2{display:none}
+@media(max-width:700px){
+.lp-offer:not([hidden]){display:flex;flex-direction:column}
+.lp-offer>.lp-step{order:0}.lp-offer>.lp-top{order:1}.lp-offer>.lp-buy{order:2}.lp-offer>.lp-menu{order:3}.lp-offer>.lp-in{order:4}.lp-offer>.lp-how{order:5}.lp-offer>.lp-free{order:6}.lp-offer>.lp-change{order:7}
+.lp-top{display:block}
+.lp-col{width:170px;margin:0 auto}
+.lp-col>.lp-des{display:none}
+.lp-for{display:none}
+.lp-info{text-align:center}
+.lp-info h2{font-size:21px;margin:2px 0 8px}
+.lp-des2{display:inline-flex;flex-direction:row;align-items:baseline;gap:4px;max-width:none;margin:0 auto 10px;padding:7px 14px;border-radius:999px;flex-wrap:wrap;justify-content:center}
+.lp-des2 b{font-size:20px}.lp-des2 s{font-size:13px}.lp-des2 small{font-size:13px}.lp-des2 span{margin:0;font-size:13px}
+.lp-pts{display:inline-block;text-align:left;margin-bottom:14px}
+.lp-pts li:nth-child(n+4){display:none}
+}
