@@ -65,6 +65,14 @@ for _f in FICHES + EXOS:
         except Exception as e:
             print("miniature impossible :", _f.get("pdf"), e)
 CLASSES = DATA["classes"]
+# Panneau « Choisis ta formule » de /offre/ : liens Converty, prix et anciens prix (content/formules.json)
+_fp = os.path.join(OUT, "content", "formules.json")
+FORMULES = {k: v for k, v in json.load(open(_fp, encoding="utf-8")).items() if not k.startswith("_")} if os.path.exists(_fp) else {}
+# Partout sur le site, « Commander » mène au produit par défaut de la classe (pas à la catégorie Converty)
+for _c in CLASSES:
+    _f = FORMULES.get(_c["notif"])
+    if _f and _f["def"] in _f["opts"]:
+        _c["shop_cat"], _c["shop"] = _c["shop"], _f["opts"][_f["def"]][0]
 _CP = os.path.join(OUT, "content", "chapitres.json")
 CHAPS = json.load(open(_CP, encoding="utf-8")) if os.path.exists(_CP) else []
 
@@ -794,6 +802,30 @@ def landing_page():
              + (f'<li>🚚 {esc(o["livraison"])}</li>' if o.get("livraison") else "")
              + (f'<li>💵 {esc(o["paiement"])}</li>' if o.get("paiement") else "")
              + (f'<li>📄 {esc(o["pdf"])}</li>' if o.get("pdf") else "") + '</ul>')
+    def dt(x):
+        return f"{x:g}".replace(".", ",") + " DT"
+    def formule(c):
+        """Carte « Choisis ta formule » : contenu (tomes) × format (imprimé / PDF), prix à jour, un seul bouton vers le produit exact."""
+        k = c["notif"]; F = FORMULES.get(k)
+        if not F:
+            return f'<a class="btn btn-main lp-go" href="{c["shop"]}" data-act="order" target="_blank" rel="noopener">{"🎁 Profite de l'offre<small>voir les prix</small>" if promo else "💰 Voir les prix"}</a>'
+        opts = F["opts"]; dc, df = F["def"].split("|"); url, pr, old = opts[F["def"]]
+        seg = lambda cls, items, on: (f'<div class="fm-seg {cls}" role="group">' + "".join(
+            f'<button type="button" data-v="{v}" aria-pressed="{"true" if v == on else "false"}"{" class=on" if v == on else ""}><b>{esc(t)}</b>{f"<small>{esc(sub)}</small>" if sub else ""}</button>'
+            for v, t, sub in items) + '</div>')
+        cont = (f'<p class="fm-l">Contenu</p>' + seg("fm-c", [(v, t, sub if v != "pack" else "Toute l'année") for v, t, sub in F["contenus"]], dc)) if F.get("contenus") else ""
+        fmt = f'<p class="fm-l">Format</p>' + seg("fm-f", [("imp", "📦 Imprimé + PDF", "livré chez toi"), ("pdf", "📄 PDF seul", "envoyé après paiement")], df)
+        vid = ""
+        if any(x.endswith("|impv") for x in opts):
+            vid = ('<p class="fm-vid">🎬 Avec le cours vidéo : ' + " · ".join(
+                f'<button type="button" data-v="{v}" aria-pressed="false">{t} <i>{dt(opts["|" + v][1])}</i></button>' for v, t in (("impv", "Imprimé + vidéo"), ("pdfv", "PDF + vidéo"))) + '</p>')
+        pct = round((1 - pr / old) * 100) if old > pr else 0
+        return (f'<div class="fm" id="f-{k}" data-o=\'{json.dumps(opts, ensure_ascii=False)}\' data-c="{dc}" data-f="{df}">'
+                f'<p class="fm-h">🛒 Choisis ta formule</p>{cont}{fmt}{vid}'
+                f'<div class="fm-price"><s class="fm-old"{"" if pct else " hidden"}>{dt(old)}</s><b class="fm-new">{dt(pr)}</b><span class="fm-pct"{"" if pct else " hidden"}>-{pct} %</span></div>'
+                f'<p class="fm-save" hidden></p>'
+                f'<p class="fm-note">🚚 Livraison gratuite · 💵 Paiement à la livraison</p>'
+                f'<a class="btn btn-main lp-go" href="{url}" data-act="order" data-value="{pr}" data-fm="{F["def"]}" target="_blank" rel="noopener">{"🎁 Profite de l'offre" if promo else "🛒 Commander"}</a></div>')
     def panel(c):
         k = c["notif"]
         small = c.get("cover", "").replace(".webp", "-600.webp")
@@ -804,6 +836,16 @@ def landing_page():
         strip = ("".join(f'<button type="button" class="lp-pg" data-full="/img/offre/{n}.webp" aria-label="Agrandir : {esc(t)}"><img src="/img/offre/{n}-480.webp" alt="{esc(t)} – livre {esc(c["short"])}" width="480" height="679" loading="lazy" decoding="async"><b>{esc(t)}</b><span>🔍</span></button>' for n, t in inside))
         strip_html = (f'<div class="lp-in"><p class="lp-h3">👀 Jette un œil à l\'intérieur <small>· touche une page pour l\'agrandir</small></p><div class="lp-strip">{strip}</div>'
                       f'<a class="lp-more" href="/{c["slug"]}/#apercu" data-act="apercu">Feuilleter plus de pages →</a></div>') if strip else ""
+        vf = f"video/demo-{k}.mp4"
+        play = (f'<button type="button" class="lp-play" data-v="/{vf}" data-poster="/video/demo-{k}.webp" aria-label="Voir la démo du livre en vidéo"><i aria-hidden="true">▶</i><span>Voir la démo · {49 if k == "bac" else 43} s</span></button>') if os.path.exists(os.path.join(OUT, vf)) else ""
+        des = ""
+        if k in FORMULES:  # prix de départ : l'option la moins chère hors packs vidéo
+            lo = min((v for x, v in FORMULES[k]["opts"].items() if not x.endswith("v")), key=lambda v: v[1])
+            des = (f'<a class="lp-des" href="#f-{k}" data-act="des"><small>dès</small><b>{dt(lo[1])}</b>'
+                   f'{f"<s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""}<span>Les formules ↓</span></a>')
+        mf = f"img/offre/menu-{k}.webp"
+        menu = (f'<div class="lp-menu"><p class="lp-h3">📋 Au menu · <small>ce qu\'il y a dans ton livre</small></p>'
+                f'<img src="/{mf}" alt="Sommaire du livre {esc(c["short"])} : chapitres, séries et corrections" width="600" height="700" loading="lazy" decoding="async"></div>') if os.path.exists(os.path.join(OUT, mf)) else ""
         pk = {"2sc": "2eme-sciences", "2info": "2eme-informatique"}.get(k)
         P = "https://sahalha-teshel.converty.shop/product/pack-livre-"
         pack = (f'<p class="lp-pack">🎬 Existe aussi en pack avec cours vidéo :<br>'
@@ -811,19 +853,19 @@ def landing_page():
                 f'<a href="{P}pdf-cours-video-algorithme-programmation-{pk}" data-act="pack" target="_blank" rel="noopener">PDF + vidéo</a></p>' if pk else "")
         return (f'<section class="lp-offer" id="o-{k}" data-c="{k}" data-p="{pages}" data-s="{esc(c["short"])}" data-n="{esc(c.get("nav") or c["short"])}" hidden>'
                 f'<p class="lp-step">Étape 2 sur 2 · Ton livre</p>'
-                f'<div class="lp-top"><div class="lp-book"><img src="{small}" alt="{esc(c["book"])}" width="600" height="800" loading="lazy" decoding="async">{badge}</div>'
+                f'<div class="lp-top"><div class="lp-col"><div class="lp-book"><img src="{small}" alt="{esc(c["book"])}" width="600" height="800" loading="lazy" decoding="async">{badge}{play}</div>{des}</div>'
                 f'<div class="lp-info"><span class="lp-for">✅ Pour toi : {esc(c["short"])}</span><h2>{esc(c["book"])}</h2><ul class="lp-pts">{pts}</ul></div></div>'
-                f'{strip_html}'
-                f'<div class="lp-buy">{f"<span class=lp-promo>🔥 {promo}</span>" if promo else ""}'
-                f'<a class="btn btn-main lp-go" href="{c["shop"]}" data-act="order" target="_blank" rel="noopener">{"🎁 Profite de l'offre<small>voir les prix</small>" if promo else "💰 Voir les prix"}</a>'
+                f'{menu}{strip_html}'
+                f'<div class="lp-buy">{"" if k in FORMULES else (f"<span class=lp-promo>🔥 {promo}</span>" if promo else "")}'
+                f'{formule(c)}'
                 f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo else ""}'
-                f'<p class="lp-micro">Commande en 1 minute · tu paies seulement à la réception</p>{pack}'
+                f'<p class="lp-micro">Commande en 1 minute · tu paies seulement à la réception</p>{"" if k in FORMULES else pack}'
                 f'<a class="lp-ask" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener">💬 Une question avant de commander ? <u>Écris-nous sur WhatsApp</u></a><button type="button" class="lp-share" data-c="{k}">📋 Copier le lien</button></div>'
                 f'<ol class="lp-how"><li><b>1</b><span>Tu commandes sur notre boutique</span></li><li><b>2</b><span>On te livre chez toi, gratuitement</span></li><li><b>3</b><span>Tu paies à la livraison{" + PDF inclus" if o.get("pdf") else ""}</span></li></ol>'
                 f'<p class="lp-free">Pas encore sûr(e) ? <a href="/{c["slug"]}/" data-act="free">Essaie d\'abord les cours gratuits →</a></p>'
                 f'<button type="button" class="lp-change">↺ Changer de classe</button></section>')
     panels = "".join(panel(cmap[k]) for _, items in rows for k, *_ in items if k in cmap)
-    faq = [("Comment je reçois le livre ?", "Le livre imprimé est livré chez toi, livraison gratuite et paiement à la livraison. La version PDF est envoyée tout de suite après la commande."),
+    faq = [("Comment je reçois le livre ?", "Le livre imprimé est livré chez toi : livraison gratuite et paiement à la livraison, avec le PDF inclus. Si tu prends le PDF seul, on confirme avec toi, tu paies en ligne (Zitouna IZI, D17…) et on t'envoie le fichier."),
            ("C'est le programme officiel ?", "Oui : chaque livre suit le programme officiel tunisien de ta classe, avec le cours, des séries progressives et toutes les corrections."),
            ("Je peux poser une question avant de commander ?", "Oui, écris-nous sur WhatsApp au 23 235 642, on te répond.")]
     faq_html = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
@@ -844,15 +886,32 @@ b.onclick=function(){var k=b.dataset.c;document.querySelectorAll('.lp-cls').forE
 /* réaction immédiate : le bouton s'allume tout de suite, le reste suit juste après l'affichage */
 requestAnimationFrame(function(){later(function(){warm(k);show(k,true);later(function(){T('ChoixClasse',{classe:k});shVC(document.getElementById('o-'+k).dataset.s)})})})}});
 document.querySelectorAll('.lp-change').forEach(function(b){b.onclick=function(){document.body.classList.remove('lp-chosen');cur=null;bar.classList.remove('up');document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'})}});
+function fmt(x){return(''+x).replace('.',',')+' DT'}
+function fmSet(f){var o=JSON.parse(f.dataset.o),c=f.dataset.c,v=f.dataset.f,key=c+'|'+v,r=o[key];if(!r)return;
+f.querySelectorAll('.fm-c button').forEach(function(b){var on=b.dataset.v===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+f.querySelectorAll('.fm-f button,.fm-vid button').forEach(function(b){var on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+var pct=r[2]>r[1]?Math.round((1-r[1]/r[2])*100):0,old=f.querySelector('.fm-old'),pc=f.querySelector('.fm-pct');
+f.querySelector('.fm-new').textContent=fmt(r[1]);old.textContent=fmt(r[2]);pc.textContent='-'+pct+' %';old.hidden=pc.hidden=!pct||f.classList.contains('fm-end');
+var sv=f.querySelector('.fm-save'),f1=o['t1|'+v],f2=o['t2|'+v],e=c==='pack'&&f1&&f2?Math.round(f1[1]+f2[1]-r[1]):0;sv.hidden=!(e>0);if(e>0)sv.textContent='🎁 Tu économises '+e+' DT par rapport aux 2 tomes séparés';
+var dig=/^pdf/.test(v),P=f.closest('.lp-offer'),hw=P&&P.querySelectorAll('.lp-how li span'),mc=P&&P.querySelector('.lp-micro');
+f.querySelector('.fm-note').textContent=dig?(v==='pdfv'?'📄 PDF + 🎬 cours vidéo, envoyés après paiement':'📄 PDF envoyé après paiement · pas de livraison'):'🚚 Livraison gratuite · 💵 Paiement à la livraison';
+if(hw&&hw.length===3){if(!P.dataset.how)P.dataset.how=JSON.stringify([].map.call(hw,function(x){return x.textContent}));var d=JSON.parse(P.dataset.how);
+var t=dig?['Tu commandes sur notre boutique','On confirme avec toi et tu paies par Zitouna IZI, D17…',v==='pdfv'?'Tu reçois ton PDF + l\u2019accès aux vidéos':'Tu reçois ton fichier PDF']:d;hw.forEach(function(x,i){x.textContent=t[i]})}
+if(mc){if(!mc.dataset.d)mc.dataset.d=mc.textContent;mc.textContent=dig?'Commande en 1 minute · paiement en ligne (Zitouna IZI, D17…), pas de livraison':mc.dataset.d}
+var g=f.querySelector('.lp-go');g.href=r[0];g.dataset.value=r[1];g.dataset.fm=key}
+document.querySelectorAll('.fm').forEach(function(f){fmSet(f);f.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;
+if(b.closest('.fm-c'))f.dataset.c=b.dataset.v;else f.dataset.f=b.dataset.v;fmSet(f);T('Formule',{classe:f.closest('.lp-offer').dataset.c,formule:f.dataset.c+'|'+f.dataset.f})})});
+function toCard(k){var f=document.getElementById('f-'+k);if(!f)return false;lbClose&&lbClose();f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');return true}
 function order(){} /* clic boutique = ClickBoutique (app.js) ; AddToCart, InitiateCheckout et Purchase restent à Converty */
 var vcs=function(){var d=document.documentElement;if((scrollY+innerHeight)/d.scrollHeight>=.5){removeEventListener('scroll',vcs);shVC(cur?cur.dataset.s:'')}};addEventListener('scroll',vcs,{passive:true});
-document.querySelectorAll('.lp-offer a[data-act]').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
+document.querySelectorAll('.lp-des').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=a.closest('.lp-offer').dataset.c;toCard(k);T('PrixDes',{classe:k})})});
+document.querySelectorAll('.lp-offer a[data-act]:not(.lp-des)').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
 a.addEventListener('click',function(){if(a.dataset.act==='apercu')shVC(a.closest('.lp-offer').dataset.s);if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
-bar.querySelector('a').addEventListener('click',function(){cur&&order(cur.dataset.c)});
+bar.querySelector('a').addEventListener('click',function(e){if(cur&&toCard(cur.dataset.c))e.preventDefault()});
 var vis=false;if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting})});document.querySelectorAll('.lp-go').forEach(function(g){io.observe(g)})}
 addEventListener('scroll',function(){if(!cur)return;var r=cur.getBoundingClientRect();bar.classList.toggle('up',!vis&&r.top<innerHeight*.4&&r.bottom>innerHeight*.5)},{passive:true});
 document.querySelectorAll('.lp-cd').forEach(function(e){var f=new Date(e.dataset.fin+'T23:59:59'),n=Math.ceil((f-new Date())/864e5);
-if(n<1){document.querySelectorAll('.lp-promo,.lp-cd').forEach(function(x){x.hidden=true;x.style.display='none'});document.querySelectorAll('.lp-go,.lb-go,#lp-sbar a').forEach(function(x){x.textContent='💰 Voir les prix'});var s=document.querySelector('.lp-sbar small');if(s)s.textContent='Livraison gratuite';return}
+if(n<1){document.querySelectorAll('.lp-promo,.lp-cd').forEach(function(x){x.hidden=true;x.style.display='none'});document.querySelectorAll('.lp-go,.lb-go,#lp-sbar a').forEach(function(x){x.textContent=x.closest('.fm')?'🛒 Commander':'💰 Voir les prix'});document.querySelectorAll('.fm').forEach(function(f){f.classList.add('fm-end');fmSet(f)});document.querySelectorAll('.lp-des s').forEach(function(x){x.hidden=true});var s=document.querySelector('.lp-sbar small');if(s)s.textContent='Livraison gratuite';return}
 var dd=e.dataset.fin.split('-');e.textContent='⏳ Offre valable jusqu\u2019au '+dd[2]+'/'+dd[1]+(n<=10?' · plus que '+n+(n>1?' jours':' jour'):'');e.hidden=false});
 var lb=document.getElementById('lp-lb'),li=lb.querySelector('img'),lc=lb.querySelector('.lb-c'),pg=[],pi=0,lk='';
 var le=lb.querySelector('.lb-end'),lo=null,N=function(){return pg.length+1};
@@ -864,14 +923,24 @@ lo=o;lb.querySelector('.lb-go').href=le.querySelector('.lb-more').href=o.querySe
 function lbClose(){lb.hidden=true;document.body.style.overflow=''}
 lb.querySelector('.lb-x').onclick=lbClose;lb.onclick=function(e){if(e.target===lb)lbClose()};
 lb.querySelector('.lb-p').onclick=function(){pi=(pi+N()-1)%N();lbShow()};lb.querySelector('.lb-n').onclick=function(){pi=(pi+1)%N();lbShow()};
-le.querySelector('.lb-more').addEventListener('click',function(){order(lk);T('PlusDetails',{classe:lk})});
+le.querySelector('.lb-more').addEventListener('click',function(e){T('PlusDetails',{classe:lk});if(toCard(lk))e.preventDefault()});
 function shareData(k){var o=k&&document.getElementById('o-'+k),u=location.origin+'/offre/?utm_source=partage&utm_medium=ami&utm_content='+(k||'accueil')+(k?'#'+k:'');
 return{u:u,t:'Chouf chnou l9it 👀 Kteb info '+(o?o.dataset.s:'2ème, 3ème w Bac')+' 📘👉'}}
 document.querySelectorAll('.lp-share').forEach(function(b){var lab=b.textContent;b.onclick=function(){var k=b.dataset.c,d=shareData(k===undefined?lk:k),txt=d.t+' '+d.u,
 ok=function(){b.textContent='✅ Lien copié ! Colle-le à ton ami';b.classList.add('done');T('Partage',{classe:k,via:'copie'});setTimeout(function(){b.textContent=lab;b.classList.remove('done')},3500)};
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb(txt);ok()});else{fb(txt);ok()}}});
 function fb(u){var t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
-lb.querySelector('.lb-go').addEventListener('click',function(){order(lk)});
+lb.querySelector('.lb-go').addEventListener('click',function(e){if(toCard(lk))e.preventDefault()});
+var vd=document.getElementById('lp-vd'),vv=vd.querySelector('video'),ve=vd.querySelector('.vd-end'),vk='';
+function vdClose(){vv.pause();vd.hidden=true;document.body.style.overflow=''}
+document.querySelectorAll('.lp-play').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer');vk=o.dataset.c;ve.hidden=true;vd.classList.remove('at-end');
+if(vv.getAttribute('src')!==b.dataset.v){vv.poster=b.dataset.poster;vv.src=b.dataset.v}else vv.currentTime=0;vd.hidden=false;document.body.style.overflow='hidden';
+var pr=vv.play();if(pr&&pr.catch)pr.catch(function(){});T('Demo',{classe:vk});shVC(o.dataset.s)}});
+vv.addEventListener('ended',function(){ve.hidden=false;vd.classList.add('at-end');T('DemoFin',{classe:vk})});
+vd.querySelector('.vd-x').onclick=vdClose;vd.onclick=function(e){if(e.target===vd)vdClose()};
+vd.querySelectorAll('.vd-go').forEach(function(b){b.onclick=function(){vdClose();toCard(vk)}});
+vd.querySelector('.vd-re').onclick=function(){ve.hidden=true;vd.classList.remove('at-end');vv.currentTime=0;vv.play()};
+addEventListener('keydown',function(e){if(!vd.hidden&&e.key==='Escape')vdClose()});
 addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lbClose();if(e.key==='ArrowRight')lb.querySelector('.lb-n').click();if(e.key==='ArrowLeft')lb.querySelector('.lb-p').click()});
 var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)(d<0?lb.querySelector('.lb-n'):lb.querySelector('.lb-p')).click()});
 var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h)){warm(h);show(h,false)}
@@ -891,6 +960,7 @@ else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'
 <p class="lp-wa"><a class="btn" href="{WA_DIRECT}" target="_blank" rel="noopener">💬 Une question ? WhatsApp</a></p></div></section>
 </main>
 <div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><div class="lb-end" hidden><img class="lb-cov" alt="Couverture du livre" width="600" height="800"><p class="lb-t"></p><a class="btn btn-main lb-more" target="_blank" rel="noopener">👀 Plus de détails</a><button type="button" class="lp-share lb-sh">📋 Copier le lien</button></div><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">{"🎁 Profite de l'offre" if promo else "💰 Voir les prix"}</a></div>
+<div id="lp-vd" class="lp-vd" hidden><button type="button" class="vd-x" aria-label="Fermer la vidéo">✕</button><video playsinline controls preload="none"></video><div class="vd-end" hidden><p><b>Tu as vu la démo 👀</b><br>Choisis maintenant ta formule</p><button type="button" class="btn btn-main vd-go">🛒 Choisis ta formule</button><button type="button" class="vd-re">↺ Revoir la vidéo</button></div><button type="button" class="btn btn-main vd-go vd-go2">🛒 Choisis ta formule</button></div>
 <div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">{"🎁 Profite-en" if promo else "💰 Voir les prix"}</a></div>
 <script>{js}</script>"""
     page = head("Livres Sahalha : choisis ta classe | Informatique lycée", "Choisis ta classe (2ème, 3ème, Bac) et découvre ton livre Sahalha d'informatique : cours, séries et corrections. Livraison gratuite, paiement à la livraison.", path, "livre informatique tunisie, livre algorithme bac", ld) + body + footer()

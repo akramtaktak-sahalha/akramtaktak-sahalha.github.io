@@ -67,7 +67,7 @@ const shopUrl=a=>{try{const u=new URL(a.href);const seg=location.pathname.split(
   return u.toString()}catch(_){return a.href}};
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.href||'';
   if(/wa\.me|chat\.whatsapp/.test(h))fire('Lead','Contact');
-  else if(/converty\.shop/.test(h)){const n=cname(a),p={currency:'TND'};if(n)p.content_name=n;
+  else if(/converty\.shop/.test(h)){const n=cname(a),p={currency:'TND'};if(n)p.content_name=n;if(a.dataset.value){p.value=+a.dataset.value;p.formule=a.dataset.fm}
     a.href=shopUrl(a);fire('ClickBoutique','ClickButton',Object.assign(p,{page:location.pathname}));
     // même onglet : on laisse ~300 ms au pixel avant de quitter la page
     if(a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();const to=a.href;setTimeout(()=>{location.href=to},300)}}

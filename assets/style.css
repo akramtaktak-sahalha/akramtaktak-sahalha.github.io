@@ -811,3 +811,57 @@ body:has(main.lp) .chat-fab{bottom:86px}
 .lp-share.done{background:#dcfce7;color:#15803d;border-color:#86efac}
 .lp-friend{margin:14px auto 4px;text-align:center;font-size:14px;color:#7a5a48;display:flex;flex-direction:column;align-items:center;gap:8px}
 .lp-go{flex-direction:column;gap:2px;line-height:1.15}.lp-go small{font-size:13px;font-weight:600;opacity:.9;text-transform:none}
+
+/* Carte « Choisis ta formule » (/offre/) */
+.fm{background:#fff;border:2px solid #f3c9ad;border-radius:18px;padding:16px 14px 14px;margin:0 0 12px;text-align:left;box-shadow:0 10px 28px -18px rgba(232,116,58,.6)}
+.fm.flash{animation:fmflash 1.2s ease}@keyframes fmflash{0%,100%{box-shadow:0 10px 28px -18px rgba(232,116,58,.6)}40%{box-shadow:0 0 0 6px rgba(232,116,58,.35)}}
+.fm-h{font-weight:800;font-size:18px;margin:0 0 10px;text-align:center}
+.fm-l{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#8a6a58;margin:10px 0 6px}
+.fm-seg{display:flex;gap:6px}
+.fm-seg button{flex:1 1 0;min-width:0;border:2px solid #eadfd8;background:#fbf8f6;border-radius:12px;padding:9px 6px;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15;transition:border-color .15s,background .15s}
+.fm-seg button b{font-size:14px}.fm-seg button small{font-size:11.5px;color:#7b6b62;font-weight:500}
+.fm-seg button.on{border-color:#e8743a;background:#fff3ec;box-shadow:inset 0 0 0 1px #e8743a}
+.fm-vid{font-size:13px;margin:10px 0 0;color:#6b5a50;line-height:1.7}
+.fm-vid button{border:1.5px solid #e3d6cd;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
+.fm-vid button i{font-style:normal;color:#8a6a58}.fm-vid button.on{border-color:#e8743a;background:#fff3ec;font-weight:700}
+.fm-price{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:14px 0 2px}
+.fm-old{color:#9a8a80;font-size:16px}.fm-new{font-size:30px;font-weight:800;color:#1d1d1f}
+.fm-pct{background:#e53935;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 8px;align-self:center}
+.fm-save{text-align:center;font-size:13px;color:#2e7d32;font-weight:700;margin:2px 0 0}
+.fm-note{text-align:center;font-size:13px;color:#6b5a50;margin:4px 0 12px}
+.fm .lp-go{margin:0}
+@media(max-width:360px){.fm-seg button b{font-size:13px}.fm-seg button small{font-size:10.5px}.fm-new{font-size:26px}}
+.fm-old,.fm-new,.fm-pct{white-space:nowrap}.fm-price{gap:8px;flex-wrap:nowrap}.fm-vid button{white-space:nowrap;margin:2px 0}
+@media(max-width:360px){.fm{padding:14px 10px 12px}.fm-new{font-size:24px}.fm-old{font-size:14px}.fm-pct{font-size:12px;padding:2px 6px}}
+/* Étapes 1-2-3 : l'une sous l'autre sur téléphone */
+@media(max-width:640px){.lp-how{grid-template-columns:1fr;gap:6px}.lp-how li{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;font-size:14px}.lp-how b{margin:0;flex:0 0 26px}}
+
+/* Sommaire « Au menu » du livre (/offre/) */
+.lp-menu{margin:18px 0 4px}.lp-menu img{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;border-radius:14px;box-shadow:0 10px 26px -16px rgba(80,40,20,.45)}
+
+/* Démo vidéo sur la couverture (/offre/) */
+.lp-play{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0;border-radius:10px}
+.lp-play i{width:58px;height:58px;border-radius:50%;background:rgba(232,116,58,.94);color:#fff;font-style:normal;font-size:24px;display:flex;align-items:center;justify-content:center;padding-left:4px;box-sizing:border-box;box-shadow:0 0 0 6px rgba(255,255,255,.55),0 10px 24px -6px rgba(0,0,0,.55);animation:lpping 2.2s ease-out infinite}
+.lp-play span{background:rgba(29,20,15,.82);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+@keyframes lpping{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.lp-play i{animation:none}}
+.lp-vd{position:fixed;inset:0;z-index:101;background:rgba(10,6,4,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 10px 16px}
+.lp-vd[hidden]{display:none}
+.lp-vd video{max-width:min(96vw,420px);max-height:calc(100vh - 150px);width:auto;height:auto;border-radius:12px;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.vd-x{position:absolute;top:10px;right:10px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;width:46px;height:46px;border-radius:50%;cursor:pointer}
+.lp-vd .vd-go2{width:auto;margin:0;padding:13px 22px}
+.vd-end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;padding:18px;width:min(86vw,320px);text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.vd-end[hidden]{display:none}.vd-end p{margin:0;line-height:1.4}.vd-re{border:0;background:none;color:#8a6a58;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.lp-vd.at-end .vd-go2{visibility:hidden}
+.lp-book:has(.lp-play){margin-bottom:40px}
+.lp-play i{width:48px;height:48px;font-size:20px}
+.lp-play span{position:absolute;left:50%;top:calc(100% + 16px);transform:translateX(-50%);background:var(--orange);font-size:12.5px;padding:6px 12px;box-shadow:0 6px 14px -6px rgba(0,0,0,.45)}
+
+/* Prix de départ sous la couverture (/offre/) */
+.lp-col{min-width:0}
+.lp-des{display:flex;flex-direction:column;align-items:center;margin:0 auto;max-width:210px;background:#fff;border:2px solid #f3c9ad;border-radius:14px;padding:8px 6px;text-decoration:none;color:inherit;line-height:1.15;box-shadow:0 8px 20px -14px rgba(232,116,58,.7)}
+.lp-des small{font-size:12px;color:#8a6a58;font-weight:600}.lp-des b{font-size:22px;font-weight:800;color:#1d1d1f;white-space:nowrap}
+.lp-des s{font-size:12.5px;color:#9a8a80}.lp-des span{margin-top:5px;font-size:12px;font-weight:700;color:var(--orange)}
+.lp-book:not(:has(.lp-play)){margin-bottom:16px}
+@media(max-width:360px){.lp-des b{font-size:19px}.lp-des span{font-size:11px}}
+.lp-book:has(.lp-play)+.lp-des{margin-top:-4px}.lp-des span{white-space:nowrap}.lp-book:has(.lp-play){margin-bottom:46px}
+@media(max-width:360px){.lp-play span{font-size:11px;padding:5px 8px}}
