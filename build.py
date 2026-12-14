@@ -432,9 +432,9 @@ def formule(c, promo="", fin=""):
     vid = ""
     if f"{dc}|{df}v" in opts:
         plus = dt(round(opts[f"{dc}|{df}v"][1] - pr, 1)).replace(" DT", "")
-        vid = lab("Cours vidéo") + seg("fm-w", [("", "Sans vidéo", "le livre seul"), ("v", "🎬 Avec vidéo", f"+{plus} DT")], "")
+        vid = lab("Cours vidéo") + seg("fm-w", [("", "Sans vidéo", "le livre seul"), ("v", "🎬 Avec vidéo", (f"{F['video_h']} h de cours · " if F.get("video_h") else "") + f"+{plus} DT")], "")
     pct = round((1 - pr / old) * 100) if old > pr else 0
-    return (f'<div class="fm" id="f-{k}" data-o=\'{json.dumps(opts, ensure_ascii=False)}\' data-c="{dc}" data-f="{df}" data-w=""{f' data-until="{fin}"' if fin else ""}>'
+    return (f'<div class="fm" id="f-{k}" data-o=\'{json.dumps(opts, ensure_ascii=False)}\' data-c="{dc}" data-f="{df}" data-w=""{f' data-vh="{F["video_h"]}"' if F.get("video_h") else ""}{f' data-until="{fin}"' if fin else ""}>'
             f'<p class="fm-h">🛒 Choisis ta formule</p>{cont}{fmt}{vid}'
             f'<div class="fm-price"><s class="fm-old"{"" if pct else " hidden"}>{dt(old)}</s><b class="fm-new">{dt(pr)}</b><span class="fm-pct"{"" if pct else " hidden"}>-{pct} %</span></div>'
             f'<p class="fm-save" hidden></p>'
@@ -447,7 +447,7 @@ FM_JS = r"""function fmt(x){return(''+x).replace('.',',')+' DT'}
 function fmMark(f,s,v){f.querySelectorAll(s+' button').forEach(function(b){var on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function fmSet(f){var o=JSON.parse(f.dataset.o),c=f.dataset.c,v=f.dataset.f,w=f.dataset.w||'',key=c+'|'+v+w,r=o[key];if(!r){w=f.dataset.w='';key=c+'|'+v;r=o[key]}if(!r)return;
 fmMark(f,'.fm-c',c);fmMark(f,'.fm-f',v);fmMark(f,'.fm-w',w);
-var ws=f.querySelector('.fm-w button[data-v="v"] small'),a=o[c+'|'+v+'v'],b0=o[c+'|'+v];if(ws&&a&&b0)ws.textContent='+'+fmt(Math.round((a[1]-b0[1])*10)/10);
+var ws=f.querySelector('.fm-w button[data-v="v"] small'),a=o[c+'|'+v+'v'],b0=o[c+'|'+v];if(ws&&a&&b0)ws.textContent=(f.dataset.vh?f.dataset.vh+' h de cours · ':'')+'+'+fmt(Math.round((a[1]-b0[1])*10)/10);
 var pct=r[2]>r[1]?Math.round((1-r[1]/r[2])*100):0,old=f.querySelector('.fm-old'),pc=f.querySelector('.fm-pct');
 f.querySelector('.fm-new').textContent=fmt(r[1]);old.textContent=fmt(r[2]);pc.textContent='-'+pct+' %';old.hidden=pc.hidden=!pct||f.classList.contains('fm-end');
 var sv=f.querySelector('.fm-save'),f1=o['t1|'+v],f2=o['t2|'+v],e=c==='pack'&&f1&&f2?Math.round(f1[1]+f2[1]-r[1]):0;sv.hidden=!(e>0);if(e>0)sv.textContent='🎁 Tu économises '+e+' DT par rapport aux 2 tomes séparés';
