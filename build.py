@@ -906,6 +906,7 @@ def landing_page():
 var q=location.search,src=(q.match(/[?&]utm_source=([^&]+)/)||[])[1]||'site',camp=(q.match(/[?&]utm_campaign=([^&]+)/)||[])[1]||'offre';
 var T=function(n,p){try{window.fbq&&fbq('trackCustom',n,p)}catch(e){}try{window.ttq&&ttq.track('ClickButton',Object.assign({content_name:n},p))}catch(e){}};
 var bar=document.getElementById('lp-sbar'),cur=null;
+var sc=function(){if(scrollY>60){document.body.classList.add('lp-sc');removeEventListener('scroll',sc)}};addEventListener('scroll',sc,{passive:true});
 function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p;document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
 document.querySelectorAll('.lp-cls').forEach(function(b){b.classList.toggle('on',b.dataset.c===k)});document.body.dataset.cname=p.dataset.s;document.body.classList.add('lp-chosen');ls.s('sh-cls',k);
 bar.querySelector('b').textContent='Livre '+p.dataset.n;bar.querySelector('a').href=p.querySelector('.lp-go').href;

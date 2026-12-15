@@ -890,3 +890,5 @@ body:has(main.lp) .chat-fab{width:48px;height:48px;bottom:14px;right:12px;transi
 /* Ordinateur aussi : la carte formule juste sous le livre, puis le menu et l'aperçu */
 .lp-offer:not([hidden]){display:flex;flex-direction:column}
 .lp-offer>.lp-step{order:0}.lp-offer>.lp-top{order:1}.lp-offer>.lp-buy{order:2}.lp-offer>.lp-menu{order:3}.lp-offer>.lp-in{order:4}.lp-offer>.lp-how{order:5}.lp-offer>.lp-free{order:6}.lp-offer>.lp-change{order:7}
+
+body:has(main.lp):not(.lp-sc):not(.lp-chosen) .chat-fab{transform:scale(0);pointer-events:none}
