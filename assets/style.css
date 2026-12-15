@@ -759,7 +759,7 @@ body:not(.lp-chosen) .lp-row:nth-child(3) .lp-cls{animation-delay:1.8s}
 .lp-sbar span{display:flex;flex-direction:column;line-height:1.2}
 .lp-sbar small{color:var(--orange);font-weight:700;font-size:12px}
 .lp-sbar .btn{width:auto;padding:12px 18px;font-size:16px;margin:0}
-body:has(main.lp) .chat-fab{bottom:86px}
+body:has(main.lp) .chat-fab{width:48px;height:48px;bottom:14px;right:12px;transition:bottom .25s,transform .3s}body:has(main.lp) .chat-fab svg{width:24px;height:24px}body:has(.lp-sbar.up) .chat-fab{bottom:86px}
 @media(max-width:700px){.lp-top{grid-template-columns:120px 1fr;gap:14px;align-items:start}.lp-info h2{font-size:18px;margin:6px 0}.lp-pts li{font-size:14px;padding:2px 0 2px 22px}.lp-for{font-size:12px;padding:4px 10px}}
 @media(max-width:360px){.lp-row{grid-template-columns:46px 1fr 1fr;gap:8px}.lp-cls{font-size:15px}.lp-top{grid-template-columns:100px 1fr}}
 .lp-sbar .btn{white-space:nowrap;flex:0 0 auto}.lp-sbar span{min-width:0}.lp-sbar b{font-size:15px}

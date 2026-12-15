@@ -1010,6 +1010,15 @@ write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
 write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}) + nav("") + '<main data-clarity-unmask="true" id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
 write("confidentialite/index.html", legal_page())
-write("offre/index.html", landing_page())
+# Version de la page /offre/ : si un visiteur revient sur une copie périmée (onglet TikTok resté ouvert,
+# cache du téléphone), la page le voit et se recharge toute seule une fois.
+_lp = landing_page().replace("</body>", """<script>(function(){var B="__LPV__",K="lpv-rl",h=0;
+function chk(){fetch("/offre/v.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=v.trim();if(!v||v===B)return;var t=+(sessionStorage.getItem(K)||0);if(Date.now()-t<600000)return;sessionStorage.setItem(K,Date.now());location.reload()}).catch(function(){})}
+window.addEventListener("pageshow",chk);
+document.addEventListener("visibilitychange",function(){if(document.hidden){h=Date.now();return}if(h&&Date.now()-h>1800000)chk()})})()</script>
+</body>""", 1)
+_lpv = hashlib.md5(_lp.encode("utf-8")).hexdigest()[:10]
+write("offre/index.html", _lp.replace("__LPV__", _lpv))
+write("offre/v.txt", _lpv + "\n")
 write(".nojekyll", "")
 print("OK", BASE)
