@@ -1029,7 +1029,8 @@ write("confidentialite/index.html", legal_page())
 # Version de la page /offre/ : si un visiteur revient sur une copie périmée (onglet TikTok resté ouvert,
 # cache du téléphone), la page le voit et se recharge toute seule une fois.
 _lp = landing_page().replace("</body>", """<script>(function(){var B="__LPV__",K="lpv-rl",h=0;
-function chk(){fetch("/offre/v.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=v.trim();if(!v||v===B)return;var t=+(sessionStorage.getItem(K)||0);if(Date.now()-t<600000)return;sessionStorage.setItem(K,Date.now());location.reload()}).catch(function(){})}
+/* adresse propre : on retire le _v ajouté pour forcer la nouvelle version */try{if(/[?&]_v=/.test(location.search)){var c=new URL(location.href);c.searchParams.delete('_v');history.replaceState(history.state,'',c.href)}}catch(e){}
+function chk(){fetch("/offre/v.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=v.trim();if(!v||v===B)return;var t=+(sessionStorage.getItem(K)||0);if(Date.now()-t<600000)return;sessionStorage.setItem(K,Date.now());try{var u=new URL(location.href);u.searchParams.set('_v',v);location.replace(u.href)}catch(e){location.reload()}}).catch(function(){})}
 window.addEventListener("pageshow",chk);
 document.addEventListener("visibilitychange",function(){if(document.hidden){h=Date.now();return}if(h&&Date.now()-h>1800000)chk()})})()</script>
 </body>""", 1)
