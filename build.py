@@ -23,6 +23,11 @@ WA_COMM = _S.get("whatsapp_community", "")
 
 # Pixels publicitaires : colle les IDs ici puis relance build.py (vide = pas de pixel)
 META_PIXEL_ID = _S.get('meta_pixel','')     # ex. "123456789012345"
+
+# TEMPORAIRE (pub Meta optimisée sur ClickBoutique) : sur /offre/, ClickBoutique est aussi envoyé à Meta quand une classe est choisie.
+# Le vrai ClickBoutique (clic vers Converty), ChoixClasse et TikTok ne changent pas. Remettre à False pour revenir à la normale.
+CB_ON_CLASS = True
+CB_ON_CLASS_JS = "window.shPx&&shPx('trackCustom','ClickBoutique',{classe:k,etape:'choix_classe',page:location.pathname},{eventID:'cc-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});"
 TIKTOK_PIXEL_ID = _S.get('tiktok_pixel','')   # ex. "CABCDEF123456789"
 
 def pixels_js():
@@ -918,7 +923,7 @@ var later=function(f){setTimeout(f,0)};
 document.querySelectorAll('.lp-cls').forEach(function(b){var w=function(){later(function(){warm(b.dataset.c)})};b.addEventListener('pointerdown',w,{passive:true});b.addEventListener('touchstart',w,{passive:true});
 b.onclick=function(){var k=b.dataset.c;document.querySelectorAll('.lp-cls').forEach(function(x){x.classList.toggle('on',x===b)});
 /* réaction immédiate : le bouton s'allume tout de suite, le reste suit juste après l'affichage */
-requestAnimationFrame(function(){later(function(){warm(k);show(k,true);later(function(){T('ChoixClasse',{classe:k});shVC(document.getElementById('o-'+k).dataset.s)})})})}});
+requestAnimationFrame(function(){later(function(){warm(k);show(k,true);later(function(){T('ChoixClasse',{classe:k});""" + (CB_ON_CLASS_JS if CB_ON_CLASS else "") + """shVC(document.getElementById('o-'+k).dataset.s)})})})}});
 function toList(){document.body.classList.remove('lp-chosen');cur=null;bar.classList.remove('up');document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'})}
 /* Retour du téléphone à l'étape 2 : revient au choix de la classe au lieu de quitter la page */
 function navCls(){var h=location.hash.slice(1);if(document.getElementById('o-'+h)){if(!cur||cur.id!=='o-'+h)show(h,false)}else if(cur)toList()}
