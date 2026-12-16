@@ -895,3 +895,13 @@ body:has(main.lp):not(.lp-sc):not(.lp-chosen) .chat-fab{transform:scale(0);point
 
 .lp-rem{z-index:61}.lp-rem .lp-rem-x{flex:none;background:none;border:0;color:var(--muted);font-size:16px;padding:6px 2px 6px 0;margin-left:-6px;cursor:pointer}@keyframes lpwig{0%,100%{transform:none}20%{transform:translateY(-4px) rotate(-1.5deg)}40%{transform:translateY(0) rotate(1.5deg)}60%{transform:translateY(-2px) rotate(-1deg)}80%{transform:none}}@keyframes lppulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08);background:var(--orange);color:#fff}}.lp-grid.nudge .lp-cls:not(.on){animation:lpwig .7s ease 0s 2!important;border-color:var(--orange2)}.lp-grid.nudge .lp-row:nth-child(2) .lp-cls{animation-delay:.12s!important}.lp-grid.nudge .lp-row:nth-child(3) .lp-cls{animation-delay:.24s!important}.lp-step.nudge{animation:lppulse .6s ease 3}@media (prefers-reduced-motion:reduce){.lp-grid.nudge .lp-cls,.lp-step.nudge{animation:none!important}}
 .lp-rem span{margin-right:auto}.lp-rem .btn i{font-style:normal}@media (min-width:700px){.lp-rem{padding-left:max(14px,calc(50% - 330px));padding-right:max(14px,calc(50% - 330px))}}@media (max-width:400px){.lp-rem{gap:8px;padding-left:10px;padding-right:10px}.lp-rem b{font-size:14px}.lp-rem small{font-size:11px}.lp-rem .btn{padding:10px 12px;font-size:15px}.lp-rem .btn i{display:none}}
+
+/* Carte formule : caractéristiques du livre imprimé (cachées en PDF seul) */
+.fm-spec{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 2px}.fm-spec[hidden]{display:none}.fm-spec span{font-size:12px;font-weight:600;color:#7a3e1d;background:#fff4ec;border:1px solid #f6d3bd;border-radius:999px;padding:4px 9px;white-space:nowrap}
+
+/* Offre : photos réelles du livre (même bande que l'aperçu) */
+.lp-offer>.lp-ph{order:1}.lp-ph{margin:16px -18px 14px;padding:4px 0 0}
+.lp-strip .lp-phb{flex:0 0 auto;width:42%;max-width:180px;padding:0;border:0;background:none;cursor:zoom-in;position:relative;scroll-snap-align:start}
+.lp-strip .lp-phb.wide{width:66%;max-width:280px}
+.lp-strip .lp-phb img{width:100%;max-width:none;border-radius:10px}
+.lp-phb span{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:14px}
