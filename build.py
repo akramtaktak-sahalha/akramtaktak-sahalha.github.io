@@ -935,7 +935,7 @@ bar.querySelector('a').addEventListener('click',function(e){if(!cur)return;var a
 var vis=false;if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting})});document.querySelectorAll('.lp-go').forEach(function(g){io.observe(g)})}
 addEventListener('scroll',function(){if(!cur)return;var r=cur.getBoundingClientRect();bar.classList.toggle('up',!vis&&r.top<innerHeight*.4&&r.bottom>innerHeight*.5)},{passive:true});
 document.querySelectorAll('.lp-cd').forEach(function(e){var f=new Date(e.dataset.fin+'T23:59:59'),n=Math.ceil((f-new Date())/864e5);
-if(n<1){document.querySelectorAll('.lp-promo,.lp-cd').forEach(function(x){x.hidden=true;x.style.display='none'});document.querySelectorAll('.lp-go,.lb-go,#lp-sbar a').forEach(function(x){x.textContent=x.closest('.fm')?'🛒 Commander':'💰 Voir les prix'});document.querySelectorAll('.fm').forEach(function(f){f.classList.add('fm-end');fmSet(f)});document.querySelectorAll('.lp-des s').forEach(function(x){x.hidden=true});var s=document.querySelector('.lp-sbar small');if(s)s.textContent='Livraison gratuite';return}
+if(n<1){document.querySelectorAll('.lp-promo,.lp-cd').forEach(function(x){x.hidden=true;x.style.display='none'});document.querySelectorAll('.lp-go,.lb-go,#lp-sbar a').forEach(function(x){x.textContent=x.closest('.fm')?'🛒 Commander':'💰 Voir les prix'});document.querySelectorAll('.fm').forEach(function(f){f.classList.add('fm-end');fmSet(f)});document.querySelectorAll('.lp-des s').forEach(function(x){x.hidden=true});var s=document.querySelector('#lp-sbar small');if(s)s.textContent='Livraison gratuite';return}
 var dd=e.dataset.fin.split('-');e.textContent='⏳ Offre valable jusqu\u2019au '+dd[2]+'/'+dd[1]+(n<=10?' · plus que '+n+(n>1?' jours':' jour'):'');e.hidden=false});
 var lb=document.getElementById('lp-lb'),li=lb.querySelector('img'),lc=lb.querySelector('.lb-c'),pg=[],pi=0,lk='';
 var le=lb.querySelector('.lb-end'),lo=null,N=function(){return pg.length+1};
@@ -972,6 +972,20 @@ vd.querySelector('.vd-re').onclick=function(){ve.hidden=true;vd.classList.remove
 addEventListener('keydown',function(e){if(!vd.hidden&&e.key==='Escape')vdClose()});
 addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lbClose();if(e.key==='ArrowRight')lb.querySelector('.lb-n').click();if(e.key==='ArrowLeft')lb.querySelector('.lb-p').click()});
 var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)(d<0?lb.querySelector('.lb-n'):lb.querySelector('.lb-p')).click()});
+/* Rappel « choisis ta classe » : après NUDGE secondes visibles sans choix, ou quand on descend sous les classes sans choisir */
+(function(){var NUDGE=30,rem=document.getElementById('lp-rem'),grid=document.getElementById('classes'),step=document.querySelector('.lp-hero .lp-step'),off=false,seen=0,shown=false;
+var CL=function(n){try{window.clarity&&clarity('event',n)}catch(e){}};
+var chosen=function(){return document.body.classList.contains('lp-chosen')};
+var gridOut=function(){var r=grid.getBoundingClientRect();return r.bottom<60};
+function wiggle(){[grid,step].forEach(function(x){if(!x)return;x.classList.remove('nudge');void x.offsetWidth;x.classList.add('nudge')});setTimeout(function(){grid.classList.remove('nudge');step&&step.classList.remove('nudge')},2600)}
+function up(v){if(v&&!shown){shown=true;CL('rappel_classe_vu')}rem.classList.toggle('up',!!v)}
+function check(){if(off||chosen()){up(false);return}up(gridOut())}
+addEventListener('scroll',check,{passive:true});
+var t=setInterval(function(){if(off||chosen()){clearInterval(t);return}if(document.hidden)return;if(++seen<NUDGE)return;clearInterval(t);
+if(gridOut())up(true);else{wiggle();CL('rappel_classe_vu')}},1000);
+rem.querySelector('.lp-rem-go').onclick=function(){CL('rappel_classe_clic');up(false);grid.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(wiggle,550)};
+rem.querySelector('.lp-rem-x').onclick=function(){off=true;up(false)};
+document.querySelectorAll('.lp-cls').forEach(function(b){b.addEventListener('click',function(){up(false)})})})();
 var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h)){warm(h);show(h,false);/* lien direct vers une classe : on ouvre directement l'étape 2 */var y0=-1,go=function(){if(cur){cur.scrollIntoView({block:'start'});y0=scrollY}};requestAnimationFrame(go);addEventListener('load',function(){setTimeout(function(){if(scrollY===y0)go()},50)},{once:true})}
 else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'"]');if(b)b.classList.add('mine')}})();"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Choisis ta classe – livres Sahalha", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"}
@@ -990,6 +1004,7 @@ else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'
 </main>
 <div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><div class="lb-end" hidden><img class="lb-cov" alt="Couverture du livre" width="600" height="800"><p class="lb-t"></p><a class="btn btn-main lb-more" target="_blank" rel="noopener">👀 Plus de détails</a><button type="button" class="lp-share lb-sh">📲 Copier le lien pour un ami</button></div><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">{"🎁 Profite de l'offre" if promo else "💰 Voir les prix"}</a></div>
 <div id="lp-vd" class="lp-vd" hidden><button type="button" class="vd-x" aria-label="Fermer la vidéo">✕</button><video playsinline controls preload="none"></video><div class="vd-end" hidden><p><b>Tu as vu la démo 👀</b><br>Choisis maintenant ta formule</p><button type="button" class="btn btn-main vd-go">🛒 Choisis ta formule</button><button type="button" class="vd-re">↺ Revoir la vidéo</button></div><button type="button" class="btn btn-main vd-go vd-go2">🛒 Choisis ta formule</button></div>
+<div id="lp-rem" class="lp-sbar lp-rem" role="status"><span><b>👆 Choisis ta classe</b><small>pour voir ton livre et l'offre</small></span><button type="button" class="btn btn-main lp-rem-go"><i>📘 </i>Ma classe</button><button type="button" class="lp-rem-x" aria-label="Fermer le rappel">✕</button></div>
 <div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">{"🎁 Profite-en" if promo else "💰 Voir les prix"}</a></div>
 <script>{js}</script>"""
     page = head("Livres Sahalha : choisis ta classe | Informatique lycée", "Choisis ta classe (2ème, 3ème, Bac) et découvre ton livre Sahalha d'informatique : cours, séries et corrections. Livraison gratuite, paiement à la livraison.", path, "livre informatique tunisie, livre algorithme bac", ld) + body + footer()

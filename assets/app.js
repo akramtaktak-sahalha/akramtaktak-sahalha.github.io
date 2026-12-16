@@ -49,7 +49,7 @@ document.querySelectorAll('.video-wrap').forEach(w=>{
 // Événements pixels (Meta + TikTok). Entonnoir : ViewContent ici ; AddToCart → InitiateCheckout → Purchase sur Converty (pas de doublon).
 // WhatsApp = Lead, PDF = DownloadFiche, clic vers la boutique = ClickBoutique (personnalisé).
 const STD=['Lead','ViewContent','Contact','Subscribe','Purchase','InitiateCheckout','AddToCart','CompleteRegistration','Search'];
-const fire=(meta,tt,p={})=>{try{window.shPx?shPx(STD.includes(meta)?'track':'trackCustom',meta,p):window.fbq&&fbq(STD.includes(meta)?'track':'trackCustom',meta,p)}catch(e){}try{window.ttq&&ttq.track(tt,p)}catch(e){}};
+const fire=(meta,tt,p={},id)=>{const o=id?[{eventID:id}]:[];try{window.shPx?shPx(STD.includes(meta)?'track':'trackCustom',meta,p,...o):window.fbq&&fbq(STD.includes(meta)?'track':'trackCustom',meta,p,...o)}catch(e){}try{window.ttq&&(id?ttq.track(tt,p,{event_id:id}):ttq.track(tt,p))}catch(e){}};
 // UTMs et identifiants de pub de l'arrivée (TikTok, Meta…) gardés pour la session, puis transmis à la boutique
 const KEEP=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','ttclid'];
 const arrive=(()=>{let o={};try{o=JSON.parse(sessionStorage.getItem('sh-utm')||'{}')}catch(_){}const q=new URLSearchParams(location.search);
@@ -68,9 +68,10 @@ const shopUrl=a=>{try{const u=new URL(a.href);const seg=location.pathname.split(
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.href||'';
   if(/wa\.me|chat\.whatsapp/.test(h))fire('Lead','Contact');
   else if(/converty\.shop/.test(h)){const n=cname(a),p={currency:'TND'};if(n)p.content_name=n;if(a.dataset.value){p.value=+a.dataset.value;p.formule=a.dataset.fm}
-    a.href=shopUrl(a);fire('ClickBoutique','ClickButton',Object.assign(p,{page:location.pathname}));
-    // même onglet : on laisse ~300 ms au pixel avant de quitter la page
-    if(a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();const to=a.href;setTimeout(()=>{location.href=to},300)}}
+    a.href=shopUrl(a);if(!window.fbq&&window.__late)__late();// pixel pas encore chargé : on le lance tout de suite
+    fire('ClickBoutique','ClickButton',Object.assign(p,{page:location.pathname}),'cb-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
+    // même onglet (ou appli TikTok/Instagram/Facebook, qui ouvrent la boutique à la place de la page) : on laisse ~300 ms au pixel avant de quitter
+    if((a.target!=='_blank'||INAPP)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();const to=a.href;setTimeout(()=>{location.href=to},300)}}
   else if(/\.pdf$/.test(h))fire('DownloadFiche','Download',{content_name:a.textContent.trim().slice(0,80)});
 });
 // Pages de niveau : ViewContent (une fois par page) au clic sur l'aperçu / un cours, ou après 50 % de la page
