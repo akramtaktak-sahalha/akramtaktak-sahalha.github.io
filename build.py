@@ -911,8 +911,18 @@ def landing_page():
 var q=location.search,src=(q.match(/[?&]utm_source=([^&]+)/)||[])[1]||'site',camp=(q.match(/[?&]utm_campaign=([^&]+)/)||[])[1]||'offre';
 var T=function(n,p){try{window.fbq&&fbq('trackCustom',n,p)}catch(e){}try{window.ttq&&ttq.track('ClickButton',Object.assign({content_name:n},p))}catch(e){}};
 var bar=document.getElementById('lp-sbar'),cur=null;
+/* Clarity : étiquettes pour filtrer enregistrements et heatmaps par classe, formule et étape (classe / formule / etape + événements classe_x, formule_x_y, boutique_x) */
+window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
+var CT=function(n,v){try{clarity('set',n,v)}catch(e){}},CE=function(n){try{clarity('event',n)}catch(e){}};
+var ETP=['0-arrivee','1-classe','2-formule','3-boutique'],etp=0;function etape(i){if(i>etp){etp=i;CT('etape',ETP[i])}}
+CT('etape',ETP[0]);CT('classe','aucune');
+function fmTag(p){var f=p&&p.querySelector('.fm');if(!f)return'';var v=(f.dataset.c?f.dataset.c+'-':'')+(f.dataset.f==='pdf'?'pdf':'imprime')+(f.dataset.w?'-video':'');CT('formule',v);return v}
+function clTag(k,p){CT('classe',k);CE('classe_'+k);etape(1);fmTag(p)}
+document.addEventListener('click',function(e){var b=e.target.closest('.lp-offer .fm button[data-v]');if(b){var p=b.closest('.lp-offer'),k=p.id.slice(2);setTimeout(function(){var v=fmTag(p);etape(2);CE('formule_'+k+'_'+v.replace(/-/g,'_'))},0);return}
+ var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a');if(g&&cur){var k2=cur.id.slice(2);etape(3);CT('boutique',k2);CE('boutique_'+k2)}},true);
+
 var sc=function(){if(scrollY>60){document.body.classList.add('lp-sc');removeEventListener('scroll',sc)}};addEventListener('scroll',sc,{passive:true});
-function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p;document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
+function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p;clTag(k,p);document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
 document.querySelectorAll('.lp-cls').forEach(function(b){b.classList.toggle('on',b.dataset.c===k)});document.body.dataset.cname=p.dataset.s;document.body.classList.add('lp-chosen');ls.s('sh-cls',k);
 bar.querySelector('b').textContent='Livre '+p.dataset.n;bar.querySelector('a').href=p.querySelector('.lp-go').href;
 var u=location.pathname+location.search+'#'+k;try{if(scroll&&!document.getElementById('o-'+location.hash.slice(1)))history.pushState({cls:k},'',u);else history.replaceState(history.state,'',u)}catch(e){}if(scroll)setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'start'})},120)}

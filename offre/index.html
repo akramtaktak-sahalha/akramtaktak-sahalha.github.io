@@ -71,8 +71,18 @@ window.__late=function(){if(window.__lateDone)return;window.__lateDone=1;if(loca
 var q=location.search,src=(q.match(/[?&]utm_source=([^&]+)/)||[])[1]||'site',camp=(q.match(/[?&]utm_campaign=([^&]+)/)||[])[1]||'offre';
 var T=function(n,p){try{window.fbq&&fbq('trackCustom',n,p)}catch(e){}try{window.ttq&&ttq.track('ClickButton',Object.assign({content_name:n},p))}catch(e){}};
 var bar=document.getElementById('lp-sbar'),cur=null;
+/* Clarity : étiquettes pour filtrer enregistrements et heatmaps par classe, formule et étape (classe / formule / etape + événements classe_x, formule_x_y, boutique_x) */
+window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
+var CT=function(n,v){try{clarity('set',n,v)}catch(e){}},CE=function(n){try{clarity('event',n)}catch(e){}};
+var ETP=['0-arrivee','1-classe','2-formule','3-boutique'],etp=0;function etape(i){if(i>etp){etp=i;CT('etape',ETP[i])}}
+CT('etape',ETP[0]);CT('classe','aucune');
+function fmTag(p){var f=p&&p.querySelector('.fm');if(!f)return'';var v=(f.dataset.c?f.dataset.c+'-':'')+(f.dataset.f==='pdf'?'pdf':'imprime')+(f.dataset.w?'-video':'');CT('formule',v);return v}
+function clTag(k,p){CT('classe',k);CE('classe_'+k);etape(1);fmTag(p)}
+document.addEventListener('click',function(e){var b=e.target.closest('.lp-offer .fm button[data-v]');if(b){var p=b.closest('.lp-offer'),k=p.id.slice(2);setTimeout(function(){var v=fmTag(p);etape(2);CE('formule_'+k+'_'+v.replace(/-/g,'_'))},0);return}
+ var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a');if(g&&cur){var k2=cur.id.slice(2);etape(3);CT('boutique',k2);CE('boutique_'+k2)}},true);
+
 var sc=function(){if(scrollY>60){document.body.classList.add('lp-sc');removeEventListener('scroll',sc)}};addEventListener('scroll',sc,{passive:true});
-function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p;document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
+function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p;clTag(k,p);document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
 document.querySelectorAll('.lp-cls').forEach(function(b){b.classList.toggle('on',b.dataset.c===k)});document.body.dataset.cname=p.dataset.s;document.body.classList.add('lp-chosen');ls.s('sh-cls',k);
 bar.querySelector('b').textContent='Livre '+p.dataset.n;bar.querySelector('a').href=p.querySelector('.lp-go').href;
 var u=location.pathname+location.search+'#'+k;try{if(scroll&&!document.getElementById('o-'+location.hash.slice(1)))history.pushState({cls:k},'',u);else history.replaceState(history.state,'',u)}catch(e){}if(scroll)setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'start'})},120)}
@@ -175,9 +185,9 @@ else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'
 </div><div class="copy">© 2026 Sahalha Teshel (تسهال مع أكرم) · Akram Taktak · Informatique au lycée – Tunisie · <a href="/confidentialite/">Confidentialité et mentions légales</a></div></div></footer>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big"><svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
 <button type="button" class="fab chat-fab" aria-label="Discuter avec Sahalha" aria-expanded="false" data-wa="https://wa.me/21623235642" data-v="14be9fb9" data-hat='<svg viewBox="0 0 64 44" width="26" height="18" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg>'><svg class="ico-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.4 21l3.6-1.8c1.2.4 2.6.6 4 .6 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-<script src="/assets/app.js?v=764ae480" defer></script>
-<script src="/assets/chat.js?v=bfde832e" defer></script>
-<script>(function(){var B="2e5873b9fc",K="lpv-rl",h=0;
+<script src="/assets/app.js?v=afacf981" defer></script>
+<script src="/assets/chat.js?v=56b97b20" defer></script>
+<script>(function(){var B="e5a1747b85",K="lpv-rl",h=0;
 /* adresse propre : on retire le _v ajouté pour forcer la nouvelle version */try{if(/[?&]_v=/.test(location.search)){var c=new URL(location.href);c.searchParams.delete('_v');history.replaceState(history.state,'',c.href)}}catch(e){}
 function chk(){fetch("/offre/v.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=v.trim();if(!v||v===B)return;var t=+(sessionStorage.getItem(K)||0);if(Date.now()-t<600000)return;sessionStorage.setItem(K,Date.now());try{var u=new URL(location.href);u.searchParams.set('_v',v);location.replace(u.href)}catch(e){location.reload()}}).catch(function(){})}
 window.addEventListener("pageshow",chk);
