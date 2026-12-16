@@ -203,8 +203,18 @@ function show(i){zi=(i+vis.length)%vis.length;lbi.src=vis[zi];lb.querySelector('
 if(!lb.querySelector('.lb-p')){lb.insertAdjacentHTML('beforeend','<span class="lb-c"></span><button class="lb-nav lb-p" aria-label="Précédente">‹</button><button class="lb-nav lb-n" aria-label="Suivante">›</button>');}
 lb.querySelector('.lb-p').onclick=function(e){e.stopPropagation();show(zi-1)};lb.querySelector('.lb-n').onclick=function(e){e.stopPropagation();show(zi+1)};
 lbi.onclick=function(e){e.stopPropagation()};
+// Commander depuis l'aperçu : c'est la carte « Choisis ta formule » qui décide du produit.
+// Formule pas encore touchée : on remonte à la carte (et Tome 2 → la carte passe sur le Tome 2). Formule choisie : on va droit à ce produit.
+var fm=document.querySelector('.fm');
+if(fm&&!fm._t){fm._t=1;fm.addEventListener('click',function(e){if(e.target.closest('button'))fm.dataset.touched=1})}
+function toFm(e){var g=fm.querySelector('.lp-go');if(!g)return;var a=e&&e.target.closest('a');
+ if(fm.dataset.touched){if(a){a.href=g.href;a.dataset.value=g.dataset.value||'';a.dataset.fm=g.dataset.fm||''}else g.click();return}
+ if(e){e.preventDefault();e.stopPropagation()}
+ var t2=fb.dataset.tome==='Tome 2'&&fm.querySelector('.fm-c button[data-v="t2"]');if(t2){t2.click();delete fm.dataset.touched}
+ fm.scrollIntoView({behavior:'smooth',block:'center'});fm.classList.remove('flash');void fm.offsetWidth;fm.classList.add('flash')}
+if(fm)fb.addEventListener('click',function(e){if(e.target.closest('.fb-cta a,.face.end a,.fb-unlock a'))toFm(e)});
 leaves.forEach(function(l){l.querySelectorAll('.face').forEach(function(f){f.addEventListener('click',function(e){if(e.target.closest('a'))return;e.stopPropagation();
- if(f._p&&f._p.lock){window.open(D.shop,'_blank');return}if(f._p&&f._p.src){show(vis.indexOf(f._p.src));return}})})});
+ if(f._p&&f._p.lock){if(fm){toFm(null);return}window.open(D.shop,'_blank');return}if(f._p&&f._p.src){show(vis.indexOf(f._p.src));return}})})});
 var x0=null;book.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
 book.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?1:-1);x0=null});
 fb.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});fb.tabIndex=0;
