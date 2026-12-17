@@ -883,11 +883,13 @@ def landing_page():
         play = (f'<button type="button" class="lp-play" data-v="/{vf}" data-poster="/video/demo-{k}.webp" aria-label="Voir la démo du livre en vidéo"><i aria-hidden="true">▶</i><span>Voir la démo · {49 if k == "bac" else 43} s</span></button>') if os.path.exists(os.path.join(OUT, vf)) else ""
         des = des2 = ""
         if k in FORMULES:  # prix de départ : l'option la moins chère hors packs vidéo
-            lo = min((v for x, v in FORMULES[k]["opts"].items() if not x.endswith("v")), key=lambda v: v[1])
-            des = (f'<a class="lp-des" href="#f-{k}" data-act="des"><small>dès</small><b>{dt(lo[1])}</b>'
-                   f'{f"<s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""}<span>Les formules ↓</span></a>')
-            des2 = (f'<a class="lp-des lp-des2" href="#f-{k}" data-act="des"><small>dès</small> <b>{dt(lo[1])}</b>'
-                    f'{f" <s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""} <span>· Les formules ↓</span></a>')
+            # prix de la formule présélectionnée (pas « dès » le moins cher : évite l'effet « prix d'appel »)
+            lo = FORMULES[k]["opts"][FORMULES[k]["def"]]
+            lab = "Pack 2 tomes imprimés" if FORMULES[k]["def"].startswith("pack") else "Livre imprimé + PDF"
+            des = (f'<a class="lp-des" href="#f-{k}" data-act="des"><small>{lab}</small><b>{dt(lo[1])}</b>'
+                   f'{f"<s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""}<span>Toutes les formules ↓</span></a>')
+            des2 = (f'<a class="lp-des lp-des2" href="#f-{k}" data-act="des"><small>{lab}</small> <b>{dt(lo[1])}</b>'
+                    f'{f" <s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""} <span>· Toutes les formules ↓</span></a>')
         mf = f"img/offre/menu-{k}.webp"
         menu = (f'<div class="lp-menu"><p class="lp-h3">📋 Au menu · <small>ce qu\'il y a dans ton livre</small></p>'
                 f'<img src="/{mf}" alt="Sommaire du livre {esc(c["short"])} : chapitres, séries et corrections" width="600" height="700" loading="lazy" decoding="async"></div>') if os.path.exists(os.path.join(OUT, mf)) else ""
