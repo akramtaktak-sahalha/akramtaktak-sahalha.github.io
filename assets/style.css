@@ -929,3 +929,4 @@ body:has(main.lp):not(.lp-sc):not(.lp-chosen) .chat-fab{transform:scale(0);point
 .lp-offer>.lp-menu,.lp-offer>.lp-how,.lp-offer>.lp-free,.lp>section.faq,footer{content-visibility:auto;contain-intrinsic-size:auto 480px}
 #lp-sbar{cursor:pointer}.lp-lb .lb-go{white-space:nowrap;flex-direction:row;gap:0}.lp-lb .lb-go b{font-weight:800;margin-left:4px}
 @media(max-width:380px){.lp-lb .lb-go{font-size:14.5px;padding:12px 11px;max-width:calc(100vw - 20px)}}
+body.lp-chosen footer{padding-bottom:96px}
