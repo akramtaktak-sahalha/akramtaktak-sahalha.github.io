@@ -444,7 +444,7 @@ def formule(c, promo="", fin=""):
             f'<div class="fm-price"><s class="fm-old"{"" if pct else " hidden"}>{dt(old)}</s><b class="fm-new">{dt(pr)}</b><span class="fm-pct"{"" if pct else " hidden"}>-{pct} %</span></div>'
             f'<p class="fm-save" hidden></p>'
             f'<p class="fm-note">🚚 Livraison gratuite · 💵 Paiement à la livraison</p>'
-            f'<a class="btn btn-main lp-go" href="{url}" data-act="order" data-value="{pr}" data-fm="{F["def"]}" target="_blank" rel="noopener">{"🎁 Profite de l'offre" if promo else "🛒 Commander"}</a></div>')
+            f'<a class="btn btn-main lp-go" href="{url}" data-act="order" data-value="{pr}" data-fm="{F["def"]}" target="_blank" rel="noopener">{"🛒 Commander<small>🎁 et profite de l'offre</small>" if promo else "🛒 Commander"}</a></div>')
 
 
 # Script de la carte formule, commun à /offre/ et aux pages classe (fmT = suivi, fourni par la page)
@@ -908,7 +908,8 @@ def landing_page():
                 f'{formule(c, promo, fin)}'
                 f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo else ""}'
                 f'<p class="lp-micro">Commande en 1 minute · tu paies seulement à la réception</p>{"" if k in FORMULES else pack}'
-                f'<a class="lp-ask" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener">💬 Une question avant de commander ? <u>Écris-nous sur WhatsApp</u></a><button type="button" class="lp-share" data-c="{k}">📲 Copier le lien pour un ami</button></div>'
+                f'<a class="lp-wa" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener"><b>💬 Commander sur WhatsApp</b><small>ou poser une question à Akram</small></a><button type="button" class="lp-share" data-c="{k}">📲 Copier le lien pour un ami</button></div>'
+                f'<div class="lp-par"><details class="lp-why"><summary data-act="pourquoi">🤝 Pourquoi Sahalha ? <u>Voir</u></summary><ul><li><b>📈 Séries progressives</b> : on commence simple et on monte jusqu\'au niveau des devoirs.</li><li><b>📘 Programme officiel</b> tunisien de la classe, du cours aux exercices.</li><li><b>✅ Les corrections sont dans le livre</b> : on révise seul et on vérifie ses réponses.</li><li><b>💵 Paiement à la livraison</b>, livraison gratuite à domicile.</li></ul></details><details class="lp-who"><summary data-act="akram"><span>👨‍🏫 Qui est Akram, créateur de Sahalha Teshel ?</span> <u>Voir</u></summary><ul><li>💼 Senior data scientist dans une entreprise tunisienne</li><li>🎓 Formateur professionnel en andragogie et pédagogie</li><li>💻 Formateur Python, Excel et Access dans plus de 10 centres de formation</li><li>👩‍🎓 Plus de 1000 élèves formés</li><li>🏫 Ancien élève du Lycée Pilote de Sfax</li></ul></details></div>'
                 f'<ol class="lp-how"><li><b>1</b><span>Tu commandes sur notre boutique</span></li><li><b>2</b><span>On te livre chez toi, gratuitement</span></li><li><b>3</b><span>Tu paies à la livraison{" + PDF inclus" if o.get("pdf") else ""}</span></li></ol>'
                 f'<p class="lp-free">Pas encore sûr(e) ? <a href="/{c["slug"]}/" data-act="free">Essaie d\'abord les cours gratuits →</a></p>'
                 f'<button type="button" class="lp-change">↺ Changer de classe</button></section>')
@@ -954,6 +955,11 @@ var fmT=T;
 function order(){} /* clic boutique = ClickBoutique (app.js) ; AddToCart, InitiateCheckout et Purchase restent à Converty */
 var vcs=function(){var d=document.documentElement;if((scrollY+innerHeight)/d.scrollHeight>=.5){removeEventListener('scroll',vcs);shVC(cur?cur.dataset.s:'')}};addEventListener('scroll',vcs,{passive:true});
 document.querySelectorAll('.lp-des').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=a.closest('.lp-offer').dataset.c;toCard(k);T('PrixDes',{classe:k})})});
+/* WhatsApp : message pré-rempli avec la classe, la formule et le prix choisis */
+document.querySelectorAll('.lp-offer .lp-wa').forEach(function(a){var P=a.closest('.lp-offer'),k=P.dataset.c,base=a.href.split('?')[0];
+a.addEventListener('click',function(){var f=P.querySelector('.fm'),t='Salam 👋 nheb nekhou ktab '+P.dataset.s;
+if(f){var c=f.querySelector('.fm-c .on b'),v=f.dataset.f,w=f.dataset.w,pr=f.querySelector('.fm-new');t+=(c?' ('+c.textContent.trim()+')':'')+' : '+(v==='pdf'?'PDF':'imprimé + PDF')+(w?' + cours vidéo':'')+(pr&&pr.textContent?' ('+pr.textContent+')':'')}
+a.href=base+'?text='+encodeURIComponent(t+'.');try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
 document.querySelectorAll('.lp-offer a[data-act]:not(.lp-des)').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
 a.addEventListener('click',function(){if(a.dataset.act==='apercu')shVC(a.closest('.lp-offer').dataset.s);if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
 /* barre du bas : ouvre le produit de la classe ; si l'élève a choisi une formule dans la carte, c'est cette formule */
@@ -990,7 +996,7 @@ ok=function(){b.textContent='✅ Lien copié ! Colle-le à ton ami';b.classList.
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb(txt);ok()});else{fb(txt);ok()}}});
 function fb(u){var t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
 /* bouton du visionneur : va directement à la boutique, avec la formule choisie dans la carte */
-function lbGo(){var b=lb.querySelector('.lb-go'),g=lo&&lo.querySelector('.lp-go'),f=lo&&lo.querySelector('.fm-new');if(!g)return;b.href=g.href;if(g.dataset.value){b.dataset.value=g.dataset.value;b.dataset.fm=g.dataset.fm}var fm=g.dataset.fm||'',w=/pdfv$/.test(fm)?' le PDF + vidéo':/pdf$/.test(fm)?' le PDF':'';b.innerHTML='🎁 Commander'+w+(f&&f.textContent?' · <b>'+f.textContent+'</b>':(w?'':' ce livre'))}
+function lbGo(){var b=lb.querySelector('.lb-go'),g=lo&&lo.querySelector('.lp-go'),f=lo&&lo.querySelector('.fm-new');if(!g)return;b.href=g.href;if(g.dataset.value){b.dataset.value=g.dataset.value;b.dataset.fm=g.dataset.fm}var fm=g.dataset.fm||'',w=/pdfv$/.test(fm)?' le PDF + vidéo':/pdf$/.test(fm)?' le PDF':'';b.innerHTML='🛒 Commander'+w+(f&&f.textContent?' · <b>'+f.textContent+'</b>':(w?'':' ce livre'))}
 lb.querySelector('.lb-go').addEventListener('click',function(){lbGo();T('VisionneurCommande',{classe:lk})});
 var vd=document.getElementById('lp-vd'),vv=vd.querySelector('video'),ve=vd.querySelector('.vd-end'),vk='';
 function vdHide(){vv.pause();vd.hidden=true;document.body.style.overflow=''}function vdClose(){vdHide();ovDone(vdHide)}
@@ -1034,10 +1040,10 @@ else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'
 <section class="lp-faq"><div class="wrap"><h2>Questions fréquentes</h2><div class="ch-faq">{faq_html}</div>
 <p class="lp-wa"><a class="btn" href="{WA_DIRECT}" target="_blank" rel="noopener">💬 Une question ? WhatsApp</a></p></div></section>
 </main>
-<div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><div class="lb-end" hidden><img class="lb-cov" alt="Couverture du livre" width="600" height="800"><p class="lb-t"></p><a class="btn btn-main lb-more" target="_blank" rel="noopener">👀 Plus de détails</a><button type="button" class="lp-share lb-sh">📲 Copier le lien pour un ami</button></div><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">{"🎁 Profite de l'offre" if promo else "💰 Voir les prix"}</a></div>
+<div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><div class="lb-end" hidden><img class="lb-cov" alt="Couverture du livre" width="600" height="800"><p class="lb-t"></p><a class="btn btn-main lb-more" target="_blank" rel="noopener">👀 Plus de détails</a><button type="button" class="lp-share lb-sh">📲 Copier le lien pour un ami</button></div><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">{"🛒 Commander" if promo else "💰 Voir les prix"}</a></div>
 <div id="lp-vd" class="lp-vd" hidden><button type="button" class="vd-x" aria-label="Fermer la vidéo">✕</button><video playsinline controls preload="none"></video><div class="vd-end" hidden><p><b>Tu as vu la démo 👀</b><br>Choisis maintenant ta formule</p><button type="button" class="btn btn-main vd-go">🛒 Choisis ta formule</button><button type="button" class="vd-re">↺ Revoir la vidéo</button></div><button type="button" class="btn btn-main vd-go vd-go2">🛒 Choisis ta formule</button></div>
 <div id="lp-rem" class="lp-sbar lp-rem" role="status"><span><b>👆 Choisis ta classe</b><small>pour voir ton livre et l'offre</small></span><button type="button" class="btn btn-main lp-rem-go"><i>📘 </i>Ma classe</button><button type="button" class="lp-rem-x" aria-label="Fermer le rappel">✕</button></div>
-<div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">{"🎁 Profite-en" if promo else "💰 Voir les prix"}</a></div>
+<div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">{"🛒 Commander" if promo else "💰 Voir les prix"}</a></div>
 <script>{js}</script>"""
     page = head("Livres Sahalha : choisis ta classe | Informatique lycée", "Choisis ta classe (2ème, 3ème, Bac) et découvre ton livre Sahalha d'informatique : cours, séries et corrections. Livraison gratuite, paiement à la livraison.", path, "livre informatique tunisie, livre algorithme bac", ld) + body + footer()
     fast = ('<meta name="robots" content="noindex">\n'
