@@ -872,17 +872,31 @@ def landing_page():
         pages = (c.get("pages_livre") or 0) + (c.get("pages_livre2") or 0)
         badge = f'<span class="lp-pages">{pages} pages{" · 2 tomes" if c.get("cover2") else ""}</span>' if pages else ""
         inside = LP_PAGES.get(k, [])
-        pgb = [f'<button type="button" class="lp-pg" data-full="/img/offre/{n}.webp" aria-label="Agrandir : {esc(t)}"><img src="/img/offre/{n}-480.webp" alt="{esc(t)} – livre {esc(c["short"])}" width="480" height="679" loading="lazy" decoding="async"><b>{esc(t)}</b><span>🔍</span></button>' for n, t in inside]
         ph = LP_PHOTOS.get(k, [])
-        phb = [f'<button type="button" class="lp-phb{" wide" if w > h else ""}" data-full="/img/offre/photos/{n}.webp" aria-label="Agrandir la photo du livre"><img src="/img/offre/photos/{n}-480.webp" alt="Photo réelle du livre {esc(c["short"])}" width="{w}" height="{h}" loading="lazy" decoding="async"><span>📸</span></button>' for n, w, h in ph]
-        # photos réelles et pages intérieures mélangées : on voit les deux dès les 2 premières images
-        mix = [x for pair in zip(phb, pgb) for x in pair] + phb[len(pgb):] + pgb[len(phb):]
-        tit = ("📸 Le livre en vrai <small>· photos et pages, touche pour agrandir</small>" if pgb and phb else
-               "📸 Photos réelles du livre <small>· touche une photo pour l\'agrandir</small>" if phb else
-               "👀 Jette un œil à l\'intérieur <small>· touche une page pour l\'agrandir</small>")
-        photos_html = (f'<div class="lp-ph"><p class="lp-h3">{tit}</p><div class="lp-strip">' + "".join(mix) + '</div>'
-                       + (f'<a class="lp-more" href="/{c["slug"]}/#apercu" data-act="apercu">Feuilleter plus de pages →</a>' if pgb else "")
-                       + '</div>') if mix else ""
+        # Galerie « Le livre que tu vas recevoir » : une grande image à la fois, d'abord l'extérieur puis l'intérieur
+        def _sl(cls, full, small, alt, w, h, lab=""):
+            return (f'<button type="button" class="{cls} gal-s" data-full="{full}" aria-label="Agrandir : {esc(alt)}">'
+                    f'<img src="{small}" srcset="{small} 480w, {full} 1000w" sizes="(max-width:640px) 88vw, 520px" alt="{esc(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async">'
+                    + (f'<b>{esc(lab)}</b>' if lab else "") + '<span class="gal-z">🔍</span></button>')
+        phb = [_sl("lp-phb", f"/img/offre/photos/{n}.webp", f"/img/offre/photos/{n}-480.webp", f"Photo réelle du livre {c['short']}", w, h) for n, w, h in ph]
+        pgb = [_sl("lp-pg", f"/img/offre/{n}.webp", f"/img/offre/{n}-480.webp", f"{t} – livre {c['short']}", 480, 679, t) for n, t in inside]
+        mix = phb + pgb
+        if mix:
+            tabs = (f'<div class="gal-tabs"><button type="button" class="on" data-i="0" data-g="f">📸 L\'extérieur <small>{len(phb)}</small></button>'
+                    f'<button type="button" data-i="{len(phb)}" data-g="p">📖 L\'intérieur <small>{len(pgb)}</small></button></div>') if False else ""  # onglets retirés à la demande d'Akram
+            dots = "".join(f'<i class="{"pg" if n_ >= len(phb) else ""}{" gap" if n_ == len(phb) and phb else ""}"></i>' for n_ in range(len(mix)))
+            chips = "".join(f"<span>{x}</span>" for x in (["➰ Spirale métallique", "🎨 Impression en couleur"] + ([f"📄 {pages} pages"] if pages else [])))
+            photos_html = (f'<div class="lp-ph lp-gal"><p class="lp-h3">📦 Le livre que tu vas recevoir</p>{tabs}'
+                           f'<div class="gal-stage"><div class="lp-car">{"".join(mix)}</div>'
+                           f'<button type="button" class="gal-p" aria-label="Image précédente">‹</button><button type="button" class="gal-n" aria-label="Image suivante">›</button>'
+                           f'<span class="gal-c">1 / {len(mix)}</span></div><div class="gal-dots" aria-hidden="true">{dots}</div>'
+                           f'<p class="gal-chips">{chips}</p>'
+                           + '<div class="gal-links">'
+                           + (f'<a class="lp-more" href="/{c["slug"]}/#apercu" data-act="apercu">📖 Plus de pages →</a>' if pgb else "")
+                           + (f'<a class="lp-more gal-menu" href="#m-{k}">📋 Voir le menu ↓</a>' if os.path.exists(os.path.join(OUT, f"img/offre/menu-{k}.webp")) else "")
+                           + '</div></div>')
+        else:
+            photos_html = ""
         strip_html = ""
         vf = f"video/demo-{k}.mp4"
         play = (f'<button type="button" class="lp-play" data-v="/{vf}" data-poster="/video/demo-{k}.webp" aria-label="Voir la démo du livre en vidéo"><i aria-hidden="true">▶</i><span>Voir la démo · {49 if k == "bac" else 43} s</span></button>') if os.path.exists(os.path.join(OUT, vf)) else ""
@@ -896,7 +910,7 @@ def landing_page():
             des2 = (f'<a class="lp-des lp-des2" href="#f-{k}" data-act="des"><small>{lab}</small> <b>{dt(lo[1])}</b>'
                     f'{f" <s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""} <span>· Toutes les formules ↓</span></a>')
         mf = f"img/offre/menu-{k}.webp"
-        menu = (f'<div class="lp-menu"><p class="lp-h3">📋 Au menu · <small>ce qu\'il y a dans ton livre</small></p>'
+        menu = (f'<div class="lp-menu" id="m-{k}"><p class="lp-h3">📋 Au menu · <small>ce qu\'il y a dans ton livre</small></p>'
                 f'<img src="/{mf}" alt="Sommaire du livre {esc(c["short"])} : chapitres, séries et corrections" width="600" height="700" loading="lazy" decoding="async"></div>') if os.path.exists(os.path.join(OUT, mf)) else ""
         pk = {"2sc": "2eme-sciences", "2info": "2eme-informatique"}.get(k)
         P = "https://sahalha-teshel.converty.shop/product/pack-livre-"
@@ -981,7 +995,18 @@ var le=lb.querySelector('.lb-end'),lo=null,phm=false,pk=[],np=0,N=function(){ret
 function lbShow(){var end=!phm&&pi===pg.length;le.hidden=!end;li.hidden=end;lb.querySelector('.lb-go').hidden=end;lb.classList.toggle('at-end',end);
 if(end){lc.textContent='';if(lo){le.querySelector('.lb-cov').src=lo.querySelector('.lp-book img').src;le.querySelector('.lb-t').innerHTML='Tu as vu '+np+' pages'+(lo.dataset.p>0?' sur '+lo.dataset.p:'')+'.<br><b>La suite est dans le livre 📖</b>';le.querySelector('.lb-sh').dataset.c=lo.dataset.c}T('ApercuFin',{classe:lk})}
 else{li.src=pg[pi];lc.textContent=(pk[pi]?'📖 Page du livre · aperçu gratuit':'📸 Photo réelle')+' · '+(pi+1)+' / '+pg.length}}
-document.querySelectorAll('.lp-phb,.lp-pg').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer'),its=[].slice.call(b.closest('.lp-strip').querySelectorAll('.lp-phb,.lp-pg'));lk=o.dataset.c;
+/* galerie : glisser, onglets extérieur/intérieur, points, compteur */
+document.querySelectorAll('.gal-menu').forEach(function(a){a.onclick=function(e){var m=document.getElementById(a.getAttribute('href').slice(1));if(!m)return;e.preventDefault();m.scrollIntoView({behavior:'smooth',block:'start'});try{clarity('event','menu_'+a.closest('.lp-offer').dataset.c)}catch(x){}}});
+document.querySelectorAll('.lp-gal').forEach(function(g){var c=g.querySelector('.lp-car'),sl=[].slice.call(c.children),ds=[].slice.call(g.querySelectorAll('.gal-dots i')),tb=[].slice.call(g.querySelectorAll('.gal-tabs button')),cn=g.querySelector('.gal-c'),k=g.closest('.lp-offer').dataset.c,seen=0;
+function idx(){return c.clientWidth?Math.round(c.scrollLeft/c.clientWidth):0}
+function go(i){i=Math.max(0,Math.min(sl.length-1,i));c.scrollTo({left:i*c.clientWidth,behavior:'smooth'})}
+function upd(){var i=idx(),p=sl[i]&&sl[i].classList.contains('lp-pg');ds.forEach(function(d,j){d.classList.toggle('on',j===i)});cn.textContent=(i+1)+' / '+sl.length;
+g.querySelector('.gal-p').disabled=i===0;g.querySelector('.gal-n').disabled=i===sl.length-1;tb.forEach(function(t){t.classList.toggle('on',(t.dataset.g==='p')===!!p)});
+if(p&&!seen){seen=1;try{clarity('event','galerie_interieur_'+k)}catch(e){}}}
+c.addEventListener('scroll',function(){clearTimeout(c._t);c._t=setTimeout(upd,60)},{passive:true});
+tb.forEach(function(t){t.onclick=function(){go(+t.dataset.i)}});ds.forEach(function(d,j){d.onclick=function(){go(j)}});
+g.querySelector('.gal-p').onclick=function(){go(idx()-1)};g.querySelector('.gal-n').onclick=function(){go(idx()+1)};upd()});
+document.querySelectorAll('.lp-phb,.lp-pg').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer'),its=[].slice.call(b.closest('.lp-strip,.lp-car').querySelectorAll('.lp-phb,.lp-pg'));lk=o.dataset.c;
 pk=its.map(function(x){return x.classList.contains('lp-pg')});np=pk.filter(Boolean).length;phm=!np;pg=its.map(function(x){return x.dataset.full});pi=its.indexOf(b);lo=o;lbShow();
 le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lbGo();lb.hidden=false;document.body.style.overflow='hidden';ovOpen(lbHide);
 if(pk[pi]){T('Apercu',{classe:lk});shVC(o.dataset.s)}else{T('PhotosReelles',{classe:lk});try{clarity('event','photo_'+lk)}catch(e){}}}});
