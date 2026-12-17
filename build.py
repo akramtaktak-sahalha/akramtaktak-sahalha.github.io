@@ -437,9 +437,9 @@ def formule(c, promo="", fin=""):
     vid = ""
     if f"{dc}|{df}v" in opts:
         plus = dt(round(opts[f"{dc}|{df}v"][1] - pr, 1)).replace(" DT", "")
-        vid = lab("Cours vidéo") + seg("fm-w", [("", "Sans vidéo", "le livre seul"), ("v", "🎬 Avec vidéo", (f"{F['video_h']} h de cours · " if F.get("video_h") else "") + f"+{plus} DT")], "")
+        vid = lab("Formation en vidéos") + seg("fm-w", [("", "Sans vidéo", "le livre seul"), ("v", "🎬 Avec vidéo", (f"{F['video_h']} h{(' : ' + F['video_txt']) if F.get('video_txt') else ' de cours'} · " if F.get("video_h") else "") + f"+{plus} DT")], "")
     pct = round((1 - pr / old) * 100) if old > pr else 0
-    return (f'<div class="fm" id="f-{k}" data-o=\'{json.dumps(opts, ensure_ascii=False)}\' data-c="{dc}" data-f="{df}" data-w=""{f' data-vh="{F["video_h"]}"' if F.get("video_h") else ""}{f' data-until="{fin}"' if fin else ""}>'
+    return (f'<div class="fm" id="f-{k}" data-o=\'{json.dumps(opts, ensure_ascii=False)}\' data-c="{dc}" data-f="{df}" data-w=""{f' data-vh="{F["video_h"]}"' if F.get("video_h") else ""}{f' data-vt="{esc(F["video_txt"])}"' if F.get("video_txt") else ""}{f' data-until="{fin}"' if fin else ""}>'
             f'<p class="fm-h">🛒 Choisis ta formule</p>{cont}{fmt}<p class="fm-spec"{" hidden" if df == "pdf" else ""}><span>➰ Spirale métallique</span><span>🎨 Impression en couleur</span></p>{vid}'
             f'<div class="fm-price"><s class="fm-old"{"" if pct else " hidden"}>{dt(old)}</s><b class="fm-new">{dt(pr)}</b><span class="fm-pct"{"" if pct else " hidden"}>-{pct} %</span></div>'
             f'<p class="fm-save" hidden></p>'
@@ -452,12 +452,12 @@ FM_JS = r"""function fmt(x){return(''+x).replace('.',',')+' DT'}
 function fmMark(f,s,v){f.querySelectorAll(s+' button').forEach(function(b){var on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function fmSet(f){var o=JSON.parse(f.dataset.o),c=f.dataset.c,v=f.dataset.f,w=f.dataset.w||'',key=c+'|'+v+w,r=o[key];if(!r){w=f.dataset.w='';key=c+'|'+v;r=o[key]}if(!r)return;
 fmMark(f,'.fm-c',c);fmMark(f,'.fm-f',v);fmMark(f,'.fm-w',w);var spc=f.querySelector('.fm-spec');if(spc)spc.hidden=v==='pdf';
-var ws=f.querySelector('.fm-w button[data-v="v"] small'),a=o[c+'|'+v+'v'],b0=o[c+'|'+v];if(ws&&a&&b0)ws.textContent=(f.dataset.vh?f.dataset.vh+' h de cours · ':'')+'+'+fmt(Math.round((a[1]-b0[1])*10)/10);
+var ws=f.querySelector('.fm-w button[data-v="v"] small'),a=o[c+'|'+v+'v'],b0=o[c+'|'+v];if(ws&&a&&b0)ws.textContent=(f.dataset.vh?f.dataset.vh+' h'+(f.dataset.vt?' : '+f.dataset.vt:' de cours')+' · ':'')+'+'+fmt(Math.round((a[1]-b0[1])*10)/10);
 var pct=r[2]>r[1]?Math.round((1-r[1]/r[2])*100):0,old=f.querySelector('.fm-old'),pc=f.querySelector('.fm-pct');
 f.querySelector('.fm-new').textContent=fmt(r[1]);old.textContent=fmt(r[2]);pc.textContent='-'+pct+' %';old.hidden=pc.hidden=!pct||f.classList.contains('fm-end');
 var sv=f.querySelector('.fm-save'),f1=o['t1|'+v],f2=o['t2|'+v],e=c==='pack'&&f1&&f2?Math.round(f1[1]+f2[1]-r[1]):0;sv.hidden=!(e>0);if(e>0)sv.textContent='🎁 Tu économises '+e+' DT par rapport aux 2 tomes séparés';
 var dig=v==='pdf',P=f.closest('.lp-offer'),hw=P&&P.querySelectorAll('.lp-how li span'),mc=P&&P.querySelector('.lp-micro');
-f.querySelector('.fm-note').textContent=dig?(w?'📄 PDF + 🎬 cours vidéo, envoyés après paiement':'📄 PDF envoyé après paiement · pas de livraison'):(w?'🚚 Livraison gratuite · 💵 Paiement à la livraison · 🎬 accès vidéo inclus':'🚚 Livraison gratuite · 💵 Paiement à la livraison');
+f.querySelector('.fm-note').textContent=dig?(w?'📄 PDF + 🎬 corrections en vidéo, envoyés après paiement':'📄 PDF envoyé après paiement · pas de livraison'):(w?'🚚 Livraison gratuite · 💵 Paiement à la livraison · 🎬 accès vidéo inclus':'🚚 Livraison gratuite · 💵 Paiement à la livraison');
 if(hw&&hw.length===3){if(!P.dataset.how)P.dataset.how=JSON.stringify([].map.call(hw,function(x){return x.textContent}));var d=JSON.parse(P.dataset.how);
 var t=dig?['Tu commandes sur notre boutique','On confirme avec toi et tu paies par Zitouna IZI, D17…',w?'Tu reçois ton PDF + l’accès aux vidéos':'Tu reçois ton fichier PDF']:d;hw.forEach(function(x,i){x.textContent=t[i]})}
 if(mc){if(!mc.dataset.d)mc.dataset.d=mc.textContent;mc.textContent=dig?'Commande en 1 minute · paiement en ligne (Zitouna IZI, D17…), pas de livraison':mc.dataset.d}
@@ -957,9 +957,9 @@ var vcs=function(){var d=document.documentElement;if((scrollY+innerHeight)/d.scr
 document.querySelectorAll('.lp-des').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=a.closest('.lp-offer').dataset.c;toCard(k);T('PrixDes',{classe:k})})});
 /* WhatsApp : message pré-rempli avec la classe, la formule et le prix choisis */
 document.querySelectorAll('.lp-offer .lp-wa').forEach(function(a){var P=a.closest('.lp-offer'),k=P.dataset.c,base=a.href.split('?')[0];
-a.addEventListener('click',function(){var f=P.querySelector('.fm'),t='Salam 👋 nheb nekhou ktab '+P.dataset.s;
-if(f){var c=f.querySelector('.fm-c .on b'),v=f.dataset.f,w=f.dataset.w,pr=f.querySelector('.fm-new');t+=(c?' ('+c.textContent.trim()+')':'')+' : '+(v==='pdf'?'PDF':'imprimé + PDF')+(w?' + cours vidéo':'')+(pr&&pr.textContent?' ('+pr.textContent+')':'')}
-a.href=base+'?text='+encodeURIComponent(t+'.');try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
+a.addEventListener('click',function(){var f=P.querySelector('.fm'),t='Aslema, nheb n3adi commande fi kteb '+P.dataset.s,d=[];
+if(f){var c=f.querySelector('.fm-c .on b'),v=f.dataset.f,w=f.dataset.w,pr=f.querySelector('.fm-new');if(c)d.push(c.textContent.trim());d.push((v==='pdf'?'PDF':'imprimé + PDF')+(w?' + corrections en vidéo':''));if(pr&&pr.textContent)d.push(pr.textContent);t+=' ('+d.join(', ')+')'}
+var pdf=f&&f.dataset.f==='pdf';a.href=base+'?text='+encodeURIComponent(t+'\\n'+(pdf?'':'📍 El adresse : \\n')+'📞 Numéro : ');try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
 document.querySelectorAll('.lp-offer a[data-act]:not(.lp-des)').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
 a.addEventListener('click',function(){if(a.dataset.act==='apercu')shVC(a.closest('.lp-offer').dataset.s);if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
 /* barre du bas : ouvre le produit de la classe ; si l'élève a choisi une formule dans la carte, c'est cette formule */

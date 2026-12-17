@@ -76,7 +76,8 @@
     66.9
    ]
   },
-  "video_h": 33
+  "video_h": 33,
+  "video_txt": "tous les exercices corrigés en vidéo"
  },
  "2sc": {
   "def": "|imp",
@@ -102,7 +103,8 @@
     36.9
    ]
   },
-  "video_h": 12
+  "video_h": 12,
+  "video_txt": "tous les exercices corrigés en vidéo"
  },
  "3sc": {
   "def": "|imp",
