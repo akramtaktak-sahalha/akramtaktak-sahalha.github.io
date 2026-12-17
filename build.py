@@ -990,7 +990,7 @@ ok=function(){b.textContent='✅ Lien copié ! Colle-le à ton ami';b.classList.
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb(txt);ok()});else{fb(txt);ok()}}});
 function fb(u){var t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
 /* bouton du visionneur : va directement à la boutique, avec la formule choisie dans la carte */
-function lbGo(){var b=lb.querySelector('.lb-go'),g=lo&&lo.querySelector('.lp-go'),f=lo&&lo.querySelector('.fm-new');if(!g)return;b.href=g.href;if(g.dataset.value){b.dataset.value=g.dataset.value;b.dataset.fm=g.dataset.fm}b.innerHTML='🎁 Commander'+(f&&f.textContent?' · <b>'+f.textContent+'</b>':' ce livre')}
+function lbGo(){var b=lb.querySelector('.lb-go'),g=lo&&lo.querySelector('.lp-go'),f=lo&&lo.querySelector('.fm-new');if(!g)return;b.href=g.href;if(g.dataset.value){b.dataset.value=g.dataset.value;b.dataset.fm=g.dataset.fm}var fm=g.dataset.fm||'',w=/pdfv$/.test(fm)?' le PDF + vidéo':/pdf$/.test(fm)?' le PDF':'';b.innerHTML='🎁 Commander'+w+(f&&f.textContent?' · <b>'+f.textContent+'</b>':(w?'':' ce livre'))}
 lb.querySelector('.lb-go').addEventListener('click',function(){lbGo();T('VisionneurCommande',{classe:lk})});
 var vd=document.getElementById('lp-vd'),vv=vd.querySelector('video'),ve=vd.querySelector('.vd-end'),vk='';
 function vdHide(){vv.pause();vd.hidden=true;document.body.style.overflow=''}function vdClose(){vdHide();ovDone(vdHide)}
