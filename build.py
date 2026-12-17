@@ -980,7 +980,7 @@ le.querySelector('.lb-more').addEventListener('click',function(e){T('PlusDetails
 function shareData(k){var o=k&&document.getElementById('o-'+k),u=location.origin+'/offre/?utm_source=partage&utm_medium=ami&utm_content='+(k||'accueil')+(k?'#'+k:'');
 return{u:u,t:'Chouf chnou l9it 👀 Kteb info '+(o?o.dataset.s:'2ème, 3ème w Bac')+' 📘👉'}}
 document.querySelectorAll('.lp-share').forEach(function(b){var lab=b.textContent;b.onclick=function(){var k=b.dataset.c,d=shareData(k===undefined?lk:k),txt=d.t+' '+d.u,
-ok=function(){b.textContent='✅ Lien copié ! Colle-le à ton ami';b.classList.add('done');T('Partage',{classe:k,via:'copie'});setTimeout(function(){b.textContent=lab;b.classList.remove('done')},3500)};
+ok=function(){b.textContent='✅ Lien copié ! Colle-le à ton ami';b.classList.add('done');T('Partage',{classe:k,via:'copie'});try{window.clarity&&clarity('event','partage_copie_'+((k===undefined?lk:k)||'accueil'))}catch(e){}setTimeout(function(){b.textContent=lab;b.classList.remove('done')},3500)};
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb(txt);ok()});else{fb(txt);ok()}}});
 function fb(u){var t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
 lb.querySelector('.lb-go').addEventListener('click',function(e){if(toCard(lk))e.preventDefault()});
@@ -1016,7 +1016,7 @@ else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'
     body = f"""{nav(path)}
 <main data-clarity-unmask="true" id="main" class="lp">
 <section class="lp-hero"><div class="wrap">
-<p class="lp-ar">في آنا قسم تقرا؟ 🎓<br><span>إختار قسمك، و شوف كيفاه تنجم تسلكها في الانفو؟</span></p>
+<p class="lp-ar">تقرا ولا تعرف شكون يقرا؟ 🎓<br><span>إختار القسم، و شوف كيفاه تسلكها في الانفو</span></p>
 <h1>Informatique : <em>ton livre, ta classe</em></h1>
 <p class="lp-step">Étape 1 sur 2 · 👇 Tape sur ta classe</p>
 <div id="classes" class="lp-grid">{grid}</div>
