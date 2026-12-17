@@ -136,9 +136,9 @@ def head(title, desc, path, kw, extra_ld):
 <meta name="apple-mobile-web-app-title" content="Sahalha">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script type="application/ld+json">{ld}</script>
-<script>window.__px="{META_PIXEL_ID}";window.shPx=function(){{if(window.fbq)fbq.apply(null,arguments);else(window.__pxq=window.__pxq||[]).push(arguments)}};
-window.shVC=function(n){{if(window.__vc)return;window.__vc=1;var p={{content_category:"Livre informatique",content_type:"product"}};if(n)p.content_name=n;shPx("track","ViewContent",p);try{{window.ttq&&ttq.track("ViewContent",p)}}catch(e){{}}}};
-window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;if(location.hostname.indexOf("sahalha.tn")>-1)(function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","zs3a1g2yq7");{pixels_js()}var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)}};(function(){{var go=function(){{window.__late()}};addEventListener("load",function(){{setTimeout(go,1500)}});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){{addEventListener(e,go,{{once:true,passive:true}})}})}})();</script>
+<script>window.shAfter=function(f){{try{{requestAnimationFrame(function(){{setTimeout(f,0)}})}}catch(e){{setTimeout(f,0)}}}};window.__px="{META_PIXEL_ID}";window.shPx=function(){{if(window.fbq)fbq.apply(null,arguments);else(window.__pxq=window.__pxq||[]).push(arguments)}};
+window.shVC=function(n){{if(window.__vc)return;window.__vc=1;var p={{content_category:"Livre informatique",content_type:"product"}};if(n)p.content_name=n;shAfter(function(){{shPx("track","ViewContent",p);try{{window.ttq&&ttq.track("ViewContent",p)}}catch(e){{}}}})}};
+window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;if(location.hostname.indexOf("sahalha.tn")>-1)(function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","zs3a1g2yq7");if(location.hostname.indexOf("sahalha.tn")>-1){{{pixels_js()}}}var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)}};(function(){{var go=function(){{window.__late()}};addEventListener("load",function(){{setTimeout(go,1500)}});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){{addEventListener(e,go,{{once:true,passive:true}})}})}})();</script>
 <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){{await OneSignal.init({{appId:"786ddca5-4470-4993-8717-a3594fc52366",safari_web_id:"web.onesignal.auto.5ecc7e9f-2540-4c26-bcd6-80ea5ac40604",serviceWorkerPath:"sw.js",serviceWorkerParam:{{scope:"/"}}}});window.__os=OneSignal;document.dispatchEvent(new Event("os-ready"));}});</script>
 </head>
 <body>
@@ -528,7 +528,7 @@ def class_page(c):
 <section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
 <div class="sbar" data-cls="{c["notif"]}" data-cname="{esc(c["short"])}" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="#f-{c['notif']}" data-ev="shop">Commander</a></div>
 </main>
-<script>(function(){{var fmT=function(n,p){{window.shPx&&shPx('trackCustom',n,p);try{{window.ttq&&ttq.track(n,p)}}catch(e){{}}}};
+<script>(function(){{var fmT=function(n,p){{shAfter(function(){{window.shPx&&shPx('trackCustom',n,p);try{{window.ttq&&ttq.track(n,p)}}catch(e){{}}}})}};
 {FM_JS}document.querySelectorAll('.fm[data-until]').forEach(function(f){{if(new Date()>new Date(f.dataset.until+'T23:59:59')){{f.classList.add('fm-end');f.querySelector('.lp-go').textContent='🛒 Commander';fmSet(f)}}}});
 var sb=document.querySelector('.sbar a[href^="#f-"]'),fid=sb&&sb.getAttribute('href');sb&&sb.addEventListener('click',function(e){{var f=document.querySelector(fid);if(!f)return;{{var g=f.querySelector('.lp-go');sb.href=g.href;sb.target='_blank';sb.rel='noopener';sb.dataset.value=g.dataset.value;sb.dataset.fm=g.dataset.fm;return}}e.preventDefault();e.stopPropagation();f.scrollIntoView({{behavior:'smooth',block:'center'}});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}},true)}})()</script>"""
     return head(c["title"], c.get("meta") or c["desc"], c["slug"] + "/", c["kw"] + (", python, pandas, access, informatique tunisie, bac tunisie" if c["slug"] == "informatique-bac-economie-gestion" else ", algorithme, python, programmation, informatique tunisie, bac tunisie"), ld) + body + footer()
@@ -919,7 +919,8 @@ def landing_page():
     faq_html = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
     js = """(function(){var ls={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 var q=location.search,src=(q.match(/[?&]utm_source=([^&]+)/)||[])[1]||'site',camp=(q.match(/[?&]utm_campaign=([^&]+)/)||[])[1]||'offre';
-var T=function(n,p){try{window.fbq&&fbq('trackCustom',n,p)}catch(e){}try{window.ttq&&ttq.track('ClickButton',Object.assign({content_name:n},p))}catch(e){}};
+/* suivi envoyé juste après l'affichage : le tap réagit tout de suite, les données restent identiques */
+var T=function(n,p){shAfter(function(){try{window.fbq&&fbq('trackCustom',n,p)}catch(e){}try{window.ttq&&ttq.track('ClickButton',Object.assign({content_name:n},p))}catch(e){}})};
 var bar=document.getElementById('lp-sbar'),cur=null;
 /* Clarity : étiquettes pour filtrer enregistrements et heatmaps par classe, formule et étape (classe / formule / etape + événements classe_x, formule_x_y, boutique_x) */
 window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
