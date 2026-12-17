@@ -927,3 +927,4 @@ body:has(main.lp):not(.lp-sc):not(.lp-chosen) .chat-fab{transform:scale(0);point
 .lp-des2 small{text-wrap:balance}
 /* vitesse : le navigateur ne dessine ces blocs (sous le bouton d'achat) qu'à l'approche du défilement */
 .lp-offer>.lp-menu,.lp-offer>.lp-how,.lp-offer>.lp-free,.lp>section.faq,footer{content-visibility:auto;contain-intrinsic-size:auto 480px}
+#lp-sbar{cursor:pointer}.lp-lb .lb-go{white-space:nowrap;flex-direction:row;gap:0}.lp-lb .lb-go b{font-weight:800;margin-left:4px}

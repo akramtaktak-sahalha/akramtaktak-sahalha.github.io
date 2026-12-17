@@ -930,7 +930,7 @@ CT('etape',ETP[0]);CT('classe','aucune');
 function fmTag(p){var f=p&&p.querySelector('.fm');if(!f)return'';var v=(f.dataset.c?f.dataset.c+'-':'')+(f.dataset.f==='pdf'?'pdf':'imprime')+(f.dataset.w?'-video':'');CT('formule',v);return v}
 function clTag(k,p){CT('classe',k);CE('classe_'+k);etape(1);fmTag(p)}
 document.addEventListener('click',function(e){var b=e.target.closest('.lp-offer .fm button[data-v]');if(b){var p=b.closest('.lp-offer'),k=p.id.slice(2);setTimeout(function(){var v=fmTag(p);etape(2);CE('formule_'+k+'_'+v.replace(/-/g,'_'))},0);return}
- var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a');if(g&&cur){var k2=cur.id.slice(2);etape(3);CT('boutique',k2);CE('boutique_'+k2)}},true);
+ var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a,#lp-lb .lb-go');if(g&&(cur||lk)){var k2=cur?cur.id.slice(2):lk;etape(3);CT('boutique',k2);CE('boutique_'+k2)}},true);
 
 var sc=function(){if(scrollY>60){document.body.classList.add('lp-sc');removeEventListener('scroll',sc)}};addEventListener('scroll',sc,{passive:true});
 function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p;clTag(k,p);document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
@@ -957,6 +957,8 @@ document.querySelectorAll('.lp-des').forEach(function(a){a.addEventListener('cli
 document.querySelectorAll('.lp-offer a[data-act]:not(.lp-des)').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
 a.addEventListener('click',function(){if(a.dataset.act==='apercu')shVC(a.closest('.lp-offer').dataset.s);if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
 /* barre du bas : ouvre le produit de la classe ; si l'élève a choisi une formule dans la carte, c'est cette formule */
+/* toute la barre du bas est cliquable (des élèves tapaient sur le texte) */
+bar.addEventListener('click',function(e){if(!e.target.closest('a')&&cur)bar.querySelector('a').click()});
 bar.querySelector('a').addEventListener('click',function(e){if(!cur)return;var a=this,f=cur.querySelector('.fm'),g=cur.querySelector('.lp-go');a.href=g.href;if(g.dataset.value){a.dataset.value=g.dataset.value;a.dataset.fm=g.dataset.fm}});
 var vis=false;if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting})});document.querySelectorAll('.lp-go').forEach(function(g){io.observe(g)})}
 addEventListener('scroll',function(){if(!cur)return;var r=cur.getBoundingClientRect();bar.classList.toggle('up',!vis&&r.top<innerHeight*.4&&r.bottom>innerHeight*.5)},{passive:true});
@@ -969,9 +971,9 @@ function lbShow(){var end=!phm&&pi===pg.length;le.hidden=!end;li.hidden=end;lb.q
 if(end){lc.textContent='';if(lo){le.querySelector('.lb-cov').src=lo.querySelector('.lp-book img').src;le.querySelector('.lb-t').innerHTML='Tu as vu '+pg.length+' pages'+(lo.dataset.p>0?' sur '+lo.dataset.p:'')+'.<br><b>La suite est dans le livre 📖</b>';le.querySelector('.lb-sh').dataset.c=lo.dataset.c}T('ApercuFin',{classe:lk})}
 else{li.src=pg[pi];lc.textContent=phm?'📸 Photo réelle '+(pi+1)+' / '+pg.length:'Page '+(pi+1)+' / '+pg.length+' · aperçu gratuit'}}
 document.querySelectorAll('.lp-phb').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer');lk=o.dataset.c;phm=true;pg=[].map.call(o.querySelectorAll('.lp-phb'),function(x){return x.dataset.full});pi=pg.indexOf(b.dataset.full);lbShow();
-lo=o;lb.querySelector('.lb-go').href=o.querySelector('.lp-go').href;lb.hidden=false;document.body.style.overflow='hidden';ovOpen(lbHide);T('PhotosReelles',{classe:lk});try{clarity('event','photo_'+lk)}catch(e){}}});
+lo=o;lbGo();lb.hidden=false;document.body.style.overflow='hidden';ovOpen(lbHide);T('PhotosReelles',{classe:lk});try{clarity('event','photo_'+lk)}catch(e){}}});
 document.querySelectorAll('.lp-pg').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer');lk=o.dataset.c;phm=false;pg=[].map.call(o.querySelectorAll('.lp-pg'),function(x){return x.dataset.full});pi=pg.indexOf(b.dataset.full);lbShow();
-lo=o;lb.querySelector('.lb-go').href=le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lb.hidden=false;document.body.style.overflow='hidden';ovOpen(lbHide);T('Apercu',{classe:lk});shVC(o.dataset.s)}});
+lo=o;le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lbGo();lb.hidden=false;document.body.style.overflow='hidden';ovOpen(lbHide);T('Apercu',{classe:lk});shVC(o.dataset.s)}});
 function lbHide(){lb.hidden=true;document.body.style.overflow=''}function lbClose(){lbHide();ovDone(lbHide)}
 /* Retour du téléphone : ferme la vidéo ou l'aperçu ouvert au lieu de quitter la page */
 var ovl=null;try{history.scrollRestoration='manual'}catch(e){}
@@ -987,7 +989,9 @@ document.querySelectorAll('.lp-share').forEach(function(b){var lab=b.textContent
 ok=function(){b.textContent='✅ Lien copié ! Colle-le à ton ami';b.classList.add('done');T('Partage',{classe:k,via:'copie'});try{window.clarity&&clarity('event','partage_copie_'+((k===undefined?lk:k)||'accueil'))}catch(e){}setTimeout(function(){b.textContent=lab;b.classList.remove('done')},3500)};
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb(txt);ok()});else{fb(txt);ok()}}});
 function fb(u){var t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
-lb.querySelector('.lb-go').addEventListener('click',function(e){if(toCard(lk))e.preventDefault()});
+/* bouton du visionneur : va directement à la boutique, avec la formule choisie dans la carte */
+function lbGo(){var b=lb.querySelector('.lb-go'),g=lo&&lo.querySelector('.lp-go'),f=lo&&lo.querySelector('.fm-new');if(!g)return;b.href=g.href;if(g.dataset.value){b.dataset.value=g.dataset.value;b.dataset.fm=g.dataset.fm}b.innerHTML='🎁 Commander'+(f&&f.textContent?' · <b>'+f.textContent+'</b>':' ce livre')}
+lb.querySelector('.lb-go').addEventListener('click',function(){lbGo();T('VisionneurCommande',{classe:lk})});
 var vd=document.getElementById('lp-vd'),vv=vd.querySelector('video'),ve=vd.querySelector('.vd-end'),vk='';
 function vdHide(){vv.pause();vd.hidden=true;document.body.style.overflow=''}function vdClose(){vdHide();ovDone(vdHide)}
 document.querySelectorAll('.lp-play').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer');vk=o.dataset.c;ve.hidden=true;vd.classList.remove('at-end');
