@@ -902,6 +902,7 @@ def landing_page():
                 f'<div class="lp-info"><span class="lp-for">✅ Pour toi : {esc(c["short"])}</span><h2>{esc(c["book"])}</h2>{des2}<ul class="lp-pts">{pts}</ul></div></div>'
                 f'{photos_html}{menu}{strip_html}'
                 f'<div class="lp-buy">{"" if k in FORMULES else (f"<span class=lp-promo>🔥 {promo}</span>" if promo else "")}'
+                f'<p class="lp-proof">✅ Déjà <b>+450 élèves</b> nous font confiance</p>'
                 f'{formule(c, promo, fin)}'
                 f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo else ""}'
                 f'<p class="lp-micro">Commande en 1 minute · tu paies seulement à la réception</p>{"" if k in FORMULES else pack}'
