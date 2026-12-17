@@ -857,7 +857,7 @@ def landing_page():
             ("3ème", [("3sc", "Scientifique", "Math · Sc exp · Tech"), ("3info", "Informatique", "")]),
             ("Bac", [("bac", "Scientifique", "Math · Sc exp · Tech"), ("baceco", "Éco & Gestion", "")])]
     grid = "".join(f'<div class="lp-row"><b class="lp-yr">{y}</b>' + "".join(
-        f'<button type="button" class="lp-cls" data-c="{k}"><span>{esc(lab)}</span>{f"<small>{esc(s)}</small>" if s else ""}<i aria-hidden="true">›</i></button>'
+        f'<button type="button" class="lp-cls" data-c="{k}"><span class="lp-pic"><img class="lp-bk" src="/img/offre/photos/{k}-cut.webp" alt="" width="200" height="250" decoding="async"></span><em class="lp-ct"><b class="lp-lv">{y}</b><span>{esc(lab)}</span>{f"<small>{esc(s)}</small>" if s else ""}</em></button>'
         for k, lab, s in items if k in cmap) + '</div>' for y, items in rows)
     promo = esc(o.get("promo", ""))
     fin = o.get("fin") or "2026-12-31"  # la boutique affiche « -33% jusqu'au 31/12 »
