@@ -885,7 +885,7 @@ def landing_page():
         if k in FORMULES:  # prix de départ : l'option la moins chère hors packs vidéo
             # prix de la formule présélectionnée (pas « dès » le moins cher : évite l'effet « prix d'appel »)
             lo = FORMULES[k]["opts"][FORMULES[k]["def"]]
-            lab = "Pack 2 tomes imprimés" if FORMULES[k]["def"].startswith("pack") else "Livre imprimé + PDF"
+            lab = ("Pack 2\u00a0tomes imprimés" if FORMULES[k]["def"].startswith("pack") else "Livre imprimé\u00a0+\u00a0PDF") + " +\u00a0livraison\u00a0gratuite"
             des = (f'<a class="lp-des" href="#f-{k}" data-act="des"><small>{lab}</small><b>{dt(lo[1])}</b>'
                    f'{f"<s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""}<span>Toutes les formules ↓</span></a>')
             des2 = (f'<a class="lp-des lp-des2" href="#f-{k}" data-act="des"><small>{lab}</small> <b>{dt(lo[1])}</b>'
