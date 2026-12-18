@@ -416,7 +416,7 @@ def home():
 <section class="hm-share"><div class="wrap"><div class="hm-sh reveal">
 <div><span class="eyebrow">Partage</span><h2>Un(e) ami(e) galère en info ?</h2><p class="sub">Envoie-lui Sahalha : les cours et les fiches sont gratuits. <span class="ar" lang="ar" dir="rtl">ابعثها لصاحبك اللي ما فهمش الانفو 😉</span></p></div>
 <div class="hm-shb">
-<a class="btn btn-wa hm-s" data-m="whatsapp" href="https://wa.me/?text={quote(share_txt)}" target="_blank" rel="noopener">💬 Partager sur WhatsApp</a>
+<a class="btn btn-wa hm-s" data-m="whatsapp" href="https://api.whatsapp.com/send?text={quote(share_txt)}" target="_blank" rel="noopener">💬 Partager sur WhatsApp</a>
 <a class="btn btn-light hm-s" data-m="facebook" href="https://www.facebook.com/sharer/sharer.php?u={quote(BASE + '/')}" target="_blank" rel="noopener">Facebook</a>
 <button type="button" class="btn btn-light hm-s hm-copy" data-m="copie">🔗 Copier le lien</button>
 <button type="button" class="btn btn-light hm-s hm-native" data-m="natif" hidden>📤 Partager…</button>
@@ -1176,7 +1176,7 @@ def landing_page():
                 f'<a class="lp-wa lp-wa2" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener"><i aria-hidden="true">💬</i><span><b>Commander sur WhatsApp</b><small>Sans formulaire · Akram te répond</small></span></a></div>'
                 # Les parents paient : on envoie le livre + le prix + le lien à un parent (feuille de partage du téléphone / WhatsApp / Messenger / copie)
                 f'<div class="lp-pa"><button type="button" class="lp-ask-go" data-c="{k}">👨‍👩‍👧 Un parent paie ? <u>Envoie-lui le livre</u></button>'
-                f'<div class="lp-ask-m" hidden><a class="ask-wa" target="_blank" rel="noopener">💬 WhatsApp</a><a class="ask-ms">🔵 Messenger</a><button type="button" class="ask-cp">🔗 Copier le lien</button></div></div></div>'
+                f'<div class="lp-ask-m" hidden><a class="ask-wa" target="_blank" rel="noopener">💬 WhatsApp</a><a class="ask-ms">🔵 Messenger</a><a class="ask-ig" href="instagram://direct-inbox">📸 Instagram</a><button type="button" class="ask-cp">🔗 Copier le lien</button><button type="button" class="ask-ot" hidden>📤 Autre…</button></div><p class="lp-ask-h" hidden></p></div></div>'
                 f'<div class="lp-par"><details class="lp-why"><summary data-act="pourquoi">🤝 Pourquoi Sahalha ? <u>Voir</u></summary><ul><li><b>📈 Séries progressives</b> : on commence simple et on monte jusqu\'au niveau des devoirs.</li><li><b>📘 Programme officiel</b> tunisien de la classe, du cours aux exercices.</li><li><b>✅ Les corrections sont dans le livre</b> : on révise seul et on vérifie ses réponses.</li><li><b>💵 Paiement à la livraison</b>, livraison gratuite à domicile.</li></ul></details><details class="lp-who"><summary data-act="akram"><span>👨‍🏫 Qui est Akram, créateur de Sahalha Teshel ?</span> <u>Voir</u></summary><ul><li>💼 Senior data scientist dans une société internationale</li><li>🎓 Formateur professionnel en andragogie et pédagogie</li><li>💻 Formateur Python, Excel et Access dans plus de 10 centres de formation</li><li>👩‍🎓 Plus de 1000 élèves formés</li><li>🏫 Diplômé de Tunis Business School (Business Analytics), ancien élève du Lycée Pilote de Sfax</li></ul></details></div>'
                 f'<ol class="lp-how"><li><b>1</b><span>Tu commandes en 1 minute</span></li><li><b>2</b><span>On te livre chez toi, gratuitement</span></li><li><b>3</b><span>Tu paies à la livraison{" + PDF inclus" if o.get("pdf") else ""}</span></li></ol>'
                 f'<p class="lp-free">Pas encore sûr(e) ? <a href="/{c["slug"]}/" data-act="free">Essaie d\'abord les cours gratuits →</a></p>'
@@ -1228,7 +1228,7 @@ document.querySelectorAll('.lp-des').forEach(function(a){a.addEventListener('cli
 document.querySelectorAll('.lp-offer .lp-wa').forEach(function(a){var P=a.closest('.lp-offer'),k=P.dataset.c,base=a.href.split('?')[0];
 a.addEventListener('click',function(){var f=P.querySelector('.fm'),t='Aslema, nheb n3adi commande fi kteb '+P.dataset.s,d=[];
 if(f){var c=f.querySelector('.fm-c .on b'),v=f.dataset.f,w=f.dataset.w,pr=f.querySelector('.fm-new');if(c)d.push(c.textContent.trim());d.push((v==='pdf'?'PDF':'imprimé + PDF')+(w?' + corrections en vidéo':''));if(pr&&pr.textContent)d.push(pr.textContent);t+=' ('+d.join(', ')+')'}
-var pdf=f&&f.dataset.f==='pdf';a.href=base+'?text='+encodeURIComponent(t+'\\n'+(pdf?'':'📍 El adresse : \\n')+'📞 Numéro : ');try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
+var pdf=f&&f.dataset.f==='pdf';a.href='https://api.whatsapp.com/send?phone='+base.split('/').pop()+'&text='+encodeURIComponent(t+'\\n'+(pdf?'':'📍 El adresse : \\n')+'📞 Numéro : ');try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
 /* Envoyer à mes parents : feuille de partage du téléphone si elle existe, sinon petit menu WhatsApp / Messenger (Android) / copier. Rien de WhatsApp/Messenger dans TikTok. */
 var TT=document.documentElement.classList.contains('in-tt'),AND=/Android/i.test(navigator.userAgent);
 try{window.clarity&&clarity('set','partage_natif',navigator.share?'oui':'non')}catch(e){}
@@ -1236,12 +1236,16 @@ document.querySelectorAll('.lp-ask-go').forEach(function(b){var P=b.closest('.lp
 function msg(){var pr=P.querySelector('.fm-new'),f=P.querySelector('.fm'),pdf=f&&f.dataset.f==='pdf',u=location.origin+'/offre/?utm_source=partage&utm_medium=parent&utm_content='+k+'#'+k;
 return{u:u,t:'Bonjour 👋\\nVoici le livre d\\'informatique dont j\\'ai besoin pour réviser ('+P.dataset.s+') 📘\\n'+(pr&&pr.textContent?'💰 Prix : '+pr.textContent+'\\n':'')+(pdf?'📄 Version PDF, envoyée après le paiement.':'🚚 Livraison gratuite à domicile, paiement à la réception.')+'\\nMerci de regarder 🙏'}}
 function ev(v){try{window.clarity&&clarity('event','parent_'+v+'_'+k)}catch(e){}T('Parent',{classe:k,via:v})}
+/* Menu complet (WhatsApp, Messenger, Instagram, copier, Autre = feuille du téléphone). Messenger et Instagram ne gardent que le lien : on copie le message complet, l'élève n'a qu'à le coller */
+var H=b.parentNode.querySelector('.lp-ask-h');function cp(x){try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x).catch(function(){fb(x)});else fb(x)}catch(e){fb(x)}}
+function hint(x){H.textContent=x;H.hidden=false}
 b.addEventListener('click',function(){var d=msg();
-if(navigator.share&&!TT){navigator.share({text:d.t,url:d.u}).then(function(){ev('envoye')},function(){});ev('natif');return}
-var w=m.querySelector('.ask-wa'),ms=m.querySelector('.ask-ms');w.href='https://wa.me/?text='+encodeURIComponent(d.t+'\\n👉 '+d.u);w.hidden=TT;
-ms.href='fb-messenger://share/?link='+encodeURIComponent(d.u);ms.hidden=TT||!AND;m.hidden=!m.hidden;if(!m.hidden)ev('menu')});
+var w=m.querySelector('.ask-wa'),ms=m.querySelector('.ask-ms');w.href='https://api.whatsapp.com/send?text='+encodeURIComponent(d.t+'\\n👉 '+d.u);w.hidden=TT;
+ms.href=AND?'fb-messenger://share/?link='+encodeURIComponent(d.u):'fb-messenger://';ms.hidden=TT;m.querySelector('.ask-ig').hidden=TT;m.querySelector('.ask-ot').hidden=!navigator.share;m.hidden=!m.hidden;if(!m.hidden)ev('menu')});
 m.querySelector('.ask-wa').addEventListener('click',function(){ev('whatsapp')});
-m.querySelector('.ask-ms').addEventListener('click',function(){ev('messenger')});
+m.querySelector('.ask-ms').addEventListener('click',function(){var d=msg();cp(d.t+'\\n👉 '+d.u);hint('📋 Message copié : dans Messenger, appuie longtemps et colle-le avant d\\'envoyer.');ev('messenger')});
+m.querySelector('.ask-ig').addEventListener('click',function(){var d=msg();cp(d.t+'\\n👉 '+d.u);hint('📋 Message copié : dans Instagram, ouvre la discussion de ton parent et colle-le.');ev('instagram')});
+m.querySelector('.ask-ot').addEventListener('click',function(){var d=msg(),x=d.t+'\\n👉 '+d.u;cp(x);hint('📋 Message copié aussi : si seul le lien part, colle-le dans la conversation.');navigator.share({text:x}).then(function(){ev('envoye')},function(){});ev('natif')});
 m.querySelector('.ask-cp').addEventListener('click',function(){var d=msg(),c=this,txt=d.t+'\\n👉 '+d.u,ok=function(){c.textContent='✅ Copié ! Colle-le à ton parent';ev('copie')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb(txt);ok()});else{fb(txt);ok()}})});
 document.querySelectorAll('.lp-offer a[data-act]:not(.lp-des)').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
 a.addEventListener('click',function(){if(a.dataset.act==='apercu')shVC(a.closest('.lp-offer').dataset.s);if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
@@ -1290,9 +1294,27 @@ lb.querySelector('.lb-p').onclick=function(){pi=(pi+N()-1)%N();lbShow()};lb.quer
 le.querySelector('.lb-more').addEventListener('click',function(e){T('PlusDetails',{classe:lk});if(toCard(lk))e.preventDefault()});
 function shareData(k){var o=k&&document.getElementById('o-'+k),u=location.origin+'/offre/?utm_source=partage&utm_medium=ami&utm_content='+(k||'accueil')+(k?'#'+k:'');
 return{u:u,t:'Chouf chnou l9it 👀 Kteb info '+(o?o.dataset.s:'2ème, 3ème w Bac')+' 📘👉'}}
-document.querySelectorAll('.lp-share').forEach(function(b){var lab=b.textContent;b.onclick=function(){var k=b.dataset.c,d=shareData(k===undefined?lk:k),txt=d.t+' '+d.u,
-ok=function(){b.textContent='✅ Lien copié ! Colle-le à ton ami';b.classList.add('done');T('Partage',{classe:k,via:'copie'});try{window.clarity&&clarity('event','partage_copie_'+((k===undefined?lk:k)||'accueil'))}catch(e){}setTimeout(function(){b.textContent=lab;b.classList.remove('done')},3500)};
-if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb(txt);ok()});else{fb(txt);ok()}}});
+/* Envoyer à un ami : feuille de partage du téléphone si elle existe, sinon menu WhatsApp / Messenger (Android) / Instagram / copier. Dans TikTok : copie seulement. Messenger et Instagram ne prennent pas de texte : on copie le message, l'élève le colle. */
+var SAN=/Android/i.test(navigator.userAgent);
+function sCp(x){try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x).catch(function(){fb(x)});else fb(x)}catch(e){fb(x)}}
+document.querySelectorAll('.lp-share').forEach(function(b){var lab=b.textContent,m=null,h=null;
+function key(){return b.dataset.c||lk||''}
+function ev(v){var k=key()||'accueil';T('Partage',{classe:k,via:v});try{window.clarity&&clarity('event','ami_'+v+'_'+k)}catch(e){}}
+function full(){var d=shareData(key());return d.t+' '+d.u}
+function hint(x){h.textContent=x;h.hidden=false}
+function build(){m=document.createElement('div');m.className='lp-ask-m lp-ami-m';m.hidden=true;
+m.innerHTML='<a class="ask-wa" target="_blank" rel="noopener">💬 WhatsApp</a><a class="ask-ms">🔵 Messenger</a><a class="ask-ig" href="instagram://direct-inbox">📸 Instagram</a><button type="button" class="ask-cp">🔗 Copier le lien</button><button type="button" class="ask-ot" hidden>📤 Autre…</button>';
+h=document.createElement('p');h.className='lp-ask-h';h.hidden=true;b.after(m,h);
+m.querySelector('.ask-wa').onclick=function(){ev('whatsapp')};
+m.querySelector('.ask-ms').onclick=function(){sCp(full());hint('📋 Message copié : dans Messenger, appuie longtemps et colle-le avant d\\'envoyer.');ev('messenger')};
+m.querySelector('.ask-ig').onclick=function(){sCp(full());hint('📋 Message copié : dans Instagram, ouvre la discussion de ton ami et colle-le.');ev('instagram')};
+m.querySelector('.ask-ot').onclick=function(){var t=full();sCp(t);hint('📋 Message copié aussi : si seul le lien part, colle-le dans la conversation.');navigator.share({text:t}).then(function(){ev('envoye')},function(){});ev('natif')};
+m.querySelector('.ask-cp').onclick=function(){var c=this;sCp(full());c.textContent='✅ Copié !';ev('copie');setTimeout(function(){c.textContent='🔗 Copier le lien'},3500)}}
+b.onclick=function(){var t=full();
+if(document.documentElement.classList.contains('in-tt')){sCp(t);b.textContent='✅ Lien copié ! Colle-le à ton ami';b.classList.add('done');ev('copie');setTimeout(function(){b.textContent=lab;b.classList.remove('done')},3500);return}
+if(!m)build();
+m.querySelector('.ask-wa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(t);var ms=m.querySelector('.ask-ms');ms.href=SAN?'fb-messenger://share/?link='+encodeURIComponent(shareData(key()).u):'fb-messenger://';m.querySelector('.ask-ot').hidden=!navigator.share;
+m.hidden=!m.hidden;if(!m.hidden)ev('menu')}});
 function fb(u){var t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()}
 /* bouton du visionneur : va directement à la boutique, avec la formule choisie dans la carte */
 function lbGo(){var b=lb.querySelector('.lb-go'),g=lo&&lo.querySelector('.lp-go'),f=lo&&lo.querySelector('.fm-new');if(!g)return;b.href=g.href;if(g.dataset.value){b.dataset.value=g.dataset.value;b.dataset.fm=g.dataset.fm}var fm=g.dataset.fm||'',w=/pdfv$/.test(fm)?' le PDF + vidéo':/pdf$/.test(fm)?' le PDF':'';b.innerHTML='🛒 Commander'+w+(f&&f.textContent?' · <b>'+f.textContent+'</b>':(w?'':' ce livre'))}
@@ -1335,13 +1357,13 @@ nb.append('👋 Re-bonjour ! Ton livre ',nw,' est juste en dessous ↓');nb.oncl
 <h1>Informatique : <em>ton livre, ta classe</em></h1>
 <p class="lp-step">Étape 1 sur 2 · 👇 Tape sur ta classe</p>
 <div id="classes" class="lp-grid">{grid}</div>
-{f'<p class="lp-promo lp-promo-h">🔥 {promo}</p><p class="lp-cd" data-fin="{fin}" hidden></p>' if promo else ''}<p class="lp-friend">Pas au lycée ? Tu connais sûrement un élève 🎓<button type="button" class="lp-share" data-c="">📲 Envoyer à un ami</button></p>{trust}
+{f'<p class="lp-promo lp-promo-h">🔥 {promo}</p><p class="lp-cd" data-fin="{fin}" hidden></p>' if promo else ''}<div class="lp-friend">Un(e) ami(e) galère en info ? 🎓<button type="button" class="lp-share" data-c="">📲 Envoie-lui le livre</button></div>{trust}
 </div></section>
 <div class="wrap">{panels}</div>
 <section class="lp-faq"><div class="wrap"><h2>Questions fréquentes</h2><div class="ch-faq">{faq_html}</div>
 <p class="lp-wa"><a class="btn" href="{WA_DIRECT}" target="_blank" rel="noopener">💬 Une question ? WhatsApp</a></p></div></section>
 </main>
-<div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><div class="lb-end" hidden><img class="lb-cov" alt="Couverture du livre" width="600" height="800"><p class="lb-t"></p><a class="btn btn-main lb-more" target="_blank" rel="noopener">👀 Plus de détails</a><button type="button" class="lp-share lb-sh">📲 Copier le lien pour un ami</button></div><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">{"🛒 Commander" if promo else "💰 Voir les prix"}</a></div>
+<div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><div class="lb-end" hidden><img class="lb-cov" alt="Couverture du livre" width="600" height="800"><p class="lb-t"></p><a class="btn btn-main lb-more" target="_blank" rel="noopener">👀 Plus de détails</a><button type="button" class="lp-share lb-sh">📲 Envoyer à un ami</button></div><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">{"🛒 Commander" if promo else "💰 Voir les prix"}</a></div>
 <div id="lp-vd" class="lp-vd" hidden><button type="button" class="vd-x" aria-label="Fermer la vidéo">✕</button><video playsinline controls preload="none"></video><div class="vd-end" hidden><p><b>Tu as vu la démo 👀</b><br>Choisis maintenant ta formule</p><button type="button" class="btn btn-main vd-go">🛒 Choisis ta formule</button><button type="button" class="vd-re">↺ Revoir la vidéo</button></div><button type="button" class="btn btn-main vd-go vd-go2">🛒 Choisis ta formule</button></div>
 <div id="lp-rem" class="lp-sbar lp-rem" role="status"><span><b>👆 Choisis ta classe</b><small>pour voir ton livre et l'offre</small></span><button type="button" class="btn btn-main lp-rem-go"><i>📘 </i>Ma classe</button><button type="button" class="lp-rem-x" aria-label="Fermer le rappel">✕</button></div>
 <div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">{"🛒 Commander" if promo else "💰 Voir les prix"}</a></div>

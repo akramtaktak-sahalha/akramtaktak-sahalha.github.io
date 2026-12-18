@@ -1185,3 +1185,11 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
 .lp-ask-m .ask-ms{background:#0a7cff;border-color:#0a7cff;color:#fff}
 .lp-ask-m [hidden]{display:none}
 html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
+
+.lp-ask-h{margin:8px auto 0;max-width:340px;font-size:12.5px;line-height:1.4;color:#7c4a2d;background:#fff7ed;border-radius:10px;padding:7px 10px}
+.lp-ami-m{width:100%;max-width:340px;margin:0 auto}
+.lp-ami-m a,.lp-ami-m button{flex:1 1 40%}
+.lp-ask-m .ask-ig{background:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af);border-color:#dd2a7b;color:#fff}
+.lp-ask-m .ask-ot{flex-basis:100%}
+.lp-pa .lp-ask-m a,.lp-pa .lp-ask-m button{flex:1 1 40%}
+.lp-pa .lp-ask-m .ask-ot{flex-basis:100%}
