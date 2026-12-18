@@ -342,6 +342,7 @@ def home():
     paths = json.dumps({c["notif"]: [[ch["slug"], ch["name"]] for ch in class_chaps(c["notif"])] for c in CLASSES}, ensure_ascii=False, separators=(",", ":"))
     links = json.dumps({c["notif"]: [c["slug"], clab(c["notif"])] for c in CLASSES}, ensure_ascii=False, separators=(",", ":"))
     n_chap, n_fiche = len(CHAPS), len(FICHES)
+    sdata = json.dumps([[ch["slug"], ch["name"], " · ".join(clab(k) for k in ch.get("classes", [])), ch.get("kw", "")] for ch in CHAPS], ensure_ascii=False, separators=(",", ":"))
     share_txt = "Sahalha : l'informatique du lycée expliquée en tunisien, cours gratuits et fiches PDF de la 2ème au Bac 👉 " + BASE + "/"
     from urllib.parse import quote
     ld = {"@context": "https://schema.org", "@graph": [
@@ -364,23 +365,22 @@ def home():
 <p class="lead">Algorithme et Python, Access et Pandas : des cours gratuits pour comprendre, des fiches pour réviser, des livres corrigés pour réussir.</p>
 <span class="ar" lang="ar" dir="rtl">من الصفر حتى للباك · تسهال مع أكرم 💯</span>
 <div class="hm-resume" hidden><span class="hm-rt"></span><a class="btn btn-main btn-sm hm-rgo" href="#"></a></div>
-<p class="hm-pl">Ta classe 👇</p>
+<p class="hm-pl" id="classes">Ta classe 👇</p>
 <div class="hm-picks">{picks}</div>
+<a class="hm-guide" href="/informatique-lycee-tunisie/">Qu'est-ce qu'on étudie dans chaque classe ? Le programme →</a>
 <p class="hm-facts"><a href="/chapitres/">📚 {n_chap} cours gratuits</a><a href="#fiches">📄 {n_fiche} fiches PDF</a><a href="{YT}" target="_blank" rel="noopener">🎥 Vidéos YouTube</a></p>
 </div>
 <div class="reveal in d2 hm-code"><div class="code" aria-hidden="true"><div class="bar"><span></span><span></span><span></span><div class="tabs"><b class="on">ALGO</b><b>PYTHON</b><b>ACCESS</b><b>PANDAS</b></div></div><pre id="code"></pre><div class="out" id="out"></div></div></div>
 </div></section>
 
 <section class="hm-pops"><div class="wrap">
-<div class="reveal"><span class="eyebrow">Gratuit · sans inscription</span><h2>Commence par un cours</h2><p class="sub">Les chapitres que les élèves cherchent le plus : le cours expliqué, l'algorithme et le Python côte à côte, et un exercice corrigé.</p></div>
-<div class="hm-popg">{pop}</div>
+<div class="reveal"><span class="eyebrow">Gratuit · sans inscription</span><h2>Trouve ton cours</h2><p class="sub">Chaque cours : l'explication, l'algorithme et le Python côte à côte, et un exercice corrigé.</p></div>
+<div class="hm-search reveal" role="search"><label for="hm-q" class="sr-only">Chercher un cours</label><span aria-hidden="true">🔍</span><input id="hm-q" type="search" placeholder="Cherche : tri, tant que, if elif, pandas…" autocomplete="off" enterkeyhint="search"></div>
+<p class="hm-pl2" id="hm-ptitle">Les plus recherchés</p>
+<div class="hm-popg" id="hm-pop">{pop}</div>
+<div class="hm-popg" id="hm-res" hidden></div>
+<p class="hm-none" hidden>Aucun cours ne correspond. <a href="/chapitres/">Voir tous les cours →</a></p>
 <p class="hm-all reveal"><a class="btn btn-light btn-sm" href="/chapitres/">Voir les {n_chap} cours →</a></p>
-</div></section>
-
-<section id="classes" class="hm-cls"><div class="wrap">
-<div class="center reveal"><span class="eyebrow">Ta classe</span><h2>Choisis ton niveau</h2><p class="sub">Chaque espace regroupe le parcours de cours, les fiches PDF, les vidéos et le livre adaptés à ta classe.</p></div>
-<div class="classes">{cards}</div>
-<p class="guide-link reveal">Tu veux savoir ce qu'on étudie en informatique dans chaque classe ? <a href="/informatique-lycee-tunisie/">Le programme d'informatique au lycée, classe par classe →</a></p>
 </div></section>
 
 <section class="gp-offer hm-offer"><div class="wrap">
@@ -397,14 +397,14 @@ def home():
 <div class="ft-cls reveal">{"".join(f'<a href="/{c["slug"]}/#fiches"><b>{esc(c.get("nav") or c["short"])}</b><span>{len(fiches_for(c["notif"]))} fiches PDF →</span></a>' for c in CLASSES)}</div>
 </div></section>
 
-<section class="hm-why" style="padding-top:0"><div class="wrap split">
-<img class="banner-img reveal" src="/img/sahalha-informatique-lycee-tunisie.webp" alt="Sahalha : de la confusion au Bac – cours, exercices et corrigés d'informatique au lycée en Tunisie (algorithme, Python, Access, Pandas)" width="1400" height="787" loading="lazy">
-<div class="reveal d1"><span class="eyebrow">Pourquoi Sahalha</span><h2>Du « ma fhemt chay » au Bac</h2><ul class="checks"><li>Le cours de ta classe pas à pas : algorithme et Python, ou Access et Pandas</li><li>Les termes exacts du programme officiel tunisien</li><li>Tableaux de déroulement pour comprendre chaque boucle</li><li>Des exercices progressifs, du plus simple aux sujets Bac</li></ul><a class="btn btn-main" href="/offre/">📘 Découvrir les livres</a></div>
-</div></section>
-
 <section id="videos" style="background:var(--cream2)"><div class="wrap split">
 <div class="reveal"><span class="eyebrow">Les vidéos</span><h2>Apprends à ton rythme, gratuitement</h2><p class="sub">Les dernières vidéos de la chaîne YouTube Sahalha : les notions du programme, les pièges classiques du Bac… <span class="ar" lang="ar" dir="rtl">شوف وافهم على روحك</span></p><a class="btn btn-dark" href="{YT}" target="_blank" rel="noopener">▶ S'abonner à la chaîne</a></div>
 {video_block()}
+</div></section>
+
+<section class="hm-why" style="padding-top:0"><div class="wrap split">
+<img class="banner-img reveal" src="/img/sahalha-informatique-lycee-tunisie.webp" alt="Sahalha : de la confusion au Bac – cours, exercices et corrigés d'informatique au lycée en Tunisie (algorithme, Python, Access, Pandas)" width="1400" height="787" loading="lazy">
+<div class="reveal d1"><span class="eyebrow">Pourquoi Sahalha</span><h2>Du « ma fhemt chay » au Bac</h2><ul class="checks"><li>Le cours de ta classe pas à pas : algorithme et Python, ou Access et Pandas</li><li>Les termes exacts du programme officiel tunisien</li><li>Tableaux de déroulement pour comprendre chaque boucle</li><li>Des exercices progressifs, du plus simple aux sujets Bac</li></ul><a class="btn btn-main" href="/offre/">📘 Découvrir les livres</a></div>
 </div></section>
 
 <section><div class="wrap"><div class="live reveal">
@@ -435,6 +435,15 @@ var box=document.querySelector(".hm-resume");
 if(box&&k&&P[k]&&d.length){{var lst=P[k],n=0,nx=null;lst.forEach(function(x){{if(d.indexOf(x[0])>-1)n++;else if(!nx)nx=x}});
 var go=box.querySelector(".hm-rgo");box.querySelector(".hm-rt").textContent="👋 Re-bonjour ! "+n+" / "+lst.length+" cours lus en "+L[k][1];
 if(nx){{go.href="/chapitres/"+nx[0]+"/";go.textContent="▶ Continuer : "+nx[1]}}else{{go.href="/"+L[k][0]+"/#livre";go.textContent="🏆 Parcours terminé : passe au livre"}}box.hidden=false}}
+var S={sdata},q=document.getElementById("hm-q"),pop=document.getElementById("hm-pop"),res=document.getElementById("hm-res"),pt=document.getElementById("hm-ptitle"),none=document.querySelector(".hm-none");
+var nz=function(x){{return x.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ")}};
+var esc=function(x){{return x.replace(/[&<>"]/g,function(c){{return{{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c]}})}};
+var tm;q&&q.addEventListener("input",function(){{var v=nz(q.value).trim(),w=v.split(/\\s+/).filter(Boolean);
+if(!w.length){{res.hidden=true;none.hidden=true;pop.hidden=false;pt.textContent="Les plus recherchés";return}}
+var r=S.filter(function(c){{var t=nz(c[1]+" "+c[2]+" "+c[3]);return w.every(function(x){{return t.indexOf(x)>-1}})}}).slice(0,8);
+pop.hidden=true;pt.textContent=r.length?r.length+" cours trouvé"+(r.length>1?"s":""):"";none.hidden=!!r.length;res.hidden=!r.length;
+res.innerHTML=r.map(function(c,i){{return '<a class="hm-pop" href="/chapitres/'+c[0]+'/"><span class="hm-pn">'+("0"+(i+1)).slice(-2)+'</span><b>'+esc(c[1])+'</b><span class="hm-pc">'+esc(c[2])+'</span><span class="hm-pt">Cours + exercice corrigé →</span></a>'}}).join("");
+clearTimeout(tm);tm=setTimeout(function(){{try{{window.clarity&&clarity("event","recherche_cours")}}catch(e){{}}}},1500)}});
 var T=function(m){{try{{window.clarity&&clarity("event","partage_"+m)}}catch(e){{}}}};
 document.querySelectorAll(".hm-s").forEach(function(b){{b.addEventListener("click",function(){{T(b.dataset.m)}})}});
 var u="{BASE}/",t={json.dumps(share_txt.rsplit(" 👉", 1)[0], ensure_ascii=False)},cp=document.querySelector(".hm-copy"),nt=document.querySelector(".hm-native");

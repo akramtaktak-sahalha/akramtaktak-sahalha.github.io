@@ -1132,4 +1132,11 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
  .hm-shb .btn{flex:1 1 calc(50% - 5px);justify-content:center;padding:12px 10px}
  .hm-shb .btn-wa{flex-basis:100%}
 }
+.hm-guide{display:inline-block;margin-top:10px;font-size:14px;color:var(--peach);text-decoration:underline;text-underline-offset:3px}
+.hm-search{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:4px 14px;max-width:620px;box-shadow:var(--shadow);margin-bottom:14px}
+.hm-search:focus-within{border-color:var(--orange2)}
+.hm-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:16px var(--font);padding:12px 0;color:var(--ink)}
+.hm-pl2{font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.hm-pl2:empty{display:none}
+.hm-none{color:var(--muted)}.hm-none[hidden],.hm-popg[hidden]{display:none}
 /* ===== fin page pilier (gp-) ===== */
