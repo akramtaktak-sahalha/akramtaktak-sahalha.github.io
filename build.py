@@ -671,10 +671,15 @@ def _code(t):
         out.append(f'<span class="ln" style="--i:{ind}">{esc(ln) if body else "&#8203;"}</span>')
     return "".join(out)
 
+def _hid(t):
+    import unicodedata, re as _r
+    t = unicodedata.normalize("NFKD", t.lower()); t = "".join(c for c in t if not unicodedata.combining(c))
+    return _r.sub(r"[^a-z0-9]+", "-", t).strip("-")[:48] or "partie"
+
 def _blocks(bl):
     out = []
     for b in bl:
-        if "h2" in b: out.append(f'<h2>{esc(b["h2"])}</h2>')
+        if "h2" in b: out.append(f'<h2 id="{_hid(b["h2"])}">{esc(b["h2"])}</h2>')
         elif "h3" in b: out.append(f'<h3>{esc(b["h3"])}</h3>')
         elif "p" in b: out.append(f'<p>{esc(b["p"])}</p>')
         elif "note" in b: out.append(f'<p class="ch-note">{esc(b["note"])}</p>')
@@ -729,6 +734,15 @@ def ch_sbar(cls):
             f'<small>{offer(True)}<span class="sb-liv">{" · " if offer(True) else ""}Livraison gratuite</span></small></span>'
             f'<a class="btn btn-main btn-sm" href="{c["shop"]}" target="_blank" rel="noopener" data-ev="shop">🛒 Commander</a></div>')
 
+def ch_toc(ch):
+    """Sommaire du cours (liens vers chaque partie) + accès direct à l'exercice corrigé."""
+    hs = [b["h2"] for b in ch["blocks"] if "h2" in b]
+    if len(hs) < 3: return ""
+    ex = next((h for h in hs if h.lower().startswith("exercice")), None)
+    li = "".join(f'<li><a href="#{_hid(h)}">{esc(h)}</a></li>' for h in hs)
+    go = f'<a class="ch-toex" href="#{_hid(ex)}">✏️ Aller à l\'exercice corrigé</a>' if ex else ""
+    return f'<nav class="ch-toc" aria-label="Sommaire du cours"><details><summary>📑 Sommaire · {len(hs)} parties</summary><ol>{li}</ol></details>{go}</nav>'
+
 def chapter_page(ch):
     cls = [c for c in CLASSES if c["notif"] in ch.get("classes", [])]
     main = cls[-1] if cls else CLASSES[-1]
@@ -754,6 +768,7 @@ def chapter_page(ch):
 <h1>{esc(ch["h1"])} <small>{esc(ch.get("sub",""))}</small></h1>
 <div class="ch-tags">{tags}</div>
 <p class="ch-intro">{esc(ch["intro"])}</p>
+{ch_toc(ch)}
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
 {('<p class="ch-rel"><b>Cours liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
 {ch_next_block(ch, cls)}

@@ -1156,4 +1156,13 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
 .cp-rev summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--muted)}
 .cp-rev[open] summary{margin-bottom:6px}.cp-rev .cp-list{padding-bottom:12px}
 .cp-rev .pc{border-left-color:#c9b6a8}
+/* --- Cours : sommaire (ch-toc) --- */
+.ch-body h2{scroll-margin-top:84px}
+.ch-toc{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin:4px 0 22px}
+.ch-toc details{flex:1 1 260px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 14px}
+.ch-toc summary{cursor:pointer;font-weight:700;padding:10px 0}
+.ch-toc ol{margin:0 0 12px;padding-left:20px;display:grid;gap:4px}
+.ch-toc ol a{color:var(--ink);text-decoration:none;font-size:15px}.ch-toc ol a:hover{color:var(--orange);text-decoration:underline}
+.ch-toex{flex:0 0 auto;display:inline-flex;align-items:center;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--orange),var(--orange2));border-radius:14px;padding:11px 16px}
+@media (max-width:700px){.ch-toex{flex:1 1 100%;justify-content:center}}
 /* ===== fin page pilier (gp-) ===== */
