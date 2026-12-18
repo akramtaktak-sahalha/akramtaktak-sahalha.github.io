@@ -1193,11 +1193,11 @@ html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
 .lp-pa .lp-ask-m .ask-ot{flex-basis:100%}
 .lp-ask-m .ask-ot{order:-1;flex-basis:100%;background:#4a2516;border-color:#4a2516;color:#fff}
 .lp-ask-m .ask-ot small{font-weight:600;opacity:.8}
-.lp-back{position:fixed;left:12px;right:12px;bottom:84px;z-index:60;max-width:420px;margin:0 auto;background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 18px 40px -12px rgba(74,37,22,.45);border:1.5px solid #fed7aa;text-align:center;display:flex;flex-direction:column;gap:6px;animation:lpBack .35s ease-out}
-.lp-back b{font-size:16px;color:#4a2516;padding:0 20px}
-.lp-back small{font-size:13.5px;color:#7a5a48}
-.lp-back .lp-back-go{margin-top:6px}
-.lp-back .lb-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;color:#9a8478;cursor:pointer;padding:6px}
+.lp-merci{position:fixed;left:12px;right:12px;bottom:84px;z-index:60;max-width:420px;margin:0 auto;background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 18px 40px -12px rgba(74,37,22,.45);border:1.5px solid #fed7aa;text-align:center;display:flex;flex-direction:column;gap:6px;animation:lpBack .35s ease-out}
+.lp-merci b{font-size:16px;color:#4a2516;padding:0 20px}
+.lp-merci small{font-size:13.5px;color:#7a5a48}
+.lp-merci .lp-merci-go{margin-top:6px}
+.lp-merci .lb-x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;color:#9a8478;cursor:pointer;padding:6px}
 @keyframes lpBack{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 .lp-pulse{animation:lpPulse .8s ease-in-out 3}
 @keyframes lpPulse{50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(234,88,12,.25)}}
@@ -1206,3 +1206,39 @@ html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
 .fm-pdf u{color:#7c4a2d;text-underline-offset:3px}
 .fm-pdf[hidden]{display:none}
 .fm .fm-seg[hidden]{display:none}
+/* PC (≥1000px) : page produit en 2 colonnes. Gauche : photos du livre, menu, pourquoi, étapes. Droite : titre + prix, puis la carte de commande qui reste visible (sticky). Le téléphone ne change pas. */
+@media (min-width:1000px){
+.lp-offer{max-width:1120px;padding:26px 32px 30px}
+.lp-offer:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 410px;column-gap:44px;align-items:start}
+.lp-offer>.lp-step{grid-column:1/-1;grid-row:1}
+.lp-offer>.lp-ph{grid-column:1;grid-row:2/span 2;margin-top:0}
+.lp-offer>.lp-top{grid-column:2;grid-row:2}
+.lp-offer>.lp-buy{grid-column:2;grid-row:3/span 6;position:sticky;top:84px;align-self:start}
+.lp-offer>.lp-menu{grid-column:1;grid-row:4}
+.lp-offer>.lp-par{grid-column:1;grid-row:5}
+.lp-offer>.lp-how{grid-column:1;grid-row:6}
+.lp-offer>.lp-free{grid-column:1;grid-row:7}
+.lp-offer>.lp-change{grid-column:1;grid-row:8}
+.lp-offer .lp-top{grid-template-columns:130px 1fr;gap:16px;align-items:start}
+.lp-offer .lp-info h2{font-size:22px;margin:6px 0 8px}
+.lp-offer .lp-pts li{font-size:14.5px}
+.lp-offer .lp-car .gal-s{max-height:70vh}
+}
+@media (min-width:1000px){
+.lp-grid{flex-direction:row;max-width:1060px;gap:16px}
+.lp-grid>.lp-row{flex:1 1 0}
+.lp-offer .lp-des{display:none}
+}
+.lp-cpn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;margin:8px auto 10px;max-width:420px;padding:10px 12px;border:2px dashed #f59e0b;border-radius:14px;background:#fffbeb;text-align:center;font-size:14.5px;color:#4a2516}
+.lp-cpn[hidden]{display:none}
+.lp-cpn code{font-family:inherit;font-weight:800;letter-spacing:.5px;color:#c2410c;background:#fff;border:1px solid #fed7aa;border-radius:8px;padding:2px 8px}
+.lp-cpn button{border:0;border-radius:999px;background:#4a2516;color:#fff;font:inherit;font-size:13.5px;font-weight:700;padding:7px 14px;cursor:pointer}
+.lp-cpn span small{display:block;font-size:12px;color:#92400e;margin-top:3px}
+.fm-cpn{text-align:center;margin:2px 0 6px;font-size:14.5px;color:#92400e}
+.fm-cpn .fm-cpn-p{font-size:19px;color:#b45309;background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:10px;padding:1px 8px;margin-left:2px}
+.lp-cpn{flex-direction:column;gap:4px;border:2px solid #dc2626;background:linear-gradient(180deg,#fff7ed,#fffbeb);box-shadow:0 10px 24px -14px rgba(220,38,38,.6);animation:cpnPulse 2.4s ease-in-out infinite}
+.lp-cpn .cpn-t{display:inline-block;background:#dc2626;color:#fff;font-weight:800;font-size:14px;letter-spacing:.3px;text-transform:uppercase;border-radius:999px;padding:4px 12px}
+.lp-cpn .cpn-cd{font-weight:800;color:#b91c1c;font-variant-numeric:tabular-nums;font-size:15px}
+.lp-cpn button{margin-top:4px;background:#dc2626}
+@keyframes cpnPulse{0%,100%{box-shadow:0 10px 24px -14px rgba(220,38,38,.6)}50%{box-shadow:0 0 0 4px rgba(220,38,38,.15),0 10px 24px -14px rgba(220,38,38,.6)}}
+@media (prefers-reduced-motion:reduce){.lp-cpn{animation:none}}

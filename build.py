@@ -1173,6 +1173,8 @@ def landing_page():
                 f'{photos_html}{menu}{strip_html}'
                 f'<div class="lp-buy">{"" if k in FORMULES else (f"<span class=lp-promo>🔥 {promo}</span>" if promo else "")}'
                 f'<p class="lp-proof">✅ Déjà <b>+450 élèves</b> nous font confiance</p>'
+                # Code -5 % (SAHALHA-5, créé sur Converty) : visible seulement pour qui revient après avoir choisi une classe lors d'une visite précédente (JS « RET »)
+                f'<p class="lp-cpn" hidden><span class="cpn-t">⚡ C’est maintenant ou jamais</span><span>Bon retour ! <b>-5 % en plus</b> du -33 % avec le code <code>SAHALHA-5</code></span><span class="cpn-cd">⏳ Fin le 31/12 à minuit</span><span><small>copié tout seul quand tu appuies sur Commander</small></span><button type="button">📋 Copier le code</button></p>'
                 f'{formule(c, promo, fin, imprime_seul=True)}'
                 # 2 façons de commander, côte à côte en importance : boutique (formulaire) ou WhatsApp (sans formulaire). WhatsApp masqué dans TikTok (html.in-tt).
                 # (allègement) l'offre juste sous Commander, puis « ou » WhatsApp, puis un simple lien « parent » ; plus de ligne « Commande en 1 minute » (redite)
@@ -1233,15 +1235,32 @@ document.querySelectorAll('.lp-des').forEach(function(a){a.addEventListener('cli
 document.querySelectorAll('.lp-offer .lp-wa').forEach(function(a){var P=a.closest('.lp-offer'),k=P.dataset.c,base=a.href.split('?')[0];
 a.addEventListener('click',function(){var f=P.querySelector('.fm'),t='Aslema, nheb n3adi commande fi kteb '+P.dataset.s,d=[];
 if(f){var c=f.querySelector('.fm-c .on b'),v=f.dataset.f,w=f.dataset.w,pr=f.querySelector('.fm-new');if(c)d.push(c.textContent.trim());d.push((v==='pdf'?'PDF':'imprimé + PDF')+(w?' + corrections en vidéo':''));if(pr&&pr.textContent)d.push(pr.textContent);t+=' ('+d.join(', ')+')'}
-var pdf=f&&f.dataset.f==='pdf';a.href='https://api.whatsapp.com/send?phone='+base.split('/').pop()+'&text='+encodeURIComponent(t+'\\n'+(pdf?'':'📍 El adresse : \\n')+'📞 Numéro : ');try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
+if(RET)t+=' 🎁 Code : '+CPN;var pdf=f&&f.dataset.f==='pdf';a.href='https://api.whatsapp.com/send?phone='+base.split('/').pop()+'&text='+encodeURIComponent(t+'\\n'+(pdf?'':'📍 El adresse : \\n')+'📞 Numéro : ');try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
+/* Code SAHALHA-5 : visiteur qui revient après avoir déjà choisi une classe lors d'une visite précédente (sh-cls en mémoire au 1er chargement de la session) */
+var CPN='SAHALHA-5',RET=(function(){try{var s=sessionStorage.getItem('sh-ret');if(s===null){s=localStorage.getItem('sh-cls')?'1':'0';sessionStorage.setItem('sh-ret',s)}return s==='1'}catch(e){return false}})();
+function cpnPrix(f){var n=f.querySelector('.fm-new'),x=f.querySelector('.fm-cpn');if(!n)return;var v=parseFloat(n.textContent.replace(',','.'));if(!v)return;
+if(!x){x=document.createElement('p');x.className='fm-cpn';var pr=f.querySelector('.fm-price');pr.parentNode.insertBefore(x,pr.nextSibling)}
+var nv=Math.round(v*95)/100;
+x.innerHTML='⚡ Avec ton code <b>'+CPN+'</b> (-5 %) : <b class="fm-cpn-p">'+nv.toFixed(1).replace('.',',')+' DT</b>'}
+if(RET){document.querySelectorAll('.lp-cpn').forEach(function(c){c.hidden=false});
+/* Compte à rebours réel : même date de fin que l'offre -33 % (data-fin), mis à jour chaque seconde */
+(function(){var e0=document.querySelector('.lp-cd[data-fin]'),fin=new Date(((e0&&e0.dataset.fin)||'2026-12-31')+'T23:59:59');function z(n){return(n<10?'0':'')+n}
+function tick(){var ms=fin-new Date();document.querySelectorAll('.cpn-cd').forEach(function(c){if(ms<=0){c.closest('.lp-cpn').hidden=true;return}var j=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);
+c.textContent='⏳ Se termine dans '+(j?j+' j ':'')+z(h)+' h '+z(m)+' min '+z(sec)+' s'});if(ms<=0)document.querySelectorAll('.fm-cpn').forEach(function(x){x.remove()})}tick();setInterval(tick,1000)})();try{window.clarity&&clarity('set','coupon','vu')}catch(e){}
+document.querySelectorAll('.lp-offer .fm').forEach(function(f){cpnPrix(f);f.addEventListener('click',function(){setTimeout(function(){cpnPrix(f)},0)})});
+/* Commander : on copie le code tout seul, l'élève n'a qu'à le coller au paiement */
+document.addEventListener('click',function(e){var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a,#lp-lb .lb-go');if(!g)return;fb(CPN);try{navigator.clipboard&&navigator.clipboard.writeText(CPN).catch(function(){})}catch(er){}
+var o=g.closest('.lp-offer'),k=o?o.dataset.c:'';try{window.clarity&&clarity('event','coupon_auto_'+(k||'barre'))}catch(er){}document.querySelectorAll('.lp-cpn button').forEach(function(b){b.textContent='✅ Code copié ! Colle-le dans « Code promo »'})},true)}
+document.querySelectorAll('.lp-cpn button').forEach(function(b){var lab=b.textContent;b.addEventListener('click',function(){var k=b.closest('.lp-offer').dataset.c;fb(CPN);try{navigator.clipboard&&navigator.clipboard.writeText(CPN).catch(function(){})}catch(e){}
+b.textContent='✅ Copié ! Colle-le au moment de commander';try{window.clarity&&clarity('event','coupon_copie_'+k)}catch(e){}T('Coupon',{classe:k});setTimeout(function(){b.textContent=lab},4000)})});
 /* Retour après partage : l'élève est parti dans WhatsApp / Messenger / Instagram. Quand il revient sur la page, on l'accueille et on le ramène à sa commande. */
 function shOut(k,w){try{sessionStorage.setItem('sh_out',JSON.stringify({k:k,w:w,t:Date.now()}))}catch(e){}}
 function shBack(){var o;try{o=JSON.parse(sessionStorage.getItem('sh_out')||'null')}catch(e){}if(!o||Date.now()-o.t<1500||Date.now()-o.t>36e5)return;sessionStorage.removeItem('sh_out');
-var k=o.k,off=k&&k!=='accueil'&&document.getElementById('o-'+k),c=document.createElement('div');c.className='lp-back';c.setAttribute('role','dialog');
-c.innerHTML='<button type="button" class="lb-x" aria-label="Fermer">✕</button><b>'+(o.w==='parent'?'Message envoyé à ton parent ? Merci 🙏':'Lien envoyé ? Merci 🙏')+'</b><small>'+(o.w==='parent'?'Tu peux aussi commander directement : tu paies seulement à la livraison.':'Et toi, ton livre t\\'attend toujours.')+'</small><button type="button" class="btn btn-main lp-back-go">'+(off?'🛒 Continuer ma commande':'👆 Choisir ma classe')+'</button>';
+var k=o.k,off=k&&k!=='accueil'&&document.getElementById('o-'+k),c=document.createElement('div');c.className='lp-merci';c.setAttribute('role','dialog');
+c.innerHTML='<button type="button" class="lb-x" aria-label="Fermer">✕</button><b>'+(o.w==='parent'?'Message envoyé à ton parent ? Merci 🙏':'Lien envoyé ? Merci 🙏')+'</b><small>'+(o.w==='parent'?'Tu peux aussi commander directement : tu paies seulement à la livraison.':'Et toi, ton livre t\\'attend toujours.')+'</small><button type="button" class="btn btn-main lp-merci-go">'+(off?'🛒 Continuer ma commande':'👆 Choisir ma classe')+'</button>';
 document.body.appendChild(c);try{window.clarity&&clarity('event','retour_partage_'+o.w);clarity('set','retour_partage',o.w)}catch(e){}T('RetourPartage',{classe:k,via:o.w});
 c.querySelector('.lb-x').onclick=function(){c.remove()};
-c.querySelector('.lp-back-go').onclick=function(){c.remove();try{window.clarity&&clarity('event','retour_partage_go')}catch(e){}var g=off&&off.querySelector('.lp-go');if(g){g.scrollIntoView({block:'center'});g.classList.add('lp-pulse');setTimeout(function(){g.classList.remove('lp-pulse')},2400)}else window.scrollTo(0,0)}}
+c.querySelector('.lp-merci-go').onclick=function(){c.remove();try{window.clarity&&clarity('event','retour_partage_go')}catch(e){}var g=off&&off.querySelector('.lp-go');if(g){g.scrollIntoView({block:'center'});g.classList.add('lp-pulse');setTimeout(function(){g.classList.remove('lp-pulse')},2400)}else window.scrollTo(0,0)}}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')shBack()});window.addEventListener('pageshow',shBack);window.addEventListener('focus',shBack);
 /* Envoyer à mes parents : feuille de partage du téléphone si elle existe, menu : Partager (feuille du téléphone) / WhatsApp / copier. Rien de WhatsApp dans TikTok. Messenger et Instagram retirés : ils ne prennent pas le message. */
 var TT=document.documentElement.classList.contains('in-tt');
