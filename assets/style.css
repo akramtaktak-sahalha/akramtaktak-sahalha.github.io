@@ -979,3 +979,10 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
 /* visiteur qui revient */
 .lp-back{display:block;margin:0 auto 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:#fff3e8;border:1px solid var(--orange2);border-radius:12px;padding:9px 14px;cursor:pointer}
 .lp-back b{color:var(--orange)}
+/* livres Bac : la ligne « sujets / exercices de Bac corrigés » en premier et en gras */
+.lp-offer[data-c="bac"] .lp-pts li:first-child,.lp-offer[data-c="baceco"] .lp-pts li:first-child{font-weight:800;color:var(--ink)}
+/* cartes « Inclus » : elles remplissent le cadre pour être lisibles sans zoom */
+.lp-car .gal-k{padding:8px 8px 22px}
+.lp-car .gal-k img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(74,37,22,.22))}
+/* visionneur : les photos détourées s'affichent sans carte blanche, posées sur le fond sombre */
+.lp-lb.lb-ph>img{background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}

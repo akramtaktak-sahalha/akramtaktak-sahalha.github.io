@@ -849,6 +849,9 @@ def landing_page():
     global LP_PHOTOS
     try: LP_PHOTOS = json.load(open(os.path.join(OUT, 'content', 'photos.json'), encoding='utf-8'))
     except Exception: LP_PHOTOS = {}
+    # cartes « ce que tu reçois » (scripts, corrections, sujets Bac…) glissées dans la galerie après les 2 premières photos
+    try: LP_CARDS = json.load(open(os.path.join(OUT, 'content', 'cards.json'), encoding='utf-8'))
+    except Exception: LP_CARDS = {}
     """Page d'atterrissage des publicités : 1) l'élève choisit sa classe 2) il voit SON livre, l'intérieur, l'offre et un seul bouton Commander."""
     path = "offre/"
     cmap = {c["notif"]: c for c in CLASSES}
@@ -880,16 +883,32 @@ def landing_page():
                     + (f'<b>{esc(lab)}</b>' if lab else "") + '<span class="gal-z">🔍</span></button>')
         phb = [_sl("lp-phb", f"/img/offre/photos/{n}.webp", f"/img/offre/photos/{n}-480.webp", f"Photo réelle du livre {c['short']}", w, h) for n, w, h in ph]
         pgb = [_sl("lp-pg", f"/img/offre/{n}.webp", f"/img/offre/{n}-480.webp", f"{t} – livre {c['short']}", 480, 679, t) for n, t in inside]
-        mix = phb + pgb
+        cdb = [_sl("lp-phb gal-k", f"/img/offre/cards/{n}.webp", f"/img/offre/cards/{n}-480.webp", f"{t} – livre {c['short']}", 600, 700) for n, t in LP_CARDS.get(k, [])]
+        # galerie racontée comme une histoire : le livre → j'apprends → je m'entraîne → je vérifie → (le Bac) → les fichiers → il est à moi
+        def _st_page(t):
+            if "Bac" in t or t.startswith("🎯"): return 4
+            if t.startswith("✅"): return 3
+            if t.startswith(("📘", "🐍", "📊")): return 1
+            return 2  # exercices, devoirs, Qt Designer
+        def _st_card(t):
+            if t.startswith(("Scripts", "Fichiers")): return 5
+            if t.startswith("Bac"): return 4
+            if t.startswith("Correction"): return 3
+            return 2
+        seq = ([(0, x) for x in phb[:2]] + [(_st_page(t), x) for (n, t), x in zip(inside, pgb)]
+               + [(_st_card(t), x) for (n, t), x in zip(LP_CARDS.get(k, []), cdb)] + [(9, x) for x in phb[2:]])
+        seq.sort(key=lambda z: z[0])  # tri stable : l'ordre d'origine est gardé dans chaque étape
+        mix = [x for _, x in seq]
+        np0 = next((i for i, x in enumerate(mix) if 'class="lp-pg' in x), 0)  # index de la première page du livre
         if mix:
             tabs = (f'<div class="gal-tabs"><button type="button" class="on" data-i="0" data-g="f">📸 L\'extérieur <small>{len(phb)}</small></button>'
                     f'<button type="button" data-i="{len(phb)}" data-g="p">📖 L\'intérieur <small>{len(pgb)}</small></button></div>') if False else ""  # onglets retirés à la demande d'Akram
-            dots = "".join(f'<i class="{"pg" if n_ >= len(phb) else ""}{" gap" if n_ == len(phb) and phb else ""}"></i>' for n_ in range(len(mix)))
+            dots = "".join(f'<i class="{"pg" if 'class="lp-pg' in x else ""}"></i>' for x in mix)
             # étiquettes : un tap montre ce qu'elles promettent (Clarity : des élèves les tapaient)
             has_menu = os.path.exists(os.path.join(OUT, f"img/offre/menu-{k}.webp"))
             cdef = [("spirale", "➰ Spirale métallique", f'data-i="{1 if len(phb) > 1 else 0}"'),
-                    ("couleur", "🎨 Impression en couleur", f'data-i="{len(phb) if pgb else 0}"')]
-            if pages: cdef.append(("pages", f"📄 {pages} pages", 'data-m="1"' if has_menu else f'data-i="{len(phb)}"'))
+                    ("couleur", "🎨 Impression en couleur", f'data-i="{np0 if pgb else 0}"')]
+            if pages: cdef.append(("pages", f"📄 {pages} pages", 'data-m="1"' if has_menu else f'data-i="{np0}"'))
             chips = "".join(f'<button type="button" data-t="{t}" {a}>{x}</button>' for t, x, a in cdef)
             photos_html = (f'<div class="lp-ph lp-gal" id="g-{k}"><p class="lp-h3">📦 Le livre que tu vas recevoir</p>{tabs}'
                            f'<div class="gal-stage"><div class="lp-car">{"".join(mix)}</div>'
@@ -998,10 +1017,10 @@ document.querySelectorAll('.lp-cd').forEach(function(e){var f=new Date(e.dataset
 if(n<1){document.querySelectorAll('.lp-promo,.lp-cd').forEach(function(x){x.hidden=true;x.style.display='none'});document.querySelectorAll('.lp-go,.lb-go,#lp-sbar a').forEach(function(x){x.textContent=x.closest('.fm')?'🛒 Commander':'💰 Voir les prix'});document.querySelectorAll('.fm').forEach(function(f){f.classList.add('fm-end');fmSet(f)});document.querySelectorAll('.lp-des s').forEach(function(x){x.hidden=true});var s=document.querySelector('#lp-sbar small');if(s)s.textContent='Livraison gratuite';return}
 var dd=e.dataset.fin.split('-');e.textContent='⏳ Offre valable jusqu\u2019au '+dd[2]+'/'+dd[1]+(n<=10?' · plus que '+n+(n>1?' jours':' jour'):'');e.hidden=false});
 var lb=document.getElementById('lp-lb'),li=lb.querySelector('img'),lc=lb.querySelector('.lb-c'),pg=[],pi=0,lk='';
-var le=lb.querySelector('.lb-end'),lo=null,phm=false,pk=[],np=0,N=function(){return pg.length+(phm?0:1)};
+var le=lb.querySelector('.lb-end'),lo=null,phm=false,pk=[],kc=[],np=0,N=function(){return pg.length+(phm?0:1)};
 function lbShow(){var end=!phm&&pi===pg.length;le.hidden=!end;li.hidden=end;lb.querySelector('.lb-go').hidden=end;lb.classList.toggle('at-end',end);
 if(end){lc.textContent='';if(lo){le.querySelector('.lb-cov').src=lo.querySelector('.lp-book img').src;le.querySelector('.lb-t').innerHTML='Tu as vu '+np+' pages'+(lo.dataset.p>0?' sur '+lo.dataset.p:'')+'.<br><b>La suite est dans le livre 📖</b>';le.querySelector('.lb-sh').dataset.c=lo.dataset.c}T('ApercuFin',{classe:lk})}
-else{li.src=pg[pi];lc.textContent=(pk[pi]?'📖 Page du livre · aperçu gratuit':'📸 Photo réelle')+' · '+(pi+1)+' / '+pg.length}}
+else{li.src=pg[pi];lb.classList.toggle('lb-ph',!pk[pi]&&!kc[pi]);lc.textContent=(pk[pi]?'📖 Page du livre · aperçu gratuit':kc[pi]?'🎁 Inclus avec ton livre':'📸 Photo réelle')+' · '+(pi+1)+' / '+pg.length}}
 /* galerie : glisser, onglets extérieur/intérieur, points, compteur */
 document.querySelectorAll('.gal-menu').forEach(function(a){a.onclick=function(e){var m=document.getElementById(a.getAttribute('href').slice(1));if(!m)return;e.preventDefault();m.scrollIntoView({behavior:'smooth',block:'start'});try{clarity('event','menu_'+a.closest('.lp-offer').dataset.c)}catch(x){}}});
 document.querySelectorAll('.lp-gal').forEach(function(g){var c=g.querySelector('.lp-car'),sl=[].slice.call(c.children),ds=[].slice.call(g.querySelectorAll('.gal-dots i')),tb=[].slice.call(g.querySelectorAll('.gal-tabs button')),cn=g.querySelector('.gal-c'),k=g.closest('.lp-offer').dataset.c,seen=0;
@@ -1009,7 +1028,7 @@ function idx(){return c.clientWidth?Math.round(c.scrollLeft/c.clientWidth):0}
 function go(i){i=Math.max(0,Math.min(sl.length-1,i));c.scrollTo({left:i*c.clientWidth,behavior:'smooth'})}
 function upd(){var i=idx(),p=sl[i]&&sl[i].classList.contains('lp-pg');ds.forEach(function(d,j){d.classList.toggle('on',j===i)});cn.textContent=(i+1)+' / '+sl.length;
 g.querySelector('.gal-p').disabled=i===0;g.querySelector('.gal-n').disabled=i===sl.length-1;tb.forEach(function(t){t.classList.toggle('on',(t.dataset.g==='p')===!!p)});
-if(p&&!seen){seen=1;try{clarity('event','galerie_interieur_'+k)}catch(e){}}}
+if(p&&!seen){seen=1;try{clarity('event','galerie_interieur_'+k)}catch(e){}}if(sl[i]&&sl[i].classList.contains('gal-k')&&!g._ks){g._ks=1;CE('galerie_atouts_'+k)}}
 c.addEventListener('scroll',function(){clearTimeout(c._t);c._t=setTimeout(upd,60)},{passive:true});
 tb.forEach(function(t){t.onclick=function(){go(+t.dataset.i)}});ds.forEach(function(d,j){d.onclick=function(){go(j)}});
 g.querySelectorAll('.gal-chips button').forEach(function(b){b.onclick=function(){CE('etiquette_'+b.dataset.t+'_'+k);var a=b.dataset.m&&g.querySelector('.gal-menu');if(a){a.click();return}
@@ -1018,7 +1037,7 @@ g.querySelector('.gal-p').onclick=function(){go(idx()-1)};g.querySelector('.gal-
 document.querySelectorAll('.lp-offer').forEach(function(o){var g=o.querySelector('.lp-gal');if(!g)return;var to=function(e){if(e.target.closest('a'))return;e.preventDefault();g.scrollIntoView({behavior:'smooth',block:'start'});CE('voir_livre_'+o.dataset.c)};
 o.querySelectorAll('.lp-info h2,.lp-info .lp-pts').forEach(function(x){x.addEventListener('click',to)})});
 document.querySelectorAll('.lp-phb,.lp-pg').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer'),its=[].slice.call(b.closest('.lp-strip,.lp-car').querySelectorAll('.lp-phb,.lp-pg'));lk=o.dataset.c;
-pk=its.map(function(x){return x.classList.contains('lp-pg')});np=pk.filter(Boolean).length;phm=!np;pg=its.map(function(x){return x.dataset.full});pi=its.indexOf(b);lo=o;lbShow();
+pk=its.map(function(x){return x.classList.contains('lp-pg')});kc=its.map(function(x){return x.classList.contains('gal-k')});np=pk.filter(Boolean).length;phm=!np;pg=its.map(function(x){return x.dataset.full});pi=its.indexOf(b);lo=o;lbShow();
 le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lbGo();lb.hidden=false;document.body.style.overflow='hidden';ovOpen(lbHide);
 if(pk[pi]){T('Apercu',{classe:lk});shVC(o.dataset.s)}else{T('PhotosReelles',{classe:lk});try{clarity('event','photo_'+lk)}catch(e){}}}});
 function lbHide(){lb.hidden=true;document.body.style.overflow=''}function lbClose(){lbHide();ovDone(lbHide)}

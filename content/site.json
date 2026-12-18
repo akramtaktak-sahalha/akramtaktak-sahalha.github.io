@@ -406,7 +406,7 @@
         "Résumé du cours de chaque chapitre",
         "6 séries d'exercices progressives",
         "75+ exercices corrigés",
-        "Scripts Python détaillés"
+        "69 scripts Python prêts à lancer (lien après l'achat)"
       ],
       "chaps": [
         "Opérations élémentaires",
@@ -451,7 +451,7 @@
         "Résumé du cours de chaque chapitre",
         "13 séries progressives",
         "140+ exercices corrigés",
-        "Scripts Python détaillés"
+        "134 scripts Python prêts à lancer (lien après l'achat)"
       ],
       "chaps": [
         "Opérations élémentaires",
@@ -499,7 +499,7 @@
         "Résumé du cours de chaque chapitre",
         "13 séries progressives",
         "115+ exercices corrigés",
-        "Scripts Python détaillés"
+        "115 scripts Python prêts à lancer (lien après l'achat)"
       ],
       "chaps": [
         "Structures de données",
@@ -550,7 +550,7 @@
         "22 séries progressives (Tome 1 + Tome 2)",
         "186+ exercices corrigés",
         "16+ devoirs de contrôle et de synthèse corrigés",
-        "Scripts Python détaillés"
+        "202 scripts Python + 23 interfaces Qt (lien après l'achat)"
       ],
       "chaps": [
         "Rappel : les bases",
@@ -605,11 +605,11 @@
       "shop": "https://sahalha-teshel.converty.shop/category/bac-scientifique",
       "book": "Le livre Algorithme & Programmation Bac (4ème)",
       "bookpts": [
+        "30+ exercices de Bac corrigés (2009 → 2026), dont 12 Bac pratique Python + Qt Designer",
         "Résumé du cours de chaque chapitre",
         "18 séries progressives",
         "105+ exercices corrigés",
-        "30+ sujets Bac corrigés",
-        "Bac pratique & théorique"
+        "89 scripts Python + interfaces Qt (lien après l'achat)"
       ],
       "chaps": [
         "Structures de données",
@@ -663,11 +663,11 @@
       "shop": "https://sahalha-teshel.converty.shop/category/bac-economie-gestion",
       "book": "Le livre Informatique Bac Éco : Access & Pandas",
       "bookpts": [
+        "12 sujets Bac complets corrigés : 7 pratiques + 5 théoriques (2022 → 2026)",
         "Résumé du cours de chaque chapitre",
         "10 séries progressives",
         "6+ devoirs réels corrigés",
-        "12+ sujets Bac théorique et pratique 2022-2026 corrigés",
-        "Fichiers élèves : bases Access et scripts Python"
+        "Fichiers élèves (lien après l'achat) : 36 bases Access, 58 fichiers de données, 50 scripts Python"
       ],
       "chaps": [
         "Concepts et création d'une base de données",

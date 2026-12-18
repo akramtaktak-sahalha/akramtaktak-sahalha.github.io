@@ -1,0 +1,94 @@
+{
+ "2sc": [
+  [
+   "2sc-c1",
+   "Correction - Idée clé & Piège"
+  ],
+  [
+   "2sc-c2",
+   "Correction - Algorithme"
+  ],
+  [
+   "2sc-c3",
+   "Scripts Python"
+  ]
+ ],
+ "2info": [
+  [
+   "2info-c1",
+   "Correction - Algorithme & Python"
+  ],
+  [
+   "2info-c2",
+   "Scripts Python"
+  ]
+ ],
+ "3sc": [
+  [
+   "3sc-c1",
+   "Correction - Algorithme & Python"
+  ],
+  [
+   "3sc-c2",
+   "Correction - Idée clé & Piège"
+  ],
+  [
+   "3sc-c3",
+   "Scripts Python"
+  ]
+ ],
+ "3info": [
+  [
+   "3info-c1",
+   "Correction - Idée clé"
+  ],
+  [
+   "3info-c2",
+   "Qt Designer"
+  ],
+  [
+   "3info-c3",
+   "Devoir de synthèse - Corrigé"
+  ],
+  [
+   "3info-c4",
+   "Scripts Python"
+  ]
+ ],
+ "bac": [
+  [
+   "bac-c1",
+   "Bac Pratique - Qt Designer"
+  ],
+  [
+   "bac-c2",
+   "Bac Pratique - Interface & Python"
+  ],
+  [
+   "bac-c3",
+   "Correction - Idée clé & Piège"
+  ],
+  [
+   "bac-c4",
+   "Scripts Python"
+  ]
+ ],
+ "baceco": [
+  [
+   "baceco-c1",
+   "Bac pratique - Corrigé"
+  ],
+  [
+   "baceco-c2",
+   "Bac théorique"
+  ],
+  [
+   "baceco-c3",
+   "Devoirs types"
+  ],
+  [
+   "baceco-c4",
+   "Fichiers élèves"
+  ]
+ ]
+}
