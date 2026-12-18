@@ -963,3 +963,4 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
 .gal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:10px}.lp-gal .gal-links .lp-more{display:inline-block;margin:0}.lp-menu{scroll-margin-top:76px}
 .gal-links{flex-wrap:nowrap;gap:0;align-items:center}.gal-links .lp-more+.lp-more::before{content:'·';display:inline-block;margin:0 12px;color:var(--muted);text-decoration:none}
 .lp-offer .lp-menu{scroll-margin-top:92px}
+.lp-menu-go{text-align:center;margin:12px 0 0}.lp-menu-go .lp-more{display:inline-block;margin:0}
