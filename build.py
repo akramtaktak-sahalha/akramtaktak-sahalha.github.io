@@ -885,8 +885,13 @@ def landing_page():
             tabs = (f'<div class="gal-tabs"><button type="button" class="on" data-i="0" data-g="f">📸 L\'extérieur <small>{len(phb)}</small></button>'
                     f'<button type="button" data-i="{len(phb)}" data-g="p">📖 L\'intérieur <small>{len(pgb)}</small></button></div>') if False else ""  # onglets retirés à la demande d'Akram
             dots = "".join(f'<i class="{"pg" if n_ >= len(phb) else ""}{" gap" if n_ == len(phb) and phb else ""}"></i>' for n_ in range(len(mix)))
-            chips = "".join(f"<span>{x}</span>" for x in (["➰ Spirale métallique", "🎨 Impression en couleur"] + ([f"📄 {pages} pages"] if pages else [])))
-            photos_html = (f'<div class="lp-ph lp-gal"><p class="lp-h3">📦 Le livre que tu vas recevoir</p>{tabs}'
+            # étiquettes : un tap montre ce qu'elles promettent (Clarity : des élèves les tapaient)
+            has_menu = os.path.exists(os.path.join(OUT, f"img/offre/menu-{k}.webp"))
+            cdef = [("spirale", "➰ Spirale métallique", f'data-i="{1 if len(phb) > 1 else 0}"'),
+                    ("couleur", "🎨 Impression en couleur", f'data-i="{len(phb) if pgb else 0}"')]
+            if pages: cdef.append(("pages", f"📄 {pages} pages", 'data-m="1"' if has_menu else f'data-i="{len(phb)}"'))
+            chips = "".join(f'<button type="button" data-t="{t}" {a}>{x}</button>' for t, x, a in cdef)
+            photos_html = (f'<div class="lp-ph lp-gal" id="g-{k}"><p class="lp-h3">📦 Le livre que tu vas recevoir</p>{tabs}'
                            f'<div class="gal-stage"><div class="lp-car">{"".join(mix)}</div>'
                            f'<button type="button" class="gal-p" aria-label="Image précédente">‹</button><button type="button" class="gal-n" aria-label="Image suivante">›</button>'
                            f'<span class="gal-c">1 / {len(mix)}</span></div><div class="gal-dots" aria-hidden="true">{dots}</div>'
@@ -954,7 +959,8 @@ document.addEventListener('click',function(e){var b=e.target.closest('.lp-offer 
  var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a,#lp-lb .lb-go');if(g&&(cur||lk)){var k2=cur?cur.id.slice(2):lk;etape(3);CT('boutique',k2);CE('boutique_'+k2)}},true);
 
 var sc=function(){if(scrollY>60){document.body.classList.add('lp-sc');removeEventListener('scroll',sc)}};addEventListener('scroll',sc,{passive:true});
-function show(k,scroll){var p=document.getElementById('o-'+k);if(!p)return;cur=p;clTag(k,p);document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
+function unBack(){var bk=document.querySelector('.lp-back'),sp=document.querySelector('.lp-hero .lp-step');if(bk){bk.remove();if(sp)sp.style.display=''}}
+function show(k,scroll,back){var p=document.getElementById('o-'+k);if(!p)return;cur=p;if(back){CT('classe',k);CE('retour_'+k);fmTag(p)}else{clTag(k,p);unBack()}document.querySelectorAll('.lp-offer').forEach(function(x){x.hidden=x!==p});
 document.querySelectorAll('.lp-cls').forEach(function(b){b.classList.toggle('on',b.dataset.c===k)});document.body.dataset.cname=p.dataset.s;document.body.classList.add('lp-chosen');ls.s('sh-cls',k);
 bar.querySelector('b').textContent='Livre '+p.dataset.n;bar.querySelector('a').href=p.querySelector('.lp-go').href;
 var u=location.pathname+location.search+'#'+k;try{if(scroll&&!document.getElementById('o-'+location.hash.slice(1)))history.pushState({cls:k},'',u);else history.replaceState(history.state,'',u)}catch(e){}if(scroll)setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'start'})},120)}
@@ -966,7 +972,7 @@ document.querySelectorAll('.lp-cls').forEach(function(b){var w=function(){later(
 b.onclick=function(){var k=b.dataset.c;document.querySelectorAll('.lp-cls').forEach(function(x){x.classList.toggle('on',x===b)});
 /* réaction immédiate : le bouton s'allume tout de suite, le reste suit juste après l'affichage */
 requestAnimationFrame(function(){later(function(){warm(k);show(k,true);later(function(){T('ChoixClasse',{classe:k});""" + (CB_ON_CLASS_JS if CB_ON_CLASS else "") + """shVC(document.getElementById('o-'+k).dataset.s)})})})}});
-function toList(){document.body.classList.remove('lp-chosen');cur=null;bar.classList.remove('up');document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'})}
+function toList(){unBack();document.body.classList.remove('lp-chosen');cur=null;bar.classList.remove('up');document.getElementById('classes').scrollIntoView({behavior:'smooth',block:'center'})}
 /* Retour du téléphone à l'étape 2 : revient au choix de la classe au lieu de quitter la page */
 function navCls(){var h=location.hash.slice(1);if(document.getElementById('o-'+h)){if(!cur||cur.id!=='o-'+h)show(h,false)}else if(cur)toList()}
 document.querySelectorAll('.lp-change').forEach(function(b){b.onclick=function(){if(history.state&&history.state.cls){history.back();return}toList();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}});
@@ -1006,7 +1012,11 @@ g.querySelector('.gal-p').disabled=i===0;g.querySelector('.gal-n').disabled=i===
 if(p&&!seen){seen=1;try{clarity('event','galerie_interieur_'+k)}catch(e){}}}
 c.addEventListener('scroll',function(){clearTimeout(c._t);c._t=setTimeout(upd,60)},{passive:true});
 tb.forEach(function(t){t.onclick=function(){go(+t.dataset.i)}});ds.forEach(function(d,j){d.onclick=function(){go(j)}});
+g.querySelectorAll('.gal-chips button').forEach(function(b){b.onclick=function(){CE('etiquette_'+b.dataset.t+'_'+k);var a=b.dataset.m&&g.querySelector('.gal-menu');if(a){a.click();return}
+var st=g.querySelector('.gal-stage'),r=st.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)st.scrollIntoView({behavior:'smooth',block:'center'});go(+b.dataset.i);st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash')}});
 g.querySelector('.gal-p').onclick=function(){go(idx()-1)};g.querySelector('.gal-n').onclick=function(){go(idx()+1)};upd()});
+document.querySelectorAll('.lp-offer').forEach(function(o){var g=o.querySelector('.lp-gal');if(!g)return;var to=function(e){if(e.target.closest('a'))return;e.preventDefault();g.scrollIntoView({behavior:'smooth',block:'start'});CE('voir_livre_'+o.dataset.c)};
+o.querySelectorAll('.lp-info h2,.lp-info .lp-pts').forEach(function(x){x.addEventListener('click',to)})});
 document.querySelectorAll('.lp-phb,.lp-pg').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer'),its=[].slice.call(b.closest('.lp-strip,.lp-car').querySelectorAll('.lp-phb,.lp-pg'));lk=o.dataset.c;
 pk=its.map(function(x){return x.classList.contains('lp-pg')});np=pk.filter(Boolean).length;phm=!np;pg=its.map(function(x){return x.dataset.full});pi=its.indexOf(b);lo=o;lbShow();
 le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lbGo();lb.hidden=false;document.body.style.overflow='hidden';ovOpen(lbHide);
@@ -1017,6 +1027,7 @@ var ovl=null;try{history.scrollRestoration='manual'}catch(e){}
 function ovOpen(c){if(ovl)return;ovl=c;try{history.pushState({ov:1},'',location.href)}catch(e){}}
 function ovDone(c){if(ovl!==c)return;ovl=null;if(history.state&&history.state.ov)history.back()}
 addEventListener('popstate',function(){if(!ovl){navCls();return}var c=ovl;ovl=null;c()});
+li.addEventListener('click',function(e){var r=li.getBoundingClientRect();CE('visionneur_tap');(e.clientX<r.left+r.width/3?lb.querySelector('.lb-p'):lb.querySelector('.lb-n')).click()});
 lb.querySelector('.lb-x').onclick=lbClose;lb.onclick=function(e){if(e.target===lb)lbClose()};
 lb.querySelector('.lb-p').onclick=function(){pi=(pi+N()-1)%N();lbShow()};lb.querySelector('.lb-n').onclick=function(){pi=(pi+1)%N();lbShow()};
 le.querySelector('.lb-more').addEventListener('click',function(e){T('PlusDetails',{classe:lk});if(toCard(lk))e.preventDefault()});
@@ -1054,9 +1065,11 @@ var t=setInterval(function(){if(off||chosen()){clearInterval(t);return}if(docume
 if(gridOut())up(true);else{wiggle();CL('rappel_classe_vu')}},1000);
 rem.querySelector('.lp-rem-go').onclick=function(){CL('rappel_classe_clic');up(false);grid.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(wiggle,550)};
 rem.querySelector('.lp-rem-x').onclick=function(){off=true;up(false)};
+var ar=document.querySelector('.lp-hero .lp-ar');if(ar)ar.addEventListener('click',function(){if(chosen())return;CL('titre_tap');wiggle()});
 document.querySelectorAll('.lp-cls').forEach(function(b){b.addEventListener('click',function(){up(false)})})})();
 var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h)){warm(h);show(h,false);/* lien direct vers une classe : on ouvre directement l'étape 2 */var y0=-1,go=function(){if(cur){cur.scrollIntoView({block:'start'});y0=scrollY}};requestAnimationFrame(go);addEventListener('load',function(){setTimeout(function(){if(scrollY===y0)go()},50)},{once:true})}
-else{var m=ls.g('sh-cls');var b=m&&document.querySelector('.lp-cls[data-c="'+m+'"]');if(b)b.classList.add('mine')}})();"""
+else{var m=ls.g('sh-cls');if(m&&document.getElementById('o-'+m)){warm(m);show(m,false,1);var nb=document.createElement('button'),nw=document.createElement('b');nb.type='button';nb.className='lp-back';nw.textContent=cur.dataset.s;
+nb.append('👋 Re-bonjour ! Ton livre ',nw,' est juste en dessous ↓');nb.onclick=function(){CE('retour_clic');if(cur)cur.scrollIntoView({behavior:'smooth',block:'start'})};var sp=document.querySelector('.lp-hero .lp-step');if(sp)sp.style.display='none';document.getElementById('classes').before(nb)}}})();"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Choisis ta classe – livres Sahalha", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"}
     body = f"""{nav(path)}
 <main data-clarity-unmask="true" id="main" class="lp">
