@@ -912,7 +912,7 @@ def guide_page():
     n_chap, n_fiche = len(CHAPS), len(FICHES)
     def price_from(k):
         F = FORMULES.get(k)
-        return min(v[1] for v in F["opts"].values()) if F else None
+        return min((v[1] for o, v in F["opts"].items() if not o.split("|")[-1].startswith("pdf")), default=None) if F else None  # prix « à partir de » : formules imprimées seulement (pas de PDF seul)
 
     # 1) Sélecteur de classe (héros) et onglets
     pick = "".join(f'<div class="gp-grp"><span>{esc(g)}</span><div>' + "".join(
