@@ -137,7 +137,7 @@ def head(title, desc, path, kw, extra_ld, robots="index, follow, max-image-previ
 <meta name="apple-mobile-web-app-title" content="Sahalha">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script type="application/ld+json">{ld}</script>
-<script>/* appli TikTok : elle bloque l'ouverture de WhatsApp, on masque ces liens */if(/BytedanceWebview|musical_ly|TikTok|trill/i.test(navigator.userAgent))document.documentElement.classList.add('in-tt');window.shAfter=function(f){{try{{requestAnimationFrame(function(){{setTimeout(f,0)}})}}catch(e){{setTimeout(f,0)}}}};window.__px="{META_PIXEL_ID}";window.shPx=function(){{if(window.fbq)fbq.apply(null,arguments);else(window.__pxq=window.__pxq||[]).push(arguments)}};
+<script>/* appli TikTok : elle bloque l'ouverture de WhatsApp, on masque ces liens */try{{if(/BytedanceWebview|musical_ly|TikTok|trill/i.test(navigator.userAgent)||/[?&](ttclid=|utm_source=tiktok)/i.test(location.search)||/tiktok\\./i.test(document.referrer))sessionStorage.setItem('sh_tt','1');if(sessionStorage.getItem('sh_tt'))document.documentElement.classList.add('in-tt')}}catch(e){{if(/BytedanceWebview|musical_ly|TikTok|trill/i.test(navigator.userAgent))document.documentElement.classList.add('in-tt')}}window.shAfter=function(f){{try{{requestAnimationFrame(function(){{setTimeout(f,0)}})}}catch(e){{setTimeout(f,0)}}}};window.__px="{META_PIXEL_ID}";window.shPx=function(){{if(window.fbq)fbq.apply(null,arguments);else(window.__pxq=window.__pxq||[]).push(arguments)}};
 window.shVC=function(n){{if(window.__vc)return;window.__vc=1;var p={{content_category:"Livre informatique",content_type:"product"}};if(n)p.content_name=n;shAfter(function(){{shPx("track","ViewContent",p);try{{window.ttq&&ttq.track("ViewContent",p)}}catch(e){{}}}})}};
 window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;if(location.hostname.indexOf("sahalha.tn")>-1)(function(c,l,a,r,i,t,y){{c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)}})(window,document,"clarity","script","zs3a1g2yq7");if(location.hostname.indexOf("sahalha.tn")>-1){{{pixels_js()}}}var o=document.createElement("script");o.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";o.defer=true;document.head.appendChild(o)}};(function(){{var go=function(){{window.__late()}};addEventListener("load",function(){{setTimeout(go,1500)}});["pointerdown","keydown","scroll","touchstart"].forEach(function(e){{addEventListener(e,go,{{once:true,passive:true}})}})}})();</script>
 <script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){{await OneSignal.init({{appId:"786ddca5-4470-4993-8717-a3594fc52366",safari_web_id:"web.onesignal.auto.5ecc7e9f-2540-4c26-bcd6-80ea5ac40604",serviceWorkerPath:"sw.js",serviceWorkerParam:{{scope:"/"}}}});window.__os=OneSignal;document.dispatchEvent(new Event("os-ready"));}});</script>
@@ -514,7 +514,7 @@ var sv=f.querySelector('.fm-save'),f1=o['t1|'+v],f2=o['t2|'+v],e=c==='pack'&&f1&
 var dig=v==='pdf',P=f.closest('.lp-offer'),hw=P&&P.querySelectorAll('.lp-how li span'),mc=P&&P.querySelector('.lp-micro');
 f.querySelector('.fm-note').textContent=dig?(w?'📄 PDF + 🎬 corrections en vidéo, envoyés après paiement':'📄 PDF envoyé après paiement · pas de livraison'):(w?'🚚 Livraison gratuite · 💵 Paiement à la livraison · 🎬 accès vidéo inclus':'🚚 Livraison gratuite · 💵 Paiement à la livraison');
 if(hw&&hw.length===3){if(!P.dataset.how)P.dataset.how=JSON.stringify([].map.call(hw,function(x){return x.textContent}));var d=JSON.parse(P.dataset.how);
-var t=dig?['Tu commandes sur notre boutique','On confirme avec toi et tu paies par Zitouna IZI, D17…',w?'Tu reçois ton PDF + l’accès aux vidéos':'Tu reçois ton fichier PDF']:d;hw.forEach(function(x,i){x.textContent=t[i]})}
+var t=dig?['Tu commandes en 1 minute','On confirme avec toi et tu paies par Zitouna IZI, D17…',w?'Tu reçois ton PDF + l’accès aux vidéos':'Tu reçois ton fichier PDF']:d;hw.forEach(function(x,i){x.textContent=t[i]})}
 if(mc){if(!mc.dataset.d)mc.dataset.d=mc.textContent;mc.textContent=dig?'Commande en 1 minute · paiement en ligne (Zitouna IZI, D17…), pas de livraison':mc.dataset.d}
 var g=f.querySelector('.lp-go');g.href=r[0];g.dataset.value=r[1];g.dataset.fm=key}
 document.querySelectorAll('.fm').forEach(function(f){fmSet(f);f.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;f.dataset.t=1;
@@ -1169,11 +1169,16 @@ def landing_page():
                 f'<div class="lp-buy">{"" if k in FORMULES else (f"<span class=lp-promo>🔥 {promo}</span>" if promo else "")}'
                 f'<p class="lp-proof">✅ Déjà <b>+450 élèves</b> nous font confiance</p>'
                 f'{formule(c, promo, fin)}'
-                f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo else ""}'
-                f'<p class="lp-micro">Commande en 1 minute · tu paies seulement à la réception</p>{"" if k in FORMULES else pack}'
-                f'<a class="lp-wa" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener"><b>💬 Commander sur WhatsApp</b><small>ou poser une question à Akram</small></a><button type="button" class="lp-share" data-c="{k}">📲 Copier le lien pour un ami</button></div>'
+                # 2 façons de commander, côte à côte en importance : boutique (formulaire) ou WhatsApp (sans formulaire). WhatsApp masqué dans TikTok (html.in-tt).
+                # (allègement) l'offre juste sous Commander, puis « ou » WhatsApp, puis un simple lien « parent » ; plus de ligne « Commande en 1 minute » (redite)
+                f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo else ""}{"" if k in FORMULES else pack}'
+                f'<div class="lp-alt"><p class="lp-or"><span>ou</span></p>'
+                f'<a class="lp-wa lp-wa2" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener"><i aria-hidden="true">💬</i><span><b>Commander sur WhatsApp</b><small>Sans formulaire · Akram te répond</small></span></a></div>'
+                # Les parents paient : on envoie le livre + le prix + le lien à un parent (feuille de partage du téléphone / WhatsApp / Messenger / copie)
+                f'<div class="lp-pa"><button type="button" class="lp-ask-go" data-c="{k}">👨‍👩‍👧 Un parent paie ? <u>Envoie-lui le livre</u></button>'
+                f'<div class="lp-ask-m" hidden><a class="ask-wa" target="_blank" rel="noopener">💬 WhatsApp</a><a class="ask-ms">🔵 Messenger</a><button type="button" class="ask-cp">🔗 Copier le lien</button></div></div></div>'
                 f'<div class="lp-par"><details class="lp-why"><summary data-act="pourquoi">🤝 Pourquoi Sahalha ? <u>Voir</u></summary><ul><li><b>📈 Séries progressives</b> : on commence simple et on monte jusqu\'au niveau des devoirs.</li><li><b>📘 Programme officiel</b> tunisien de la classe, du cours aux exercices.</li><li><b>✅ Les corrections sont dans le livre</b> : on révise seul et on vérifie ses réponses.</li><li><b>💵 Paiement à la livraison</b>, livraison gratuite à domicile.</li></ul></details><details class="lp-who"><summary data-act="akram"><span>👨‍🏫 Qui est Akram, créateur de Sahalha Teshel ?</span> <u>Voir</u></summary><ul><li>💼 Senior data scientist dans une société internationale</li><li>🎓 Formateur professionnel en andragogie et pédagogie</li><li>💻 Formateur Python, Excel et Access dans plus de 10 centres de formation</li><li>👩‍🎓 Plus de 1000 élèves formés</li><li>🏫 Diplômé de Tunis Business School (Business Analytics), ancien élève du Lycée Pilote de Sfax</li></ul></details></div>'
-                f'<ol class="lp-how"><li><b>1</b><span>Tu commandes sur notre boutique</span></li><li><b>2</b><span>On te livre chez toi, gratuitement</span></li><li><b>3</b><span>Tu paies à la livraison{" + PDF inclus" if o.get("pdf") else ""}</span></li></ol>'
+                f'<ol class="lp-how"><li><b>1</b><span>Tu commandes en 1 minute</span></li><li><b>2</b><span>On te livre chez toi, gratuitement</span></li><li><b>3</b><span>Tu paies à la livraison{" + PDF inclus" if o.get("pdf") else ""}</span></li></ol>'
                 f'<p class="lp-free">Pas encore sûr(e) ? <a href="/{c["slug"]}/" data-act="free">Essaie d\'abord les cours gratuits →</a></p>'
                 f'<button type="button" class="lp-change">↺ Changer de classe</button></section>')
     panels = "".join(panel(cmap[k]) for _, items in rows for k, *_ in items if k in cmap)
@@ -1224,6 +1229,20 @@ document.querySelectorAll('.lp-offer .lp-wa').forEach(function(a){var P=a.closes
 a.addEventListener('click',function(){var f=P.querySelector('.fm'),t='Aslema, nheb n3adi commande fi kteb '+P.dataset.s,d=[];
 if(f){var c=f.querySelector('.fm-c .on b'),v=f.dataset.f,w=f.dataset.w,pr=f.querySelector('.fm-new');if(c)d.push(c.textContent.trim());d.push((v==='pdf'?'PDF':'imprimé + PDF')+(w?' + corrections en vidéo':''));if(pr&&pr.textContent)d.push(pr.textContent);t+=' ('+d.join(', ')+')'}
 var pdf=f&&f.dataset.f==='pdf';a.href=base+'?text='+encodeURIComponent(t+'\\n'+(pdf?'':'📍 El adresse : \\n')+'📞 Numéro : ');try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
+/* Envoyer à mes parents : feuille de partage du téléphone si elle existe, sinon petit menu WhatsApp / Messenger (Android) / copier. Rien de WhatsApp/Messenger dans TikTok. */
+var TT=document.documentElement.classList.contains('in-tt'),AND=/Android/i.test(navigator.userAgent);
+try{window.clarity&&clarity('set','partage_natif',navigator.share?'oui':'non')}catch(e){}
+document.querySelectorAll('.lp-ask-go').forEach(function(b){var P=b.closest('.lp-offer'),k=b.dataset.c,m=b.parentNode.querySelector('.lp-ask-m');
+function msg(){var pr=P.querySelector('.fm-new'),f=P.querySelector('.fm'),pdf=f&&f.dataset.f==='pdf',u=location.origin+'/offre/?utm_source=partage&utm_medium=parent&utm_content='+k+'#'+k;
+return{u:u,t:'Bonjour 👋\\nVoici le livre d\\'informatique dont j\\'ai besoin pour réviser ('+P.dataset.s+') 📘\\n'+(pr&&pr.textContent?'💰 Prix : '+pr.textContent+'\\n':'')+(pdf?'📄 Version PDF, envoyée après le paiement.':'🚚 Livraison gratuite à domicile, paiement à la réception.')+'\\nMerci de regarder 🙏'}}
+function ev(v){try{window.clarity&&clarity('event','parent_'+v+'_'+k)}catch(e){}T('Parent',{classe:k,via:v})}
+b.addEventListener('click',function(){var d=msg();
+if(navigator.share&&!TT){navigator.share({text:d.t,url:d.u}).then(function(){ev('envoye')},function(){});ev('natif');return}
+var w=m.querySelector('.ask-wa'),ms=m.querySelector('.ask-ms');w.href='https://wa.me/?text='+encodeURIComponent(d.t+'\\n👉 '+d.u);w.hidden=TT;
+ms.href='fb-messenger://share/?link='+encodeURIComponent(d.u);ms.hidden=TT||!AND;m.hidden=!m.hidden;if(!m.hidden)ev('menu')});
+m.querySelector('.ask-wa').addEventListener('click',function(){ev('whatsapp')});
+m.querySelector('.ask-ms').addEventListener('click',function(){ev('messenger')});
+m.querySelector('.ask-cp').addEventListener('click',function(){var d=msg(),c=this,txt=d.t+'\\n👉 '+d.u,ok=function(){c.textContent='✅ Copié ! Colle-le à ton parent';ev('copie')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb(txt);ok()});else{fb(txt);ok()}})});
 document.querySelectorAll('.lp-offer a[data-act]:not(.lp-des)').forEach(function(a){var k=a.closest('.lp-offer').dataset.c;
 a.addEventListener('click',function(){if(a.dataset.act==='apercu')shVC(a.closest('.lp-offer').dataset.s);if(a.dataset.act==='order')order(k);else T(a.dataset.act==='pack'?'Pack':a.dataset.act==='apercu'?'Apercu':a.dataset.act==='wa'?'WhatsApp':'CoursGratuit',{classe:k})})});
 /* barre du bas : ouvre le produit de la classe ; si l'élève a choisi une formule dans la carte, c'est cette formule */

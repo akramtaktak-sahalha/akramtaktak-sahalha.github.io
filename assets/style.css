@@ -1166,3 +1166,22 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
 .ch-toex{flex:0 0 auto;display:inline-flex;align-items:center;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--orange),var(--orange2));border-radius:14px;padding:11px 16px}
 @media (max-width:700px){.ch-toex{flex:1 1 100%;justify-content:center}}
 /* ===== fin page pilier (gp-) ===== */
+/* /offre/ : 2e façon de commander (WhatsApp, sans formulaire) juste sous la carte formule + « Envoyer à mes parents » ; rien de tout ça dans TikTok */
+.lp-alt{max-width:400px;margin:2px auto 0}
+.lp-or{display:flex;align-items:center;gap:10px;margin:8px 0 8px;color:#9a8478;font-size:13px;font-weight:700}
+.lp-or:before,.lp-or:after{content:"";flex:1;height:1px;background:#ecd9cc}
+.lp-offer a.lp-wa.lp-wa2{flex-direction:row;justify-content:center;gap:10px;max-width:none;margin:0;padding:10px 16px;border:0;background:#25d366;color:#fff;border-radius:16px;box-shadow:0 10px 22px -12px rgba(18,140,74,.9);text-align:left}
+.lp-offer a.lp-wa.lp-wa2 i{font-style:normal;font-size:24px;line-height:1}
+.lp-offer a.lp-wa.lp-wa2 span{display:flex;flex-direction:column}
+.lp-offer a.lp-wa.lp-wa2 b{font-size:16px;color:#fff;white-space:nowrap}
+.lp-offer a.lp-wa.lp-wa2 small{font-size:12.5px;color:#eafff2;font-weight:600}
+.lp-pa{max-width:400px;margin:12px auto 0;text-align:center}
+.lp-ask-go{border:0;background:none;padding:6px 4px;font-size:14px;font-weight:700;color:#7c4a2d;cursor:pointer}
+.lp-ask-go u{color:#c2410c;text-underline-offset:3px}
+.lp-ask-m{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.lp-ask-m[hidden]{display:none}
+.lp-ask-m a,.lp-ask-m button{flex:1 1 30%;min-width:96px;padding:10px 8px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;text-align:center;cursor:pointer;border:1.5px solid #e7d6cb;background:#fff;color:#4a2516}
+.lp-ask-m .ask-wa{background:#25d366;border-color:#25d366;color:#fff}
+.lp-ask-m .ask-ms{background:#0a7cff;border-color:#0a7cff;color:#fff}
+.lp-ask-m [hidden]{display:none}
+html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
