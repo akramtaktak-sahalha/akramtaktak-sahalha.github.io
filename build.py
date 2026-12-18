@@ -90,7 +90,7 @@ NOTIF = lambda cls: f'''<div class="notif" data-cls="{cls}"><b>🔔 Reçois une 
 
 def esc(s): return html.escape(s, quote=True)
 
-def head(title, desc, path, kw, extra_ld):
+def head(title, desc, path, kw, extra_ld, robots="index, follow, max-image-preview:large", inline_css=False, og_type="website"):
     url = f"{BASE}/{path}"
     ld = json.dumps(extra_ld, ensure_ascii=False)
     # Image de partage propre à la page si img/og/<chemin>.jpg existe (1200x630, texte centré pour le recadrage carré)
@@ -111,10 +111,10 @@ def head(title, desc, path, kw, extra_ld):
 <meta name="description" content="{esc(desc)}">
 <meta name="keywords" content="{esc(kw)}">
 <meta name="author" content="Akram Taktak – Sahalha">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="{robots}">
 <link rel="canonical" href="{url}">
 <meta name="theme-color" content="#c2501f">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 <meta property="og:locale" content="fr_TN">
 <meta property="og:site_name" content="Sahalha Teshel – تسهال مع أكرم">
 <meta property="og:title" content="{esc(title)}">
@@ -128,7 +128,7 @@ def head(title, desc, path, kw, extra_ld):
 <meta name="facebook-domain-verification" content="4xsogef5m840gj3x2gup1duk8ev9oy">
 <link rel="preload" href="/assets/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>{_css_inline()}</style>
+{f"<style>{_css_inline()}</style>" if inline_css else f'<link rel="stylesheet" href="/assets/style.css?v={_V("style.css")}">'}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -166,7 +166,7 @@ def nav(active):
 def footer():
     cls = "".join(f'<a href="/{c["slug"]}/">{esc(c.get("foot") or "Algorithme & Python " + (c.get("sub") or c["short"]))}</a>' for c in CLASSES)
     return f"""<footer><div class="wrap"><div class="cols">
-<div><h3>Sahalha <span class="ar">تسهال مع أكرم</span></h3><p>L'informatique au lycée expliquée en tunisien, de la 2ème année secondaire jusqu'au Bac : algorithme et Python, Access et Pandas en Bac Éco. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
+<div><h3>Sahalha <span class="ar" lang="ar" dir="rtl">تسهال مع أكرم</span></h3><p>L'informatique au lycée expliquée en tunisien, de la 2ème année secondaire jusqu'au Bac : algorithme et Python, Access et Pandas en Bac Éco. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
 <div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Le programme de la 2ème au Bac</a><a href="/chapitres/">Tous les cours</a></div>
 <div><h3>Suivre Sahalha</h3><a href="{YT}" target="_blank" rel="noopener">YouTube</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a><a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="{SHOP}" target="_blank" rel="noopener">Boutique (livres)</a></div>
 </div><div class="copy">© {datetime.date.today().year} Sahalha Teshel (تسهال مع أكرم) · Akram Taktak · Informatique au lycée – Tunisie · <a href="/confidentialite/">Confidentialité et mentions légales</a></div></div></footer>
@@ -337,7 +337,7 @@ def home():
          "areaServed": "TN", "founder": {"@type": "Person", "name": "Akram Taktak"}, "sameAs": [YT, TIKTOK, FB]},
         {"@type": "WebSite", "name": "Sahalha Teshel", "alternateName": ["Sahalha", "Sahalha Teshal", "تسهال مع أكرم", "sahalha.tn"], "url": BASE + "/", "inLanguage": "fr-TN"},
         faq_ld(HOME_FAQ)]}
-    title = "Informatique lycée Tunisie : cours, séries, examens et Bac corrigés | Sahalha Teshel"
+    title = "Informatique lycée Tunisie : cours algorithme, Python, Bac"
     desc = "Sahalha Teshel (تسهال مع أكرم) : l'informatique au lycée en Tunisie expliquée en tunisien. Cours, séries corrigées, fiches PDF et sujets du Bac."
     kw = "sahalha, sahalha teshel, teshel, تسهال مع أكرم, informatique lycée tunisie, séries informatique, séries informatique corrigées, examen informatique, examens bac informatique, algorithme lycée tunisie, cours informatique lycée, programme informatique lycée tunisie, algorithme et programmation tunisie, algorithme et programmation, séries corrigées, séries corrigées algorithme, informatique lycée tunisie, algorithme, python, programmation, informatique tunisie, bac tunisie, bac informatique, algorithmique bac, cours python tunisie, exercices corrigés algorithme, sujets bac corrigés, 2ème sciences, 3ème sciences, tunisie"
     body = f"""{nav("")}
@@ -349,7 +349,7 @@ def home():
 <span class="pill"><i></i> Programme officiel tunisien · 2ème → Bac</span>
 <h1>L'<em>Informatique</em> au lycée, expliquée en tunisien</h1>
 <p class="lead">Toutes les classes, de la 2ème au Bac : cours, fiches gratuites et sujets corrigés.</p>
-<span class="ar">من الصفر حتى للباك · تسهال مع أكرم 💯</span>
+<span class="ar" lang="ar" dir="rtl">من الصفر حتى للباك · تسهال مع أكرم 💯</span>
 <div class="btns"><a class="btn btn-main" href="#classes">Choisir ma classe →</a></div>
 </div>
 <div class="reveal in d2"><div class="code" aria-hidden="true"><div class="bar"><span></span><span></span><span></span><div class="tabs"><b class="on">ALGO</b><b>PYTHON</b><b>ACCESS</b><b>PANDAS</b></div></div><pre id="code"></pre><div class="out" id="out"></div></div></div>
@@ -381,11 +381,11 @@ def home():
 </div></section>
 
 <section style="background:var(--cream2)"><div class="wrap split">
-<div class="reveal"><span class="eyebrow">Les vidéos</span><h2>Apprends à ton rythme, gratuitement</h2><p class="sub">Les dernières vidéos de la chaîne YouTube Sahalha : les notions du programme, les pièges classiques du Bac… <span class="ar">شوف وافهم على روحك</span></p><a class="btn btn-dark" href="{YT}" target="_blank" rel="noopener">▶ S'abonner à la chaîne</a></div>
+<div class="reveal"><span class="eyebrow">Les vidéos</span><h2>Apprends à ton rythme, gratuitement</h2><p class="sub">Les dernières vidéos de la chaîne YouTube Sahalha : les notions du programme, les pièges classiques du Bac… <span class="ar" lang="ar" dir="rtl">شوف وافهم على روحك</span></p><a class="btn btn-dark" href="{YT}" target="_blank" rel="noopener">▶ S'abonner à la chaîne</a></div>
 {video_block()}
 </div></section>
 <section><div class="wrap"><div class="live reveal">
-<span class="dot"><i></i> Lives</span><h2>Ne rate aucun live</h2><p class="sub">Les lives se font sur la chaîne YouTube Sahalha, et le replay reste disponible. Pour être prévenu(e) avant chaque live, rejoins la communauté WhatsApp Sahalha. <span class="ar">باش يوصلك تنبيه قبل كل لايف، ادخل للكوميونيتي متاعنا على الواتساب 👇</span></p>
+<span class="dot"><i></i> Lives</span><h2>Ne rate aucun live</h2><p class="sub">Les lives se font sur la chaîne YouTube Sahalha, et le replay reste disponible. Pour être prévenu(e) avant chaque live, rejoins la communauté WhatsApp Sahalha. <span class="ar" lang="ar" dir="rtl">باش يوصلك تنبيه قبل كل لايف، ادخل للكوميونيتي متاعنا على الواتساب 👇</span></p>
 <div class="btns"><a class="btn btn-ghost" href="{YT}" target="_blank" rel="noopener">Chaîne YouTube</a></div>
 {NOTIF('')}
 </div></div></section>
@@ -495,7 +495,7 @@ def class_page(c):
 <span class="tok" style="left:8%;top:20%">{esc(toks[0])}</span><span class="tok" style="left:52%;top:82%;animation-delay:-4s">{esc(toks[1])}</span><span class="tok" style="left:40%;top:10%;animation-delay:-2s">{esc(toks[2])}</span>
 <div class="wrap">
 <div class="reveal in"><div class="crumbs"><a href="/">Accueil</a> › {c['short']}</div>
-<h1>{c['h1']}</h1><p class="lead">{esc(c['lead'])}</p><span class="ar">مرحبا بيك، هنا تلقى كل شي باش تسلكها في الانفو 💯</span>
+<h1>{c['h1']}</h1><p class="lead">{esc(c['lead'])}</p><span class="ar" lang="ar" dir="rtl">مرحبا بيك، هنا تلقى كل شي باش تسلكها في الانفو 💯</span>
 <div class="btns">{'<a class="btn btn-main" href="#parcours">▶ Commencer le cours</a><a class="btn btn-hero-book" href="#livre">📘 Découvrir le livre</a>' if class_chaps(c['notif']) else '<a class="btn btn-main" href="#livre">📘 Découvrir le livre</a>'}</div></div>
 <div class="reveal in d2"><a href="#apercu" class="open-book" aria-label="Feuilleter le livre">{cov_hero}</a></div>
 </div></section>
@@ -522,7 +522,7 @@ def class_page(c):
 {video_block()}
 </div></section>
 <section><div class="wrap"><div class="live reveal">
-<span class="dot"><i></i> Lives {c['short']}</span><h2>Lives et replays</h2><p class="sub">Les lives se font sur YouTube, avec questions/réponses. Chaque live reste enregistré : si tu le rates, tu le revois quand tu veux. Pour être prévenu(e) avant chaque live, rejoins la communauté WhatsApp Sahalha. <span class="ar">باش يوصلك تنبيه قبل كل لايف، ادخل للكوميونيتي متاعنا على الواتساب 👇</span></p>
+<span class="dot"><i></i> Lives {c['short']}</span><h2>Lives et replays</h2><p class="sub">Les lives se font sur YouTube, avec questions/réponses. Chaque live reste enregistré : si tu le rates, tu le revois quand tu veux. Pour être prévenu(e) avant chaque live, rejoins la communauté WhatsApp Sahalha. <span class="ar" lang="ar" dir="rtl">باش يوصلك تنبيه قبل كل لايف، ادخل للكوميونيتي متاعنا على الواتساب 👇</span></p>
 {NOTIF(c['notif'])}
 </div></div></section>
 <section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
@@ -667,7 +667,8 @@ def chapter_page(ch):
     cls = [c for c in CLASSES if c["notif"] in ch.get("classes", [])]
     main = cls[-1] if cls else CLASSES[-1]
     path = f'chapitres/{ch["slug"]}/'
-    crumbs = [("Accueil", "/"), ("Cours", "/chapitres/"), (ch["name"], "/" + path)]
+    home_c = cls[0] if cls else None  # classe où le chapitre apparaît en premier
+    crumbs = [("Accueil", "/")] + ([(home_c["short"], f'/{home_c["slug"]}/')] if home_c else [("Cours", "/chapitres/")]) + [(ch["name"], "/" + path)]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "LearningResource", "name": ch["h1"], "description": ch["desc"], "inLanguage": "fr-TN", "url": f"{BASE}/{path}",
          "educationalLevel": ch.get("levels", ""), "learningResourceType": "Cours et exercice corrigé", "teaches": ch["name"],
@@ -688,12 +689,12 @@ def chapter_page(ch):
 <div class="ch-tags">{tags}</div>
 <p class="ch-intro">{esc(ch["intro"])}</p>
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
+{('<p class="ch-rel"><b>Cours liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
 {ch_next_block(ch, cls)}
 {ch_sbar(cls)}
-{('<p class="ch-rel"><b>Cours liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
 </div>
 </main>"""
-    page = head(ch["title"], ch.get("meta") or ch["desc"], path, ch["kw"], ld) + body + footer()
+    page = head(ch["title"], ch.get("meta") or ch["desc"], path, ch["kw"], ld, og_type="article") + body + footer()
     if 'class="viz"' in body:
         page = page.replace("</body>", f'<script src="/assets/viz.js?v={_V("viz.js")}" defer></script>\n</body>', 1)
     return page
@@ -713,7 +714,7 @@ def chapters_index():
 {parcours_html()}
 {('<h2>Fiches PDF gratuites (bientôt en ligne comme cours)</h2><ul class="ch-list">' + pdfs + '</ul>') if pdfs else ''}
 </div></main>"""
-    return head("Cours d'informatique au lycée : algorithme, Python, Access, Pandas", "Tous les cours d'informatique du lycée en Tunisie, de la 2ème au Bac : algorithme, Python, Access et Pandas, avec animations et exercices corrigés.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, 3ème info, bac éco informatique, access pandas bac, python lycée tunisie, exercices corrigés", ld) + body + footer()
+    return head("Cours informatique lycée : algorithme, Python, Access, Pandas", "Tous les cours d'informatique du lycée en Tunisie, de la 2ème au Bac : algorithme, Python, Access et Pandas, avec animations et exercices corrigés.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, 3ème info, bac éco informatique, access pandas bac, python lycée tunisie, exercices corrigés", ld) + body + footer()
 
 SECTIONS = [
     {"id": "scientifique", "name": "Section scientifique", "sub": "Math · Sciences exp · Technique",
@@ -803,7 +804,7 @@ def guide_page():
 </article>
 <div class="ch-cta"><a class="ch-box" href="/chapitres/"><b>📚 Tous les cours</b><span>Cours, exemples et exercices corrigés</span></a><a class="ch-box hot" href="{SHOP}" target="_blank" rel="noopener"><b>📘 Les livres Sahalha</b><span>Séries complètes corrigées pas à pas, de la 2ème au Bac</span></a></div>
 </div></main>"""
-    return head("Programme informatique lycée Tunisie, de la 2ème au Bac | Sahalha", "Le programme d'informatique au lycée en Tunisie, classe par classe de la 2ème au Bac Sc et Bac Éco, avec un cours gratuit pour chaque chapitre.", path, "informatique lycée tunisie, programme informatique lycée tunisie, algorithme lycée tunisie, informatique 2ème 3ème 4ème, cours informatique lycée, python lycée tunisie, algorithme et programmation lycée, 3ème info, bac éco informatique", ld) + body + footer()
+    return head("Programme informatique lycée Tunisie, de la 2ème au Bac", "Le programme d'informatique au lycée en Tunisie, classe par classe de la 2ème au Bac Sc et Bac Éco, avec un cours gratuit pour chaque chapitre.", path, "informatique lycée tunisie, programme informatique lycée tunisie, algorithme lycée tunisie, informatique 2ème 3ème 4ème, cours informatique lycée, python lycée tunisie, algorithme et programmation lycée, 3ème info, bac éco informatique", ld) + body + footer()
 
 def legal_page():
     path = "confidentialite/"
@@ -1108,9 +1109,8 @@ nb.append('👋 Re-bonjour ! Ton livre ',nw,' est juste en dessous ↓');nb.oncl
 <div id="lp-rem" class="lp-sbar lp-rem" role="status"><span><b>👆 Choisis ta classe</b><small>pour voir ton livre et l'offre</small></span><button type="button" class="btn btn-main lp-rem-go"><i>📘 </i>Ma classe</button><button type="button" class="lp-rem-x" aria-label="Fermer le rappel">✕</button></div>
 <div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">{"🛒 Commander" if promo else "💰 Voir les prix"}</a></div>
 <script>{js}</script>"""
-    page = head("Livres Sahalha : choisis ta classe | Informatique lycée", "Choisis ta classe (2ème, 3ème, Bac) et découvre ton livre Sahalha d'informatique : cours, séries et corrections. Livraison gratuite, paiement à la livraison.", path, "livre informatique tunisie, livre algorithme bac", ld) + body + footer()
-    fast = ('<meta name="robots" content="noindex">\n'
-            '<link rel="preconnect" href="https://sahalha-teshel.converty.shop">\n'
+    page = head("Livres Sahalha : choisis ta classe | Informatique lycée", "Choisis ta classe (2ème, 3ème, Bac) et découvre ton livre Sahalha d'informatique : cours, séries et corrections. Livraison gratuite, paiement à la livraison.", path, "livre informatique tunisie, livre algorithme bac", ld, robots="noindex", inline_css=True) + body + footer()
+    fast = ('<link rel="preconnect" href="https://sahalha-teshel.converty.shop">\n'
             + "".join(f'<link rel="preload" href="/assets/fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>\n'
                       for f in ("tajawal-arabic-700-normal", "tajawal-arabic-500-normal", "poppins-latin-800-normal")))
     return page.replace("<head>", "<head>\n" + fast, 1)
@@ -1122,8 +1122,19 @@ if CHAPS:
     for ch in CHAPS: write("chapitres/" + ch["slug"] + "/index.html", chapter_page(ch))
     write("informatique-lycee-tunisie/index.html", guide_page())
 urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
-write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{'1.0' if u.endswith(BASE+'/') else '0.8'}</priority></url>\n" for u in urls) + "</urlset>\n")
+# lastmod : la date ne change que si le contenu visible de la page (<main>) change, sinon Google ignore ces dates
+_LMP = os.path.join(OUT, "content", "lastmod.json")
+_LM = json.load(open(_LMP, encoding="utf-8")) if os.path.exists(_LMP) else {}
+def _lastmod(u):
+    f = os.path.join(OUT, u[len(BASE):].lstrip("/"), "index.html")
+    try: m = re.search(r"<main.*?</main>", open(f, encoding="utf-8").read(), re.S); h = hashlib.md5((m.group(0) if m else "").encode("utf-8")).hexdigest()[:12]
+    except OSError: return TODAY
+    key = u[len(BASE):] or "/"
+    if _LM.get(key, [None])[0] != h: _LM[key] = [h, TODAY]
+    return _LM[key][1]
+_sm = "".join(f"  <url><loc>{u}</loc><lastmod>{_lastmod(u)}</lastmod></url>\n" for u in urls)
+write("content/lastmod.json", json.dumps(dict(sorted(_LM.items())), ensure_ascii=False, indent=1) + "\n")
+write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + _sm + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
 write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}) + nav("") + '<main data-clarity-unmask="true" id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
 write("confidentialite/index.html", legal_page())
