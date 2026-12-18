@@ -474,7 +474,7 @@ def dt(x):
     return f"{x:g}".replace(".", ",") + " DT"
 
 
-def formule(c, promo="", fin=""):
+def formule(c, promo="", fin="", imprime_seul=False):
     """Carte « Choisis ta formule », étape par étape : (contenu) → format imprimé / PDF → cours vidéo sans / avec. Un seul bouton vers le produit exact."""
     k = c["notif"]; F = FORMULES.get(k)
     if not F:
@@ -488,14 +488,17 @@ def formule(c, promo="", fin=""):
         n[0] += 1
         return f'<p class="fm-l"><i>{n[0]}</i>{t}</p>'
     cont = (lab("Contenu") + seg("fm-c", [(v, t, sub if v != "pack" else "Toute l'année") for v, t, sub in F["contenus"]], dc)) if F.get("contenus") else ""
-    fmt = lab("Format") + seg("fm-f", [("imp", "📦 Imprimé + PDF", "livré chez toi"), ("pdf", "📄 PDF seul", "envoyé après paiement")], df)
+    fmt_items = [("imp", "📦 Imprimé + PDF", "livré chez toi"), ("pdf", "📄 PDF seul", "envoyé après paiement")]
+    # Test depuis le 18/12/2026 (/offre/ et pages classe) : PDF seul retiré, produits PDF désactivés sur Converty. 0 PDF vendu sur 6 commandes,
+    # et il faisait comparer les prix (paiement en ligne). Le livre imprimé + PDF inclus est montré seul. Pour remettre un lien PDF : bouton .fm-pdf data-v="pdf" (géré par FM_JS).
+    fmt = ('<p class="fm-inc">📦 Livre imprimé, livré chez toi <b>+ PDF inclus</b></p>') if imprime_seul else (lab("Format") + seg("fm-f", fmt_items, df))
     vid = ""
     if f"{dc}|{df}v" in opts:
         plus = dt(round(opts[f"{dc}|{df}v"][1] - pr, 1)).replace(" DT", "")
         vid = lab("Formation en vidéos") + seg("fm-w", [("", "Sans vidéo", "le livre seul"), ("v", "🎬 Avec vidéo", (f"{F['video_h']} h{(' : ' + F['video_txt']) if F.get('video_txt') else ' de cours'} · " if F.get("video_h") else "") + f"+{plus} DT")], "")
     pct = round((1 - pr / old) * 100) if old > pr else 0
     return (f'<div class="fm" id="f-{k}" data-o=\'{json.dumps(opts, ensure_ascii=False)}\' data-c="{dc}" data-f="{df}" data-w=""{f' data-vh="{F["video_h"]}"' if F.get("video_h") else ""}{f' data-vt="{esc(F["video_txt"])}"' if F.get("video_txt") else ""}{f' data-until="{fin}"' if fin else ""}>'
-            f'<p class="fm-h">🛒 Choisis ta formule</p>{cont}{fmt}<p class="fm-spec"{" hidden" if df == "pdf" else ""}><span>➰ Spirale métallique</span><span>🎨 Impression en couleur</span></p>{vid}'
+            f'<p class="fm-h">{"🛒 Ton livre" if imprime_seul and not cont and not vid else "🛒 Choisis ta formule"}</p>{cont}{fmt}<p class="fm-spec"{" hidden" if df == "pdf" else ""}><span>➰ Spirale métallique</span><span>🎨 Impression en couleur</span></p>{vid}'
             f'<div class="fm-price"><s class="fm-old"{"" if pct else " hidden"}>{dt(old)}</s><b class="fm-new">{dt(pr)}</b><span class="fm-pct"{"" if pct else " hidden"}>-{pct} %</span></div>'
             f'<p class="fm-save" hidden></p>'
             f'<p class="fm-note">🚚 Livraison gratuite · 💵 Paiement à la livraison</p>'
@@ -516,7 +519,9 @@ f.querySelector('.fm-note').textContent=dig?(w?'📄 PDF + 🎬 corrections en v
 if(hw&&hw.length===3){if(!P.dataset.how)P.dataset.how=JSON.stringify([].map.call(hw,function(x){return x.textContent}));var d=JSON.parse(P.dataset.how);
 var t=dig?['Tu commandes en 1 minute','On confirme avec toi et tu paies par Zitouna IZI, D17…',w?'Tu reçois ton PDF + l’accès aux vidéos':'Tu reçois ton fichier PDF']:d;hw.forEach(function(x,i){x.textContent=t[i]})}
 if(mc){if(!mc.dataset.d)mc.dataset.d=mc.textContent;mc.textContent=dig?'Commande en 1 minute · paiement en ligne (Zitouna IZI, D17…), pas de livraison':mc.dataset.d}
-var g=f.querySelector('.lp-go');g.href=r[0];g.dataset.value=r[1];g.dataset.fm=key}
+var g=f.querySelector('.lp-go');g.href=r[0];g.dataset.value=r[1];g.dataset.fm=key;
+var pl=f.querySelector('.fm-pdf'),inc=f.querySelector('.fm-inc');if(pl){var ot=dig?'imp':'pdf',ro=o[c+'|'+ot+w]||o[c+'|'+ot];pl.hidden=!ro;if(ro){pl.dataset.v=ot;pl.innerHTML=dig?'📦 Plutôt le livre imprimé ? <u>'+fmt(ro[1])+' · livré, paiement à la livraison</u>':'📄 Seulement le PDF ? <u>'+fmt(ro[1])+' · paiement en ligne</u>'}}
+if(inc)inc.innerHTML=dig?'📄 Version <b>PDF seule</b>, envoyée après paiement en ligne':'📦 Livre imprimé, livré chez toi <b>+ PDF inclus</b>'}
 document.querySelectorAll('.fm').forEach(function(f){fmSet(f);f.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;f.dataset.t=1;
 if(b.closest('.fm-c'))f.dataset.c=b.dataset.v;else if(b.closest('.fm-w'))f.dataset.w=b.dataset.v;else f.dataset.f=b.dataset.v;fmSet(f);fmT('Formule',{classe:f.id.slice(2),formule:f.querySelector('.lp-go').dataset.fm})})});
 """
@@ -567,7 +572,7 @@ def class_page(c):
 <section id="livre"><div class="wrap"><div class="book reveal">
 {cov_small}
 <div><span class="eyebrow">Le livre</span><h2>{esc(c['book'])}</h2><ul class="checks">{pts}</ul>
-{formule(c, (_S.get("offre") or {}).get("promo", ""), (_S.get("offre") or {}).get("fin") or "2026-12-31")}<div class="btns"><a class="btn btn-sm btn-fiches" href="#fiches">📄 Fiches gratuites</a>{'<a class="btn btn-book open-book" href="#apercu">📖 Feuilleter le livre</a>' if c.get('apercu') else ''}<a class="btn btn-light" href="{WA_DIRECT}" target="_blank" rel="noopener">Une question ?</a></div>{offer()}</div>
+{formule(c, (_S.get("offre") or {}).get("promo", ""), (_S.get("offre") or {}).get("fin") or "2026-12-31", imprime_seul=True)}<div class="btns"><a class="btn btn-sm btn-fiches" href="#fiches">📄 Fiches gratuites</a>{'<a class="btn btn-book open-book" href="#apercu">📖 Feuilleter le livre</a>' if c.get('apercu') else ''}<a class="btn btn-light" href="{WA_DIRECT}" target="_blank" rel="noopener">Une question ?</a></div>{offer()}</div>
 </div></div></section>
 
 {apercu_block(c)}
@@ -1149,9 +1154,9 @@ def landing_page():
             lo = FORMULES[k]["opts"][FORMULES[k]["def"]]
             lab = ("Pack 2\u00a0tomes imprimés" if FORMULES[k]["def"].startswith("pack") else "Livre imprimé\u00a0+\u00a0PDF") + " +\u00a0livraison\u00a0gratuite"
             des = (f'<a class="lp-des" href="#f-{k}" data-act="des"><small>{lab}</small><b>{dt(lo[1])}</b>'
-                   f'{f"<s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""}<span>Toutes les formules ↓</span></a>')
+                   f'{f"<s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""}<span>Voir l’offre ↓</span></a>')
             des2 = (f'<a class="lp-des lp-des2" href="#f-{k}" data-act="des"><small>{lab}</small> <b>{dt(lo[1])}</b>'
-                    f'{f" <s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""} <span>· Toutes les formules ↓</span></a>')
+                    f'{f" <s>{dt(lo[2])}</s>" if lo[2] > lo[1] else ""} <span>· Voir l’offre ↓</span></a>')
         mf = f"img/offre/menu-{k}.webp"
         menu = (f'<div class="lp-menu" id="m-{k}"><p class="lp-h3">📋 Au menu · <small>ce qu\'il y a dans ton livre</small></p>'
                 f'<img src="/{mf}" alt="Sommaire du livre {esc(c["short"])} : chapitres, séries et corrections" width="600" height="700" loading="lazy" decoding="async">'
@@ -1168,7 +1173,7 @@ def landing_page():
                 f'{photos_html}{menu}{strip_html}'
                 f'<div class="lp-buy">{"" if k in FORMULES else (f"<span class=lp-promo>🔥 {promo}</span>" if promo else "")}'
                 f'<p class="lp-proof">✅ Déjà <b>+450 élèves</b> nous font confiance</p>'
-                f'{formule(c, promo, fin)}'
+                f'{formule(c, promo, fin, imprime_seul=True)}'
                 # 2 façons de commander, côte à côte en importance : boutique (formulaire) ou WhatsApp (sans formulaire). WhatsApp masqué dans TikTok (html.in-tt).
                 # (allègement) l'offre juste sous Commander, puis « ou » WhatsApp, puis un simple lien « parent » ; plus de ligne « Commande en 1 minute » (redite)
                 f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo else ""}{"" if k in FORMULES else pack}'
@@ -1182,7 +1187,7 @@ def landing_page():
                 f'<p class="lp-free">Pas encore sûr(e) ? <a href="/{c["slug"]}/" data-act="free">Essaie d\'abord les cours gratuits →</a></p>'
                 f'<button type="button" class="lp-change">↺ Changer de classe</button></section>')
     panels = "".join(panel(cmap[k]) for _, items in rows for k, *_ in items if k in cmap)
-    faq = [("Comment je reçois le livre ?", "Le livre imprimé est livré chez toi : livraison gratuite et paiement à la livraison, avec le PDF inclus. Si tu prends le PDF seul, on confirme avec toi, tu paies en ligne (Zitouna IZI, D17…) et on t'envoie le fichier."),
+    faq = [("Comment je reçois le livre ?", "Le livre imprimé est livré chez toi : livraison gratuite et paiement à la livraison, avec le PDF inclus."),
            ("C'est le programme officiel ?", "Oui : chaque livre suit le programme officiel tunisien de ta classe, avec le cours, des séries progressives et toutes les corrections."),
            ("Je peux poser une question avant de commander ?", "Oui, écris-nous sur WhatsApp au 23 235 642, on te répond.")]
     faq_html = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)

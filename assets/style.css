@@ -1201,3 +1201,8 @@ html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
 @keyframes lpBack{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 .lp-pulse{animation:lpPulse .8s ease-in-out 3}
 @keyframes lpPulse{50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(234,88,12,.25)}}
+.fm-inc{text-align:center;font-size:14px;color:#4a2516;background:#fff4ec;border-radius:12px;padding:8px 10px;margin:0 0 6px}
+.fm-pdf{display:block;margin:10px auto 0;border:0;background:none;padding:6px 4px;font-size:13px;font-weight:600;color:#7a5a48;cursor:pointer}
+.fm-pdf u{color:#7c4a2d;text-underline-offset:3px}
+.fm-pdf[hidden]{display:none}
+.fm .fm-seg[hidden]{display:none}
