@@ -528,7 +528,8 @@ def class_page(c):
     faq = [
      (f"Les fiches PDF {c['short']} sont-elles gratuites ?", "Oui, toutes les fiches de cette page se téléchargent gratuitement en PDF."),
      (f"Le livre {c['short']} suit-il le programme officiel ?", c.get("faq_prog") or "Oui : il suit le programme tunisien d'Algorithmique et Programmation, avec le cours, les séries d'exercices et les corrections en algorithme et en Python."),
-     ("Comment être informé des lives ?", "Rejoins la communauté WhatsApp Sahalha (bouton vert « Rejoindre la communauté WhatsApp » sur cette page) : tu reçois une alerte avant chaque live et à chaque nouvelle fiche. Les lives se font sur YouTube. Pour toute question, écris-moi sur WhatsApp (23 235 642)."),
+     (f"Qu'est-ce qu'on étudie en informatique en {c['short']} ?", "Au programme : " + ", ".join(ch["name"] for ch in class_chaps(c["notif"])[:12]) + ". Chaque chapitre a un cours gratuit en ligne avec un exercice corrigé sur cette page."),
+     ("Comment être prévenu(e) des lives et des nouvelles fiches ?", "Active les alertes Sahalha sur cette page (bloc « Reçois une alerte avant chaque live ») : les lives se font sur YouTube et le replay reste disponible. Pour une question, écris sur WhatsApp au 23 235 642."),
     ]
     url = f"{BASE}/{c['slug']}/"
     ld = {"@context": "https://schema.org", "@graph": [
@@ -570,7 +571,7 @@ def class_page(c):
 </div></div></section>
 
 {apercu_block(c)}
-<section style="padding-top:0"><div class="wrap"><div class="reveal"><span class="eyebrow">Programme</span><h2>Les cours</h2></div><div class="chaps reveal">{chips}</div></div></section>
+
 
 <section><div class="wrap split">
 <div class="reveal"><span class="eyebrow">Vidéos</span><h2>Comprends en vidéo</h2><p class="sub">{esc(c.get("video_sub") or "Les vidéos Sahalha expliquent chaque notion en tunisien, en algorithme puis en Python.")}</p><a class="btn btn-dark" href="{YT}" target="_blank" rel="noopener">▶ Chaîne YouTube</a></div>
@@ -638,14 +639,24 @@ def chap_next(ch, notif):
 def parcours(c):
     lst = class_chaps(c["notif"])
     if not lst: return ""
-    cards = "".join(f'<a class="pc" href="/chapitres/{ch["slug"]}/" data-slug="{ch["slug"]}"><span class="pc-n">{i:02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t">{esc(ch.get("sub") or "Cours + exercice corrigé")}</span></span><span class="pc-go">→</span></a>' for i, ch in enumerate(lst, 1))
+    prevs = {"3sc": ["2sc"], "bac": ["2sc", "3sc"], "3info": ["2info"]}.get(c["notif"], [])
+    seen = {}
+    for p in prevs:
+        pc = next((x for x in CLASSES if x["notif"] == p), None)
+        for ch in class_chaps(p): seen.setdefault(ch["slug"], (pc.get("nav") or pc["short"]) if pc else p)
+    new = [ch for ch in lst if ch["slug"] not in seen]; old = [ch for ch in lst if ch["slug"] in seen]
+    card = lambda i, ch, t: f'<a class="pc" href="/chapitres/{ch["slug"]}/" data-slug="{ch["slug"]}"><span class="pc-n">{i:02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t">{esc(t)}</span></span><span class="pc-go">→</span></a>'
+    cards = "".join(card(i, ch, ch.get("sub") or "Cours + exercice corrigé") for i, ch in enumerate(new, 1))
+    rev = "".join(card(i, ch, "Révision · vu en " + seen[ch["slug"]]) for i, ch in enumerate(old, len(new) + 1))
+    first = (new or lst)[0]
+    revb = (f'<details class="cp-rev"><summary>🔁 Révision : {len(old)} cours vus les années d\'avant</summary><div class="cp-list">{rev}</div></details>') if old else ""
     return f"""<section id="parcours" class="cpath" data-cls="{c['notif']}" data-total="{len(lst)}"><div class="wrap">
 <div class="reveal in"><span class="eyebrow">Ton parcours</span><h2>Les cours de {esc(c['short'])}, dans l'ordre</h2><p class="sub">Lis un cours (explications, animation, exercice corrigé), puis télécharge sa fiche pour réviser. Ta progression est gardée sur cet appareil.</p></div>
-<div class="cp-bar reveal in"><div class="cp-prog"><i style="width:0"></i></div><span class="cp-txt">0 / {len(lst)} cours lus</span><a class="btn btn-main btn-sm cp-go" href="/chapitres/{lst[0]['slug']}/">▶ Commencer : {esc(lst[0]['name'])}</a></div>
-<div class="cp-list">{cards}</div>
+<div class="cp-bar reveal in"><div class="cp-prog"><i style="width:0"></i></div><span class="cp-txt">0 / {len(lst)} cours lus</span><a class="btn btn-main btn-sm cp-go" href="/chapitres/{first['slug']}/">▶ Commencer : {esc(first['name'])}</a></div>
+{f'<p class="cp-h">✨ Nouveau en {esc(c["short"])}</p>' if old else ""}<div class="cp-list">{cards}</div>
+{revb}
 <p class="cp-book reveal">📘 Pour t'entraîner sur <b>tout</b> le programme : <a href="#livre">{esc(c['book'])}</a>, avec les séries d'exercices et toutes les corrections.</p>
-</div></section>
-"""
+</div></section>"""
 
 def chap_links(c):
     lst = [ch for ch in CHAPS if c["notif"] in ch.get("classes", [])]

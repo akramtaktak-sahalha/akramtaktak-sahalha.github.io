@@ -1150,4 +1150,10 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
 .ci-hr{color:var(--muted)}.ci-h[hidden],.ci-none[hidden]{display:none}
 .ci-grid2:empty{display:none}
 .ci-none{color:var(--muted)}
+/* --- Pages classe (cp-) --- */
+.cp-h{font-weight:800;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--orange);margin:6px 0 8px}
+.cp-rev{margin-top:14px;border:1px dashed var(--line);border-radius:16px;padding:4px 14px;background:#fff}
+.cp-rev summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--muted)}
+.cp-rev[open] summary{margin-bottom:6px}.cp-rev .cp-list{padding-bottom:12px}
+.cp-rev .pc{border-left-color:#c9b6a8}
 /* ===== fin page pilier (gp-) ===== */
