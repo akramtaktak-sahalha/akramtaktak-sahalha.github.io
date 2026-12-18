@@ -755,20 +755,67 @@ def chapter_page(ch):
     return page
 
 def chapters_index():
+    """Tous les cours : recherche + une classe en 1 clic (mémorisée), nouveautés d'abord, progression (sh-fcls / sh-done)."""
     path = "chapitres/"
-    cards = "".join(f'<a class="cls" href="/chapitres/{ch["slug"]}/"><span class="tag">Chapitre {ch.get("disp", ch["num"])}</span><h3>{esc(ch["name"])}</h3><p>{esc(ch["desc"][:110].rsplit(" ",1)[0])}…</p><span class="go">Lire le cours <span>→</span></span></a>' for ch in CHAPS)
-    pdfs = "".join(f'<li><a href="{f["pdf"]}" target="_blank" rel="noopener">{esc(f["title"])}</a></li>' for n, f in sorted(FICHE_BY_NUM.items()) if not any(ch["num"] == n for ch in CHAPS))
+    cmap = {c["notif"]: c for c in CLASSES}
+    clab = lambda k: {"bac": "Bac Sc", "baceco": "Bac Éco"}.get(k, cmap[k].get("nav") or cmap[k]["short"])
+    order = [c["notif"] for c in CLASSES]
+    prevs = {"3sc": ["2sc"], "bac": ["2sc", "3sc"], "3info": ["2info"]}
+    # Pour chaque classe : [slug, "" (nouveau) ou classe où le cours a été vu]
+    plan = {}
+    for k in order:
+        seen = {}
+        for p in prevs.get(k, []):
+            for ch in class_chaps(p): seen.setdefault(ch["slug"], clab(p))
+        lst = class_chaps(k)
+        plan[k] = [[ch["slug"], ""] for ch in lst if ch["slug"] not in seen] + [[ch["slug"], seen[ch["slug"]]] for ch in lst if ch["slug"] in seen]
+    cards = "".join(f'<a class="pc" href="/chapitres/{ch["slug"]}/" data-slug="{ch["slug"]}" data-cls="{" ".join(ch.get("classes", []))}" data-q="{esc(ch["name"] + " " + ch.get("kw", ""))}"><span class="pc-n">{i:02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t">{esc(" · ".join(clab(k) for k in ch.get("classes", []) if k in cmap))}</span></span><span class="pc-go">→</span></a>' for i, ch in enumerate(CHAPS, 1))
+    chips = '<button type="button" class="pt" data-k="all" aria-pressed="false">Tous</button>' + "".join(f'<button type="button" class="pt" data-k="{k}" aria-pressed="false">{esc(clab(k))}</button>' for k in order)
+    labs = {k: [clab(k), cmap[k]["slug"]] for k in order}
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "CollectionPage", "name": "Chapitres d'informatique au lycée – algorithme, Python, Access et Pandas", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"},
-        {"@type": "ItemList", "name": "Chapitres d'informatique au lycée", "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": ch["name"], "url": f"{BASE}/chapitres/{ch['slug']}/"} for k, ch in enumerate(CHAPS)]},
+        {"@type": "CollectionPage", "name": "Cours d'informatique au lycée – algorithme, Python, Access et Pandas", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"},
+        {"@type": "ItemList", "name": "Cours d'informatique au lycée", "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": ch["name"], "url": f"{BASE}/chapitres/{ch['slug']}/"} for k, ch in enumerate(CHAPS)]},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Cours", "item": f"{BASE}/{path}"}]}]}
     body = f"""{nav(path)}
 <main data-clarity-unmask="true" id="main" class="chap"><div class="wrap ch-wrap">
-<h1>Cours d'informatique <small>algorithme, Python, Access et Pandas : cours et exercices corrigés</small></h1>
-<p class="ch-intro">Chaque chapitre : le cours, l'algorithme + Python (ou Access + Pandas en Bac Éco), un exemple déroulé et un exercice corrigé. Tout est gratuit. <a href="/informatique-lycee-tunisie/">Le guide de l'informatique au lycée →</a></p>
-{parcours_html()}
-{('<h2>Fiches PDF gratuites (bientôt en ligne comme cours)</h2><ul class="ch-list">' + pdfs + '</ul>') if pdfs else ''}
-</div></main>"""
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Cours</span></nav>
+<h1>Cours d'informatique <small>algorithme, Python, Access et Pandas : {len(CHAPS)} cours gratuits avec exercice corrigé</small></h1>
+<p class="ch-intro">Chaque cours : l'explication, l'algorithme et le Python côte à côte (Access et Pandas en Bac Éco), un exemple déroulé et un exercice corrigé. <a href="/informatique-lycee-tunisie/">Le programme classe par classe →</a></p>
+<div class="ci" id="parcours">
+<div class="hm-search ci-search" role="search"><label for="ci-q" class="sr-only">Chercher un cours</label><span aria-hidden="true">🔍</span><input id="ci-q" type="search" placeholder="Cherche : tri, tant que, if elif, pandas…" autocomplete="off" enterkeyhint="search"></div>
+<p class="path-q">Ta classe 👇</p>
+<div class="path-tabs ci-tabs" role="group" aria-label="Classe">{chips}</div>
+<div class="ci-sum" aria-live="polite"><span class="ci-st"></span><a class="btn btn-main btn-sm ci-go" href="#" hidden></a></div>
+<p class="ci-h ci-hn" hidden>✨ Nouveau cette année</p>
+<div class="path-grid ci-grid">{cards}</div>
+<p class="ci-h ci-hr" hidden>🔁 Révision : vu les années d'avant</p>
+<div class="path-grid ci-grid2"></div>
+<p class="ci-none" hidden>Aucun cours ne correspond. Essaie un autre mot ou choisis « Tous ».</p>
+</div>
+</div></main>
+<script>(function(){{var P={json.dumps(plan, ensure_ascii=False, separators=(",", ":"))},L={json.dumps(labs, ensure_ascii=False, separators=(",", ":"))};
+var r=document.getElementById("parcours"),g1=r.querySelector(".ci-grid"),g2=r.querySelector(".ci-grid2"),hn=r.querySelector(".ci-hn"),hr=r.querySelector(".ci-hr"),st=r.querySelector(".ci-st"),go=r.querySelector(".ci-go"),none=r.querySelector(".ci-none"),q=document.getElementById("ci-q");
+var cards=[].slice.call(r.querySelectorAll(".pc")),by={{}};cards.forEach(function(c){{by[c.dataset.slug]=c;c.dataset.t=c.querySelector(".pc-t").textContent}});
+var get=function(k){{try{{return localStorage.getItem(k)}}catch(e){{return null}}}},done=[];try{{done=JSON.parse(get("sh-done")||"[]")}}catch(e){{}}
+var nz=function(x){{return x.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ")}};
+cards.forEach(function(c){{c.dataset.n=nz(c.dataset.q);if(done.indexOf(c.dataset.slug)>-1){{c.classList.add("done");c.querySelector(".pc-go").textContent="✓"}}}});
+var cur="all";
+function draw(){{var w=nz(q.value).trim().split(/\\s+/).filter(Boolean),k=cur,shown=0;
+r.querySelectorAll(".ci-tabs .pt").forEach(function(b){{var a=b.dataset.k===k;b.classList.toggle("on",a);b.setAttribute("aria-pressed",a)}});
+var ok=function(c){{return w.every(function(x){{return c.dataset.n.indexOf(x)>-1}})}};
+if(k==="all"){{cards.forEach(function(c,i){{g1.appendChild(c);c.classList.remove("new");c.querySelector(".pc-n").textContent=("0"+(i+1)).slice(-2);c.querySelector(".pc-t").textContent=c.dataset.t;c.hidden=!ok(c);if(!c.hidden)shown++}});hn.hidden=hr.hidden=true;
+st.textContent=w.length?shown+" cours trouvé"+(shown>1?"s":""):cards.length+" cours, de la 2ème au Bac";go.hidden=true}}
+else{{cards.forEach(function(c){{c.hidden=true}});var n=0,nn=0,nr=0,rd=0,nx=null;
+P[k].forEach(function(x){{var c=by[x[0]];if(!c)return;n++;var isNew=!x[1];(isNew?g1:g2).appendChild(c);c.classList.toggle("new",isNew);
+c.querySelector(".pc-n").textContent=("0"+n).slice(-2);c.querySelector(".pc-t").textContent=isNew?"Cours + exercice corrigé":"Révision · vu en "+x[1];
+if(done.indexOf(x[0])>-1)rd++;else if(!nx)nx=c;c.hidden=!ok(c);if(!c.hidden){{shown++;isNew?nn++:nr++}}}});
+hn.hidden=hr.hidden=!(nn&&nr);
+st.innerHTML=w.length?shown+" cours trouvé"+(shown>1?"s":"")+" en <b>"+L[k][0]+"</b>":"<b>"+L[k][0]+"</b> : "+n+" cours"+(rd?" · "+rd+" / "+n+" lus":"");
+go.hidden=!!w.length;if(!w.length){{if(nx){{go.href=nx.href;go.textContent=(rd?"▶ Continuer : ":"▶ Commencer : ")+nx.querySelector("b").textContent}}else{{go.href="/"+L[k][1]+"/#livre";go.textContent="🏆 Tout est lu : passe au livre"}}}}}}
+none.hidden=!!shown}}
+r.querySelectorAll(".ci-tabs .pt").forEach(function(b){{b.addEventListener("click",function(){{cur=b.dataset.k;draw();try{{history.replaceState(null,"",cur==="all"?location.pathname:"#"+cur)}}catch(e){{}}}})}});
+var tm;q.addEventListener("input",function(){{if(q.value.trim()&&cur!=="all")cur="all";draw();clearTimeout(tm);tm=setTimeout(function(){{try{{window.clarity&&clarity("event","recherche_cours")}}catch(e){{}}}},1500)}});
+var h=location.hash.slice(1),m=get("sh-fcls");cur=P[h]?h:(P[m]?m:"all");draw()}})()</script>"""
     return head("Cours informatique lycée : algorithme, Python, Access, Pandas", "Tous les cours d'informatique du lycée en Tunisie, de la 2ème au Bac : algorithme, Python, Access et Pandas, avec animations et exercices corrigés.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, 3ème info, bac éco informatique, access pandas bac, python lycée tunisie, exercices corrigés", ld) + body + footer()
 
 SECTIONS = [

@@ -1139,4 +1139,15 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
 .hm-pl2{font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
 .hm-pl2:empty{display:none}
 .hm-none{color:var(--muted)}.hm-none[hidden],.hm-popg[hidden]{display:none}
+/* --- Tous les cours (ci-) --- */
+.ci{background:linear-gradient(160deg,#fff7f0,#fff);border:1px solid var(--line);border-radius:22px;padding:18px 16px 20px;margin:10px 0 8px}
+.ci-search{max-width:none;box-shadow:none;margin-bottom:12px}
+.ci-tabs{margin-bottom:6px}
+.ci-tabs .pt.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.ci-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0;font-size:15px;min-height:1.4em}
+.ci-go[hidden]{display:none}
+.ci-h{font-weight:800;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--orange);margin:14px 0 8px}
+.ci-hr{color:var(--muted)}.ci-h[hidden],.ci-none[hidden]{display:none}
+.ci-grid2:empty{display:none}
+.ci-none{color:var(--muted)}
 /* ===== fin page pilier (gp-) ===== */
