@@ -1182,18 +1182,15 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
 .lp-ask-m[hidden]{display:none}
 .lp-ask-m a,.lp-ask-m button{flex:1 1 30%;min-width:96px;padding:10px 8px;border-radius:12px;font-size:14px;font-weight:800;text-decoration:none;text-align:center;cursor:pointer;border:1.5px solid #e7d6cb;background:#fff;color:#4a2516}
 .lp-ask-m .ask-wa{background:#25d366;border-color:#25d366;color:#fff}
-.lp-ask-m .ask-ms{background:#0a7cff;border-color:#0a7cff;color:#fff}
 .lp-ask-m [hidden]{display:none}
 html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
 
 .lp-ask-h{margin:8px auto 0;max-width:340px;font-size:12.5px;line-height:1.4;color:#7c4a2d;background:#fff7ed;border-radius:10px;padding:7px 10px}
 .lp-ami-m{width:100%;max-width:340px;margin:0 auto}
 .lp-ami-m a,.lp-ami-m button{flex:1 1 40%}
-.lp-ask-m .ask-ig{background:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af);border-color:#dd2a7b;color:#fff}
 .lp-ask-m .ask-ot{flex-basis:100%}
 .lp-pa .lp-ask-m a,.lp-pa .lp-ask-m button{flex:1 1 40%}
 .lp-pa .lp-ask-m .ask-ot{flex-basis:100%}
-.lp-ask-m a.go{outline:3px solid #fde68a;outline-offset:1px}
 .lp-ask-m .ask-ot{order:-1;flex-basis:100%;background:#4a2516;border-color:#4a2516;color:#fff}
 .lp-ask-m .ask-ot small{font-weight:600;opacity:.8}
 .lp-back{position:fixed;left:12px;right:12px;bottom:84px;z-index:60;max-width:420px;margin:0 auto;background:#fff;border-radius:18px;padding:16px 16px 14px;box-shadow:0 18px 40px -12px rgba(74,37,22,.45);border:1.5px solid #fed7aa;text-align:center;display:flex;flex-direction:column;gap:6px;animation:lpBack .35s ease-out}
