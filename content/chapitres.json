@@ -625,13 +625,14 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Les bases de l'algorithme : TDO, entrée/sortie, types, div et mod, fonctions prédéfinies, avec Python et un exercice corrigé. 2ème au Bac, gratuit."
+  "meta": "Les bases de l'algorithme : TDO, entrée/sortie, types, div et mod, fonctions prédéfinies, avec Python et un exercice corrigé. 2ème au Bac, gratuit.",
+  "bref": "Un algorithme s'écrit entre Début et Fin, et ses objets se déclarent dans le TDO. En Python, Lire(x) devient x = int(input()), Écrire devient print et ← devient =. Pour le quotient et le reste d'une division entière : div s'écrit // et mod s'écrit %. Étape suivante : les [[si-sinon|structures conditionnelles Si / Sinon]]."
  },
  {
   "slug": "si-sinon",
   "num": 2,
   "name": "Les structures conditionnelles (Si … Sinon)",
-  "title": "Si, Sinon si en Python (if, elif, else) : cours et exercice",
+  "title": "Si, Sinon, Sinon si en Python (if, elif, else) : cours",
   "h1": "Les structures conditionnelles : Si, Sinon, Sinon Si",
   "sub": "Algorithme et Python – cours + exercice corrigé",
   "desc": "Les structures de contrôle conditionnelles expliquées simplement : forme simple, alternative, généralisée (Sinon Si / elif) et choix multiple (Selon / match), en algorithme et en Python, avec un exercice corrigé. 2ème, 3ème et Bac Tunisie.",
@@ -855,7 +856,8 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Si, Sinon Si, Selon : les structures conditionnelles expliquées simplement en algorithme et en Python (if elif else), avec un exercice corrigé."
+  "meta": "Si, Sinon, Sinon Si et Selon : les structures conditionnelles en algorithme et en Python (if, elif, else, match), avec un exercice corrigé. Gratuit.",
+  "bref": "Une structure conditionnelle exécute un traitement seulement si une condition est Vraie. En Python, Si devient if, Sinon devient else et Sinon Si devient elif. Quatre formes à connaître : simple, alternative (Si … Sinon), généralisée (Sinon Si) et choix multiple (Selon, match en Python). Pour répéter un traitement : la [[boucle-pour|boucle Pour (for i in range)]]."
  },
  {
   "slug": "boucle-pour",
@@ -1139,7 +1141,8 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "La boucle Pour en algorithme et en Python (for i in range), avec une animation pas à pas, la trace de la somme et un exercice corrigé. Cours gratuit."
+  "meta": "La boucle Pour en algorithme et en Python (for i in range), avec une animation pas à pas, la trace de la somme et un exercice corrigé. Cours gratuit.",
+  "bref": "La boucle Pour répète un traitement un nombre de fois connu à l'avance. « Pour i de 1 à n Faire » s'écrit en Python for i in range(1, n + 1) : la valeur de fin de range() n'est jamais atteinte, d'où le + 1. Si le nombre de tours n'est pas connu à l'avance, utilise [[repeter-tant-que|Répéter jusqu'à ou Tant que (while)]]."
  },
  {
   "slug": "tableaux",
@@ -1423,13 +1426,14 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Les tableaux à une dimension : déclaration (TDO et numpy), remplir, afficher, parcourir, en algorithme et en Python, avec un exercice corrigé."
+  "meta": "Les tableaux à une dimension : déclaration (TDO et numpy), remplir, afficher, parcourir, en algorithme et en Python, avec un exercice corrigé.",
+  "bref": "Un tableau à une dimension range N éléments de même type sous un seul nom. Chaque case a un indice, de 0 à N-1. En Python, on le crée avec numpy, par exemple T = array([0] * 20), puis on le remplit et on l'affiche avec une [[boucle-pour|boucle for]]. Pour y chercher une valeur : la [[algorithmes-de-recherche|recherche séquentielle ou dichotomique]]."
  },
  {
   "slug": "repeter-tant-que",
   "num": 5,
   "name": "Les boucles Répéter et Tant que",
-  "title": "Répéter jusqu'à et Tant que en Python : cours et exercice",
+  "title": "Répéter jusqu'à et Tant que en Python (while) : cours",
   "h1": "Les boucles Répéter … Jusqu'à et Tant que : algorithme et Python",
   "sub": "Structures itératives à condition d'arrêt – cours + exercice corrigé",
   "desc": "Les boucles Répéter … Jusqu'à et Tant que … Fin Tant que expliquées simplement : syntaxe, traduction en Python avec while, différence entre les deux, contrôle de saisie, déroulement et un exercice corrigé. 3ème et Bac Tunisie.",
@@ -1677,7 +1681,8 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Répéter jusqu'à et Tant que en algorithme et en Python (while) : la différence animée pas à pas, les contrôles de saisie et un exercice corrigé."
+  "meta": "Répéter jusqu'à et Tant que en algorithme et en Python : comment écrire « répéter » avec while, la différence animée pas à pas et un exercice corrigé.",
+  "bref": "Répéter … Jusqu'à et Tant que répètent un traitement quand le nombre de tours n'est pas connu à l'avance : une condition décide à chaque tour. Python n'a pas d'instruction « répéter » : les deux s'écrivent avec while. Répéter … Jusqu'à condition devient while not (condition), et Tant que condition devient while condition. Nombre de tours connu ? Prends la [[boucle-pour|boucle Pour]]."
  },
  {
   "slug": "sous-programmes",
@@ -1977,7 +1982,8 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Fonctions et procédures en algorithme et en Python (def, return) : paramètres, appel, passage par référence, avec un exercice corrigé."
+  "meta": "Fonctions et procédures en algorithme et en Python (def, return) : paramètres, appel, passage par référence, avec un exercice corrigé.",
+  "bref": "Un sous-programme est un bloc d'instructions nommé, écrit une fois et appelé chaque fois qu'on en a besoin. La fonction retourne un résultat (return en Python) ; la procédure fait un traitement sans retourner de valeur. En Python, les deux se déclarent avec def. Au Bac, on les utilise surtout dans les [[sous-programmes-et-tableaux|modules sur les tableaux]]."
  },
  {
   "slug": "sous-programmes-et-tableaux",
@@ -2318,7 +2324,8 @@
    }
   ],
   "more": "Dans le livre Sahalha, ce chapitre contient la Série N°12 [Débutant] (6 exercices) et la Série N°13 [Maîtrise] (5 exercices), corrigées pas à pas : idée clé, piège, algorithme + TDO et script Python. En 3ème Info, ces modules sont repris dans les séries du Tome 1 (recherche, matrices, tris).",
-  "meta": "Les modules sur les tableaux : remplir avec contrôle, afficher, somme, moyenne, maximum, recherche, en algorithme et en Python, corrigés."
+  "meta": "Les modules sur les tableaux : remplir avec contrôle, afficher, somme, moyenne, maximum, recherche, en algorithme et en Python, corrigés.",
+  "bref": "Au Bac, presque chaque problème sur les tableaux se découpe en petits modules : saisir n avec un contrôle, remplir T, afficher T, puis calculer la somme, la moyenne, le maximum ou le nombre d'occurrences. Chaque module est une [[sous-programmes|fonction ou une procédure]] à connaître par cœur, en algorithme et en Python."
  },
  {
   "slug": "algorithmes-arithmetiques",
@@ -2643,7 +2650,8 @@
    }
   ],
   "more": "Dans le livre Sahalha, le chapitre des algorithmes arithmétiques contient la Série N°14 : 13 exercices corrigés pas à pas, avec idée clé, piège, algorithme + TDO et script Python. En 3ème Info : Séries N°9 [Débutant] et N°10 [Maîtrise] du Tome 2.",
-  "meta": "PGCD, nombre premier, parfait, palindrome, somme des chiffres : les algorithmes arithmétiques en algorithme et Python, avec un exercice corrigé."
+  "meta": "PGCD, nombre premier, parfait, palindrome, somme des chiffres : les algorithmes arithmétiques en algorithme et Python, avec un exercice corrigé.",
+  "bref": "Les algorithmes arithmétiques sont les fonctions sur les entiers qui reviennent dans les devoirs et au Bac : nombre premier (exactement deux diviseurs, 1 et lui-même), PGCD, PPCM, nombre parfait, factorielle, somme des chiffres avec mod 10 et div 10. Quand on doit s'arrêter dès qu'on trouve, on utilise [[repeter-tant-que|Tant que (while)]] avec un booléen."
  },
  {
   "slug": "algorithmes-de-recherche",
@@ -2921,13 +2929,14 @@
    }
   ],
   "more": "Dans le livre Sahalha Bac, le chapitre des algorithmes de recherche contient une série complète d'exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python. En 3ème Info : Séries N°3 [Débutant] et N°4 [Maîtrise] du Tome 1.",
-  "meta": "Recherche séquentielle et dichotomique : animation pas à pas, algorithme, Python et exercice corrigé. 3ème et Bac Tunisie, cours gratuit."
+  "meta": "Recherche séquentielle et dichotomique : animation pas à pas, algorithme, Python et exercice corrigé. 3ème et Bac Tunisie, cours gratuit.",
+  "bref": "La recherche séquentielle parcourt le tableau case par case jusqu'à trouver x : elle marche sur n'importe quel tableau. La recherche dichotomique coupe le tableau en deux à chaque étape : elle est beaucoup plus rapide, mais le tableau doit être trié, par exemple avec le [[tri-a-bulles|tri à bulle]]. Les deux fonctions retournent Vrai ou Faux."
  },
  {
   "slug": "tri-a-bulles",
   "num": 10,
   "name": "Le tri à bulles",
-  "title": "Tri à bulle en algorithme et Python : cours et exercice",
+  "title": "Tri à bulle en algorithme et Python : cours Bac Tunisie",
   "h1": "Tri à bulles : algorithme et Python",
   "sub": "Cours + exercice corrigé",
   "desc": "Le tri à bulles expliqué simplement : principe, déroulement pas à pas, algorithme, TDOL et programme Python, puis un exercice corrigé type Bac. Algorithme et programmation, Bac informatique Tunisie.",
@@ -3291,7 +3300,8 @@
    }
   ],
   "more": "Dans le livre Sahalha Bac, le chapitre « Tri à bulles d'un tableau à une dimension » contient la Série N°17 : 7 exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python. En 3ème Info : Série N°7 du Tome 1.",
-  "meta": "Le tri à bulle animé pas à pas : principe, algorithme, TDOL et Python, puis un exercice corrigé type Bac Tunisie. Cours gratuit, 3ème Info et Bac."
+  "meta": "Le tri à bulle animé pas à pas : principe, algorithme, TDOL et programme Python, puis un exercice corrigé type Bac. Cours gratuit, 3ème Info et Bac Tunisie.",
+  "bref": "Le tri à bulle compare chaque case avec sa voisine et les permute si elles ne sont pas dans le bon ordre. À chaque parcours, le plus grand élément remonte à la fin du tableau, comme une bulle. On s'arrête quand un parcours ne fait aucune permutation (c'est le rôle du booléen Echange). Les deux autres tris du programme : le [[tri-par-selection|tri par sélection]] et le [[tri-par-insertion|tri par insertion]]."
  },
  {
   "slug": "tri-par-selection",
@@ -3573,7 +3583,8 @@
    }
   ],
   "more": "Dans le livre Sahalha Bac, le chapitre du tri par sélection contient une série complète d'exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python. En 3ème Info : Série N°8 du Tome 1.",
-  "meta": "Le tri par sélection animé pas à pas : principe, indice du minimum, algorithme et Python, puis un exercice corrigé type Bac. Cours gratuit."
+  "meta": "Le tri par sélection animé pas à pas : principe, indice du minimum, algorithme et Python, puis un exercice corrigé type Bac. Cours gratuit.",
+  "bref": "Le tri par sélection cherche l'indice du plus petit élément et le permute avec la première case, puis recommence sur le reste du tableau : deuxième case, troisième case, et ainsi de suite. Après N-1 tours, le tableau est trié. Compare-le avec le [[tri-a-bulles|tri à bulle]] et le [[tri-par-insertion|tri par insertion]]."
  },
  {
   "slug": "tri-par-insertion",
@@ -3864,7 +3875,8 @@
    }
   ],
   "more": "Dans le livre Sahalha Bac, le chapitre du tri par insertion contient une série complète d'exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python.",
-  "meta": "Le tri par insertion animé pas à pas : décalages, algorithme et Python, le dernier tour en détail et un exercice corrigé type Bac."
+  "meta": "Le tri par insertion animé pas à pas : décalages, algorithme et Python, le dernier tour en détail et un exercice corrigé type Bac.",
+  "bref": "Le tri par insertion prend chaque élément à partir de la deuxième case et le décale vers la gauche jusqu'à sa place dans la partie déjà triée, comme on range une carte dans sa main. En Python : une boucle for i in range(1, n) et, à l'intérieur, un while qui décale les éléments plus grands. Les autres tris : [[tri-par-selection|tri par sélection]] et [[tri-a-bulles|tri à bulle]]."
  },
  {
   "slug": "qt-designer-bac-pratique",
@@ -4196,7 +4208,8 @@
    }
   ],
   "more": "Dans le livre Sahalha Bac, le chapitre Qt Designer contient des sujets de Bac pratique corrigés : l'interface avec chaque Object Name et le programme Python complet. En 3ème Info : Séries N°20 à N°22 du Tome 2 (Qt Designer, puis Qt et les fichiers).",
-  "meta": "Qt Designer et PyQt5 pour le Bac pratique : installer, widgets, Object Name, loadUi, signal et slot, avec captures d'écran et un exercice corrigé."
+  "meta": "Qt Designer et PyQt5 pour le Bac pratique : installer, widgets, Object Name, loadUi, signal et slot, avec captures d'écran et un exercice corrigé.",
+  "bref": "Au Bac pratique, tu dessines l'interface dans Qt Designer (fichier .ui), puis le programme Python la charge avec loadUi (PyQt5) et relie chaque bouton à un module avec clicked.connect : c'est le signal et le slot. Trois widgets suffisent : Label pour afficher, Line Edit pour saisir, Push Button pour agir. Le traitement lui-même est un [[sous-programmes|module (fonction ou procédure)]]."
  },
  {
   "slug": "matrices",
@@ -4807,7 +4820,8 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 1), le chapitre des matrices contient la Série N°5 [Débutant] (8 exercices) et la Série N°6 [Maîtrise] (8 exercices, dont un défi), corrigées pas à pas : idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Les matrices en 3ème Info : remplir, afficher, diagonales, maximum, transposée, animées pas à pas, en algorithme et Python, avec un exercice corrigé."
+  "meta": "Les matrices en 3ème Info : remplir, afficher, diagonales, maximum, transposée, animées pas à pas, en algorithme et Python, avec un exercice corrigé.",
+  "bref": "Une matrice est un tableau à deux dimensions : M[i][j] est la case de la ligne i et de la colonne j. On la parcourt avec deux boucles Pour imbriquées, une pour les lignes et une pour les colonnes. En Python, avec numpy : M = array([[int()] * 20] * 10) pour 10 lignes et 20 colonnes. C'est la suite des [[tableaux|tableaux à une dimension]]."
  },
  {
   "slug": "conversions-de-bases",
@@ -5282,7 +5296,8 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), les conversions de bases ont leur propre série, la Série N°11 : 7 exercices corrigés pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Convertir de la base 10 vers la base 2, 8 ou 16 et inversement, en algorithme et en Python, avec un exercice corrigé. Cours 3ème Info."
+  "meta": "Convertir de la base 10 vers la base 2, 8 ou 16 et inversement, en algorithme et en Python, avec un exercice corrigé. Cours 3ème Info.",
+  "bref": "Pour passer de la base 10 à la base 2, 8 ou 16, on fait des divisions successives par la base et on lit les restes de bas en haut. Pour revenir en base 10, on applique n ← n × b + chiffre pour chaque chiffre, de gauche à droite. En hexadécimal, A vaut 10 et F vaut 15. Les deux méthodes s'écrivent avec [[repeter-tant-que|Tant que (while)]]."
  },
  {
   "slug": "enregistrements",
@@ -5770,7 +5785,8 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre des enregistrements contient la Série N°12 [Débutant] (7 exercices) et la Série N°13 [Maîtrise] (7 exercices), corrigées pas à pas : idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Les enregistrements en 3ème Info : déclaration, champs, tableau d'enregistrements et tri, en algorithme et en Python, avec un exercice corrigé."
+  "meta": "Les enregistrements en 3ème Info : déclaration, champs, tableau d'enregistrements et tri, en algorithme et en Python, avec un exercice corrigé.",
+  "bref": "Un enregistrement regroupe sous un seul nom des champs de types différents, par exemple le nom, l'âge et la moyenne d'un élève. On accède à un champ avec e.nom en algorithme et e[\"nom\"] en Python, où l'enregistrement est un dictionnaire. Un tableau d'enregistrements range toute une classe, et on peut le trier, par exemple avec le [[tri-a-bulles|tri à bulle]]."
  },
  {
   "slug": "algorithmes-recurrents",
@@ -6167,7 +6183,8 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre « Les algorithmes récurrents » contient la Série N°14 : 8 exercices corrigés (Syracuse, Fibonacci, Keith, triangle de Pascal…), avec pour chacun l'idée clé, l'algorithme + TDO et le script Python.",
-  "meta": "Les algorithmes récurrents en 3ème Info : suites d'ordre 1, 2 et k, Fibonacci, condition d'arrêt, en algorithme et Python, exercice corrigé."
+  "meta": "Les algorithmes récurrents en 3ème Info : suites d'ordre 1, 2 et k, Fibonacci, condition d'arrêt, en algorithme et Python, exercice corrigé.",
+  "bref": "Un algorithme est récurrent quand chaque terme se calcule à partir des précédents, comme une suite : à l'ordre 1, U(n) dépend de U(n-1) ; à l'ordre 2, de U(n-1) et U(n-2), comme Fibonacci. En Python, on garde les derniers termes dans des variables et on avance avec une boucle. Suite logique : l'[[approximation-optimisation|approximation de π ou de e]]."
  },
  {
   "slug": "approximation-optimisation",
@@ -6750,7 +6767,8 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre « Les algorithmes d'approximation et d'optimisation » contient les Séries N°15, 16 et 17 : 17 exercices corrigés (π, e, cos et sin, boîte de conserve, stade…), avec pour chacun l'idée clé, l'algorithme + TDO et le script Python.",
-  "meta": "Approximation et optimisation en 3ème Info : calculer π ou e à ε près, chercher un maximum avec un pas, en algorithme et Python, corrigé."
+  "meta": "Approximation et optimisation en 3ème Info : calculer π ou e à ε près, chercher un maximum avec un pas, en algorithme et Python, corrigé.",
+  "bref": "Un algorithme d'approximation calcule une valeur approchée de π, e ou √2 en ajoutant des termes jusqu'à ce que l'écart devienne plus petit que ε : on utilise [[repeter-tant-que|Tant que (while)]]. Un algorithme d'optimisation cherche, avec un pas, la valeur de x qui rend une grandeur maximale ou minimale."
  },
  {
   "slug": "fichiers",
@@ -7287,7 +7305,8 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre « Les fichiers » contient la Série N°18 (fichiers texte) et la Série N°19 (fichiers d'enregistrements) : 14 exercices corrigés, avec pour chacun l'idée clé, l'algorithme + TDO et le script Python.",
-  "meta": "Les fichiers en 3ème Info : fichier texte et d'enregistrements, modes r, w, a, pickle, fin de fichier, en algorithme et Python, avec un corrigé."
+  "meta": "Les fichiers en 3ème Info : fichier texte et d'enregistrements, modes r, w, a, pickle, fin de fichier, en algorithme et Python, avec un corrigé.",
+  "bref": "Un fichier garde les données sur le disque après la fin du programme. Le fichier texte s'ouvre avec open en mode \"r\", \"w\" ou \"a\" et se lit ligne par ligne. Le fichier d'enregistrements s'ouvre en \"rb\" ou \"wb\" et se lit et s'écrit avec pickle (load et dump). On lit jusqu'à la fin du fichier. Il contient souvent des [[enregistrements|enregistrements]]."
  },
  {
   "slug": "bases-de-donnees-access",
@@ -7957,7 +7976,8 @@
     }
    }
   ],
-  "meta": "Base de données Access en Bac Éco : clés primaire et étrangère, relations, intégrité référentielle, pas à pas avec captures et un exercice corrigé."
+  "meta": "Base de données Access en Bac Éco : clés primaire et étrangère, relations, intégrité référentielle, pas à pas avec captures et un exercice corrigé.",
+  "bref": "Une base de données Access range les informations dans des tables reliées entre elles. Chaque table a une clé primaire qui identifie chaque ligne, et une clé étrangère la relie à une autre table. L'intégrité référentielle interdit un lien vers une ligne qui n'existe pas. Étape suivante : les [[requetes-selection-access|requêtes de sélection]]."
  },
  {
   "slug": "requetes-selection-access",
@@ -9429,7 +9449,8 @@
     }
    }
   ],
-  "meta": "Requêtes de sélection Access en Bac Éco : critères, Entre, Comme, paramètre, champ calculé, regroupement, avec captures et un exercice corrigé."
+  "meta": "Requêtes de sélection Access en Bac Éco : critères, Entre, Comme, paramètre, champ calculé, regroupement, avec captures et un exercice corrigé.",
+  "bref": "Une requête de sélection affiche seulement les données utiles, sans modifier la base. Dans la grille de création d'Access, tu choisis les champs et tu écris les critères : Entre … Et …, Comme, un paramètre entre crochets, Et / Ou. Tu peux ajouter un champ calculé ou regrouper avec Somme, Compte et Moyenne. Pour modifier la base : les [[requetes-action-access|requêtes action]]."
  },
  {
   "slug": "requetes-action-access",
@@ -10345,7 +10366,8 @@
     }
    }
   ],
-  "meta": "Requêtes action Access en Bac Éco : mise à jour, suppression, ajout, import CSV ou Excel, étape par étape avec captures et un exercice corrigé."
+  "meta": "Requêtes action Access en Bac Éco : mise à jour, suppression, ajout, import CSV ou Excel, étape par étape avec captures et un exercice corrigé.",
+  "bref": "Une requête action modifie la base : la mise à jour change des valeurs, la suppression efface des lignes, l'ajout copie des lignes dans une autre table, et on peut aussi importer un fichier CSV ou Excel. Une requête action ne s'annule pas : vérifie d'abord le résultat en mode feuille de données. Pour envoyer les données vers Python : [[exporter-access-csv-excel|exporter en CSV ou Excel]]."
  },
  {
   "slug": "exporter-access-csv-excel",
@@ -10752,7 +10774,8 @@
     }
    }
   ],
-  "meta": "Exporter une table Access en CSV ou Excel (Bac Éco), puis la lire avec read_csv ou read_excel : les étapes et un exercice corrigé."
+  "meta": "Exporter une table Access en CSV ou Excel (Bac Éco), puis la lire avec read_csv ou read_excel : les étapes et un exercice corrigé.",
+  "bref": "Pour passer d'Access à Python, on exporte une table ou une requête en fichier CSV ou Excel, puis Pandas le lit avec read_csv ou read_excel. Le sujet précise souvent les réglages : point-virgule comme séparateur, UTF-8, noms des champs sur la première ligne. La suite : les [[pandas-premiers-pas|premiers pas avec Pandas]]."
  },
  {
   "slug": "pandas-premiers-pas",
@@ -11124,7 +11147,8 @@
     }
    }
   ],
-  "meta": "Premiers pas avec Pandas en Bac Éco : Series, DataFrame, read_csv, read_excel, head, info, avec les erreurs fréquentes et un exercice corrigé."
+  "meta": "Premiers pas avec Pandas en Bac Éco : Series, DataFrame, read_csv, read_excel, head, info, avec les erreurs fréquentes et un exercice corrigé.",
+  "bref": "Pandas est la bibliothèque Python d'analyse de données du Bac Éco. On écrit import pandas as pd, on lit un fichier dans un DataFrame (un tableau de lignes et de colonnes) avec pd.read_csv ou pd.read_excel, puis on le découvre avec shape, columns, info() et head(). Étape suivante : [[manipuler-dataframe-pandas|manipuler un DataFrame]]."
  },
  {
   "slug": "manipuler-dataframe-pandas",
@@ -11419,7 +11443,8 @@
     }
    }
   ],
-  "meta": "Manipuler un DataFrame Pandas en Bac Éco : colonnes, loc, iloc, ajouter, rename, drop, dropna, avec les pièges et un exercice corrigé."
+  "meta": "Manipuler un DataFrame Pandas en Bac Éco : colonnes, loc, iloc, ajouter, rename, drop, dropna, avec les pièges et un exercice corrigé.",
+  "bref": "Manipuler un DataFrame, c'est choisir des colonnes, des lignes ou des cases (loc par nom, iloc par position), ajouter une colonne calculée, renommer avec rename, supprimer avec drop et enlever les cases vides avec dropna. Le fichier CSV ne change pas : tout se passe en mémoire. Étape suivante : [[analyser-donnees-pandas|analyser les données]]."
  },
  {
   "slug": "analyser-donnees-pandas",
@@ -11728,6 +11753,7 @@
     }
    }
   ],
-  "meta": "Analyser des données avec Pandas en Bac Éco : mean, filtres, sort_values, groupby, graphiques bar, line et pie, avec un exercice corrigé."
+  "meta": "Analyser des données avec Pandas en Bac Éco : mean, filtres, sort_values, groupby, graphiques bar, line et pie, avec un exercice corrigé.",
+  "bref": "Analyser des données avec Pandas, c'est calculer (mean, sum, max), filtrer les lignes, trier avec sort_values, regrouper avec groupby, puis tracer un graphique en barres, en ligne ou en secteurs avec plot. Chaque étape tient en une ligne, comme une [[requetes-selection-access|requête de sélection Access]]."
  }
 ]

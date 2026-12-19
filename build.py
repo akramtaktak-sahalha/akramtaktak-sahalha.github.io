@@ -748,6 +748,13 @@ def ch_toc(ch):
     go = f'<a class="ch-toex" href="#{_hid(ex)}">✏️ Aller à l\'exercice corrigé</a>' if ex else ""
     return f'<nav class="ch-toc" aria-label="Sommaire du cours"><details><summary>📑 Sommaire · {len(hs)} parties</summary><ol>{li}</ol></details>{go}</nav>'
 
+def ch_bref(ch):
+    """Encadré « En bref » : la réponse directe en 2-3 phrases (extraits Google / réponses IA), liens [[slug|texte]] vers d'autres cours."""
+    t = ch.get("bref")
+    if not t: return ""
+    h = re.sub(r"\[\[([a-z0-9-]+)\|([^\]]+)\]\]", lambda m: f'<a href="/chapitres/{m.group(1)}/">{m.group(2)}</a>' if m.group(1) in CHAP_BY_SLUG else m.group(2), esc(t))
+    return f'<div class="ch-bref"><b>En bref</b><p>{h}</p></div>'
+
 def chapter_page(ch):
     cls = [c for c in CLASSES if c["notif"] in ch.get("classes", [])]
     main = cls[-1] if cls else CLASSES[-1]
@@ -755,7 +762,7 @@ def chapter_page(ch):
     home_c = cls[0] if cls else None  # classe où le chapitre apparaît en premier
     crumbs = [("Accueil", "/")] + ([(home_c["short"], f'/{home_c["slug"]}/')] if home_c else [("Cours", "/chapitres/")]) + [(ch["name"], "/" + path)]
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "LearningResource", "name": ch["h1"], "description": ch["desc"], "inLanguage": "fr-TN", "url": f"{BASE}/{path}",
+        {"@type": "LearningResource", "name": ch["h1"], "description": ch["desc"], "abstract": re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref", "")), "inLanguage": "fr-TN", "url": f"{BASE}/{path}",
          "educationalLevel": ch.get("levels", ""), "learningResourceType": "Cours et exercice corrigé", "teaches": ch["name"],
          "isAccessibleForFree": True, "provider": {"@type": "EducationalOrganization", "name": "Sahalha", "url": BASE + "/"}},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + u} for i, (n, u) in enumerate(crumbs)]}]}
@@ -772,6 +779,7 @@ def chapter_page(ch):
 <nav class="ch-bc" aria-label="Fil d'Ariane">{bc}</nav>
 <h1>{esc(ch["h1"])} <small>{esc(ch.get("sub",""))}</small></h1>
 <div class="ch-tags">{tags}</div>
+{ch_bref(ch)}
 <p class="ch-intro">{esc(ch["intro"])}</p>
 {ch_toc(ch)}
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
@@ -1423,7 +1431,7 @@ _sm = "".join(f"  <url><loc>{u}</loc><lastmod>{_lastmod(u)}</lastmod></url>\n" f
 write("content/lastmod.json", json.dumps(dict(sorted(_LM.items())), ensure_ascii=False, indent=1) + "\n")
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + _sm + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
-write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}) + nav("") + '<main data-clarity-unmask="true" id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
+write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}, robots="noindex") + nav("") + '<main data-clarity-unmask="true" id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
 write("confidentialite/index.html", legal_page())
 # Version de la page /offre/ : si un visiteur revient sur une copie périmée (onglet TikTok resté ouvert,
 # cache du téléphone), la page le voit et se recharge toute seule une fois.
