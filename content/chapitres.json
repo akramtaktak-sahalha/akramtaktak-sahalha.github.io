@@ -7341,7 +7341,7 @@
     "p": "Dans une base relationnelle, les données sont rangées dans des tables liées par des relations : une information n'est écrite qu'une seule fois (pas de redondance) et reste cohérente."
    },
    {
-    "note": "Le Bac pratique : la partie A porte sur Access (environ 13 points), la partie B sur Python et Pandas (environ 7 points). Les chapitres Access de ce cours préparent la partie A, les chapitres Pandas la partie B."
+    "note": "Le Bac pratique : la partie A porte sur Access (environ 13 points) et se termine par l'export du fichier (A-5) ; la partie B (environ 7 points) lit ce fichier avec Python et Pandas. Les chapitres Access et Export de ce cours préparent la partie A, les chapitres Pandas la partie B."
    },
    {
     "h2": "2. Table, champ, enregistrement"
@@ -10655,7 +10655,7 @@
     "h2": "1. Pourquoi exporter ?"
    },
    {
-    "p": "Au Bac pratique, la partie Pandas commence toujours par un export : une table ou le résultat d'une requête est enregistré dans un fichier CSV (texte) ou Excel, que le script Python lit ensuite. L'export compte pour environ 1 point, et tout le reste de la partie B dépend de lui : un fichier mal exporté, c'est un script qui ne marche pas."
+    "p": "Au Bac pratique, l'export est la dernière question de la partie A (A-5) : une table ou le résultat d'une requête est enregistré dans un fichier CSV (texte) ou Excel. Toute la partie B lit ensuite ce fichier avec Python. L'export compte pour environ 1 point, mais la partie B dépend de lui : un fichier mal exporté, c'est un script qui ne marche pas."
    },
    {
     "h2": "2. Exporter en CSV : les étapes"
