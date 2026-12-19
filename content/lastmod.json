@@ -40,7 +40,7 @@
   "2026-12-19"
  ],
  "/chapitres/analyser-donnees-pandas/": [
-  "503d6b794b60",
+  "036650c50191",
   "2026-12-19"
  ],
  "/chapitres/approximation-optimisation/": [
@@ -48,7 +48,7 @@
   "2026-12-19"
  ],
  "/chapitres/bases-de-donnees-access/": [
-  "1f322e30b022",
+  "0ad57afbf840",
   "2026-12-19"
  ],
  "/chapitres/boucle-pour/": [
@@ -64,7 +64,7 @@
   "2026-12-19"
  ],
  "/chapitres/exporter-access-csv-excel/": [
-  "806f1600aa15",
+  "c8eb8ef1ce33",
   "2026-12-19"
  ],
  "/chapitres/fichiers/": [
@@ -72,7 +72,7 @@
   "2026-12-19"
  ],
  "/chapitres/manipuler-dataframe-pandas/": [
-  "bba5f5a08488",
+  "2163a2b9bb9b",
   "2026-12-19"
  ],
  "/chapitres/matrices/": [
@@ -84,7 +84,7 @@
   "2026-12-19"
  ],
  "/chapitres/pandas-premiers-pas/": [
-  "85d62478c6cc",
+  "3c833f84af3d",
   "2026-12-19"
  ],
  "/chapitres/qt-designer-bac-pratique/": [
@@ -96,11 +96,11 @@
   "2026-12-19"
  ],
  "/chapitres/requetes-action-access/": [
-  "095e56d84817",
+  "d42dee4cd255",
   "2026-12-19"
  ],
  "/chapitres/requetes-selection-access/": [
-  "d7126b55cd51",
+  "8c2df491a155",
   "2026-12-19"
  ],
  "/chapitres/si-sinon/": [
@@ -136,11 +136,11 @@
   "2026-12-18"
  ],
  "/informatique-bac-economie-gestion/": [
-  "c2421ea5e442",
-  "2026-12-18"
+  "b2c3f495cfac",
+  "2026-12-19"
  ],
  "/informatique-lycee-tunisie/": [
-  "c1cbf4066601",
-  "2026-12-18"
+  "9fa4883e4ccc",
+  "2026-12-19"
  ]
 }
