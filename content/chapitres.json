@@ -7341,6 +7341,9 @@
     "p": "Dans une base relationnelle, les données sont rangées dans des tables liées par des relations : une information n'est écrite qu'une seule fois (pas de redondance) et reste cohérente."
    },
    {
+    "note": "Le Bac pratique : la partie A porte sur Access (environ 13 points), la partie B sur Python et Pandas (environ 7 points). Les chapitres Access de ce cours préparent la partie A, les chapitres Pandas la partie B."
+   },
+   {
     "h2": "2. Table, champ, enregistrement"
    },
    {
@@ -7444,7 +7447,7 @@
     "list": [
      "Dans Access : en mode Création, sélectionner le champ, puis cliquer sur le bouton Clé primaire.",
      "Clé composée : Ctrl + clic sur les sélecteurs de ligne des champs (NumEl et CodeMat), puis Clé primaire.",
-     "Clé primaire et clé étrangère d'une relation : même type, même taille. Si la clé primaire est un NuméroAuto, la clé étrangère est Numérique, Entier long."
+     "Clé primaire et clé étrangère d'une relation : même type ; pour un Numérique, même taille (NuméroAuto ↔ Entier long) ; pour un Texte, la même taille est conseillée."
     ]
    },
    {
@@ -7638,7 +7641,7 @@
       "t": "Créer la base : lancer Access → Base de données vide → choisir le dossier de travail et le nom (GestionNotes) → Créer."
      },
      {
-      "t": "Créer chaque table en mode Création : Créer → Création de table. En haut, une ligne par champ (nom, type) ; en bas, onglet Général, les propriétés du champ sélectionné. Enregistrer (Ctrl+S) sous le nom de la table.",
+      "t": "Créer chaque table en mode Création : Créer → Création de table. En haut, une ligne par champ (nom, type) ; en bas, onglet Général, les propriétés du champ sélectionné.",
       "img": {
        "src": "/img/chapitres/access-creation-table.webp",
        "w": 678,
@@ -7648,10 +7651,10 @@
       }
      },
      {
-      "t": "Définir la clé primaire : sélectionner le champ (Ctrl + clic pour une clé composée), puis bouton Clé primaire."
+      "t": "Définir la clé primaire : sélectionner le champ (Ctrl + clic pour une clé composée), puis bouton Clé primaire. Ensuite seulement, enregistrer (Ctrl+S) sous le nom de la table : sans clé, Access propose d'en créer une, et « Oui » ajoute un champ NuméroAuto."
      },
      {
-      "t": "Créer les relations : Outils de base de données → Relations → ajouter les tables. Faire glisser NumEl de ELEVE sur NumEl de NOTE, cocher « Appliquer l'intégrité référentielle » → Créer. Même chose pour CodeMat, puis enregistrer la fenêtre Relations.",
+      "t": "Créer les relations : Outils de base de données → Relations → ajouter les tables (Ajouter des tables ; « Afficher la table » dans les anciennes versions d'Access). Faire glisser NumEl de ELEVE sur NumEl de NOTE, cocher « Appliquer l'intégrité référentielle » → Créer. Même chose pour CodeMat, puis enregistrer la fenêtre Relations.",
       "img": {
        "src": "/img/chapitres/access-modifier-relations.webp",
        "w": 929,
@@ -7748,7 +7751,7 @@
     "list": [
      "BD = les données organisées ; SGBD = le logiciel qui les gère (Access).",
      "Clé primaire : jamais vide, jamais en double ; elle peut être composée de plusieurs champs.",
-     "Clé étrangère (#) : côté N de la relation, même type et même taille que la clé primaire qu'elle cite.",
+     "Clé étrangère (#) : côté N de la relation, même type que la clé primaire qu'elle cite (et même taille pour un Numérique).",
      "Une relation N – M devient une table intermédiaire et deux relations 1 – N.",
      "Intégrité référentielle : on saisit les tables mères d'abord, on supprime les filles d'abord.",
      "Un message rédigé par l'auteur de la base (« La note doit être… ») vient toujours de Valide si + Message si erreur."
@@ -7763,7 +7766,7 @@
      "Mettre un téléphone ou une CIN en Numérique : on ne calcule pas dessus et le 0 du début serait perdu. Texte court, sauf si l'énoncé impose un autre type.",
      "Laisser la taille d'un Texte court à 255 : relire chaque champ (Taille, Format, Décimales).",
      "Oublier de cocher « Appliquer l'intégrité référentielle » pour chaque relation.",
-     "Créer la relation avant d'avoir donné le même type et la même taille à la clé primaire et à la clé étrangère.",
+     "Créer la relation avant d'avoir donné le même type (et, pour un Numérique, la même taille) à la clé primaire et à la clé étrangère.",
      "Saisir la table fille avant les tables mères : Access refuse chaque enregistrement.",
      "Écrire une date sans dièses dans Valide si : >#01/01/2000#, pas >01/01/2000."
     ],
@@ -8007,6 +8010,230 @@
    },
    {
     "p": "Une requête de sélection interroge la base : elle affiche les enregistrements qui respectent des conditions, sans rien modifier. Créer → Création de requête : on ajoute les tables utiles, puis on remplit la grille. Chaque colonne contient un champ ; chaque ligne a un rôle précis. Les exemples portent sur la base « Gestion des notes » : ELEVE (NumEl, Nom, Prenom, DateNais, Genre, Classe), MATIERE (CodeMat, LibMat, Coef) et NOTE (NumEl#, CodeMat#, Note), avec 6 élèves (la classe de E0006 n'est pas saisie), 4 matières et 22 notes."
+   },
+   {
+    "details": {
+     "summary": "Voir les données de la base « Gestion des notes » (utilisées dans tous les exemples)",
+     "blocks": [
+      {
+       "table": {
+        "caption": "ELEVE",
+        "head": [
+         "NumEl",
+         "Nom",
+         "Prenom",
+         "DateNais",
+         "Genre",
+         "Classe"
+        ],
+        "rows": [
+         [
+          "E0001",
+          "BEN SALAH",
+          "Amira",
+          "14/03/2008",
+          "F",
+          "4Eco1"
+         ],
+         [
+          "E0002",
+          "TRABELSI",
+          "Youssef",
+          "02/11/2007",
+          "M",
+          "4Eco1"
+         ],
+         [
+          "E0003",
+          "BOUAZIZ",
+          "Nour",
+          "25/07/2008",
+          "F",
+          "4Eco2"
+         ],
+         [
+          "E0004",
+          "GHARBI",
+          "Aziz",
+          "09/01/2009",
+          "M",
+          "4Eco2"
+         ],
+         [
+          "E0005",
+          "BELHAJ",
+          "Mariem",
+          "30/05/2008",
+          "F",
+          "4Eco1"
+         ],
+         [
+          "E0006",
+          "KHELIFI",
+          "Omar",
+          "18/09/2007",
+          "M",
+          ""
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "caption": "MATIERE",
+        "head": [
+         "CodeMat",
+         "LibMat",
+         "Coef"
+        ],
+        "rows": [
+         [
+          "ECO",
+          "Économie",
+          "3"
+         ],
+         [
+          "GES",
+          "Gestion",
+          "3"
+         ],
+         [
+          "MAT",
+          "Mathématiques",
+          "2"
+         ],
+         [
+          "INF",
+          "Informatique",
+          "1"
+         ]
+        ]
+       }
+      },
+      {
+       "table": {
+        "caption": "NOTE (22 notes ; E0006 n'a pas de note en Gestion ni en Informatique, et sa classe n'est pas saisie)",
+        "head": [
+         "NumEl",
+         "CodeMat",
+         "Note"
+        ],
+        "rows": [
+         [
+          "E0001",
+          "ECO",
+          "15,5"
+         ],
+         [
+          "E0001",
+          "GES",
+          "14"
+         ],
+         [
+          "E0001",
+          "MAT",
+          "12,25"
+         ],
+         [
+          "E0001",
+          "INF",
+          "17"
+         ],
+         [
+          "E0002",
+          "ECO",
+          "9,75"
+         ],
+         [
+          "E0002",
+          "GES",
+          "11"
+         ],
+         [
+          "E0002",
+          "MAT",
+          "8,5"
+         ],
+         [
+          "E0002",
+          "INF",
+          "13"
+         ],
+         [
+          "E0003",
+          "ECO",
+          "13"
+         ],
+         [
+          "E0003",
+          "GES",
+          "16,5"
+         ],
+         [
+          "E0003",
+          "MAT",
+          "10"
+         ],
+         [
+          "E0003",
+          "INF",
+          "18,5"
+         ],
+         [
+          "E0004",
+          "ECO",
+          "7,5"
+         ],
+         [
+          "E0004",
+          "GES",
+          "9"
+         ],
+         [
+          "E0004",
+          "MAT",
+          "6,75"
+         ],
+         [
+          "E0004",
+          "INF",
+          "11,5"
+         ],
+         [
+          "E0005",
+          "ECO",
+          "17"
+         ],
+         [
+          "E0005",
+          "GES",
+          "15"
+         ],
+         [
+          "E0005",
+          "MAT",
+          "16"
+         ],
+         [
+          "E0005",
+          "INF",
+          "19"
+         ],
+         [
+          "E0006",
+          "ECO",
+          "11"
+         ],
+         [
+          "E0006",
+          "MAT",
+          "12,5"
+         ]
+        ]
+       }
+      }
+     ]
+    }
    },
    {
     "table": {
@@ -8729,6 +8956,35 @@
     }
    },
    {
+    "h2": "Ma requête ne marche pas"
+   },
+   {
+    "table": {
+     "head": [
+      "Ce qu'on voit",
+      "Cause",
+      "Correction"
+     ],
+     "rows": [
+      [
+       "Access ouvre une fenêtre « Entrer une valeur de paramètre » que tu n'as pas prévue",
+       "un nom de champ mal écrit dans la ligne Champ ou entre crochets (Not au lieu de Note)",
+       "écrire le nom exactement comme dans la table"
+      ],
+      [
+       "Le résultat est vide",
+       "un texte tapé autrement que dans la table, une date sans dièses, ou deux conditions sur la même ligne (Et) alors qu'il fallait la ligne Ou",
+       "relire chaque critère en le comparant aux données"
+      ],
+      [
+       "Trop de lignes, les mêmes valeurs répétées",
+       "une relation manquante, ou la table qui relie les deux autres oubliée : Access combine chaque ligne avec chaque ligne",
+       "créer la relation, ou ajouter la table de liaison"
+      ]
+     ]
+    }
+   },
+   {
     "h2": "À retenir"
    },
    {
@@ -8752,7 +9008,9 @@
      "Mettre deux conditions OU sur la même ligne : elles deviennent un ET, et le résultat est souvent vide.",
      "Oublier de répéter \"F\" sur la ligne Ou : la deuxième ligne ne garde plus que la condition sur la classe.",
      "Écrire un critère sur une colonne Compte au lieu d'ajouter une colonne Où : on filtre alors le nombre, pas les notes.",
-     "Écrire Note*Coef sans crochets ou sans « NomNouveau: » devant : la colonne est mal nommée ou fausse."
+     "Après Σ, laisser une colonne en plus affichée : elle reste en Regroupement et découpe les groupes. On n'affiche que les champs demandés ; une condition va dans une colonne à part, avec Où.",
+     "Écrire Note*Coef sans crochets ou sans « NomNouveau: » devant : la colonne est mal nommée ou fausse.",
+     "« Du plus âgé au plus jeune » : la date de naissance la plus ancienne d'abord, donc Tri Croissant sur DateNais."
     ],
     "cls": "pieges"
    },
@@ -9483,6 +9741,7 @@
    },
    {
     "list": [
+     "Si la barre jaune « Avertissement de sécurité » s'affiche, cliquer sur « Activer le contenu » : sinon Access bloque les requêtes action et rien ne change.",
      "Une requête action s'exécute une seule fois : chaque exécution modifie de nouveau les données (+1 exécuté deux fois = +2).",
      "Le mode Feuille de données d'une requête action montre les enregistrements concernés sans les modifier : c'est la vérification avant d'exécuter.",
      "Au Bac, on montre une requête action en mode Création ; on l'essaie de préférence sur une copie de la base."
@@ -9835,7 +10094,7 @@
    },
    {
     "olist": [
-     "Données externes → Nouvelle source de données → À partir d'un fichier → Fichier texte (ou Excel).",
+     "Données externes → Nouvelle source de données → À partir d'un fichier → Fichier texte (ou Excel). Dans les anciennes versions d'Access : Données externes → Fichier texte (ou Excel).",
      "Choisir le fichier, puis : importer dans une nouvelle table, ou ajouter une copie des enregistrements à une table existante.",
      "Fichier texte : choisir Délimité, le séparateur (point-virgule), cocher « Première ligne contient les noms des champs ».",
      "Vérifier les types des champs, choisir la clé primaire, donner le nom de la table → Terminer."
@@ -10589,9 +10848,14 @@
        "refaire l'export en cochant la case"
       ],
       [
-       "Un prix ou une note lu comme du texte (object)",
+       "Un prix ou une note lu comme du texte (dtype object), puis .mean() → TypeError",
        "champ Monétaire, ou virgule comme symbole décimal",
-       "type Numérique dans Access, symbole décimal point (Avancé)"
+       "type Numérique dans Access ; refaire l'export : bouton Avancé → symbole décimal point"
+      ],
+      [
+       "Accents illisibles, ou UnicodeDecodeError à la lecture",
+       "fichier exporté sans Unicode (UTF-8)",
+       "refaire l'export : bouton Avancé → Page de codes Unicode (UTF-8)"
       ],
       [
        "KeyError sur un nom de colonne",
@@ -10638,7 +10902,7 @@
     "h2": "Exercice corrigé : exporter les ventes de la librairie"
    },
    {
-    "p": "Dans la base Gestion_Ventes, la requête Ventes2025 affiche, triées par NumV, les 8 ventes de l'année : NumV (NuméroAuto), NomCl (Texte), Designation (Texte), DateV (Date, abrégé), Qte (Entier) et PrixU (Réel double). Voici ses deux premières lignes dans Access :"
+    "p": "Dans la base Gestion_Ventes, la requête Ventes2025 affiche, triées par NumV, les 8 ventes de l'année : NumV (NuméroAuto), NomCl (Texte), Designation (Texte), DateV (Date, abrégé), Qte (Entier) et PrixU (Réel double). Voici ses trois premières lignes dans Access :"
    },
    {
     "table": {
@@ -10666,6 +10930,14 @@
        "07/02/2025",
        "10",
        "1,5"
+      ],
+      [
+       "3",
+       "BOUZID Rim",
+       "Dictionnaire",
+       "14/02/2025",
+       "1",
+       "32"
       ],
       [
        "…",
@@ -10811,7 +11083,7 @@
      "Taper le script dans l'éditeur.",
      "L'enregistrer (Ctrl+S) dans le même dossier que le fichier .csv à lire.",
      "L'exécuter avec la flèche verte ou la touche F5 : le résultat apparaît dans la Console.",
-     "Si Thonny affiche « ModuleNotFoundError: No module named 'pandas' » : Outils → Gérer les paquets, installer pandas et matplotlib. Au Bac, le poste est déjà prêt."
+     "Si Thonny affiche « ModuleNotFoundError: No module named 'pandas' » : Outils → Gérer les paquets, installer pandas et matplotlib (et openpyxl pour lire un fichier Excel, sinon read_excel affiche une ImportError). Au Bac, le poste est déjà prêt."
     ]
    },
    {
@@ -10904,10 +11176,10 @@
     "h2": "6. Lire un fichier CSV ou Excel"
    },
    {
-    "p": "Dans la suite, on lit le fichier notes.csv, exporté depuis Access (séparateur point-virgule, noms des champs sur la 1re ligne) :"
+    "p": "Dans la suite, on lit le fichier notes.csv, exporté depuis Access (séparateur point-virgule, noms des champs sur la 1re ligne). C'est un petit fichier d'exemple, plus court que celui du chapitre « Exporter » : 4 élèves, 8 notes."
    },
    {
-    "pre": "\"NumEl\";\"Nom\";\"Classe\";\"Matiere\";\"Coef\";\"Note\"\n\"E01\";\"Amira\";\"4Eco1\";\"Économie\";3;15.5\n\"E01\";\"Amira\";\"4Eco1\";\"Gestion\";3;14\n\"E01\";\"Amira\";\"4Eco1\";\"Informatique\";1;17\n\"E02\";\"Youssef\";\"4Eco1\";\"Économie\";3;9.75\n\"E02\";\"Youssef\";\"4Eco1\";\"Informatique\";1;12\n\"E03\";\"Nour\";\"4Eco2\";\"Gestion\";3;16.5\n\"E03\";\"Nour\";\"4Eco2\";\"Informatique\";1;18.5\n\"E04\";\"Omar\";;\"Économie\";3;11",
+    "pre": "\"NumEl\";\"Nom\";\"Classe\";\"Matiere\";\"Coef\";\"Note\"\n\"E01\";\"Amira\";\"4Eco1\";\"Économie\";3;15.50\n\"E01\";\"Amira\";\"4Eco1\";\"Gestion\";3;14.00\n\"E01\";\"Amira\";\"4Eco1\";\"Informatique\";1;17.00\n\"E02\";\"Youssef\";\"4Eco1\";\"Économie\";3;9.75\n\"E02\";\"Youssef\";\"4Eco1\";\"Informatique\";1;12.00\n\"E03\";\"Nour\";\"4Eco2\";\"Gestion\";3;16.50\n\"E03\";\"Nour\";\"4Eco2\";\"Informatique\";1;18.50\n\"E04\";\"Omar\";;\"Économie\";3;11.00",
     "lang": "Fichier notes.csv"
    },
    {
@@ -11052,7 +11324,7 @@
     "p": "Une boutique de sport a exporté sa table ARTICLE d'Access dans le fichier articles.csv (séparateur point-virgule, noms des champs sur la 1re ligne). Le script est enregistré dans le même dossier que le fichier."
    },
    {
-    "pre": "\"Ref\";\"Article\";\"Categorie\";\"Prix\";\"Stock\"\n\"A01\";\"Ballon\";\"Football\";35.5;12\n\"A02\";\"Raquette\";\"Tennis\";89;5\n\"A03\";\"Maillot\";\"Football\";42;20\n\"A04\";\"Kimono\";\"Judo\";120;\n\"A05\";\"Balles\";\"Tennis\";15.75;30",
+    "pre": "\"Ref\";\"Article\";\"Categorie\";\"Prix\";\"Stock\"\n\"A01\";\"Ballon\";\"Football\";35.50;12\n\"A02\";\"Raquette\";\"Tennis\";89.00;5\n\"A03\";\"Maillot\";\"Football\";42.00;20\n\"A04\";\"Kimono\";\"Judo\";120.00;\n\"A05\";\"Balles\";\"Tennis\";15.75;30",
     "lang": "Fichier articles.csv"
    },
    {
@@ -11177,7 +11449,7 @@
     "p": "Dans tout le chapitre, df est le DataFrame lu dans le fichier notes.csv (8 lignes, indices 0 à 7 ; la classe d'Omar est vide) avec import pandas as pd puis df = pd.read_csv(\"notes.csv\", sep=\";\")."
    },
    {
-    "pre": "\"NumEl\";\"Nom\";\"Classe\";\"Matiere\";\"Coef\";\"Note\"\n\"E01\";\"Amira\";\"4Eco1\";\"Économie\";3;15.5\n\"E01\";\"Amira\";\"4Eco1\";\"Gestion\";3;14\n\"E01\";\"Amira\";\"4Eco1\";\"Informatique\";1;17\n\"E02\";\"Youssef\";\"4Eco1\";\"Économie\";3;9.75\n\"E02\";\"Youssef\";\"4Eco1\";\"Informatique\";1;12\n\"E03\";\"Nour\";\"4Eco2\";\"Gestion\";3;16.5\n\"E03\";\"Nour\";\"4Eco2\";\"Informatique\";1;18.5\n\"E04\";\"Omar\";;\"Économie\";3;11",
+    "pre": "\"NumEl\";\"Nom\";\"Classe\";\"Matiere\";\"Coef\";\"Note\"\n\"E01\";\"Amira\";\"4Eco1\";\"Économie\";3;15.50\n\"E01\";\"Amira\";\"4Eco1\";\"Gestion\";3;14.00\n\"E01\";\"Amira\";\"4Eco1\";\"Informatique\";1;17.00\n\"E02\";\"Youssef\";\"4Eco1\";\"Économie\";3;9.75\n\"E02\";\"Youssef\";\"4Eco1\";\"Informatique\";1;12.00\n\"E03\";\"Nour\";\"4Eco2\";\"Gestion\";3;16.50\n\"E03\";\"Nour\";\"4Eco2\";\"Informatique\";1;18.50\n\"E04\";\"Omar\";;\"Économie\";3;11.00",
     "lang": "Fichier notes.csv"
    },
    {
@@ -11284,10 +11556,10 @@
     "h2": "4. Renommer des colonnes"
    },
    {
-    "p": "On repart du df lu dans notes.csv. Sans inplace=True, rename renvoie un nouveau DataFrame et df ne change pas."
+    "p": "On relit notes.csv (la partie 3 a modifié df). Sans inplace=True, rename renvoie un nouveau DataFrame et df ne change pas."
    },
    {
-    "pre": "d2 = df.rename(columns={\"Matiere\": \"Matière\", \"Coef\": \"Coefficient\"})   # nouveau DataFrame\nprint(d2.columns)\nprint(df.columns)                                  # df n'a pas changé\ndf.rename(columns={\"Matiere\": \"Matière\"}, inplace=True)   # modifie df lui-même\nprint(df.columns)",
+    "pre": "df = pd.read_csv(\"notes.csv\", sep=\";\")\nd2 = df.rename(columns={\"Matiere\": \"Matière\", \"Coef\": \"Coefficient\"})   # nouveau DataFrame\nprint(d2.columns)\nprint(df.columns)                                  # df n'a pas changé\ndf.rename(columns={\"Matiere\": \"Matière\"}, inplace=True)   # modifie df lui-même\nprint(df.columns)",
     "lang": "Python"
    },
    {
@@ -11473,7 +11745,7 @@
     "p": "Dans tout le chapitre, df est le DataFrame lu dans notes.csv avec import pandas as pd puis df = pd.read_csv(\"notes.csv\", sep=\";\") (8 lignes ; la classe d'Omar est vide)."
    },
    {
-    "pre": "\"NumEl\";\"Nom\";\"Classe\";\"Matiere\";\"Coef\";\"Note\"\n\"E01\";\"Amira\";\"4Eco1\";\"Économie\";3;15.5\n\"E01\";\"Amira\";\"4Eco1\";\"Gestion\";3;14\n\"E01\";\"Amira\";\"4Eco1\";\"Informatique\";1;17\n\"E02\";\"Youssef\";\"4Eco1\";\"Économie\";3;9.75\n\"E02\";\"Youssef\";\"4Eco1\";\"Informatique\";1;12\n\"E03\";\"Nour\";\"4Eco2\";\"Gestion\";3;16.5\n\"E03\";\"Nour\";\"4Eco2\";\"Informatique\";1;18.5\n\"E04\";\"Omar\";;\"Économie\";3;11",
+    "pre": "\"NumEl\";\"Nom\";\"Classe\";\"Matiere\";\"Coef\";\"Note\"\n\"E01\";\"Amira\";\"4Eco1\";\"Économie\";3;15.50\n\"E01\";\"Amira\";\"4Eco1\";\"Gestion\";3;14.00\n\"E01\";\"Amira\";\"4Eco1\";\"Informatique\";1;17.00\n\"E02\";\"Youssef\";\"4Eco1\";\"Économie\";3;9.75\n\"E02\";\"Youssef\";\"4Eco1\";\"Informatique\";1;12.00\n\"E03\";\"Nour\";\"4Eco2\";\"Gestion\";3;16.50\n\"E03\";\"Nour\";\"4Eco2\";\"Informatique\";1;18.50\n\"E04\";\"Omar\";;\"Économie\";3;11.00",
     "lang": "Fichier notes.csv"
    },
    {
@@ -11677,7 +11949,8 @@
      "Écrire = au lieu de == dans une condition : erreur de syntaxe.",
      "Le texte doit être écrit exactement comme dans le fichier : \"informatique\" ne trouve aucune ligne si le fichier contient \"Informatique\".",
      "sort_values ne modifie pas df : on affiche le résultat ou on le range dans une variable.",
-     "y doit être une colonne numérique, sinon : no numeric data to plot. Et sans import matplotlib.pyplot as plt : NameError: name 'plt' is not defined."
+     "y doit être une colonne numérique, sinon : no numeric data to plot. Et sans import matplotlib.pyplot as plt : NameError: name 'plt' is not defined.",
+     "df.groupby(\"Classe\").mean() sans choisir de colonne : TypeError en pandas 2 (les colonnes de texte ne se calculent pas). On écrit df.groupby(\"Classe\")[\"Note\"].mean()."
     ],
     "cls": "pieges"
    },
