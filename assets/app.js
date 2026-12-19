@@ -65,13 +65,17 @@ const shopUrl=a=>{try{const u=new URL(a.href);const seg=location.pathname.split(
   if(!u.searchParams.has('utm_campaign'))u.searchParams.set('utm_campaign',seg[seg.length-1]||'accueil');
   if(!u.searchParams.has('utm_content'))u.searchParams.set('utm_content',sec?(sec.id||sec.className.split(' ')[0]||sec.tagName.toLowerCase()):'page');
   return u.toString()}catch(_){return a.href}};
+let cbLast='';const cbClass=k=>{try{window.shPx&&shPx('trackCustom','ClickBoutique',{classe:k,etape:'choix_classe',page:location.pathname},{eventID:'cc-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)})}catch(_){}};
+// Boutons « Ta classe » (page Cours, filtre des fiches) : ClickBoutique quand une classe est choisie (pas « Tous », pas au déchoix)
+document.addEventListener('click',e=>{const b=e.target.closest('button.pt[data-k],.fchip[data-f]');if(!b)return;const k=b.dataset.k||b.dataset.f;
+  if(!k||k==='all'||!b.classList.contains('on')||k===cbLast)return;cbLast=k;if(!window.fbq&&window.__late)__late();cbClass(k)});
 const CLS={'/algorithme-python-2eme-sciences/':'2sc','/algorithme-python-2eme-informatique/':'2info','/algorithme-python-3eme-sciences/':'3sc','/algorithme-python-3eme-informatique/':'3info','/bac-algorithme-python-tunisie/':'bac','/informatique-bac-economie-gestion/':'baceco'};
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.href||'';
   if(/wa\.me|chat\.whatsapp/.test(h))fire('Lead','Contact');
   // Clic vers une page classe (menu, accueil, pied de page, cours…) : on sait quelle classe intéresse le visiteur.
   // ClickBoutique (Meta seulement, même format que le choix de classe sur /offre/) pour le reciblage Meta Ads.
   else if(a.origin===location.origin&&CLS[a.pathname]&&a.pathname!==location.pathname){if(!window.fbq&&window.__late)__late()
-    try{window.shPx&&shPx('trackCustom','ClickBoutique',{classe:CLS[a.pathname],etape:'choix_classe',page:location.pathname},{eventID:'cc-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)})}catch(_){}
+    cbClass(CLS[a.pathname])
     if(a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();const to=a.href;setTimeout(()=>{location.href=to},300)}}
   else if(/converty\.shop/.test(h)){const n=cname(a),p={currency:'TND'};if(n)p.content_name=n;if(a.dataset.value){p.value=+a.dataset.value;p.formule=a.dataset.fm}
     a.href=shopUrl(a);if(!window.fbq&&window.__late)__late();// pixel pas encore chargé : on le lance tout de suite
