@@ -28,107 +28,107 @@
   "2026-12-20"
  ],
  "/chapitres/algorithmes-arithmetiques/": [
-  "21cd3ad60c9b",
+  "3be5a89827f0",
   "2026-12-20"
  ],
  "/chapitres/algorithmes-de-recherche/": [
-  "7d64e1a493ff",
+  "276257d0eebf",
   "2026-12-20"
  ],
  "/chapitres/algorithmes-recurrents/": [
-  "b37529129c53",
+  "bf67d8e68644",
   "2026-12-20"
  ],
  "/chapitres/analyser-donnees-pandas/": [
-  "8c7a365472e1",
+  "7decdeb1d004",
   "2026-12-20"
  ],
  "/chapitres/approximation-optimisation/": [
-  "4f9da78bdc56",
+  "0b1688e0d62c",
   "2026-12-20"
  ],
  "/chapitres/bases-de-donnees-access/": [
-  "ae379067c094",
+  "bca1a4b1d0f3",
   "2026-12-20"
  ],
  "/chapitres/boucle-pour/": [
-  "04712f088f2e",
+  "59ff584e41f1",
   "2026-12-20"
  ],
  "/chapitres/conversions-de-bases/": [
-  "287798ebc8dc",
+  "8c14a569a995",
   "2026-12-20"
  ],
  "/chapitres/enregistrements/": [
-  "42d986d5b33f",
+  "7c893c225f5a",
   "2026-12-20"
  ],
  "/chapitres/exporter-access-csv-excel/": [
-  "3c3e26728205",
+  "55348aa2aea4",
   "2026-12-20"
  ],
  "/chapitres/fichiers/": [
-  "8e9ada1aa874",
+  "d9bcbe0033f3",
   "2026-12-20"
  ],
  "/chapitres/manipuler-dataframe-pandas/": [
-  "8fc64ba7ac8f",
+  "3524d02c696f",
   "2026-12-20"
  ],
  "/chapitres/matrices/": [
-  "38643e1c0e75",
+  "a038c943471c",
   "2026-12-20"
  ],
  "/chapitres/operations-elementaires/": [
-  "58e2d3c23e5c",
+  "eb1740a8c479",
   "2026-12-20"
  ],
  "/chapitres/pandas-premiers-pas/": [
-  "a6b93959add3",
+  "9fb2ec4254fc",
   "2026-12-20"
  ],
  "/chapitres/qt-designer-bac-pratique/": [
-  "599d8f96e2f9",
+  "b200cb9677ca",
   "2026-12-20"
  ],
  "/chapitres/repeter-tant-que/": [
-  "d6ddc558cbe5",
+  "762793b9c73a",
   "2026-12-20"
  ],
  "/chapitres/requetes-action-access/": [
-  "d5401ec70ee3",
+  "a92b68aae62f",
   "2026-12-20"
  ],
  "/chapitres/requetes-selection-access/": [
-  "1a748e21c747",
+  "1a40b3abbb6e",
   "2026-12-20"
  ],
  "/chapitres/si-sinon/": [
-  "db6385e17f70",
+  "2d149db440ef",
   "2026-12-20"
  ],
  "/chapitres/sous-programmes-et-tableaux/": [
-  "3003aa32873e",
+  "980bf0d9240e",
   "2026-12-20"
  ],
  "/chapitres/sous-programmes/": [
-  "dde10b4bb8ef",
+  "2f3e1a957e2f",
   "2026-12-20"
  ],
  "/chapitres/tableaux/": [
-  "0f078b70d83c",
+  "851ca13ac0eb",
   "2026-12-20"
  ],
  "/chapitres/tri-a-bulles/": [
-  "78e2e607668f",
+  "a7451c4bd727",
   "2026-12-20"
  ],
  "/chapitres/tri-par-insertion/": [
-  "6c9bf9e300b3",
+  "d487638fb533",
   "2026-12-20"
  ],
  "/chapitres/tri-par-selection/": [
-  "c81363514a3c",
+  "f764d2f6db73",
   "2026-12-20"
  ],
  "/confidentialite/": [
@@ -144,7 +144,7 @@
   "2026-12-19"
  ],
  "/qui-est-akram/": [
-  "b23f54432bde",
+  "a5877c64f680",
   "2026-12-20"
  ]
 }
