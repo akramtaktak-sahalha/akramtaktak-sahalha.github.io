@@ -1084,16 +1084,16 @@ def legal_page():
 </div></main>"""
     return head("Confidentialité et mentions légales | Sahalha", "Qui publie sahalha.tn, ce que le site collecte (pixels Meta et TikTok, Microsoft Clarity, notifications), tes droits et les droits d'auteur des contenus Sahalha.", path, "sahalha confidentialité, mentions légales", ld) + body + footer()
 
-ERR_PY = [  # (message, cause, correction, cours) : erreurs Python courantes, reliées au cours qui l'explique
-    ("IndentationError: expected an indented block", "la ligne après if … :, for … :, while … : ou def … : n'est pas décalée", "décaler le bloc de 4 espaces : en Python, l'indentation remplace Alors, Faire, Fin Si, Fin Pour", "si-sinon"),
-    ("SyntaxError: expected ':'", "les deux-points oubliés à la fin de if, elif, else, for, while ou def", "terminer la ligne par deux-points (:)", "sous-programmes"),
-    ("SyntaxError (Maybe you meant '==' …)", "un seul = dans une condition : = affecte une valeur, == compare", "écrire if x == 0 : (et non if x = 0 :)", "si-sinon"),
-    ("TypeError: can only concatenate str (not \"int\") to str", "input() renvoie toujours du texte : on calcule avec une chaîne", "convertir la saisie : n = int(input(\"n = \"))", "operations-elementaires"),
-    ("ValueError: invalid literal for int() with base 10", "int() reçoit un texte qui n'est pas un nombre (lettre, espace, virgule)", "contrôler la saisie avec ch.isdecimal() avant int(ch)", "sous-programmes-et-tableaux"),
-    ("NameError: name '…' is not defined", "variable utilisée avant d'avoir une valeur, ou nom mal écrit (Python distingue majuscules et minuscules)", "donner une valeur avant de l'utiliser et écrire le nom exactement pareil", "operations-elementaires"),
-    ("IndexError (index … out of range / out of bounds)", "on lit une case qui n'existe pas : un tableau de n éléments va de 0 à n-1", "for i in range(n) donne i de 0 à n-1 ; dans un tri à bulles, T[i+1] impose i ≤ n-2", "tableaux"),
-    ("Le programme ne s'arrête jamais (pas de message)", "la condition du while ne devient jamais fausse : la variable testée ne change pas dans la boucle", "modifier dans la boucle la variable de la condition", "repeter-tant-que"),
+ERR_PY = [  # (message, cause, correction, cours) : seulement des notions vues dans ce cours
+    ("IndentationError: expected an indented block", "l'instruction sous if … :, elif … : ou else : n'est pas décalée", "décaler le bloc de 4 espaces : en Python, l'indentation remplace Alors, Sinon et Fin Si", "si-sinon"),
+    ("SyntaxError (Maybe you meant '==' …)", "un seul = dans la condition du if : = affecte une valeur, == compare", "écrire if x == 0 : (et non if x = 0 :)", "si-sinon"),
+    ("SyntaxError: expected ':'", "les deux-points oubliés à la fin de la ligne def … ( )", "terminer l'en-tête par deux-points : def somme (a, b) :", "sous-programmes"),
     ("La fonction affiche None", "return oublié : la fonction calcule mais ne renvoie rien", "terminer la fonction par return résultat", "sous-programmes"),
+    ("TypeError: can only concatenate str (not \"int\") to str", "input() renvoie toujours du texte : on calcule avec une chaîne", "convertir la saisie : n = int(input(\"n = \"))", "operations-elementaires"),
+    ("NameError: name '…' is not defined", "variable utilisée avant d'avoir une valeur, ou nom mal écrit (Python distingue majuscules et minuscules)", "donner une valeur avant de l'utiliser et écrire le nom exactement pareil", "operations-elementaires"),
+    ("ValueError: invalid literal for int() with base 10", "int(ch) reçoit un texte qui n'est pas un nombre (lettre, espace, virgule)", "dans saisie_n, tester ch.isdecimal() avant int(ch)", "sous-programmes-et-tableaux"),
+    ("IndexError (index … out of bounds)", "on lit une case qui n'existe pas : les indices vont de 0 à N-1, T[N] n'existe pas", "parcourir avec for i in range(N) : i va de 0 à N-1", "tableaux"),
+    ("Le programme ne s'arrête jamais (pas de message)", "la condition du while ne devient jamais fausse : la variable testée ne change pas dans la boucle", "modifier dans la boucle la variable de la condition", "repeter-tant-que"),
 ]
 AKRAM_FACTS = [("💼", "Senior data scientist dans une société internationale"),
                ("🎓", "Formateur professionnel en andragogie et pédagogie"),
