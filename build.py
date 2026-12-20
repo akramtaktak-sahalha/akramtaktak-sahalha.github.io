@@ -1510,6 +1510,8 @@ _ll = ["# Sahalha Teshel (تسهال مع أكرم)", "",
        f"- [{ch['h1']}]({BASE}/chapitres/{ch['slug']}/): " + re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref") or ch["desc"]) for ch in CHAPS] + [
        "", "## Auteur", f"- [Akram Taktak]({BASE}/qui-est-akram/): créateur de Sahalha, senior data scientist, formateur Python, Excel et Access, plus de 1000 élèves formés", "", "## Liens", f"- [YouTube]({YT})", f"- [TikTok]({TIKTOK})", f"- [Facebook]({FB})", f"- [Instagram]({IG})"]
 write("llms.txt", "\n".join(_ll) + "\n")
+INDEXNOW_KEY = "94aab8db6f382271bf7f52a5c6bcb62b"  # clé IndexNow (Bing) : fichier public, pas un secret
+write(f"{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
 write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}, robots="noindex") + nav("") + '<main data-clarity-unmask="true" id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
 write("confidentialite/index.html", legal_page())
