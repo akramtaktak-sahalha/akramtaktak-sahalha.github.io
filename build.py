@@ -1311,9 +1311,9 @@ var vcs=function(){var d=document.documentElement;if((scrollY+innerHeight)/d.scr
 document.querySelectorAll('.lp-des').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var k=a.closest('.lp-offer').dataset.c;toCard(k);T('PrixDes',{classe:k})})});
 /* WhatsApp : message pré-rempli avec la classe, la formule et le prix choisis */
 document.querySelectorAll('.lp-offer .lp-wa').forEach(function(a){var P=a.closest('.lp-offer'),k=P.dataset.c,base=a.href.split('?')[0];
-a.addEventListener('click',function(){var f=P.querySelector('.fm'),t='Aslema, nheb n3adi commande fi kteb '+P.dataset.s,d=[];
-if(f){var c=f.querySelector('.fm-c .on b'),v=f.dataset.f,w=f.dataset.w,pr=f.querySelector('.fm-new');if(c)d.push(c.textContent.trim());d.push((v==='pdf'?'PDF':'imprimé + PDF')+(w?' + corrections en vidéo':''));if(pr&&pr.textContent)d.push(pr.textContent);t+=' ('+d.join(', ')+')'}
-if(RET)t+=' 🎁 Code : '+CPN;var pdf=f&&f.dataset.f==='pdf';a.href='https://api.whatsapp.com/send?phone='+base.split('/').pop()+'&text='+encodeURIComponent(t+'\\n👤 Nom et prénom : \\n'+(pdf?'':'📍 El adresse : \\n')+'📞 Numéro : ');try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
+a.addEventListener('click',function(){var f=P.querySelector('.fm'),pdf=f&&f.dataset.f==='pdf',t=['Bonjour,','Je souhaite commander le livre Sahalha – '+P.dataset.s+'.',''];
+if(f){var c=f.querySelector('.fm-c .on b'),v=f.dataset.f,w=f.dataset.w,pr=f.querySelector('.fm-new'),d=[];if(c)d.push(c.textContent.trim());d.push((v==='pdf'?'PDF':'imprimé + PDF')+(w?' + corrections en vidéo':''));t.push('📘 Formule : '+d.join(', '));if(pr&&pr.textContent)t.push('💰 Prix : '+pr.textContent.trim())}
+if(RET)t.push('🎁 Code promo : '+CPN);t.push('','Mes coordonnées :','👤 Nom et prénom : ');if(!pdf)t.push('📍 Adresse de livraison : ');t.push('📞 Téléphone : ','','Merci.');a.href='https://api.whatsapp.com/send?phone='+base.split('/').pop()+'&text='+encodeURIComponent(t.join('\\n'));try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
 /* Code SAHALHA-5 : visiteur qui revient après avoir déjà choisi une classe lors d'une visite précédente (sh-cls en mémoire au 1er chargement de la session) */
 var CPN='SAHALHA-5',RET=(function(){try{var s=sessionStorage.getItem('sh-ret');if(s===null){s=localStorage.getItem('sh-cls')?'1':'0';sessionStorage.setItem('sh-ret',s)}return s==='1'}catch(e){return false}})();
 function cpnPrix(f){var n=f.querySelector('.fm-new'),x=f.querySelector('.fm-cpn');if(!n)return;var v=parseFloat(n.textContent.replace(',','.'));if(!v)return;
