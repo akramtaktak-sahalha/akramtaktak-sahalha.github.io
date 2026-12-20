@@ -1276,3 +1276,10 @@ html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
 .lb-cpn .cpn-st{margin:6px 0 6px}
 .lb-cpc{display:block;width:100%;margin:2px 0 0;padding:9px 12px;border-radius:999px;border:1.5px solid #dc2626;background:#fff;color:#b91c1c;font-weight:700;font-size:14px;cursor:pointer}
 .lp-lb .lb-end .lb-cpc{position:static;transform:none;width:100%;height:auto;display:block;margin:4px 0 0;padding:9px 12px;border-radius:999px;border:1.5px solid #dc2626;background:#fff;color:#b91c1c;font-weight:700;font-size:14px;box-shadow:none}
+.lp-cpn.flash{animation:fmflash 1.2s ease}
+.lp-cpnm{display:block;margin:8px auto 0;max-width:340px;padding:8px 12px;border:2px dashed #dc2626;border-radius:12px;background:#fef2f2;color:#3b2417;font-size:14px;line-height:1.4;text-align:center;text-decoration:none}
+.lp-cpnm u{color:#b91c1c;font-weight:700}
+@media (min-width:1000px){.lp-offer .lp-cpnm{display:none}}
+.lp-cpnm-2{display:none}
+.lp-col>.lp-cpnm{font-size:12.5px;padding:6px 8px;max-width:210px}
+@media(max-width:700px){.lp-offer .lp-cpnm-2{display:block;margin:-2px auto 10px}.lp-col>.lp-cpnm{display:none}}

@@ -1319,7 +1319,10 @@ var CPN='SAHALHA-5',RET=(function(){try{var s=sessionStorage.getItem('sh-ret');i
 function cpnPrix(f){var n=f.querySelector('.fm-new'),x=f.querySelector('.fm-cpn');if(!n)return;var v=parseFloat(n.textContent.replace(',','.'));if(!v)return;
 if(!x){x=document.createElement('p');x.className='fm-cpn';var pr=f.querySelector('.fm-price');pr.parentNode.insertBefore(x,pr.nextSibling)}
 var nv=Math.round(v*95)/100;
-x.innerHTML='⚡ Avec ton code <b>'+CPN+'</b> (-5 %) : <b class="fm-cpn-p">'+nv.toFixed(1).replace('.',',')+' DT</b>'}
+x.innerHTML='⚡ Avec ton code <b>'+CPN+'</b> (-5 %) : <b class="fm-cpn-p">'+nv.toFixed(1).replace('.',',')+' DT</b>';
+var o=f.closest('.lp-offer');if(o)[].forEach.call(o.querySelectorAll('.lp-des'),function(d){var m=d.nextElementSibling;if(!m||!m.classList.contains('lp-cpnm')){m=document.createElement('a');m.href='#';m.className='lp-cpnm'+(d.classList.contains('lp-des2')?' lp-cpnm-2':'');d.parentNode.insertBefore(m,d.nextSibling);
+m.addEventListener('click',function(e){e.preventDefault();toCpn(o);try{window.clarity&&clarity('event','coupon_mini_'+o.dataset.c)}catch(er){}})}
+m.innerHTML='🎁 Ton code <b>'+CPN+'</b> : <b>'+nv.toFixed(1).replace('.',',')+' DT</b> au lieu de '+n.textContent.trim()+' · <u>Voir ↓</u>'})}
 if(RET){document.querySelectorAll('.lp-cpn').forEach(function(c){c.hidden=false});
 /* Compte à rebours réel : même date de fin que l'offre -33 % (data-fin), mis à jour chaque seconde */
 (function(){var e0=document.querySelector('.lp-cd[data-fin]'),fin=new Date(((e0&&e0.dataset.fin)||'2026-12-31')+'T23:59:59');function z(n){return(n<10?'0':'')+n}
@@ -1397,7 +1400,11 @@ document.querySelectorAll('.lp-phb,.lp-pg').forEach(function(b){b.onclick=functi
 pk=its.map(function(x){return x.classList.contains('lp-pg')});kc=its.map(function(x){return x.classList.contains('gal-k')});np=pk.filter(Boolean).length;phm=!np;pg=its.map(function(x){return x.dataset.full});pi=its.indexOf(b);lo=o;lbShow();
 le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lbGo();lb.hidden=false;document.body.style.overflow='hidden';ovOpen(lbHide);
 if(pk[pi]){T('Apercu',{classe:lk});shVC(o.dataset.s)}else{T('PhotosReelles',{classe:lk});try{clarity('event','photo_'+lk)}catch(e){}}}});
-function lbHide(){lb.hidden=true;document.body.style.overflow=''}function lbClose(){lbHide();ovDone(lbHide)}
+function lbHide(){var e=lb.classList.contains('at-end');lb.classList.remove('at-end');lb.hidden=true;document.body.style.overflow='';
+/* fermé sur la dernière carte (✕, fond noir ou retour du téléphone) : on retrouve la même offre sur la page (prix, code, Commander) */
+if(e&&lk){var f=document.getElementById('f-'+lk);if(f&&!toCpn(lo))setTimeout(function(){f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')},60);if(f)CE('apercu_fin_ferme_'+lk)}}
+/* Visiteur qui revient : remonter jusqu'au code -5 % (en haut de la carte d'achat), sous l'en-tête */
+function toCpn(o){var c=o&&o.querySelector('.lp-cpn');if(!RET||!c||c.hidden)return false;setTimeout(function(){scrollTo({top:c.getBoundingClientRect().top+scrollY-76,behavior:'smooth'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')},60);return true}function lbClose(){lbHide();ovDone(lbHide)}
 /* Retour du téléphone : ferme la vidéo ou l'aperçu ouvert au lieu de quitter la page */
 var ovl=null;try{history.scrollRestoration='manual'}catch(e){}
 function ovOpen(c){if(ovl)return;ovl=c;try{history.pushState({ov:1},'',location.href)}catch(e){}}
