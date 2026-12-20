@@ -18,6 +18,7 @@ FB = "https://www.facebook.com/sahalha.teshal.akram"
 DATA = json.load(open(os.path.join(OUT, "content", "site.json"), encoding="utf-8"))
 _S = DATA["settings"]
 SHOP, YT, YT_LIST, TIKTOK, FB = _S["shop"], _S["youtube"], _S["youtube_playlist"], _S["tiktok"], _S["facebook"]
+IG = _S.get("instagram", "https://www.instagram.com/sahalha.teshel/")
 WA_DIRECT = "https://wa.me/" + "".join(ch for ch in str(_S["whatsapp"]) if ch.isdigit())
 WA_COMM = _S.get("whatsapp_community", "")
 
@@ -169,7 +170,7 @@ def footer():
     return f"""<footer><div class="wrap"><div class="cols">
 <div><h3>Sahalha <span class="ar" lang="ar" dir="rtl">تسهال مع أكرم</span></h3><p>L'informatique au lycée expliquée en tunisien, de la 2ème année secondaire jusqu'au Bac : algorithme et Python, Access et Pandas en Bac Éco. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
 <div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Le programme de la 2ème au Bac</a><a href="/chapitres/">Tous les cours</a></div>
-<div><h3>Suivre Sahalha</h3><a href="{YT}" target="_blank" rel="noopener">YouTube</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a><a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="{SHOP}" target="_blank" rel="noopener">Boutique (livres)</a><a href="/qui-est-akram/">Qui est Akram ?</a></div>
+<div><h3>Suivre Sahalha</h3><a href="{YT}" target="_blank" rel="noopener">YouTube</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a><a href="{IG}" target="_blank" rel="noopener">Instagram</a><a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="{SHOP}" target="_blank" rel="noopener">Boutique (livres)</a><a href="/qui-est-akram/">Qui est Akram ?</a></div>
 </div><div class="copy">© {datetime.date.today().year} Sahalha Teshel (تسهال مع أكرم) · <a href="/qui-est-akram/">Akram Taktak</a> · Informatique au lycée – Tunisie · <a href="/confidentialite/">Confidentialité et mentions légales</a></div></div></footer>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big">{HAT}</div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
 <button type="button" class="fab chat-fab" aria-label="Discuter avec Sahalha" aria-expanded="false" data-wa="{WA_DIRECT}" data-v="{_V("chat.json")}" data-hat='{HAT}'><svg class="ico-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.5 1.2 4.7 3.2 6.3L4.4 21l3.6-1.8c1.2.4 2.6.6 4 .6 5.5 0 10-3.9 10-8.7S17.5 3 12 3z"/></svg><svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -348,7 +349,7 @@ def home():
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "alternateName": ["Sahalha", "Sahalha Teshal", "تسهال مع أكرم", "Sahalha Akram"], "url": BASE + "/", "logo": BASE + "/img/og-sahalha-informatique.jpg",
          "description": "Cours d'informatique pour les élèves tunisiens, de la 2ème année secondaire au Bac : algorithmique et Python, Access et Pandas en Bac Éco.",
-         "areaServed": "TN", "founder": {"@type": "Person", "@id": BASE + "/#akram", "name": "Akram Taktak", "url": BASE + "/qui-est-akram/"}, "sameAs": [YT, TIKTOK, FB]},
+         "areaServed": "TN", "founder": {"@type": "Person", "@id": BASE + "/#akram", "name": "Akram Taktak", "url": BASE + "/qui-est-akram/"}, "sameAs": [YT, TIKTOK, FB, IG]},
         {"@type": "WebSite", "name": "Sahalha Teshel", "alternateName": ["Sahalha", "Sahalha Teshal", "تسهال مع أكرم", "sahalha.tn"], "url": BASE + "/", "inLanguage": "fr-TN"},
         faq_ld(HOME_FAQ)]}
     title = "Sahalha : cours d'algorithme et Python, de la 2ème au Bac"
@@ -409,7 +410,7 @@ def home():
 
 <section><div class="wrap"><div class="live reveal">
 <span class="dot"><i></i> Communauté</span><h2>Ne rate aucun live, aucune fiche</h2><p class="sub">Les lives se font sur YouTube et le replay reste disponible. Active les alertes pour être prévenu(e) des lives et des nouvelles fiches, et suis Sahalha sur tes réseaux. <span class="ar" lang="ar" dir="rtl">باش يوصلك تنبيه قبل كل لايف 👇</span></p>
-<div class="btns"><a class="btn btn-ghost" href="{YT}" target="_blank" rel="noopener">▶ YouTube</a><a class="btn btn-ghost" href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a class="btn btn-ghost" href="{FB}" target="_blank" rel="noopener">Facebook</a></div>
+<div class="btns"><a class="btn btn-ghost" href="{YT}" target="_blank" rel="noopener">▶ YouTube</a><a class="btn btn-ghost" href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a class="btn btn-ghost" href="{FB}" target="_blank" rel="noopener">Facebook</a><a class="btn btn-ghost" href="{IG}" target="_blank" rel="noopener">Instagram</a></div>
 {NOTIF('')}
 </div></div></section>
 
@@ -1099,7 +1100,7 @@ def akram_page():
          "description": "Créateur de Sahalha Teshel (تسهال مع أكرم), auteur des cours et des livres d'informatique Sahalha pour le lycée en Tunisie. Formateur Python, Excel et Access.",
          "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Tunis Business School"}, {"@type": "HighSchool", "name": "Lycée Pilote de Sfax"}],
          "knowsAbout": ["Algorithmique", "Python", "Microsoft Access", "Pandas", "Excel", "Data science", "Pédagogie"],
-         "sameAs": [YT, TIKTOK, FB]},
+         "sameAs": [YT, TIKTOK, FB, IG]},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Qui est Akram", "item": url}]}]}
     facts = "".join(f"<li>{e} {esc(t)}</li>" for e, t in AKRAM_FACTS)
     cls = "".join(f'<li><a href="/{c["slug"]}/">{esc(c["short"])}</a> : {esc(c["book"])}</li>' for c in CLASSES)
@@ -1119,7 +1120,7 @@ def akram_page():
 <li>Les livres Sahalha, un par classe (imprimés, PDF inclus) :<ul>{cls}</ul></li>
 </ul>
 <h2 id="contact">Le suivre ou lui écrire</h2>
-<p><a href="{YT}" target="_blank" rel="noopener">YouTube</a> · <a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a> · <a href="{FB}" target="_blank" rel="noopener">Facebook</a> · <a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a></p>
+<p><a href="{YT}" target="_blank" rel="noopener">YouTube</a> · <a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a> · <a href="{FB}" target="_blank" rel="noopener">Facebook</a> · <a href="{IG}" target="_blank" rel="noopener">Instagram</a> · <a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a></p>
 </article>
 <div class="btns"><a class="btn btn-main" href="/chapitres/">📚 Voir les cours gratuits</a></div>
 </div></main>"""
@@ -1486,7 +1487,7 @@ _ll = ["# Sahalha Teshel (تسهال مع أكرم)", "",
        "", "## Guide", f"- [Informatique au lycée en Tunisie]({BASE}/informatique-lycee-tunisie/): le programme classe par classe, les cours, les fiches et les livres",
        f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", "", "## Cours"] + [
        f"- [{ch['h1']}]({BASE}/chapitres/{ch['slug']}/): " + re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref") or ch["desc"]) for ch in CHAPS] + [
-       "", "## Auteur", f"- [Akram Taktak]({BASE}/qui-est-akram/): créateur de Sahalha, senior data scientist, formateur Python, Excel et Access, plus de 1000 élèves formés", "", "## Liens", f"- [YouTube]({YT})", f"- [TikTok]({TIKTOK})", f"- [Facebook]({FB})"]
+       "", "## Auteur", f"- [Akram Taktak]({BASE}/qui-est-akram/): créateur de Sahalha, senior data scientist, formateur Python, Excel et Access, plus de 1000 élèves formés", "", "## Liens", f"- [YouTube]({YT})", f"- [TikTok]({TIKTOK})", f"- [Facebook]({FB})", f"- [Instagram]({IG})"]
 write("llms.txt", "\n".join(_ll) + "\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
 write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}, robots="noindex") + nav("") + '<main data-clarity-unmask="true" id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
