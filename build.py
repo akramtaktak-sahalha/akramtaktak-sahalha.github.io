@@ -346,9 +346,9 @@ def home():
     share_txt = "Sahalha : l'informatique du lycée expliquée en tunisien, cours gratuits et fiches PDF de la 2ème au Bac 👉 " + BASE + "/"
     from urllib.parse import quote
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "EducationalOrganization", "name": "Sahalha Teshel", "alternateName": ["Sahalha", "Sahalha Teshal", "تسهال مع أكرم", "Sahalha Akram"], "url": BASE + "/", "logo": BASE + "/img/og-sahalha-informatique.jpg",
+        {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "alternateName": ["Sahalha", "Sahalha Teshal", "تسهال مع أكرم", "Sahalha Akram"], "url": BASE + "/", "logo": BASE + "/img/og-sahalha-informatique.jpg",
          "description": "Cours d'informatique pour les élèves tunisiens, de la 2ème année secondaire au Bac : algorithmique et Python, Access et Pandas en Bac Éco.",
-         "areaServed": "TN", "founder": {"@type": "Person", "name": "Akram Taktak"}, "sameAs": [YT, TIKTOK, FB]},
+         "areaServed": "TN", "founder": {"@type": "Person", "@id": BASE + "/#akram", "name": "Akram Taktak"}, "sameAs": [YT, TIKTOK, FB]},
         {"@type": "WebSite", "name": "Sahalha Teshel", "alternateName": ["Sahalha", "Sahalha Teshal", "تسهال مع أكرم", "sahalha.tn"], "url": BASE + "/", "inLanguage": "fr-TN"},
         faq_ld(HOME_FAQ)]}
     title = "Sahalha : cours d'algorithme et Python, de la 2ème au Bac"
@@ -617,6 +617,7 @@ FICHE_BY_NUM = {int(__import__("re").search(r"fiche-(\d+)", f["pdf"]).group(1)):
 CHAP_FALLBACK = {"tri-par-selection": 11, "tri-par-insertion": 12, "algorithmes-de-recherche": 9, "boucle-pour": 3, "tableaux": 4,
                  "si-sinon": 2, "repeter-tant-que": 5, "sous-programmes": 6, "operations-elementaires": 1, "qt-designer-bac-pratique": 13}
 CHAP_BY_SLUG = {ch["slug"]: ch for ch in CHAPS}
+_LM0 = json.load(open(os.path.join(OUT, "content", "lastmod.json"), encoding="utf-8")) if os.path.exists(os.path.join(OUT, "content", "lastmod.json")) else {}
 # Parcours : chapitres d'une classe, fiche liée à un chapitre, chapitre suivant
 RAPPEL_PARTS = {"rappel-2eme-sciences": {1, 2, 3}, "rappel-2eme-informatique": {1, 2, 3, 4, 5, 6}, "rappel-2eme-3eme-sciences": {1, 2, 3, 4, 5, 6, 9}}
 def class_chaps(notif):
@@ -764,8 +765,11 @@ def chapter_page(ch):
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "LearningResource", "name": ch["h1"], "description": ch["desc"], "abstract": re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref", "")), "inLanguage": "fr-TN", "url": f"{BASE}/{path}",
          "educationalLevel": ch.get("levels", ""), "learningResourceType": "Cours et exercice corrigé", "teaches": ch["name"],
-         "isAccessibleForFree": True, "provider": {"@type": "EducationalOrganization", "name": "Sahalha", "url": BASE + "/"}},
+         "isAccessibleForFree": True, "provider": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"},
+         "author": {"@type": "Person", "@id": BASE + "/#akram", "name": "Akram Taktak"}, **({"dateModified": _LM0["/" + path][1]} if "/" + path in _LM0 else {})},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + u} for i, (n, u) in enumerate(crumbs)]}]}
+    faq = [(q, a) for q, a in ch.get("faq", [])]
+    if faq: ld["@graph"].append(faq_ld(faq))
     rel = []
     for sl in ch.get("related", []):
         if sl in CHAP_BY_SLUG: rel.append(f'<a href="/chapitres/{sl}/">{esc(CHAP_BY_SLUG[sl]["name"])}</a>')
@@ -783,6 +787,7 @@ def chapter_page(ch):
 <p class="ch-intro">{esc(ch["intro"])}</p>
 {ch_toc(ch)}
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
+{('<section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>' + "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq) + '</section>') if faq else ""}
 {('<p class="ch-rel"><b>Cours liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
 {ch_next_block(ch, cls)}
 {ch_sbar(cls)}
@@ -819,7 +824,7 @@ def chapters_index():
 <main data-clarity-unmask="true" id="main" class="chap"><div class="wrap ch-wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Cours</span></nav>
 <h1>Cours d'informatique <small>algorithme, Python, Access et Pandas : {len(CHAPS)} cours gratuits avec exercice corrigé</small></h1>
-<p class="ch-intro">Chaque cours : l'explication, l'algorithme et le Python côte à côte (Access et Pandas en Bac Éco), un exemple déroulé et un exercice corrigé. <a href="/informatique-lycee-tunisie/">Le programme classe par classe →</a></p>
+<p class="ch-intro">{len(CHAPS)} cours gratuits d'informatique du lycée en Tunisie, de la 2ème au Bac, sans compte. Chaque cours : l'explication, l'algorithme et le Python côte à côte (Access et Pandas en Bac Éco), un exemple déroulé, les pièges fréquents et un exercice corrigé. Choisis ta classe pour voir tes cours dans l'ordre du programme, ou cherche une notion. <a href="/informatique-lycee-tunisie/">Le programme classe par classe →</a></p>
 <div class="ci" id="parcours">
 <div class="hm-search ci-search" role="search"><label for="ci-q" class="sr-only">Chercher un cours</label><span aria-hidden="true">🔍</span><input id="ci-q" type="search" placeholder="Cherche : tri, tant que, if elif, pandas…" autocomplete="off" enterkeyhint="search"></div>
 <p class="path-q">Ta classe 👇</p>
@@ -855,7 +860,7 @@ none.hidden=!!shown}}
 r.querySelectorAll(".ci-tabs .pt").forEach(function(b){{b.addEventListener("click",function(){{cur=b.dataset.k;draw();try{{history.replaceState(null,"",cur==="all"?location.pathname:"#"+cur)}}catch(e){{}}}})}});
 var tm;q.addEventListener("input",function(){{if(q.value.trim()&&cur!=="all")cur="all";draw();clearTimeout(tm);tm=setTimeout(function(){{try{{window.clarity&&clarity("event","recherche_cours")}}catch(e){{}}}},1500)}});
 var h=location.hash.slice(1),m=get("sh-fcls");cur=P[h]?h:(P[m]?m:"all");draw()}})()</script>"""
-    return head("Cours informatique lycée : algorithme, Python, Access, Pandas", "Tous les cours d'informatique du lycée en Tunisie, de la 2ème au Bac : algorithme, Python, Access et Pandas, avec animations et exercices corrigés.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, 3ème info, bac éco informatique, access pandas bac, python lycée tunisie, exercices corrigés", ld) + body + footer()
+    return head(f"Cours algorithme et Python lycée : {len(CHAPS)} leçons gratuites", "Tous les cours d'informatique du lycée en Tunisie, de la 2ème au Bac : algorithme, Python, Access et Pandas, avec animations et exercices corrigés.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, 3ème info, bac éco informatique, access pandas bac, python lycée tunisie, exercices corrigés", ld) + body + footer()
 
 SECTIONS = [
     {"id": "scientifique", "name": "Section scientifique", "sub": "Math · Sciences exp · Technique",
@@ -1430,6 +1435,16 @@ def _lastmod(u):
 _sm = "".join(f"  <url><loc>{u}</loc><lastmod>{_lastmod(u)}</lastmod></url>\n" for u in urls)
 write("content/lastmod.json", json.dumps(dict(sorted(_LM.items())), ensure_ascii=False, indent=1) + "\n")
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + _sm + "</urlset>\n")
+# llms.txt : résumé du site pour les assistants IA (ChatGPT, Perplexity, Copilot…), liste des pages utiles
+_ll = ["# Sahalha Teshel (تسهال مع أكرم)", "",
+       "> Cours gratuits d'informatique pour les lycéens tunisiens, de la 2ème année secondaire au Bac : algorithmique et programmation Python (2ème, 3ème, Bac Math, Sciences expérimentales, Technique, 3ème Sciences de l'informatique), Access et Pandas pour le Bac Économie et Gestion. Par Akram Taktak. En français, avec des vidéos en tunisien.", "",
+       "Chaque cours donne l'explication, l'algorithme et le programme Python côte à côte, un exemple déroulé pas à pas, les pièges fréquents et un exercice corrigé. Les fiches de révision PDF sont gratuites. Les livres Sahalha (imprimés, PDF inclus) contiennent les séries d'exercices et les sujets du Bac corrigés.", "",
+       "## Par classe"] + [f"- [{c['short']}]({BASE}/{c['slug']}/): {c.get('meta') or c['desc']}" for c in CLASSES] + [
+       "", "## Guide", f"- [Informatique au lycée en Tunisie]({BASE}/informatique-lycee-tunisie/): le programme classe par classe, les cours, les fiches et les livres",
+       f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", "", "## Cours"] + [
+       f"- [{ch['h1']}]({BASE}/chapitres/{ch['slug']}/): " + re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref") or ch["desc"]) for ch in CHAPS] + [
+       "", "## Liens", f"- [YouTube]({YT})", f"- [TikTok]({TIKTOK})", f"- [Facebook]({FB})"]
+write("llms.txt", "\n".join(_ll) + "\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE}/sitemap.xml\n")
 write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}, robots="noindex") + nav("") + '<main data-clarity-unmask="true" id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
 write("confidentialite/index.html", legal_page())
