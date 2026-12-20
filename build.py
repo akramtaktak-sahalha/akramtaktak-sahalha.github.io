@@ -769,8 +769,8 @@ def chapter_page(ch):
          "isAccessibleForFree": True, "provider": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"},
          "author": {"@type": "Person", "@id": BASE + "/#akram", "name": "Akram Taktak", "url": BASE + "/qui-est-akram/"}, **({"dateModified": _LM0["/" + path][1]} if "/" + path in _LM0 else {})},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + u} for i, (n, u) in enumerate(crumbs)]}]}
-    faq = [(q, a) for q, a in ch.get("faq", [])]
-    if faq: ld["@graph"].append(faq_ld(faq))
+    faq = [(x[0], x[1], x[2] if len(x) > 2 else "") for x in ch.get("faq", [])]
+    if faq: ld["@graph"].append(faq_ld([(q, a + (" Exemple : " + " ; ".join(l.strip() for l in e.split("\n") if l.strip()) if e else "")) for q, a, e in faq]))
     rel = []
     for sl in ch.get("related", []):
         if sl in CHAP_BY_SLUG: rel.append(f'<a href="/chapitres/{sl}/">{esc(CHAP_BY_SLUG[sl]["name"])}</a>')
@@ -788,8 +788,8 @@ def chapter_page(ch):
 <p class="ch-intro">{esc(ch["intro"])}</p>
 {ch_toc(ch)}
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
-{('<section class="ch-err" aria-labelledby="err-h"><h2 id="err-h">Erreurs fréquentes en Python</h2><p>Le message (la dernière ligne affichée par Python), sa cause et la correction.</p><div class="er-list">' + "".join(f'<div class="er"><code class="er-m">{esc(m)}</code><p><b>Cause :</b> {esc(c)}</p><p><b>Correction :</b> {esc(f)}</p></div>' for m, c, f, s in ERR_PY if s == ch["slug"]) + '</div></section>') if any(e[3] == ch["slug"] for e in ERR_PY) else ""}
-{('<section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>' + "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq) + '</section>') if faq else ""}
+{('<section class="ch-err" aria-labelledby="err-h"><h2 id="err-h">Erreurs fréquentes en Python</h2><p>Quand Python s’arrête, lis la <b>dernière ligne</b> du message : elle dit quelle erreur tu as faite. Voici celles de ce cours, avec le code faux et le code juste.</p><div class="er-list">' + "".join(f'<div class="er"><code class="er-m">{esc(m)}</code><p><b>Pourquoi :</b> {esc(c)}.</p><div class="er-ex"><figure class="ch-code"><figcaption>❌ Faux</figcaption><pre><code>{_code(w)}</code></pre></figure><figure class="ch-code"><figcaption>✅ Juste</figcaption><pre><code>{_code(r)}</code></pre></figure></div><p><b>Retiens :</b> {esc(f)}.</p></div>' for m, c, f, s, w, r in ERR_PY if s == ch["slug"]) + '</div></section>') if any(e[3] == ch["slug"] for e in ERR_PY) else ""}
+{('<section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>' + "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p>' + (f'<figure class="ch-code one"><figcaption>Exemple</figcaption><pre><code>{_code(e)}</code></pre></figure>' if e else "") + '</details>' for q, a, e in faq) + '</section>') if faq else ""}
 {('<p class="ch-rel"><b>Cours liés :</b> ' + " · ".join(rel) + "</p>") if rel else ""}
 {ch_next_block(ch, cls)}
 {ch_sbar(cls)}
@@ -1084,16 +1084,25 @@ def legal_page():
 </div></main>"""
     return head("Confidentialité et mentions légales | Sahalha", "Qui publie sahalha.tn, ce que le site collecte (pixels Meta et TikTok, Microsoft Clarity, notifications), tes droits et les droits d'auteur des contenus Sahalha.", path, "sahalha confidentialité, mentions légales", ld) + body + footer()
 
-ERR_PY = [  # (message, cause, correction, cours) : seulement des notions vues dans ce cours
-    ("IndentationError: expected an indented block", "l'instruction sous if … :, elif … : ou else : n'est pas décalée", "décaler le bloc de 4 espaces : en Python, l'indentation remplace Alors, Sinon et Fin Si", "si-sinon"),
-    ("SyntaxError (Maybe you meant '==' …)", "un seul = dans la condition du if : = affecte une valeur, == compare", "écrire if x == 0 : (et non if x = 0 :)", "si-sinon"),
-    ("SyntaxError: expected ':'", "les deux-points oubliés à la fin de la ligne def … ( )", "terminer l'en-tête par deux-points : def somme (a, b) :", "sous-programmes"),
-    ("La fonction affiche None", "return oublié : la fonction calcule mais ne renvoie rien", "terminer la fonction par return résultat", "sous-programmes"),
-    ("TypeError: can only concatenate str (not \"int\") to str", "input() renvoie toujours du texte : on calcule avec une chaîne", "convertir la saisie : n = int(input(\"n = \"))", "operations-elementaires"),
-    ("NameError: name '…' is not defined", "variable utilisée avant d'avoir une valeur, ou nom mal écrit (Python distingue majuscules et minuscules)", "donner une valeur avant de l'utiliser et écrire le nom exactement pareil", "operations-elementaires"),
-    ("ValueError: invalid literal for int() with base 10", "int(ch) reçoit un texte qui n'est pas un nombre (lettre, espace, virgule)", "dans saisie_n, tester ch.isdecimal() avant int(ch)", "sous-programmes-et-tableaux"),
-    ("IndexError (index … out of bounds)", "on lit une case qui n'existe pas : les indices vont de 0 à N-1, T[N] n'existe pas", "parcourir avec for i in range(N) : i va de 0 à N-1", "tableaux"),
-    ("Le programme ne s'arrête jamais (pas de message)", "la condition du while ne devient jamais fausse : la variable testée ne change pas dans la boucle", "modifier dans la boucle la variable de la condition", "repeter-tant-que"),
+ERR_PY = [  # (message, cause, correction, cours, code faux, code juste) : seulement des notions vues dans ce cours ; messages vérifiés avec Python 3.12
+    ("IndentationError: expected an indented block after 'if' statement", "l'instruction sous le if n'est pas décalée vers la droite", "décale le bloc de 4 espaces : en Python, c'est le décalage qui remplace Alors, Sinon et Fin Si", "si-sinon",
+     'if a > 0 :\nprint("positif")', 'if a > 0 :\n    print("positif")'),
+    ("SyntaxError: invalid syntax. Maybe you meant '==' …", "un seul = dans la condition : = donne une valeur, == compare deux valeurs", "dans un if, on compare toujours avec ==", "si-sinon",
+     'if x = 0 :\n    print("nul")', 'if x == 0 :\n    print("nul")'),
+    ("SyntaxError: expected ':'", "les deux-points manquent à la fin de la ligne def", "termine toujours l'en-tête par deux-points", "sous-programmes",
+     'def somme (a, b)\n    return a + b', 'def somme (a, b) :\n    return a + b'),
+    ("Le programme affiche None", "return oublié : la fonction calcule le résultat mais ne le renvoie pas", "termine la fonction par return et le résultat", "sous-programmes",
+     'def somme (a, b) :\n    s = a + b\nprint(somme(2, 3))   # None', 'def somme (a, b) :\n    s = a + b\n    return s\nprint(somme(2, 3))   # 5'),
+    ('TypeError: can only concatenate str (not "int") to str', "input() donne toujours du texte : on ne peut pas ajouter un nombre à un texte", "convertis la saisie en nombre avec int()", "operations-elementaires",
+     'n = input("n = ")\nprint(n + 1)', 'n = int(input("n = "))\nprint(n + 1)'),
+    ("NameError: name 'note' is not defined", "le nom est mal écrit : pour Python, Note et note sont deux noms différents", "écris le nom exactement comme à sa création, majuscules comprises", "operations-elementaires",
+     'Note = 12\nprint(note)', 'Note = 12\nprint(Note)'),
+    ("ValueError: invalid literal for int() with base 10: '12a'", "int() reçoit un texte qui n'est pas un nombre entier (ici 12a)", "redemande la saisie tant que ch.isdecimal() est faux, puis convertis", "sous-programmes-et-tableaux",
+     'ch = input("n = ")   # l\'élève tape 12a\nn = int(ch)', 'ch = input("n = ")\nwhile not ch.isdecimal() :\n    ch = input("n = ")\nn = int(ch)'),
+    ("IndexError: index 5 is out of bounds for axis 0 with size 5", "la case T[5] n'existe pas : un tableau de 5 cases va de T[0] à T[4]", "le dernier indice est N-1 ; parcours avec range(N)", "tableaux",
+     'T = array([0] * 5)\nprint(T[5])', 'T = array([0] * 5)\nfor i in range(5) :\n    print(T[i], end=" ")'),
+    ("Le programme ne s'arrête jamais (aucun message)", "la variable de la condition ne change jamais dans la boucle : la condition reste vraie", "dans la boucle, fais évoluer la variable testée", "repeter-tant-que",
+     'i = 1\nwhile i <= 5 :\n    print(i)', 'i = 1\nwhile i <= 5 :\n    print(i)\n    i = i + 1'),
 ]
 AKRAM_FACTS = [("💼", "Senior data scientist dans une société internationale"),
                ("🎓", "Formateur professionnel en andragogie et pédagogie"),
