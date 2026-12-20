@@ -1253,3 +1253,26 @@ html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
 .lp-cpn button{margin-top:4px;background:#dc2626}
 @keyframes cpnPulse{0%,100%{box-shadow:0 10px 24px -14px rgba(220,38,38,.6)}50%{box-shadow:0 0 0 4px rgba(220,38,38,.15),0 10px 24px -14px rgba(220,38,38,.6)}}
 @media (prefers-reduced-motion:reduce){.lp-cpn{animation:none}}
+
+/* Fin de l'aperçu : contenu, prix, code, Commander */
+.lp-lb .lb-end{gap:6px;max-height:92vh;overflow-y:auto}
+.lp-lb .lb-end img.lb-cov{max-height:min(18vh,130px)}
+.lb-inc{list-style:none;margin:2px 0;padding:0;text-align:left;font-size:14px;line-height:1.4;color:#3b2417;align-self:stretch}
+.lb-inc li{position:relative;padding-left:24px;margin:4px 0}
+.lb-inc li:before{content:'✅';position:absolute;left:0;top:0;font-size:13px}
+.lb-pr{display:flex;gap:8px;align-items:baseline;justify-content:center;margin:4px 0 0}
+.lb-pr .fm-old{color:#9a8a80;font-size:14px}
+.lb-pr .fm-new{font-size:24px;font-weight:800;color:#3b2417}
+.lb-pr .fm-pct{background:#dc2626;color:#fff;border-radius:8px;padding:1px 7px;font-size:13px;font-weight:700}
+.lb-nt{margin:0;font-size:13px;color:#4b3a30}
+.lb-cpn{margin:2px 0;align-self:stretch;border:2px dashed #dc2626;border-radius:12px;background:#fef2f2;padding:7px 10px;font-size:14px;color:#3b2417}
+.lb-cpn[hidden]{display:none}
+.lb-cpn small{display:block;color:#6b5b52;font-size:11.5px;margin-top:2px}
+.lp-lb .lb-end .lb-go2{width:100%;box-sizing:border-box;justify-content:center;padding:14px 18px;font-size:17px}
+.lp-lb .lb-end .lb-more{width:auto;padding:4px;font-size:14px;font-weight:600;color:#c2410c;text-decoration:underline;background:none;border:0;box-shadow:none}
+.lp-lb.at-end .lb-end{max-width:min(calc(100vw - 88px),340px);padding:14px 14px 12px}
+.cpn-st{margin:4px 0 2px;padding:0 0 0 22px;text-align:left;font-size:13.5px;line-height:1.45;color:#3b2417}
+.cpn-st li{margin:1px 0}
+.lb-cpn .cpn-st{margin:6px 0 6px}
+.lb-cpc{display:block;width:100%;margin:2px 0 0;padding:9px 12px;border-radius:999px;border:1.5px solid #dc2626;background:#fff;color:#b91c1c;font-weight:700;font-size:14px;cursor:pointer}
+.lp-lb .lb-end .lb-cpc{position:static;transform:none;width:100%;height:auto;display:block;margin:4px 0 0;padding:9px 12px;border-radius:999px;border:1.5px solid #dc2626;background:#fff;color:#b91c1c;font-weight:700;font-size:14px;box-shadow:none}
