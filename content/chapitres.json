@@ -626,7 +626,29 @@
   ],
   "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
   "meta": "Les bases de l'algorithme : TDO, entrée/sortie, types, div et mod, fonctions prédéfinies, avec Python et un exercice corrigé. 2ème au Bac, gratuit.",
-  "bref": "Un algorithme s'écrit entre Début et Fin, et ses objets se déclarent dans le TDO. En Python, Lire(x) devient x = int(input()), Écrire devient print et ← devient =. Pour le quotient et le reste d'une division entière : div s'écrit // et mod s'écrit %. Étape suivante : les [[si-sinon|structures conditionnelles Si / Sinon]]."
+  "bref": "Un algorithme s'écrit entre Début et Fin, et ses objets se déclarent dans le TDO. En Python, Lire(x) devient x = int(input()), Écrire devient print et ← devient =. Pour le quotient et le reste d'une division entière : div s'écrit // et mod s'écrit %. Étape suivante : les [[si-sinon|structures conditionnelles Si / Sinon]].",
+  "faq": [
+   [
+    "Comment écrire Lire en Python ?",
+    "Lire(n) devient n = input(\"Donner n : \"). Attention : input() renvoie toujours une chaîne, donc pour un nombre on écrit int(input()) ou float(input())."
+   ],
+   [
+    "div et mod en Python",
+    "div s'écrit // (quotient de la division entière) et mod s'écrit % (reste). Exemple : 5 // 2 → 2 et 5 % 2 → 1."
+   ],
+   [
+    "Quelle est la différence entre = et == en Python ?",
+    "= est l'affectation : A ← 5 s'écrit A = 5 et se lit « A reçoit 5 ». == est la comparaison « égal » (= en algorithme), par exemple dans un test."
+   ],
+   [
+    "Quelle est la différence entre int() et round() en Python ?",
+    "int(x) donne la partie entière (Ent en algorithme) : int(3.9) → 3, il coupe. round(x) donne l'entier le plus proche (Arrondi) : round(3.9) → 4, et pile au milieu il va vers l'entier pair : round(2.5) → 2."
+   ],
+   [
+    "convch et valeur en Python",
+    "convch(n) s'écrit str(n), par exemple str(123) → \"123\". valeur(ch) s'écrit int(ch) ou float(ch) : int(\"3\") → 3, mais int(\"3.5\") donne une erreur, il faut float(\"3.5\")."
+   ]
+  ]
  },
  {
   "slug": "si-sinon",
@@ -857,7 +879,29 @@
   ],
   "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
   "meta": "Si, Sinon, Sinon Si et Selon : les structures conditionnelles en algorithme et en Python (if, elif, else, match), avec un exercice corrigé. Gratuit.",
-  "bref": "Une structure conditionnelle exécute un traitement seulement si une condition est Vraie. En Python, Si devient if, Sinon devient else et Sinon Si devient elif. Quatre formes à connaître : simple, alternative (Si … Sinon), généralisée (Sinon Si) et choix multiple (Selon, match en Python). Pour répéter un traitement : la [[boucle-pour|boucle Pour (for i in range)]]."
+  "bref": "Une structure conditionnelle exécute un traitement seulement si une condition est Vraie. En Python, Si devient if, Sinon devient else et Sinon Si devient elif. Quatre formes à connaître : simple, alternative (Si … Sinon), généralisée (Sinon Si) et choix multiple (Selon, match en Python). Pour répéter un traitement : la [[boucle-pour|boucle Pour (for i in range)]].",
+  "faq": [
+   [
+    "Comment écrire Si Sinon en Python ?",
+    "Si devient if et Sinon devient else, avec les deux-points obligatoires après la condition et après else. Il n'y a pas de Fin Si : l'indentation (4 espaces) délimite le bloc, par exemple if a % b == 0 : print(\"divise\") puis else : print(\"ne divise pas\")."
+   ],
+   [
+    "sinon si en Python",
+    "Sinon Si s'écrit elif en Python, jamais else if. Les conditions sont testées dans l'ordre : le premier cas vrai est exécuté et les suivants sont ignorés, donc l'ordre des conditions compte."
+   ],
+   [
+    "Que se passe-t-il si la condition est fausse dans un Si sans Sinon ?",
+    "Dans la forme simple Si … Alors … Fin Si, rien n'est exécuté lorsque la condition est fausse. Une condition retourne toujours un booléen : Vrai ou Faux."
+   ],
+   [
+    "Comment écrire Selon en Python ?",
+    "Selon devient match … case, et le Sinon du Selon s'écrit case _. Le sélecteur doit être de type scalaire (entier, caractère, booléen), et match existe à partir de Python 3.10."
+   ],
+   [
+    "Quand utiliser Si, Si Sinon, Sinon Si ou Selon ?",
+    "Forme simple pour un traitement à faire seulement si la condition est vraie, Si … Sinon pour deux traitements opposés, Sinon Si (elif) pour plus de deux cas décrits par des conditions. Selon (match) sert quand les cas dépendent de la valeur d'un sélecteur scalaire."
+   ]
+  ]
  },
  {
   "slug": "boucle-pour",
@@ -1142,7 +1186,29 @@
   ],
   "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
   "meta": "La boucle Pour en algorithme et en Python (for i in range), avec une animation pas à pas, la trace de la somme et un exercice corrigé. Cours gratuit.",
-  "bref": "La boucle Pour répète un traitement un nombre de fois connu à l'avance. « Pour i de 1 à n Faire » s'écrit en Python for i in range(1, n + 1) : la valeur de fin de range() n'est jamais atteinte, d'où le + 1. Si le nombre de tours n'est pas connu à l'avance, utilise [[repeter-tant-que|Répéter jusqu'à ou Tant que (while)]]."
+  "bref": "La boucle Pour répète un traitement un nombre de fois connu à l'avance. « Pour i de 1 à n Faire » s'écrit en Python for i in range(1, n + 1) : la valeur de fin de range() n'est jamais atteinte, d'où le + 1. Si le nombre de tours n'est pas connu à l'avance, utilise [[repeter-tant-que|Répéter jusqu'à ou Tant que (while)]].",
+  "faq": [
+   [
+    "Comment écrire Pour i de 1 à n en Python ?",
+    "Pour i de 1 à n Faire s'écrit for i in range(1, n + 1) :. La valeur de fin de range() n'est jamais atteinte, d'où le + 1, alors qu'en algorithme Fin est incluse."
+   ],
+   [
+    "Que donne range(3) en Python ?",
+    "range(3) donne 0, 1, 2, et pas 1, 2, 3. range(n) est la forme courte de range(0, n) : elle commence à 0 et donne n valeurs."
+   ],
+   [
+    "Comment faire une boucle Pour qui descend en Python ?",
+    "On donne un pas négatif et on enlève 1 à la fin au lieu d'ajouter 1 : range(Début, Fin - 1, p). Par exemple Pour i de 5 à 1 Pas = -1 s'écrit range(5, 0, -1) et donne 5 4 3 2 1."
+   ],
+   [
+    "Quand utiliser la boucle Pour ?",
+    "La boucle Pour s'utilise lorsque le nombre de répétitions est connu à l'avance. Si le nombre de tours n'est pas connu, on utilise Répéter … Jusqu'à ou Tant que (while)."
+   ],
+   [
+    "Peut-on modifier le compteur ou utiliser break dans une boucle Pour ?",
+    "Non : le compteur avance tout seul, on ne le modifie pas dans la boucle et on n'utilise pas l'instruction break. Par défaut le pas est égal à 1."
+   ]
+  ]
  },
  {
   "slug": "tableaux",
@@ -1427,7 +1493,29 @@
   ],
   "more": "Les livres Sahalha (2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
   "meta": "Les tableaux à une dimension : déclaration (TDO et numpy), remplir, afficher, parcourir, en algorithme et en Python, avec un exercice corrigé.",
-  "bref": "Un tableau à une dimension range N éléments de même type sous un seul nom. Chaque case a un indice, de 0 à N-1. En Python, on le crée avec numpy, par exemple T = array([0] * 20), puis on le remplit et on l'affiche avec une [[boucle-pour|boucle for]]. Pour y chercher une valeur : la [[algorithmes-de-recherche|recherche séquentielle ou dichotomique]]."
+  "bref": "Un tableau à une dimension range N éléments de même type sous un seul nom. Chaque case a un indice, de 0 à N-1. En Python, on le crée avec numpy, par exemple T = array([0] * 20), puis on le remplit et on l'affiche avec une [[boucle-pour|boucle for]]. Pour y chercher une valeur : la [[algorithmes-de-recherche|recherche séquentielle ou dichotomique]].",
+  "faq": [
+   [
+    "Comment déclarer un tableau en Python ?",
+    "On utilise la bibliothèque numpy : d'abord from numpy import array, puis T = array([valeur_initiale] * N). Par exemple T = array([5] * 10) crée un tableau de 10 entiers tous initialisés à 5."
+   ],
+   [
+    "Comment déclarer un tableau en algorithme ?",
+    "On le déclare dans le TDO avec la syntaxe Nom_tableau | Tableau de N Type_élément. Exemple : T | Tableau de 10 entiers."
+   ],
+   [
+    "Quel est l'indice du dernier élément d'un tableau ?",
+    "Les indices vont de 0 à N-1, donc le dernier élément est T[N-1]. T[N] n'existe pas et provoque une erreur."
+   ],
+   [
+    "Comment afficher un tableau en Python ?",
+    "On n'utilise pas print(T) : on parcourt le tableau avec une boucle, for i in range(N) : print(T[i], end=\" \"). Avec end=\" \", les éléments restent sur la même ligne, séparés par un espace."
+   ],
+   [
+    "Pourquoi mon tableau numpy de chaînes ne garde qu'une lettre ?",
+    "Sans dtype='U20', array([''] * 10) ne garde qu'un caractère par case : \"Samir\" devient \"S\". Avec T = array([''] * 10, dtype='U20'), chaque élément peut contenir 20 caractères au maximum."
+   ]
+  ]
  },
  {
   "slug": "repeter-tant-que",
@@ -1682,7 +1770,29 @@
   ],
   "more": "Les livres Sahalha (2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
   "meta": "Répéter jusqu'à et Tant que en algorithme et en Python : comment écrire « répéter » avec while, la différence animée pas à pas et un exercice corrigé.",
-  "bref": "Répéter … Jusqu'à et Tant que répètent un traitement quand le nombre de tours n'est pas connu à l'avance : une condition décide à chaque tour. Python n'a pas d'instruction « répéter » : les deux s'écrivent avec while. Répéter … Jusqu'à condition devient while not (condition), et Tant que condition devient while condition. Nombre de tours connu ? Prends la [[boucle-pour|boucle Pour]]."
+  "bref": "Répéter … Jusqu'à et Tant que répètent un traitement quand le nombre de tours n'est pas connu à l'avance : une condition décide à chaque tour. Python n'a pas d'instruction « répéter » : les deux s'écrivent avec while. Répéter … Jusqu'à condition devient while not (condition), et Tant que condition devient while condition. Nombre de tours connu ? Prends la [[boucle-pour|boucle Pour]].",
+  "faq": [
+   [
+    "Comment écrire Répéter jusqu'à en Python ?",
+    "Python n'a pas d'instruction « répéter » : Répéter … Jusqu'à Condition_arrêt devient while not (Condition_arrêt) :. On prépare les variables avant le while pour que le traitement s'exécute au moins une fois, par exemple en faisant la première lecture avant la boucle."
+   ],
+   [
+    "Comment écrire Tant que en Python ?",
+    "Tant que Condition Faire … Fin Tant que devient while Condition :, et c'est l'indentation qui délimite le traitement. Exemple : i = 1 puis while i <= 5 : print(i) et i = i + 1."
+   ],
+   [
+    "Quelle est la différence entre Répéter et Tant que ?",
+    "Répéter … Jusqu'à teste la condition d'arrêt à la fin du tour, donc le traitement s'exécute au moins une fois. Tant que teste la condition de continuation avant le tour, donc le traitement peut ne jamais s'exécuter."
+   ],
+   [
+    "Quelle est la différence entre Pour et Tant que ?",
+    "La boucle Pour s'utilise quand le nombre de tours est connu à l'avance. Répéter et Tant que servent quand il n'est pas connu : c'est une condition, évaluée à chaque tour, qui décide de continuer ou d'arrêter."
+   ],
+   [
+    "Pourquoi ma boucle while ne s'arrête jamais ?",
+    "Les variables qui interviennent dans la condition doivent évoluer dans le traitement, sinon la boucle est infinie. Pense aussi à initialiser ces variables (nb ← 0, i ← 1) avant la boucle, et n'utilise pas break pour forcer l'arrêt."
+   ]
+  ]
  },
  {
   "slug": "sous-programmes",
@@ -1983,7 +2093,29 @@
   ],
   "more": "Les livres Sahalha (2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
   "meta": "Fonctions et procédures en algorithme et en Python (def, return) : paramètres, appel, passage par référence, avec un exercice corrigé.",
-  "bref": "Un sous-programme est un bloc d'instructions nommé, écrit une fois et appelé chaque fois qu'on en a besoin. La fonction retourne un résultat (return en Python) ; la procédure fait un traitement sans retourner de valeur. En Python, les deux se déclarent avec def. Au Bac, on les utilise surtout dans les [[sous-programmes-et-tableaux|modules sur les tableaux]]."
+  "bref": "Un sous-programme est un bloc d'instructions nommé, écrit une fois et appelé chaque fois qu'on en a besoin. La fonction retourne un résultat (return en Python) ; la procédure fait un traitement sans retourner de valeur. En Python, les deux se déclarent avec def. Au Bac, on les utilise surtout dans les [[sous-programmes-et-tableaux|modules sur les tableaux]].",
+  "faq": [
+   [
+    "Quelle est la différence entre une fonction et une procédure ?",
+    "Une fonction retourne exactement une valeur d'un type donné et s'utilise dans une affectation ou une expression : s ← somme(x, 5). Une procédure renvoie zéro, un ou plusieurs résultats et s'appelle seule, comme une instruction : afficher(T, n)."
+   ],
+   [
+    "Comment écrire une fonction en Python ?",
+    "On la déclare avec def, deux-points et un corps indenté, et on retourne le résultat avec return : def somme (a, b) : return a + b. On l'appelle dans une affectation : s = somme(x, 5)."
+   ],
+   [
+    "Paramètres formels et paramètres effectifs : quelle différence ?",
+    "Les paramètres formels sont les noms de l'en-tête (a et b dans somme (a : entier, b : entier)), les paramètres effectifs sont les valeurs données à l'appel (x et 5 dans somme(x, 5)). Les deux listes se correspondent en nombre, en type et en ordre."
+   ],
+   [
+    "Passage par adresse en Python",
+    "En algorithme, le symbole @ avant un paramètre signale un passage par adresse. Python ne passe pas un entier par adresse : la procédure saisie (@n : entier) devient une fonction qui retourne n, appelée par n = saisie(). Les tableaux, eux, sont passés par référence par défaut."
+   ],
+   [
+    "Pourquoi ma fonction Python renvoie None ?",
+    "C'est qu'on a oublié return : sans lui, la fonction renvoie None. Attention aussi, return termine la fonction : les lignes écrites après ne s'exécutent pas."
+   ]
+  ]
  },
  {
   "slug": "sous-programmes-et-tableaux",
@@ -2325,7 +2457,29 @@
   ],
   "more": "Dans le livre Sahalha, ce chapitre contient la Série N°12 [Débutant] (6 exercices) et la Série N°13 [Maîtrise] (5 exercices), corrigées pas à pas : idée clé, piège, algorithme + TDO et script Python. En 3ème Info, ces modules sont repris dans les séries du Tome 1 (recherche, matrices, tris).",
   "meta": "Les modules sur les tableaux : remplir avec contrôle, afficher, somme, moyenne, maximum, recherche, en algorithme et en Python, corrigés.",
-  "bref": "Au Bac, presque chaque problème sur les tableaux se découpe en petits modules : saisir n avec un contrôle, remplir T, afficher T, puis calculer la somme, la moyenne, le maximum ou le nombre d'occurrences. Chaque module est une [[sous-programmes|fonction ou une procédure]] à connaître par cœur, en algorithme et en Python."
+  "bref": "Au Bac, presque chaque problème sur les tableaux se découpe en petits modules : saisir n avec un contrôle, remplir T, afficher T, puis calculer la somme, la moyenne, le maximum ou le nombre d'occurrences. Chaque module est une [[sous-programmes|fonction ou une procédure]] à connaître par cœur, en algorithme et en Python.",
+  "faq": [
+   [
+    "Remplir un tableau : procédure ou fonction ?",
+    "Un module qui modifie le tableau (remplir, inverser, trier) est une procédure avec @T. Un module qui calcule un seul résultat (somme, max, existe) est une fonction, et un module qui affiche seulement est une procédure, les deux avec T sans @."
+   ],
+   [
+    "Comment faire la saisie de n avec contrôle en Python ?",
+    "En algorithme, saisie_n(@n) utilise Répéter … Jusqu'à (n ≥ 2) et (n ≤ 20). En Python, un entier ne passe pas par adresse : on écrit une fonction qui lit n, redemande avec while not (2 <= n <= 20) :, puis return n, et on l'appelle par n = saisie_n()."
+   ],
+   [
+    "Pourquoi initialiser le maximum à T[0] et pas à 0 ?",
+    "Si toutes les valeurs sont négatives, un maximum initialisé à 0 serait faux. On part donc de m ← T[0] et la boucle commence à l'indice 1."
+   ],
+   [
+    "Comment vérifier si une valeur existe dans un tableau ?",
+    "On écrit une fonction existe qui parcourt T avec Tant que et un booléen trouve, pour s'arrêter dès que x est trouvé : c'est la recherche séquentielle. Elle retourne trouve, par exemple existe(T, 5, 9) donne Vrai pour T = 7 3 9 3 5."
+   ],
+   [
+    "Comment inverser un tableau en algorithme ?",
+    "On échange T[i] et T[n-1-i] avec une variable aux, pour i de 0 à (n div 2) - 1 (range(n // 2) en Python). Il faut s'arrêter à la moitié : en allant jusqu'à n-1, chaque paire serait échangée deux fois et le tableau ne changerait pas."
+   ]
+  ]
  },
  {
   "slug": "algorithmes-arithmetiques",
@@ -2651,7 +2805,29 @@
   ],
   "more": "Dans le livre Sahalha, le chapitre des algorithmes arithmétiques contient la Série N°14 : 13 exercices corrigés pas à pas, avec idée clé, piège, algorithme + TDO et script Python. En 3ème Info : Séries N°9 [Débutant] et N°10 [Maîtrise] du Tome 2.",
   "meta": "PGCD, nombre premier, parfait, palindrome, somme des chiffres : les algorithmes arithmétiques en algorithme et Python, avec un exercice corrigé.",
-  "bref": "Les algorithmes arithmétiques sont les fonctions sur les entiers qui reviennent dans les devoirs et au Bac : nombre premier (exactement deux diviseurs, 1 et lui-même), PGCD, PPCM, nombre parfait, factorielle, somme des chiffres avec mod 10 et div 10. Quand on doit s'arrêter dès qu'on trouve, on utilise [[repeter-tant-que|Tant que (while)]] avec un booléen."
+  "bref": "Les algorithmes arithmétiques sont les fonctions sur les entiers qui reviennent dans les devoirs et au Bac : nombre premier (exactement deux diviseurs, 1 et lui-même), PGCD, PPCM, nombre parfait, factorielle, somme des chiffres avec mod 10 et div 10. Quand on doit s'arrêter dès qu'on trouve, on utilise [[repeter-tant-que|Tant que (while)]] avec un booléen.",
+  "faq": [
+   [
+    "Comment savoir si un nombre est premier en Python ?",
+    "n est premier s'il a exactement deux diviseurs : 1 et lui-même. On cherche un diviseur entre 2 et n div 2 avec un while et un booléen test, et on s'arrête dès qu'on en trouve un ; test = n > 1 écarte 0 et 1, qui ne sont pas premiers."
+   ],
+   [
+    "Comment calculer le PGCD en Python ?",
+    "Avec la méthode d'Euclide : while b != 0 : r = a % b, a = b, b = r, puis return a. Par exemple pgcd(84, 36) donne 12 ; il faut sauvegarder le reste dans r avant de changer a et b."
+   ],
+   [
+    "Comment calculer le PPCM de deux nombres ?",
+    "PPCM = (a × b) div PGCD(a, b), soit (a * b) // pgcd(a, b) en Python. Exemple : ppcm(12, 18) = 216 div 6 = 36."
+   ],
+   [
+    "Comment calculer la somme des chiffres d'un nombre ?",
+    "n mod 10 donne le dernier chiffre et n div 10 l'enlève : on ajoute n mod 10 à s puis on fait n ← n div 10, tant que n ≠ 0. Ainsi somme_chiffres(2027) = 2 + 0 + 2 + 7 = 11."
+   ],
+   [
+    "Qu'est-ce qu'un nombre parfait ?",
+    "Un nombre est parfait s'il est égal à la somme de ses diviseurs autres que lui-même : 6 = 1 + 2 + 3. Les nombres parfaits inférieurs à 10000 sont 6, 28, 496 et 8128."
+   ]
+  ]
  },
  {
   "slug": "algorithmes-de-recherche",
@@ -2930,7 +3106,29 @@
   ],
   "more": "Dans le livre Sahalha Bac, le chapitre des algorithmes de recherche contient une série complète d'exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python. En 3ème Info : Séries N°3 [Débutant] et N°4 [Maîtrise] du Tome 1.",
   "meta": "Recherche séquentielle et dichotomique : animation pas à pas, algorithme, Python et exercice corrigé. 3ème et Bac Tunisie, cours gratuit.",
-  "bref": "La recherche séquentielle parcourt le tableau case par case jusqu'à trouver x : elle marche sur n'importe quel tableau. La recherche dichotomique coupe le tableau en deux à chaque étape : elle est beaucoup plus rapide, mais le tableau doit être trié, par exemple avec le [[tri-a-bulles|tri à bulle]]. Les deux fonctions retournent Vrai ou Faux."
+  "bref": "La recherche séquentielle parcourt le tableau case par case jusqu'à trouver x : elle marche sur n'importe quel tableau. La recherche dichotomique coupe le tableau en deux à chaque étape : elle est beaucoup plus rapide, mais le tableau doit être trié, par exemple avec le [[tri-a-bulles|tri à bulle]]. Les deux fonctions retournent Vrai ou Faux.",
+  "faq": [
+   [
+    "Quelle est la différence entre recherche séquentielle et dichotomique ?",
+    "La recherche séquentielle compare x à chaque élément, de gauche à droite, et s'applique à un tableau trié ou non trié. La recherche dichotomique compare x à l'élément du milieu puis garde une seule moitié : elle est beaucoup plus rapide, mais le tableau doit obligatoirement être trié."
+   ],
+   [
+    "Peut-on faire une recherche dichotomique sur un tableau non trié ?",
+    "Non : la recherche dichotomique ne s'applique qu'à un tableau déjà trié, c'est une précondition, pas une option. Sur un tableau non trié, elle donne un résultat faux ; on utilise alors la recherche séquentielle."
+   ],
+   [
+    "Comment calculer le milieu dans la recherche dichotomique en Python ?",
+    "On écrit m = (min + max) // 2, qui correspond à m ← (min + max) div 2 en algorithme. Avec / on obtiendrait un réel : il faut la division entière //."
+   ],
+   [
+    "Combien de comparaisons fait la recherche dichotomique ?",
+    "Au pire environ log₂(n) comparaisons, soit 10 pour n = 1000, alors que la recherche séquentielle peut en faire n. Par exemple, chercher 16 dans T = 2 5 8 12 16 23 38 prend 3 comparaisons en dichotomie, contre 5 en séquentiel."
+   ],
+   [
+    "Que retourne une fonction de recherche dans un tableau ?",
+    "Les fonctions recherche_Seq et rech_Dicho retournent un booléen : Vrai si x est trouvé, Faux sinon (True / False en Python). Les deux s'arrêtent dès que x est trouvé : c'est le rôle du booléen test."
+   ]
+  ]
  },
  {
   "slug": "tri-a-bulles",
@@ -4394,7 +4592,29 @@
   ],
   "more": "Dans le livre Sahalha Bac, le chapitre Qt Designer contient des sujets de Bac pratique corrigés : l'interface avec chaque Object Name et le programme Python complet. En 3ème Info : Séries N°20 à N°22 du Tome 2 (Qt Designer, puis Qt et les fichiers).",
   "meta": "Qt Designer et PyQt5 pour le Bac pratique : installer, widgets, Object Name, loadUi, signal et slot, avec captures d'écran et un exercice corrigé.",
-  "bref": "Au Bac pratique, tu dessines l'interface dans Qt Designer (fichier .ui), puis le programme Python la charge avec loadUi (PyQt5) et relie chaque bouton à un module avec clicked.connect : c'est le signal et le slot. Trois widgets suffisent : Label pour afficher, Line Edit pour saisir, Push Button pour agir. Le traitement lui-même est un [[sous-programmes|module (fonction ou procédure)]]."
+  "bref": "Au Bac pratique, tu dessines l'interface dans Qt Designer (fichier .ui), puis le programme Python la charge avec loadUi (PyQt5) et relie chaque bouton à un module avec clicked.connect : c'est le signal et le slot. Trois widgets suffisent : Label pour afficher, Line Edit pour saisir, Push Button pour agir. Le traitement lui-même est un [[sous-programmes|module (fonction ou procédure)]].",
+  "faq": [
+   [
+    "Qt Designer bac info : à quoi ça sert ?",
+    "Qt Designer permet de construire une interface graphique par glisser / déposer, sans écrire de code, et l'enregistre dans un fichier .ui. Au Bac pratique, le programme Python charge ensuite ce fichier avec loadUi (PyQt5) et relie chaque bouton à un module."
+   ],
+   [
+    "Comment installer PyQt5 dans Thonny ?",
+    "Dans Thonny, ouvre Outils > Gérer les paquets, cherche pyqt5 puis installe-le. Qt Designer s'installe à part (lien : build-system.fman.io/qt-designer-download)."
+   ],
+   [
+    "Comment relier un bouton à une fonction en PyQt5 ?",
+    "Avec une ligne comme f.b1.clicked.connect(play), où b1 est l'Object Name du bouton et play le module appelé : c'est la connexion d'un signal à un slot. On écrit le nom du module sans parenthèses, car connect(bonjour()) exécute le module tout de suite."
+   ],
+   [
+    "Comment lire un Line Edit et afficher dans un Label en Python ?",
+    "On lit la saisie avec f.c1.text() et on affiche avec f.res.setText(chaîne). text() renvoie toujours une chaîne, à convertir avec int() ou float() avant un calcul, et setText() n'accepte qu'une chaîne : setText(str(5)), pas setText(5)."
+   ],
+   [
+    "Quels widgets faut-il connaître pour le Bac pratique ?",
+    "Trois widgets de base suffisent : Label pour afficher, Line Edit pour saisir et Push Button pour agir. Dans le code Python, chacun est désigné par son Object Name, fixé dans l'éditeur de propriétés de Qt Designer, majuscules comprises."
+   ]
+  ]
  },
  {
   "slug": "matrices",
@@ -5006,7 +5226,29 @@
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 1), le chapitre des matrices contient la Série N°5 [Débutant] (8 exercices) et la Série N°6 [Maîtrise] (8 exercices, dont un défi), corrigées pas à pas : idée clé, piège, algorithme + TDO et script Python.",
   "meta": "Les matrices en 3ème Info : remplir, afficher, diagonales, maximum, transposée, animées pas à pas, en algorithme et Python, avec un exercice corrigé.",
-  "bref": "Une matrice est un tableau à deux dimensions : M[i][j] est la case de la ligne i et de la colonne j. On la parcourt avec deux boucles Pour imbriquées, une pour les lignes et une pour les colonnes. En Python, avec numpy : M = array([[int()] * 20] * 10) pour 10 lignes et 20 colonnes. C'est la suite des [[tableaux|tableaux à une dimension]]."
+  "bref": "Une matrice est un tableau à deux dimensions : M[i][j] est la case de la ligne i et de la colonne j. On la parcourt avec deux boucles Pour imbriquées, une pour les lignes et une pour les colonnes. En Python, avec numpy : M = array([[int()] * 20] * 10) pour 10 lignes et 20 colonnes. C'est la suite des [[tableaux|tableaux à une dimension]].",
+  "faq": [
+   [
+    "Comment déclarer une matrice (tableau 2D) en Python ?",
+    "On utilise array de numpy : M = array([[int()] * 20] * 10) crée une matrice de 10 lignes et 20 colonnes d'entiers. Pour des réels on écrit float(), et pour des chaînes [str] sans parenthèses, car avec [\"\"] numpy garderait seulement le premier caractère."
+   ],
+   [
+    "Comment déclarer une matrice en algorithmique ?",
+    "On déclare d'abord le type dans le TDNT, par exemple Mat = tableau de 10 lignes * 20 colonnes d'entiers, puis l'objet dans le TDO : M : Mat. Ces dimensions sont maximales : le programme travaille seulement sur les L premières lignes et les C premières colonnes saisies."
+   ],
+   [
+    "Comment parcourir une matrice avec deux boucles ?",
+    "On utilise deux boucles Pour imbriquées : la boucle externe choisit la ligne i, la boucle interne parcourt les colonnes j de cette ligne. En Python, on écrit M[i][j] là où l'algorithme écrit M[i, j], toujours la ligne d'abord, puis la colonne."
+   ],
+   [
+    "Quelle est la condition de la diagonale secondaire d'une matrice carrée ?",
+    "Dans une matrice carrée de n lignes et n colonnes, la diagonale secondaire vérifie j = n - 1 - i, et la diagonale principale i = j. Une seule boucle suffit : sur la ligne i, on prend M[i, i] et M[i, n - 1 - i]."
+   ],
+   [
+    "Comment faire la transposée d'une matrice ?",
+    "On échange M[i, j] et M[j, i] seulement pour les cases au-dessus de la diagonale : i va de 0 à n - 2 et j de i + 1 à n - 1. Si j partait de 0, chaque paire serait échangée deux fois et la matrice reviendrait à son état de départ."
+   ]
+  ]
  },
  {
   "slug": "conversions-de-bases",
@@ -5482,7 +5724,29 @@
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), les conversions de bases ont leur propre série, la Série N°11 : 7 exercices corrigés pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
   "meta": "Convertir de la base 10 vers la base 2, 8 ou 16 et inversement, en algorithme et en Python, avec un exercice corrigé. Cours 3ème Info.",
-  "bref": "Pour passer de la base 10 à la base 2, 8 ou 16, on fait des divisions successives par la base et on lit les restes de bas en haut. Pour revenir en base 10, on applique n ← n × b + chiffre pour chaque chiffre, de gauche à droite. En hexadécimal, A vaut 10 et F vaut 15. Les deux méthodes s'écrivent avec [[repeter-tant-que|Tant que (while)]]."
+  "bref": "Pour passer de la base 10 à la base 2, 8 ou 16, on fait des divisions successives par la base et on lit les restes de bas en haut. Pour revenir en base 10, on applique n ← n × b + chiffre pour chaque chiffre, de gauche à droite. En hexadécimal, A vaut 10 et F vaut 15. Les deux méthodes s'écrivent avec [[repeter-tant-que|Tant que (while)]].",
+  "faq": [
+   [
+    "Comment convertir un nombre décimal en binaire ?",
+    "On fait des divisions successives par 2 jusqu'à obtenir 0, puis on lit les restes du dernier au premier. Par exemple 13 s'écrit (1101)₂ ; la même méthode marche pour les bases 8 et 16."
+   ],
+   [
+    "Comment convertir du binaire ou de l'hexadécimal en décimal ?",
+    "On lit les chiffres de gauche à droite et on applique n ← n × b + valeur du chiffre, en partant de n = 0. Par exemple (1F)₁₆ : 0 × 16 + 1 = 1, puis 1 × 16 + 15 = 31."
+   ],
+   [
+    "Comment obtenir les lettres A à F de l'hexadécimal dans un algorithme ?",
+    "Pour un reste r de 10 à 15, Chr(r + 55) donne la lettre de \"A\" à \"F\" (chr(r + 55) en Python), car Ord(\"A\") = 65. Dans l'autre sens, Ord(c) - 55 donne la valeur d'une lettre et Ord(c) - 48 celle d'un chiffre de \"0\" à \"9\"."
+   ],
+   [
+    "Comment passer du binaire à l'hexadécimal ou à l'octal rapidement ?",
+    "On découpe le binaire en blocs de 4 bits à partir de la droite, car un chiffre hexadécimal correspond exactement à 4 bits : 1111 1111 donne (FF)₁₆. Pour l'octal, on fait des blocs de 3 bits : 1 111 donne (17)₈."
+   ],
+   [
+    "Comment convertir d'une base b1 à une base b2 ?",
+    "On passe par la base 10 : conv_10_b(conv_b_10(ch, b1), b2). Par exemple, \"17\" en base 8 vaut 15, qui s'écrit \"1111\" en base 2."
+   ]
+  ]
  },
  {
   "slug": "enregistrements",
@@ -5971,7 +6235,29 @@
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre des enregistrements contient la Série N°12 [Débutant] (7 exercices) et la Série N°13 [Maîtrise] (7 exercices), corrigées pas à pas : idée clé, piège, algorithme + TDO et script Python.",
   "meta": "Les enregistrements en 3ème Info : déclaration, champs, tableau d'enregistrements et tri, en algorithme et en Python, avec un exercice corrigé.",
-  "bref": "Un enregistrement regroupe sous un seul nom des champs de types différents, par exemple le nom, l'âge et la moyenne d'un élève. On accède à un champ avec e.nom en algorithme et e[\"nom\"] en Python, où l'enregistrement est un dictionnaire. Un tableau d'enregistrements range toute une classe, et on peut le trier, par exemple avec le [[tri-a-bulles|tri à bulle]]."
+  "bref": "Un enregistrement regroupe sous un seul nom des champs de types différents, par exemple le nom, l'âge et la moyenne d'un élève. On accède à un champ avec e.nom en algorithme et e[\"nom\"] en Python, où l'enregistrement est un dictionnaire. Un tableau d'enregistrements range toute une classe, et on peut le trier, par exemple avec le [[tri-a-bulles|tri à bulle]].",
+  "faq": [
+   [
+    "Comment déclarer un enregistrement en Python ?",
+    "En Python, un enregistrement est un dictionnaire dont les clés sont les noms des champs : e = dict(nom = str(), age = int(), moy = float()). En algorithmique, on déclare le type dans le TDNT (Eleve = Enregistrement … Fin), puis l'objet dans le TDO : e : Eleve."
+   ],
+   [
+    "Comment accéder à un champ d'un enregistrement ?",
+    "On écrit e.nom en algorithmique et e[\"nom\"] en Python, avec les guillemets. Un enregistrement se lit et s'affiche champ par champ : Lire(e) ou Écrire(e) est impossible."
+   ],
+   [
+    "Comment copier un dictionnaire en Python sans modifier l'original ?",
+    "Il faut écrire e2 = e.copy(). Avec e2 = e, les deux noms désignent le même dictionnaire, et changer e2[\"moy\"] change aussi e[\"moy\"]."
+   ],
+   [
+    "Comment déclarer un tableau d'enregistrements en Python ?",
+    "On écrit T = array([dict()] * 30) avec numpy, puis on range dans chaque case un nouvel enregistrement : T[i] = e. Il faut créer un nouveau dictionnaire e à chaque tour de boucle, sinon toutes les cases désignent le même élève, le dernier saisi."
+   ],
+   [
+    "Comment trier un tableau d'enregistrements ?",
+    "On reprend le tri à bulles en comparant un champ, par exemple T[i].moy, et en permutant les enregistrements entiers avec une variable aux du même type que les cases. Si on permute seulement le champ comparé, les noms ne suivent plus leurs moyennes."
+   ]
+  ]
  },
  {
   "slug": "algorithmes-recurrents",
@@ -6369,7 +6655,29 @@
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre « Les algorithmes récurrents » contient la Série N°14 : 8 exercices corrigés (Syracuse, Fibonacci, Keith, triangle de Pascal…), avec pour chacun l'idée clé, l'algorithme + TDO et le script Python.",
   "meta": "Les algorithmes récurrents en 3ème Info : suites d'ordre 1, 2 et k, Fibonacci, condition d'arrêt, en algorithme et Python, exercice corrigé.",
-  "bref": "Un algorithme est récurrent quand chaque terme se calcule à partir des précédents, comme une suite : à l'ordre 1, U(n) dépend de U(n-1) ; à l'ordre 2, de U(n-1) et U(n-2), comme Fibonacci. En Python, on garde les derniers termes dans des variables et on avance avec une boucle. Suite logique : l'[[approximation-optimisation|approximation de π ou de e]]."
+  "bref": "Un algorithme est récurrent quand chaque terme se calcule à partir des précédents, comme une suite : à l'ordre 1, U(n) dépend de U(n-1) ; à l'ordre 2, de U(n-1) et U(n-2), comme Fibonacci. En Python, on garde les derniers termes dans des variables et on avance avec une boucle. Suite logique : l'[[approximation-optimisation|approximation de π ou de e]].",
+  "faq": [
+   [
+    "C'est quoi un algorithme récurrent ?",
+    "Un algorithme est récurrent quand chaque résultat se calcule à partir des résultats précédents, comme les termes d'une suite : Uₙ = f(Uₙ₋₁, Uₙ₋₂, …). On ne peut pas calculer Uₙ sans avoir calculé tous les termes avant lui."
+   ],
+   [
+    "Comment trouver l'ordre de récurrence d'une suite ?",
+    "L'ordre de récurrence est le nombre de termes précédents dont on a besoin pour calculer un terme : Fibonacci (Fₙ = Fₙ₋₁ + Fₙ₋₂) est d'ordre 2. Il faut connaître autant de premiers termes que l'ordre, ici F₀ et F₁."
+   ],
+   [
+    "Comment programmer la suite de Fibonacci en Python ?",
+    "On garde les deux derniers termes a = 0 et b = 1, puis pour i de 2 à n on calcule c = a + b, ensuite a = b et b = c ; la fonction retourne b. L'ordre des affectations compte : on calcule c avant de modifier a et b."
+   ],
+   [
+    "Quand utiliser Tant que au lieu de Pour dans une suite ?",
+    "Quand on ne connaît pas le nombre de termes à calculer, par exemple pour savoir au bout de combien d'heures une population dépasse 1 000 000. On calcule alors les termes avec une boucle Tant que et on compte les étapes avec un compteur."
+   ],
+   [
+    "Comment calculer une suite d'ordre 3 comme Tribonacci ?",
+    "Pour un ordre 3 ou plus, on range les derniers termes dans un tableau t et on le décale après chaque calcul : nouveau ← t[0] + t[1] + t[2], puis t[0] ← t[1], t[1] ← t[2] et t[2] ← nouveau."
+   ]
+  ]
  },
  {
   "slug": "approximation-optimisation",
@@ -6953,7 +7261,29 @@
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre « Les algorithmes d'approximation et d'optimisation » contient les Séries N°15, 16 et 17 : 17 exercices corrigés (π, e, cos et sin, boîte de conserve, stade…), avec pour chacun l'idée clé, l'algorithme + TDO et le script Python.",
   "meta": "Approximation et optimisation en 3ème Info : calculer π ou e à ε près, chercher un maximum avec un pas, en algorithme et Python, corrigé.",
-  "bref": "Un algorithme d'approximation calcule une valeur approchée de π, e ou √2 en ajoutant des termes jusqu'à ce que l'écart devienne plus petit que ε : on utilise [[repeter-tant-que|Tant que (while)]]. Un algorithme d'optimisation cherche, avec un pas, la valeur de x qui rend une grandeur maximale ou minimale."
+  "bref": "Un algorithme d'approximation calcule une valeur approchée de π, e ou √2 en ajoutant des termes jusqu'à ce que l'écart devienne plus petit que ε : on utilise [[repeter-tant-que|Tant que (while)]]. Un algorithme d'optimisation cherche, avec un pas, la valeur de x qui rend une grandeur maximale ou minimale.",
+  "faq": [
+   [
+    "C'est quoi un algorithme d'approximation ?",
+    "C'est un algorithme qui calcule une valeur approchée d'un nombre comme π, e ou √2, qui n'a pas d'écriture décimale finie. L'ordinateur calcule les premiers termes d'une somme, d'un produit ou d'une suite et s'arrête quand le résultat est assez précis."
+   ],
+   [
+    "Comment choisir la condition d'arrêt avec epsilon ?",
+    "L'énoncé dit toujours quelle condition utiliser : on continue tant que terme ≥ ε, tant que |nouvelle - ancienne| ≥ ε, ou pour un nombre de termes donné. Avec la deuxième, on garde l'ancienne et la nouvelle valeur, et on calcule la première valeur avant la boucle."
+   ],
+   [
+    "Comment approcher π avec la formule de Leibniz en Python ?",
+    "On utilise π / 4 = 1 - 1/3 + 1/5 - 1/7 + … : on ajoute les termes 1 / (2k + 1), une fois avec +, une fois avec -, tant que terme >= eps, puis on retourne 4 * s. La formule converge lentement : avec ε = 0,0001, on obtient 3,1414 après 5000 termes."
+   ],
+   [
+    "C'est quoi un problème d'optimisation en algorithmique ?",
+    "Il cherche la valeur de x qui rend une grandeur maximale (un volume, une aire, un bénéfice) ou minimale (un coût, une quantité de matière). On modélise f(x), on trouve l'intervalle [a, b], puis on balaie x avec un pas en gardant la meilleure valeur dans xm et fm."
+   ],
+   [
+    "Quel pas choisir dans un algorithme d'optimisation ?",
+    "Plus le pas est petit, plus le résultat est précis, mais plus le calcul est long : sur [0, 5], un pas de 0,01 donne 500 valeurs et un pas de 0,0001 en donne 50 000. Pour la boîte en carton, un pas de 0,5 donne x = 1,5 cm et un pas de 0,01 donne x ≈ 1,67 cm."
+   ]
+  ]
  },
  {
   "slug": "fichiers",
@@ -7491,7 +7821,29 @@
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre « Les fichiers » contient la Série N°18 (fichiers texte) et la Série N°19 (fichiers d'enregistrements) : 14 exercices corrigés, avec pour chacun l'idée clé, l'algorithme + TDO et le script Python.",
   "meta": "Les fichiers en 3ème Info : fichier texte et d'enregistrements, modes r, w, a, pickle, fin de fichier, en algorithme et Python, avec un corrigé.",
-  "bref": "Un fichier garde les données sur le disque après la fin du programme. Le fichier texte s'ouvre avec open en mode \"r\", \"w\" ou \"a\" et se lit ligne par ligne. Le fichier d'enregistrements s'ouvre en \"rb\" ou \"wb\" et se lit et s'écrit avec pickle (load et dump). On lit jusqu'à la fin du fichier. Il contient souvent des [[enregistrements|enregistrements]]."
+  "bref": "Un fichier garde les données sur le disque après la fin du programme. Le fichier texte s'ouvre avec open en mode \"r\", \"w\" ou \"a\" et se lit ligne par ligne. Le fichier d'enregistrements s'ouvre en \"rb\" ou \"wb\" et se lit et s'écrit avec pickle (load et dump). On lit jusqu'à la fin du fichier. Il contient souvent des [[enregistrements|enregistrements]].",
+  "faq": [
+   [
+    "Quelle est la différence entre un fichier texte et un fichier d'enregistrements ?",
+    "Un fichier texte contient des lignes de caractères et se lit avec n'importe quel éditeur ; un fichier d'enregistrements contient des valeurs d'un même type et se lit avec un programme qui connaît sa structure (pickle en Python). Le premier s'ouvre en \"r\", \"w\" ou \"a\", le second en \"rb\", \"wb\" ou \"ab\"."
+   ],
+   [
+    "Quelle est la différence entre les modes \"w\" et \"a\" en Python ?",
+    "Le mode \"w\" crée le fichier et, s'il existe déjà, efface son contenu ; le mode \"a\" écrit à la fin sans effacer l'ancien contenu. Pour seulement lire le fichier depuis le début, on l'ouvre en \"r\"."
+   ],
+   [
+    "Comment lire un fichier texte ligne par ligne en Python ?",
+    "On lit avec ligne = f.readline() et on continue tant que ligne != \"\", car readline() rend une chaîne vide à la fin du fichier. La ligne lue garde le \"\\n\" final : on l'enlève avec rstrip(\"\\n\") avant de comparer ou de compter des caractères."
+   ],
+   [
+    "Comment utiliser pickle pour un fichier d'enregistrements ?",
+    "On importe le module avec import pickle as pic, on écrit un élément avec pic.dump(e, f) et on le relit avec e = pic.load(f). Quand il n'y a plus rien à lire, pic.load provoque une erreur (EOFError) qu'on attrape avec try … except : c'est le test de fin de fichier."
+   ],
+   [
+    "C'est quoi le nom physique et le nom logique d'un fichier ?",
+    "Le nom physique est le nom du fichier sur le disque, par exemple \"C:\\3SI\\eleve.txt\" ; le nom logique est la variable qui le représente dans le programme (f). L'instruction Ouvrir relie les deux et choisit le mode d'ouverture."
+   ]
+  ]
  },
  {
   "slug": "bases-de-donnees-access",
@@ -8165,7 +8517,29 @@
    }
   ],
   "meta": "Base de données Access en Bac Éco : clés primaire et étrangère, relations, intégrité référentielle, pas à pas avec captures et un exercice corrigé.",
-  "bref": "Une base de données Access range les informations dans des tables reliées entre elles. Chaque table a une clé primaire qui identifie chaque ligne, et une clé étrangère la relie à une autre table. L'intégrité référentielle interdit un lien vers une ligne qui n'existe pas. Étape suivante : les [[requetes-selection-access|requêtes de sélection]]."
+  "bref": "Une base de données Access range les informations dans des tables reliées entre elles. Chaque table a une clé primaire qui identifie chaque ligne, et une clé étrangère la relie à une autre table. L'intégrité référentielle interdit un lien vers une ligne qui n'existe pas. Étape suivante : les [[requetes-selection-access|requêtes de sélection]].",
+  "faq": [
+   [
+    "Quelle est la différence entre clé primaire et clé étrangère dans Access ?",
+    "La clé primaire est le champ (ou le groupe de champs) qui identifie de façon unique chaque enregistrement d'une table : elle ne peut être ni vide (Null) ni en double. Une clé étrangère est un champ de la table fille qui prend ses valeurs dans la clé primaire de la table mère ; dans le schéma textuel, elle est suivie de # (NumEl#)."
+   ],
+   [
+    "Comment écrire le schéma textuel d'une base de données ?",
+    "Pour chaque table, on écrit son nom suivi de ses champs entre parenthèses, par exemple ELEVE (NumEl, Nom, Prenom, DateNais, Genre, Classe). Sur la copie, la clé primaire est soulignée et une clé étrangère est suivie de # (NumEl#)."
+   ],
+   [
+    "À quoi sert l'intégrité référentielle dans Access ?",
+    "Elle oblige Access à garder les relations cohérentes : on ne peut pas saisir dans la table fille une clé étrangère absente de la table mère, ni supprimer un enregistrement de la table mère qui a des enregistrements liés dans la table fille. On l'active en cochant « Appliquer l'intégrité référentielle » dans la boîte « Modifier les relations »."
+   ],
+   [
+    "Comment écrire une condition Valide si dans Access ?",
+    "On écrit la condition que la valeur doit respecter, par exemple >=0 Et <=20 (ou Entre 0 Et 20) pour une note, \"F\" Ou \"M\" pour le genre, ou >#01/01/2000# pour une date, toujours entre dièses. Si la condition n'est pas respectée, Access affiche le texte de la propriété « Message si erreur »."
+   ],
+   [
+    "Que veut dire le message « risque de doublons » dans Access ?",
+    "Il apparaît quand on saisit une valeur de clé primaire qui existe déjà dans la table, car la clé primaire n'accepte pas de doublon. La correction : saisir un numéro qui n'existe pas encore."
+   ]
+  ]
  },
  {
   "slug": "requetes-selection-access",
@@ -9893,7 +10267,29 @@
    }
   ],
   "meta": "Requêtes de sélection Access en Bac Éco : critères, Entre, Comme, paramètre, champ calculé, regroupement, avec captures et un exercice corrigé.",
-  "bref": "Une requête de sélection affiche seulement les données utiles, sans modifier la base. Dans la grille de création d'Access, tu choisis les champs et tu écris les critères : Entre … Et …, Comme, un paramètre entre crochets, Et / Ou. Tu peux ajouter un champ calculé ou regrouper avec Somme, Compte et Moyenne. Pour modifier la base : les [[requetes-action-access|requêtes action]]."
+  "bref": "Une requête de sélection affiche seulement les données utiles, sans modifier la base. Dans la grille de création d'Access, tu choisis les champs et tu écris les critères : Entre … Et …, Comme, un paramètre entre crochets, Et / Ou. Tu peux ajouter un champ calculé ou regrouper avec Somme, Compte et Moyenne. Pour modifier la base : les [[requetes-action-access|requêtes action]].",
+  "faq": [
+   [
+    "Comment créer une requête paramétrée dans Access ?",
+    "Dans la ligne Critères du champ concerné, on écrit un texte entre crochets, par exemple [Donner la classe :] : à l'exécution, Access demande cette valeur. Le texte entre crochets ne doit pas être un nom de champ, et on peut mettre un opérateur devant, comme >=[Note minimale :]."
+   ],
+   [
+    "Comment faire un champ calculé dans une requête Access ?",
+    "Dans la ligne Champ, on écrit NomNouveau: [Champ1]*[Champ2], avec les noms de champs entre crochets, par exemple NotePond: [Note]*[Coef]. Sans crochets ou sans « NomNouveau: » devant, la colonne est mal nommée ou fausse."
+   ],
+   [
+    "Quelle est la différence entre Et et Ou dans les critères d'une requête Access ?",
+    "Deux conditions sur la même ligne Critères forment un ET ; une condition sur la ligne Critères et une autre sur la ligne Ou forment un OU. Mettre deux conditions OU sur la même ligne les transforme en ET, et le résultat est souvent vide."
+   ],
+   [
+    "Comment utiliser Entre et Comme dans un critère Access ?",
+    "Entre 10 Et 15 garde les valeurs de 10 à 15, bornes comprises ; pour une période, les dates s'écrivent entre dièses : Entre #01/01/2008# Et #31/12/2008#. Comme \"B*\" garde les textes qui commencent par B : dans Comme, * remplace plusieurs caractères et ? un seul."
+   ],
+   [
+    "Comment compter avec une condition dans une requête avec regroupement Access ?",
+    "Avec le bouton Totaux (Σ), on met Regroupement sur le champ du groupe et Compte sur le champ compté, puis on ajoute une colonne avec l'opération Où, le critère et la case Afficher décochée. Écrire le critère sous la colonne Compte filtrerait le nombre, pas les enregistrements."
+   ]
+  ]
  },
  {
   "slug": "requetes-action-access",
@@ -10811,7 +11207,29 @@
    }
   ],
   "meta": "Requêtes action Access en Bac Éco : mise à jour, suppression, ajout, import CSV ou Excel, étape par étape avec captures et un exercice corrigé.",
-  "bref": "Une requête action modifie la base : la mise à jour change des valeurs, la suppression efface des lignes, l'ajout copie des lignes dans une autre table, et on peut aussi importer un fichier CSV ou Excel. Une requête action ne s'annule pas : vérifie d'abord le résultat en mode feuille de données. Pour envoyer les données vers Python : [[exporter-access-csv-excel|exporter en CSV ou Excel]]."
+  "bref": "Une requête action modifie la base : la mise à jour change des valeurs, la suppression efface des lignes, l'ajout copie des lignes dans une autre table, et on peut aussi importer un fichier CSV ou Excel. Une requête action ne s'annule pas : vérifie d'abord le résultat en mode feuille de données. Pour envoyer les données vers Python : [[exporter-access-csv-excel|exporter en CSV ou Excel]].",
+  "faq": [
+   [
+    "Comment faire une requête mise à jour dans Access ?",
+    "Créer → Création de requête, on ajoute la table, puis on choisit le type Mise à jour : la nouvelle valeur s'écrit dans la ligne « Mise à jour » (par exemple [Note]+1) et le critère choisit les enregistrements modifiés. On l'exécute avec le bouton Exécuter (!) et on confirme les messages d'Access."
+   ],
+   [
+    "Comment augmenter un prix de 10 % avec une requête Access ?",
+    "Dans une requête Mise à jour, on écrit [Prix]*1,1 dans la ligne « Mise à jour » (pour diminuer de 20 % : [Prix]*0,8). Les décimales s'écrivent avec une virgule dans la grille, et on exécute la requête une seule fois : deux exécutions donnent +21 % au total."
+   ],
+   [
+    "Pourquoi ma requête action ne modifie rien dans Access ?",
+    "Si la barre jaune « Avertissement de sécurité » s'affiche, il faut cliquer sur « Activer le contenu » : sinon Access bloque les requêtes action et rien ne change."
+   ],
+   [
+    "Comment importer un fichier CSV dans Access ?",
+    "Données externes → Nouvelle source de données → À partir d'un fichier → Fichier texte, puis choisir le fichier et importer dans une nouvelle table ou ajouter une copie des enregistrements à une table existante. Ensuite : Délimité, séparateur point-virgule, cocher « Première ligne contient les noms des champs », vérifier les types, choisir la clé primaire, nommer la table → Terminer."
+   ],
+   [
+    "Comment reconnaître le type d'une requête Access ?",
+    "On regarde la grille : la ligne Mise à jour indique une requête Mise à jour, la ligne Supprimer (Où) une Suppression et la ligne Ajouter à un Ajout. Pour une sélection, un critère entre crochets indique une requête paramétrée et la ligne Opération un regroupement."
+   ]
+  ]
  },
  {
   "slug": "exporter-access-csv-excel",
@@ -11232,7 +11650,29 @@
    }
   ],
   "meta": "Exporter une table Access en CSV ou Excel (Bac Éco), puis la lire avec read_csv ou read_excel : les étapes et un exercice corrigé.",
-  "bref": "Pour passer d'Access à Python, on exporte une table ou une requête en fichier CSV ou Excel, puis Pandas le lit avec read_csv ou read_excel. Le sujet précise souvent les réglages : point-virgule comme séparateur, UTF-8, noms des champs sur la première ligne. La suite : les [[pandas-premiers-pas|premiers pas avec Pandas]]."
+  "bref": "Pour passer d'Access à Python, on exporte une table ou une requête en fichier CSV ou Excel, puis Pandas le lit avec read_csv ou read_excel. Le sujet précise souvent les réglages : point-virgule comme séparateur, UTF-8, noms des champs sur la première ligne. La suite : les [[pandas-premiers-pas|premiers pas avec Pandas]].",
+  "faq": [
+   [
+    "Comment exporter une requête Access en CSV ?",
+    "Sélectionner la requête dans le volet de navigation, puis Données externes → Exporter → Fichier texte, et donner un nom de fichier avec l'extension .csv. Dans l'assistant : Délimité, séparateur Point-virgule, cocher « Inclure les noms des champs sur la première ligne », bouton Avancé pour la « Spécification d'exportation », puis Terminer."
+   ],
+   [
+    "Où choisir UTF-8 et le point décimal quand on exporte depuis Access ?",
+    "Dans la fenêtre « Spécification d'exportation », ouverte par le bouton Avancé de l'assistant : Page de codes Unicode (UTF-8) et Symbole décimal . (point). Sans le point, 15,50 serait lu comme du texte par Pandas, et sans UTF-8 les accents deviennent illisibles."
+   ],
+   [
+    "Pourquoi read_csv met toutes les données dans une seule colonne ?",
+    "Le fichier a été lu sans sep=\";\" : shape donne alors (n, 1). La correction est pd.read_csv(\"notes.csv\", sep=\";\"), avec le séparateur choisi à l'export."
+   ],
+   [
+    "Comment lire un fichier Excel exporté d'Access avec Pandas ?",
+    "On écrit pd.read_excel(\"notes.xlsx\", \"Q13_Export\") : le deuxième argument est le nom de la feuille. La feuille porte le nom de la table ou de la requête exportée."
+   ],
+   [
+    "Qu'est-ce que l'export A-5 du Bac pratique Éco ?",
+    "C'est la dernière question de la partie A : une table ou le résultat d'une requête est enregistré dans un fichier CSV ou Excel, que toute la partie B lit ensuite avec Python. L'export compte pour environ 1 point, mais un fichier mal exporté donne un script qui ne marche pas."
+   ]
+  ]
  },
  {
   "slug": "pandas-premiers-pas",
@@ -11605,7 +12045,29 @@
    }
   ],
   "meta": "Premiers pas avec Pandas en Bac Éco : Series, DataFrame, read_csv, read_excel, head, info, avec les erreurs fréquentes et un exercice corrigé.",
-  "bref": "Pandas est la bibliothèque Python d'analyse de données du Bac Éco. On écrit import pandas as pd, on lit un fichier dans un DataFrame (un tableau de lignes et de colonnes) avec pd.read_csv ou pd.read_excel, puis on le découvre avec shape, columns, info() et head(). Étape suivante : [[manipuler-dataframe-pandas|manipuler un DataFrame]]."
+  "bref": "Pandas est la bibliothèque Python d'analyse de données du Bac Éco. On écrit import pandas as pd, on lit un fichier dans un DataFrame (un tableau de lignes et de colonnes) avec pd.read_csv ou pd.read_excel, puis on le découvre avec shape, columns, info() et head(). Étape suivante : [[manipuler-dataframe-pandas|manipuler un DataFrame]].",
+  "faq": [
+   [
+    "Comment lire un fichier CSV avec Pandas ?",
+    "On importe la bibliothèque avec import pandas as pd, puis on écrit df = pd.read_csv(\"notes.csv\", sep=\";\"). Si le script et le fichier sont dans le même dossier, le nom suffit ; sinon on écrit le chemin avec des /, comme \"D:/Bac/notes.csv\"."
+   ],
+   [
+    "Quelle est la différence entre une Series et un DataFrame ?",
+    "Une Series est un tableau à une seule colonne, dont les lignes sont repérées par un index (0, 1, 2… par défaut). Un DataFrame est un tableau à deux dimensions, avec des lignes indexées et des colonnes nommées ; on peut le créer à partir d'un dictionnaire."
+   ],
+   [
+    "Quelle est la différence entre shape et size en Pandas ?",
+    "shape donne (nombre de lignes, nombre de colonnes) et size le nombre de cases, lignes × colonnes : (8, 6) et 48 pour notes.csv. Les deux s'écrivent sans parenthèses, contrairement à info(), describe(), head() et tail()."
+   ],
+   [
+    "Comment corriger ModuleNotFoundError: No module named 'pandas' dans Thonny ?",
+    "Dans Thonny : Outils → Gérer les paquets, puis installer pandas et matplotlib (et openpyxl pour lire un fichier Excel). Au Bac, le poste est déjà prêt."
+   ],
+   [
+    "Pourquoi print(df.info()) affiche None ?",
+    "info() affiche elle-même son résultat : avec print, la ligne None s'ajoute à la fin. On écrit simplement df.info()."
+   ]
+  ]
  },
  {
   "slug": "manipuler-dataframe-pandas",
@@ -11901,7 +12363,29 @@
    }
   ],
   "meta": "Manipuler un DataFrame Pandas en Bac Éco : colonnes, loc, iloc, ajouter, rename, drop, dropna, avec les pièges et un exercice corrigé.",
-  "bref": "Manipuler un DataFrame, c'est choisir des colonnes, des lignes ou des cases (loc par nom, iloc par position), ajouter une colonne calculée, renommer avec rename, supprimer avec drop et enlever les cases vides avec dropna. Le fichier CSV ne change pas : tout se passe en mémoire. Étape suivante : [[analyser-donnees-pandas|analyser les données]]."
+  "bref": "Manipuler un DataFrame, c'est choisir des colonnes, des lignes ou des cases (loc par nom, iloc par position), ajouter une colonne calculée, renommer avec rename, supprimer avec drop et enlever les cases vides avec dropna. Le fichier CSV ne change pas : tout se passe en mémoire. Étape suivante : [[analyser-donnees-pandas|analyser les données]].",
+  "faq": [
+   [
+    "Quelle est la différence entre loc et iloc en Pandas ?",
+    "iloc travaille avec des positions (numéros de ligne et de colonne à partir de 0), fin non comprise : iloc[0:2] donne les lignes 0 et 1. loc travaille avec l'indice de la ligne et le nom de la colonne, fin comprise : loc[1:2] donne les lignes 1 et 2."
+   ],
+   [
+    "Comment ajouter une colonne calculée dans un DataFrame ?",
+    "On écrit par exemple df[\"Points\"] = df[\"Note\"] * df[\"Coef\"] : la colonne est calculée ligne par ligne. On peut aussi donner la même valeur à toutes les lignes, comme df[\"Session\"] = \"Principale\"."
+   ],
+   [
+    "Comment modifier une case ou ajouter une ligne avec loc ?",
+    "df.loc[3, \"Note\"] = 10.5 modifie une case, et df.loc[8] = [valeurs] ajoute la ligne 8 si elle n'existe pas. Si l'indice existe déjà, loc remplace la ligne : pour ajouter à la fin, choisir un indice libre."
+   ],
+   [
+    "Pourquoi drop ou rename ne modifie pas mon DataFrame ?",
+    "rename et drop renvoient un nouveau DataFrame : df ne change pas. Il faut réaffecter, par exemple df = df.drop(columns=[\"NumEl\"]), ou ajouter inplace=True."
+   ],
+   [
+    "Comment supprimer les cases vides et les doublons d'un DataFrame ?",
+    "dropna() garde les lignes sans aucune case vide et dropna(axis=1) les colonnes sans aucune case vide. drop_duplicates() garde la première ligne de chaque groupe de lignes identiques."
+   ]
+  ]
  },
  {
   "slug": "analyser-donnees-pandas",
@@ -12212,6 +12696,28 @@
    }
   ],
   "meta": "Analyser des données avec Pandas en Bac Éco : mean, filtres, sort_values, groupby, graphiques bar, line et pie, avec un exercice corrigé.",
-  "bref": "Analyser des données avec Pandas, c'est calculer (mean, sum, max), filtrer les lignes, trier avec sort_values, regrouper avec groupby, puis tracer un graphique en barres, en ligne ou en secteurs avec plot. Chaque étape tient en une ligne, comme une [[requetes-selection-access|requête de sélection Access]]."
+  "bref": "Analyser des données avec Pandas, c'est calculer (mean, sum, max), filtrer les lignes, trier avec sort_values, regrouper avec groupby, puis tracer un graphique en barres, en ligne ou en secteurs avec plot. Chaque étape tient en une ligne, comme une [[requetes-selection-access|requête de sélection Access]].",
+  "faq": [
+   [
+    "Comment filtrer un DataFrame avec deux conditions en Pandas ?",
+    "On met chaque condition entre parenthèses et on les relie avec & pour « et » ou | pour « ou » : df[(df[\"Classe\"] == \"4Eco1\") & (df[\"Note\"] >= 14)]. Écrire and / or, ou oublier les parenthèses, provoque une erreur."
+   ],
+   [
+    "Comment trier un DataFrame par ordre décroissant ?",
+    "On écrit df.sort_values(by=[\"Note\"], ascending=False) ; pour deux colonnes, by=[\"Classe\", \"Note\"], ascending=[True, False]. sort_values ne modifie pas df : on affiche le résultat ou on le range dans une variable."
+   ],
+   [
+    "Comment utiliser groupby en Pandas ?",
+    "df.groupby(\"Col\")[\"Autre\"].fonction() donne une ligne par valeur de Col, comme un regroupement dans Access : df.groupby(\"Matiere\")[\"Note\"].mean() donne la moyenne de chaque matière. Sans choisir de colonne, df.groupby(\"Classe\").mean() provoque une TypeError en pandas 2."
+   ],
+   [
+    "Comment tracer un graphique avec Pandas et matplotlib ?",
+    "On importe matplotlib.pyplot as plt, on écrit df.plot.bar(x=…, y=…) pour des barres ou df.plot.line(…) pour une courbe, avec y une colonne numérique, puis plt.show(). Pour des secteurs : plt.pie(valeurs, labels=…)."
+   ],
+   [
+    "Comment afficher la ligne de la note maximale avec Pandas ?",
+    "On compare la colonne à son maximum : df[df[\"Note\"] == df[\"Note\"].max()]. Le résultat contient la ou les lignes qui ont cette valeur."
+   ]
+  ]
  }
 ]

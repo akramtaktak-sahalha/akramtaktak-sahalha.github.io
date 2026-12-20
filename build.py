@@ -169,7 +169,7 @@ def footer():
     cls = "".join(f'<a href="/{c["slug"]}/">{esc(c.get("foot") or "Algorithme & Python " + (c.get("sub") or c["short"]))}</a>' for c in CLASSES)
     return f"""<footer><div class="wrap"><div class="cols">
 <div><h3>Sahalha <span class="ar" lang="ar" dir="rtl">تسهال مع أكرم</span></h3><p>L'informatique au lycée expliquée en tunisien, de la 2ème année secondaire jusqu'au Bac : algorithme et Python, Access et Pandas en Bac Éco. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
-<div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Le programme de la 2ème au Bac</a><a href="/chapitres/">Tous les cours</a></div>
+<div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Le programme de la 2ème au Bac</a><a href="/chapitres/">Tous les cours</a><a href="/erreurs-frequentes/">Erreurs fréquentes</a></div>
 <div><h3>Suivre Sahalha</h3><a href="{YT}" target="_blank" rel="noopener">YouTube</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a><a href="{IG}" target="_blank" rel="noopener">Instagram</a><a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="{SHOP}" target="_blank" rel="noopener">Boutique (livres)</a><a href="/qui-est-akram/">Qui est Akram ?</a></div>
 </div><div class="copy">© {datetime.date.today().year} Sahalha Teshel (تسهال مع أكرم) · <a href="/qui-est-akram/">Akram Taktak</a> · Informatique au lycée – Tunisie · <a href="/confidentialite/">Confidentialité et mentions légales</a></div></div></footer>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big">{HAT}</div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
@@ -825,7 +825,7 @@ def chapters_index():
 <main data-clarity-unmask="true" id="main" class="chap"><div class="wrap ch-wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Cours</span></nav>
 <h1>Cours d'informatique <small>algorithme, Python, Access et Pandas : {len(CHAPS)} cours gratuits avec exercice corrigé</small></h1>
-<p class="ch-intro">{len(CHAPS)} cours gratuits d'informatique du lycée en Tunisie, de la 2ème au Bac, sans compte. Chaque cours : l'explication, l'algorithme et le Python côte à côte (Access et Pandas en Bac Éco), un exemple déroulé, les pièges fréquents et un exercice corrigé. Choisis ta classe pour voir tes cours dans l'ordre du programme, ou cherche une notion. <a href="/informatique-lycee-tunisie/">Le programme classe par classe →</a></p>
+<p class="ch-intro">{len(CHAPS)} cours gratuits d'informatique du lycée en Tunisie, de la 2ème au Bac, sans compte. Chaque cours : l'explication, l'algorithme et le Python côte à côte (Access et Pandas en Bac Éco), un exemple déroulé, les pièges fréquents et un exercice corrigé. Choisis ta classe pour voir tes cours dans l'ordre du programme, ou cherche une notion. <a href="/informatique-lycee-tunisie/">Le programme classe par classe →</a> · <a href="/erreurs-frequentes/">Erreurs fréquentes : le message, la cause, la correction →</a></p>
 <div class="ci" id="parcours">
 <div class="hm-search ci-search" role="search"><label for="ci-q" class="sr-only">Chercher un cours</label><span aria-hidden="true">🔍</span><input id="ci-q" type="search" placeholder="Cherche : tri, tant que, if elif, pandas…" autocomplete="off" enterkeyhint="search"></div>
 <p class="path-q">Ta classe 👇</p>
@@ -1082,6 +1082,86 @@ def legal_page():
 <article>{art}</article>
 </div></main>"""
     return head("Confidentialité et mentions légales | Sahalha", "Qui publie sahalha.tn, ce que le site collecte (pixels Meta et TikTok, Microsoft Clarity, notifications), tes droits et les droits d'auteur des contenus Sahalha.", path, "sahalha confidentialité, mentions légales", ld) + body + footer()
+
+ERR_PY = [  # (message, cause, correction, cours) : erreurs Python courantes, reliées au cours qui l'explique
+    ("IndentationError: expected an indented block", "la ligne après if … :, for … :, while … : ou def … : n'est pas décalée", "décaler le bloc de 4 espaces : en Python, l'indentation remplace Alors, Faire, Fin Si, Fin Pour", "si-sinon"),
+    ("SyntaxError: expected ':'", "les deux-points oubliés à la fin de if, elif, else, for, while ou def", "terminer la ligne par deux-points (:)", "sous-programmes"),
+    ("SyntaxError (Maybe you meant '==' …)", "un seul = dans une condition : = affecte une valeur, == compare", "écrire if x == 0 : (et non if x = 0 :)", "si-sinon"),
+    ("TypeError: can only concatenate str (not \"int\") to str", "input() renvoie toujours du texte : on calcule avec une chaîne", "convertir la saisie : n = int(input(\"n = \"))", "operations-elementaires"),
+    ("ValueError: invalid literal for int() with base 10", "int() reçoit un texte qui n'est pas un nombre (lettre, espace, virgule)", "contrôler la saisie avec ch.isdecimal() avant int(ch)", "sous-programmes-et-tableaux"),
+    ("NameError: name '…' is not defined", "variable utilisée avant d'avoir une valeur, ou nom mal écrit (Python distingue majuscules et minuscules)", "donner une valeur avant de l'utiliser et écrire le nom exactement pareil", "operations-elementaires"),
+    ("IndexError (index … out of range / out of bounds)", "on lit une case qui n'existe pas : un tableau de n éléments va de 0 à n-1", "for i in range(n) donne i de 0 à n-1 ; dans un tri à bulles, T[i+1] impose i ≤ n-2", "tableaux"),
+    ("Le programme ne s'arrête jamais (pas de message)", "la condition du while ne devient jamais fausse : la variable testée ne change pas dans la boucle", "modifier dans la boucle la variable de la condition", "repeter-tant-que"),
+    ("La fonction affiche None", "return oublié : la fonction calcule mais ne renvoie rien", "terminer la fonction par return résultat", "sous-programmes"),
+]
+ERR_ACCESS_EXTRA = [  # repris des cours requetes-action-access et bases-de-donnees-access
+    ("La requête action ne change rien ; barre jaune « Avertissement de sécurité »", "le contenu de la base n'est pas activé : Access bloque les requêtes action", "cliquer sur « Activer le contenu », puis exécuter la requête", "requetes-action-access"),
+    ("Access refuse de supprimer un enregistrement", "il a encore des enregistrements liés dans la table fille (intégrité référentielle)", "supprimer d'abord dans la table fille, puis dans la table mère", "requetes-action-access"),
+    ("Access refuse une saisie dans la table fille", "la valeur n'existe pas dans la table mère (intégrité référentielle)", "saisir d'abord les tables mères, puis les tables filles", "bases-de-donnees-access"),
+]
+ERR_PANDAS_EXTRA = [  # repris des cours pandas-premiers-pas, manipuler-dataframe-pandas, analyser-donnees-pandas
+    ("ModuleNotFoundError: No module named 'pandas'", "pandas n'est pas installé dans Thonny (au Bac, le poste est déjà prêt)", "Outils → Gérer les paquets : installer pandas et matplotlib (et openpyxl pour read_excel)", "pandas-premiers-pas"),
+    ("KeyError: 3 après drop ou drop_duplicates", "les indices ne se suivent plus : la ligne d'indice 3 a été supprimée", "loc lit l'indice affiché à gauche du tableau ; iloc compte les lignes à partir de 0", "manipuler-dataframe-pandas"),
+    ("TypeError avec df.groupby(\"Classe\").mean()", "aucune colonne choisie : les colonnes de texte ne se calculent pas (pandas 2)", "df.groupby(\"Classe\")[\"Note\"].mean()", "analyser-donnees-pandas"),
+    ("no numeric data to plot", "la colonne y du graphique n'est pas numérique", "choisir une colonne de nombres pour y", "analyser-donnees-pandas"),
+]
+def _err_tables(slug, first):
+    out = []
+    def w(bl):
+        for b in bl:
+            if "table" in b and b["table"]["head"][0] in first: out.append(b["table"])
+            if "details" in b: w(b["details"]["blocks"])
+    if slug in CHAP_BY_SLUG: w(CHAP_BY_SLUG[slug]["blocks"])
+    return out
+def errors_page():
+    """Page « Erreurs fréquentes » : le message, la cause, la correction (Python, Access, Pandas). Tout vient des cours (tables « Ce qu'on voit / Cause / Correction » et listes de pièges)."""
+    path = "erreurs-frequentes/"
+    heads = ("Ce qu'on voit", "Ce qu'on observe", "Dernière ligne affichée")
+    acc = ([tuple(r[:3]) + ("bases-de-donnees-access",) for t in _err_tables("bases-de-donnees-access", ("Message (mots clés)",)) for r in t["rows"]]
+           + [tuple(r[:3]) + ("requetes-selection-access",) for t in _err_tables("requetes-selection-access", heads) for r in t["rows"]] + ERR_ACCESS_EXTRA[:1])
+    pdr, seen = [], set()
+    for s in ("pandas-premiers-pas", "exporter-access-csv-excel"):
+        for t in _err_tables(s, heads):
+            for r in t["rows"]:
+                k = r[0].split(":")[0].split(" ")[0] + ("sep" if "sep" in r[1] + r[0] else "")
+                if k in seen: continue
+                seen.add(k); pdr.append(tuple(r[:3]) + (s,))
+    pdr += ERR_PANDAS_EXTRA
+    def tbl(rows, h0):
+        return '<div class="er-list">' + "".join(f'<div class="er"><code class="er-m">{esc(m)}</code><p><b>Cause :</b> {esc(c)}</p><p><b>Correction :</b> {esc(f)}</p><a class="er-c" href="/chapitres/{s}/">📘 {esc(CHAP_BY_SLUG[s]["name"])} →</a></div>' for m, c, f, s in rows if s in CHAP_BY_SLUG) + '</div>'
+    pieges = "".join(f'<details class="ch-corr"><summary>{esc(ch["name"])}</summary><div><ul class="ch-list pieges">' + "".join(f"<li>{esc(x)}</li>" for b in ch["blocks"] if b.get("cls") == "pieges" for x in b["list"]) + f'</ul><p><a href="/chapitres/{ch["slug"]}/">Revoir le cours : {esc(ch["name"])} →</a></p></div></details>' for ch in CHAPS if any(b.get("cls") == "pieges" for b in ch["blocks"]))
+    n = len(ERR_PY) + len(acc) + len(pdr)
+    url = f"{BASE}/{path}"
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "LearningResource", "name": "Erreurs fréquentes en Python, Access et Pandas", "url": url, "inLanguage": "fr-TN", "isAccessibleForFree": True,
+         "description": "Les messages d'erreur les plus fréquents des élèves en Python, Access et Pandas, avec la cause et la correction, reliés au cours qui les explique.",
+         "educationalLevel": "2ème · 3ème · Bac (Sciences, Informatique, Économie et Gestion)", "learningResourceType": "Aide-mémoire",
+         "provider": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"},
+         "author": {"@type": "Person", "@id": BASE + "/#akram", "name": "Akram Taktak", "url": BASE + "/qui-est-akram/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Cours", "item": BASE + "/chapitres/"}, {"@type": "ListItem", "position": 3, "name": "Erreurs fréquentes", "item": url}]}]}
+    body = f"""{nav(path)}
+<main data-clarity-unmask="true" id="main" class="chap"><div class="wrap ch-wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/chapitres/">Cours</a> › Erreurs fréquentes</nav>
+<h1>Erreurs fréquentes en Python, Access et Pandas <small>le message, la cause, la correction</small></h1>
+<div class="ch-tags"><a class="ch-tag muted" href="/qui-est-akram/" rel="author">✍️ Akram Taktak</a></div>
+<div class="ch-bref"><b>En bref</b><p>Ton programme s'arrête sur un message rouge, ou ta requête Access ne donne rien ? Cherche le message dans les tableaux ci-dessous (Ctrl+F sur ordinateur) : tu y trouves la cause et la correction, et le lien vers le cours qui l'explique. {n} erreurs, de la 2ème au Bac, Bac Éco compris.</p></div>
+<p class="ch-intro">En Python, lis toujours la <b>dernière ligne</b> du message : elle donne le nom de l'erreur (NameError, KeyError…). La ligne juste au-dessus montre l'instruction qui a planté.</p>
+<nav class="ch-toc" aria-label="Sommaire"><details open><summary>📑 Sommaire · 4 parties</summary><ol><li><a href="#python">Python et algorithme</a></li><li><a href="#access">Access : la requête ne marche pas</a></li><li><a href="#pandas">Pandas : lire et analyser un fichier</a></li><li><a href="#pieges">Les pièges de chaque cours</a></li></ol></details></nav>
+<article class="ch-body">
+<h2 id="python">1. Python et algorithme : les messages d'erreur</h2>
+{tbl(ERR_PY, "Message")}
+<h2 id="access">2. Access : quand la requête ne marche pas</h2>
+{tbl(acc, "Ce qu'on voit")}
+<h2 id="pandas">3. Pandas : les erreurs du Bac Éco</h2>
+<p>La plupart viennent de l'export Access : un fichier bien exporté (point-virgule, UTF-8, point décimal, noms des champs) évite la moitié de ces erreurs. Voir <a href="/chapitres/exporter-access-csv-excel/">l'export Access vers CSV et Excel</a>.</p>
+{tbl(pdr, "Ce qu'on voit")}
+<h2 id="pieges">4. Les pièges de chaque cours</h2>
+<p>Pas de message d'erreur, mais un résultat faux ? Ce sont souvent ces pièges, cours par cours.</p>
+{pieges}
+</article>
+<div class="btns"><a class="btn btn-main" href="/chapitres/">📚 Tous les cours</a></div>
+</div></main>"""
+    return head("Erreurs fréquentes Python, Access, Pandas : cause et correction", "NameError, KeyError, IndentationError, sep oublié, requête Access vide… Les erreurs fréquentes des élèves, avec la cause, la correction et le cours qui l'explique.", path, "erreur python, nameerror python, keyerror pandas, indentationerror python, erreur read_csv, requête access vide, entrer une valeur de paramètre access, activer le contenu access, erreurs fréquentes python bac", ld, og_type="article") + body + footer()
 
 AKRAM_FACTS = [("💼", "Senior data scientist dans une société internationale"),
                ("🎓", "Formateur professionnel en andragogie et pédagogie"),
@@ -1465,7 +1545,7 @@ if CHAPS:
     write("chapitres/index.html", chapters_index())
     for ch in CHAPS: write("chapitres/" + ch["slug"] + "/index.html", chapter_page(ch))
     write("informatique-lycee-tunisie/index.html", guide_page())
-urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
+urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/", f"{BASE}/erreurs-frequentes/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
 # lastmod : la date ne change que si le contenu visible de la page (<main>) change, sinon Google ignore ces dates
 _LMP = os.path.join(OUT, "content", "lastmod.json")
 _LM = json.load(open(_LMP, encoding="utf-8")) if os.path.exists(_LMP) else {}
@@ -1485,7 +1565,7 @@ _ll = ["# Sahalha Teshel (تسهال مع أكرم)", "",
        "Chaque cours donne l'explication, l'algorithme et le programme Python côte à côte, un exemple déroulé pas à pas, les pièges fréquents et un exercice corrigé. Les fiches de révision PDF sont gratuites. Les livres Sahalha (imprimés, PDF inclus) contiennent les séries d'exercices et les sujets du Bac corrigés.", "",
        "## Par classe"] + [f"- [{c['short']}]({BASE}/{c['slug']}/): {c.get('meta') or c['desc']}" for c in CLASSES] + [
        "", "## Guide", f"- [Informatique au lycée en Tunisie]({BASE}/informatique-lycee-tunisie/): le programme classe par classe, les cours, les fiches et les livres",
-       f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", "", "## Cours"] + [
+       f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", f"- [Erreurs fréquentes]({BASE}/erreurs-frequentes/): les messages d'erreur Python, Access et Pandas, avec la cause et la correction", "", "## Cours"] + [
        f"- [{ch['h1']}]({BASE}/chapitres/{ch['slug']}/): " + re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref") or ch["desc"]) for ch in CHAPS] + [
        "", "## Auteur", f"- [Akram Taktak]({BASE}/qui-est-akram/): créateur de Sahalha, senior data scientist, formateur Python, Excel et Access, plus de 1000 élèves formés", "", "## Liens", f"- [YouTube]({YT})", f"- [TikTok]({TIKTOK})", f"- [Facebook]({FB})", f"- [Instagram]({IG})"]
 write("llms.txt", "\n".join(_ll) + "\n")
@@ -1493,6 +1573,7 @@ write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {BASE
 write("404.html", head("Page introuvable | Sahalha", "Page introuvable", "404.html", "sahalha", {"@context":"https://schema.org","@type":"WebPage","name":"404"}, robots="noindex") + nav("") + '<main data-clarity-unmask="true" id="main"><section class="hero phero"><div class="wrap" style="display:block"><h1>Oups, page introuvable</h1><p class="lead">Retourne à l\'accueil pour choisir ta classe.</p><div class="btns"><a class="btn btn-main" href="/">← Accueil</a></div></div></section></main>' + footer())
 write("confidentialite/index.html", legal_page())
 write("qui-est-akram/index.html", akram_page())
+if CHAPS: write("erreurs-frequentes/index.html", errors_page())
 # Version de la page /offre/ : si un visiteur revient sur une copie périmée (onglet TikTok resté ouvert,
 # cache du téléphone), la page le voit et se recharge toute seule une fois.
 _lp = landing_page().replace("</body>", """<script>(function(){var B="__LPV__",K="lpv-rl",h=0;

@@ -1170,6 +1170,10 @@ html.in-tt a[href*="wa.me"],html.in-tt .lp-wa{display:none!important}
 .ch-bref b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--orange);margin-bottom:4px}
 .ch-bref p{margin:0;font-size:16.5px;line-height:1.55;color:var(--ink)}
 .ch-bref a{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:3px}
+.er-list{display:grid;gap:12px;margin:14px 0 22px}
+.er{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:14px;padding:12px 14px}
+.er-m{display:block;font-weight:700;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:6px}
+.er p{margin:4px 0}.er-c{display:inline-block;margin-top:6px;font-weight:600}
 /* ===== fin page pilier (gp-) ===== */
 /* /offre/ : 2e façon de commander (WhatsApp, sans formulaire) juste sous la carte formule + « Envoyer à mes parents » ; rien de tout ça dans TikTok */
 .lp-alt{max-width:400px;margin:2px auto 0}
