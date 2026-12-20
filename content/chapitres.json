@@ -3371,13 +3371,13 @@
      "rows": [
       [
        "Tri à bulles",
-       "On compare deux cases voisines et on les permute : le plus grand part à la fin.",
+       "On compare deux cases voisines et on les permute si elles sont mal rangées : le plus grand part à la fin.",
        "1er parcours : 5 9 8 2 1 → 5 8 2 1 9 (le 9 est à sa place)",
        "Il s'arrête dès qu'un parcours ne fait aucune permutation : un tableau déjà trié demande un seul parcours."
       ],
       [
        "Tri par sélection",
-       "On cherche le plus petit et on le met devant.",
+       "On cherche le plus petit restant et on le met devant.",
        "1er parcours : 5 9 8 2 1 → 1 9 8 2 5 (le 1 est à sa place)",
        "Au plus un échange par parcours."
       ],
@@ -3783,13 +3783,13 @@
      "rows": [
       [
        "Tri à bulles",
-       "On compare deux cases voisines et on les permute : le plus grand part à la fin.",
+       "On compare deux cases voisines et on les permute si elles sont mal rangées : le plus grand part à la fin.",
        "1er parcours : 5 9 8 2 1 → 5 8 2 1 9 (le 9 est à sa place)",
        "Il s'arrête dès qu'un parcours ne fait aucune permutation : un tableau déjà trié demande un seul parcours."
       ],
       [
        "Tri par sélection",
-       "On cherche le plus petit et on le met devant.",
+       "On cherche le plus petit restant et on le met devant.",
        "1er parcours : 5 9 8 2 1 → 1 9 8 2 5 (le 1 est à sa place)",
        "Au plus un échange par parcours."
       ],
@@ -4147,13 +4147,13 @@
      "rows": [
       [
        "Tri à bulles",
-       "On compare deux cases voisines et on les permute : le plus grand part à la fin.",
+       "On compare deux cases voisines et on les permute si elles sont mal rangées : le plus grand part à la fin.",
        "1er parcours : 5 9 8 2 1 → 5 8 2 1 9 (le 9 est à sa place)",
        "Il s'arrête dès qu'un parcours ne fait aucune permutation : un tableau déjà trié demande un seul parcours."
       ],
       [
        "Tri par sélection",
-       "On cherche le plus petit et on le met devant.",
+       "On cherche le plus petit restant et on le met devant.",
        "1er parcours : 5 9 8 2 1 → 1 9 8 2 5 (le 1 est à sa place)",
        "Au plus un échange par parcours."
       ],
