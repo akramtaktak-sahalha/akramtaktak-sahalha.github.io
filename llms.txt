@@ -44,6 +44,9 @@ Chaque cours donne l'explication, l'algorithme et le programme Python côte à c
 - [Manipuler un DataFrame avec Pandas](https://sahalha.tn/chapitres/manipuler-dataframe-pandas/): Manipuler un DataFrame, c'est choisir des colonnes, des lignes ou des cases (loc par nom, iloc par position), ajouter une colonne calculée, renommer avec rename, supprimer avec drop et enlever les cases vides avec dropna. Le fichier CSV ne change pas : tout se passe en mémoire. Étape suivante : analyser les données.
 - [Analyser et représenter les données avec Pandas](https://sahalha.tn/chapitres/analyser-donnees-pandas/): Analyser des données avec Pandas, c'est calculer (mean, sum, max), filtrer les lignes, trier avec sort_values, regrouper avec groupby, puis tracer un graphique en barres, en ligne ou en secteurs avec plot. Chaque étape tient en une ligne, comme une requête de sélection Access.
 
+## Auteur
+- [Akram Taktak](https://sahalha.tn/qui-est-akram/): créateur de Sahalha, senior data scientist, formateur Python, Excel et Access, plus de 1000 élèves formés
+
 ## Liens
 - [YouTube](https://www.youtube.com/@Sahalha_Teshel)
 - [TikTok](https://www.tiktok.com/@sahalha.teshal.akram)
