@@ -569,7 +569,7 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   sw.onclick=function(){if(last&&last.out&&!last.err.length){var d=a2p?"":decl(last);ta.value=(d?d+"\n\n":"")+last.out}a2p=!a2p;side();go()};
   cl.onclick=function(){ta.value="";go();ta.focus()};
   cp.onclick=function(){if(!last||!last.out)return;var ok=function(){cp.textContent="✅ Copié";setTimeout(function(){cp.textContent="📋 Copier le résultat"},1500)};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(last.out).then(ok,function(){});else{var t=el("textarea");t.value=last.out;document.body.append(t);t.select();document.execCommand("copy");t.remove();ok()}};
-  ta.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(go,150)});ta.addEventListener("scroll",function(){nb.scrollTop=ta.scrollTop});
+  ["focus","blur"].forEach(function(n){ta.addEventListener(n,function(){document.body.classList.toggle("tr-typing",n=="focus")})});ta.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(go,150)});ta.addEventListener("scroll",function(){nb.scrollTop=ta.scrollTop});
   ta.addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.isComposing){var s=ta.value.slice(0,ta.selectionStart).split("\n").pop(),m=/^ */.exec(s)[0];if(!a2p&&/:\s*$/.test(s))m+="    ";if(a2p&&/(alors|faire|répéter|repeter|début|debut|sinon)\s*$/i.test(s))m+="  ";if(m){e.preventDefault();ins("\n"+m)}}});
   var st0=null,ex=null;try{st0=JSON.parse(box.dataset.st||"null")}catch(e){}
   if(change)try{ex=sessionStorage.getItem(EXK);sessionStorage.removeItem(EXK)}catch(e){}
