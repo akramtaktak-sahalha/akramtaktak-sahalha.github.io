@@ -918,13 +918,25 @@ def trad_no(k):
     has = {ch["slug"] for ch in class_chaps(k)}
     need = [("tq", "repeter-tant-que"), ("rep", "repeter-tant-que"), ("idx", "tableaux"), ("sp", "sous-programmes"), ("mat", "matrices")]
     return ",".join((["selon"] if k == "2sc" else []) + [n for n, s in need if s not in has])
+def trad_scope(k):
+    """(ce que le traducteur couvre, limites) pour une classe. Les limites ne s'affichent que pour les classes concernées."""
+    base = "les opérations, Lire et Écrire, " + ("Si" if k == "2sc" else "Si et Selon") + ", la boucle Pour"
+    if k != "2sc": base += ", Répéter et Tant que, les tableaux" + (", les matrices" if k == "3info" else "") + ", les fonctions et procédures"
+    lim = {"3info": "les enregistrements, les fichiers et la partie Qt (la fenêtre)", "bac": "la partie Qt (la fenêtre) : garde seulement tes modules"}.get(k, "")
+    return base + ".", (lim + "." if lim else "")
+def trad_scope_attr(k):
+    ok, lim = trad_scope(k)
+    return f'data-ok="{esc(ok)}" data-lim="{esc(lim)}"'
+def trad_scope_html(k):
+    ok, lim = trad_scope(k)
+    return f'<p class="trx-s"><b>✅ Fait pour les chapitres de base :</b> {esc(ok)}' + (f'<br><b>⚠️ Pas encore :</b> {esc(lim)}' if lim else "") + "</p>"
 def trad_block(c):
     """Traducteur Algorithme <-> Python sur la page d'une classe : le script (assets/trad.js) ne se charge qu'au clic."""
     if c["notif"] == "baceco": return ""
     return f"""<section id="traducteur" class="trs"><div class="wrap">
 <div class="reveal"><span class="eyebrow">Nouveau · Gratuit</span><h2>Traducteur Algorithme ⇄ Python</h2><p class="sub">Écris ton algorithme, il devient un programme Python. Ou l'inverse. Tu vois la ligne où tu t'es trompé(e) et la règle utilisée, selon les conventions algorithmiques du ministère.</p></div>
-<div class="trx" data-src="/assets/trad.js?v={_V("trad.js")}" data-no="{trad_no(c["notif"])}" data-cname="{esc(c["short"])}">
-<div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>{_code(TRAD_EX[0])}</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>{_code(TRAD_EX[1])}</code></pre></figure></div>
+<div class="trx" data-src="/assets/trad.js?v={_V("trad.js")}" data-no="{trad_no(c["notif"])}" data-cname="{esc(c["short"])}" {trad_scope_attr(c["notif"])}>
+{trad_scope_html(c["notif"])}<div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>{_code(TRAD_EX[0])}</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>{_code(TRAD_EX[1])}</code></pre></figure></div>
 <p class="trx-b"><button type="button" class="btn btn-main">⇄ Ouvrir le traducteur</button> <a href="/traducteur-algorithme-python/">Voir le tableau des conventions →</a></p>
 </div></div></section>
 <script>(function(){{var x=document.querySelector(".trx"),b=x.querySelector("button");b.addEventListener("click",function(){{b.disabled=true;b.textContent="Ouverture…";var s=document.createElement("script");s.src=x.dataset.src;s.onload=function(){{TRAD.mount(x)}};s.onerror=function(){{s.remove();b.disabled=false;b.textContent="Pas de connexion : réessaie"}};document.body.appendChild(s)}})}})()</script>"""
@@ -942,7 +954,7 @@ def trad_page():
            ("Quelles conventions algorithmiques sont utilisées ?", "Celles du ministère de l'Éducation tunisien pour le lycée : ← pour affecter, div et mod, Si … Fin Si, Pour … Fin Pour, Répéter … Jusqu'à. En Python, le traducteur n'utilise jamais break, comme le demandent ces conventions."),
            ("Pourquoi Python n'a pas de boucle Répéter ?", "Python a seulement for et while. Pour écrire Répéter … Jusqu'à condition, on fait le traitement une première fois, puis on le répète avec while not (condition). Exemple : lire n une fois, puis while not (n > 0) : relire n."),
            ("Est-ce que mon programme est envoyé quelque part ?", "Non. La traduction se fait dans ton téléphone ou ton ordinateur. Rien n'est envoyé ni enregistré."),
-           ("Qu'est-ce que le traducteur ne sait pas encore faire ?", "Les enregistrements, les fichiers et les interfaces Qt ne sont pas encore traduits : il te le dit et te montre la ligne. Un programme complet avec plusieurs fonctions et procédures se traduit. Il vérifie l'écriture, pas l'idée : teste toujours ton programme avec des exemples.")]
+           ("Quels chapitres le traducteur couvre-t-il ?", "Les chapitres de base : les opérations, Lire et Écrire, Si, Selon, les boucles, les tableaux, les fonctions et les procédures. Un programme complet avec plusieurs modules se traduit aussi. Quand tu choisis ta classe, tu vois ce qui est couvert pour toi. Il vérifie l'écriture, pas l'idée : teste toujours ton programme avec des exemples.")]
     rows = [["x ← 5", "x = 5"], ["Écrire(\"n = \", n)", "print(\"n = \", n)"], ["Lire(n)   (n entier)", "n = int(input())"], ["Lire(x)   (x réel)", "x = float(input())"], ["Lire(ch)   (ch chaîne)", "ch = input()"],
             ["a div b", "a // b"], ["a mod b", "a % b"], ["a = b", "a == b"], ["a ≠ b", "a != b"], ["a ≤ b", "a <= b"], ["et, ou, non", "and, or, not"], ["Vrai, Faux", "True, False"],
             ["Si … Alors", "if … :"], ["Sinon Si … Alors", "elif … :"], ["Sinon", "else :"], ["Selon x", "match x :"], ["Pour i de 1 à n Faire", "for i in range(1, n + 1) :"], ["Pour i de n à 1 (Pas = -1) Faire", "for i in range(n, 0, -1) :"], ["Tant que … Faire", "while … :"],
@@ -952,7 +964,7 @@ def trad_page():
     tbl = _blocks([{"table": {"head": ["Algorithme", "Python"], "mono": [0, 1], "rows": rows}}])
     les = "".join(f'<a class="chip-link" href="/chapitres/{s}/">{esc(CHAP_BY_SLUG[s]["name"])} <span>→</span></a>' for s in ("operations-elementaires", "si-sinon", "boucle-pour", "repeter-tant-que", "tableaux", "sous-programmes") if s in CHAP_BY_SLUG)
     cls = "".join(f'<a class="chip-link" href="/{c["slug"]}/#livre">📘 {esc(c["short"])} <span>→</span></a>' for c in CLASSES if c["notif"] != "baceco")
-    picks = "".join(f'<button type="button" data-k="{c["notif"]}" data-no="{trad_no(c["notif"])}" data-cname="{esc(c["short"])}">{esc(c["short"])}</button>' for c in CLASSES if c["notif"] != "baceco")
+    picks = "".join(f'<button type="button" data-k="{c["notif"]}" data-no="{trad_no(c["notif"])}" data-cname="{esc(c["short"])}" {trad_scope_attr(c["notif"])}>{esc(c["short"])}</button>' for c in CLASSES if c["notif"] != "baceco")
     title = "Traducteur algorithme Python en ligne, gratuit | Sahalha"
     desc = "Convertis ton algorithme en Python, ou ton programme Python en algorithme avec son TDO. Gratuit, erreurs expliquées, conventions du lycée tunisien."
     ld = {"@context": "https://schema.org", "@graph": [
@@ -964,7 +976,7 @@ def trad_page():
 <div class="wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › Traducteur algorithme Python</nav>
 <h1>Traducteur Algorithme ⇄ Python <small>gratuit, selon les conventions du lycée tunisien</small></h1>
-<p class="ch-intro">Écris ton algorithme : il devient un programme Python. Ou l'inverse, avec le TDO. S'il y a une erreur, tu vois la ligne et comment la corriger.</p>
+<p class="ch-intro">Écris ton algorithme : il devient un programme Python. Ou l'inverse, avec le TDO. S'il y a une erreur, tu vois la ligne et comment la corriger. Il est fait pour les chapitres de base du programme.</p>
 <div class="trx" data-go="1"><div class="trc"><h2>Choisis ta classe pour commencer</h2><p>Le traducteur s'adapte : il te montre les exemples et les cours de ta classe.</p><div class="trc-g">{picks}</div><p class="trc-e">Bac Économie et Gestion ? Ton programme, c'est Access et Pandas : <a href="/informatique-bac-economie-gestion/">va sur la page de ta classe →</a></p><noscript>Active JavaScript pour utiliser le traducteur. Le tableau des conventions est juste en dessous.</noscript></div></div>
 <div class="trp-t"><h2>Le tableau de conversion Algorithme → Python</h2><p>Les principales conventions utilisées par le traducteur, à garder sous la main pour réviser.</p>{tbl}
 <h2>Exemple : afficher les nombres pairs de 1 à n</h2>{_blocks([{"code": {"algo": TRAD_EX[0], "py": TRAD_EX[1]}}])}

@@ -533,7 +533,7 @@ function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null
 var KEY="sh-tr-cls",EXK="sh-tr-ex";
 /* page du traducteur : on choisit d'abord sa classe (retenue sur l'appareil, modifiable) */
 function pick(box){var c=box.querySelector(".trc");if(!c)return mount(box);var bs=[].slice.call(c.querySelectorAll("button")),k=null;
-  function open(b,focus){box.dataset.no=b.dataset.no;box.dataset.cname=b.dataset.cname;try{localStorage.setItem(KEY,b.dataset.k)}catch(e){}
+  function open(b,focus){box.dataset.no=b.dataset.no;["cname","ok","lim"].forEach(function(a){box.dataset[a]=b.dataset[a]||""});try{localStorage.setItem(KEY,b.dataset.k)}catch(e){}
     var t=mount(box,function(st){box.dataset.st=JSON.stringify(st);delete box.dataset.on;box.textContent="";box.append(c);c.scrollIntoView({block:"center"});bs[0].focus({preventScroll:true})});if(focus)t.focus({preventScroll:true})}
   bs.forEach(function(b){b.onclick=function(){open(b,innerWidth>760)}});
   try{k=localStorage.getItem(KEY)}catch(e){}var b=bs.filter(function(x){return x.dataset.k==k})[0];if(b)open(b)}
@@ -549,7 +549,7 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   exs.append(el("span","","Essaie un exemple :"));
   var list=EX.base.slice();if(no.indexOf("rep")<0)list.push(EX.boucle);if(no.indexOf("sp")<0)list.push(EX.tab);list.push(EX.err);
   list.forEach(function(x){var b=el("button","",x[0]);b.type="button";b.onclick=function(){if(a2p)ta.value=x[1];else ta.value=x===EX.err?'n = int(input())\nif n > 0\n    n = n - 1\nprint(n)':R.algo2py(x[1]).out;go()};exs.append(b)});
-  var L=el("div"),D=el("div");L.style.gridArea="l";D.style.gridArea="r";L.append(b1,keys);D.append(b2,act);g.append(L,D,msg);if(change){var cb=el("div","tr-cl"),cg=el("button","","Changer");cb.append(el("b","","🎓 "+cn));cg.type="button";cg.onclick=function(){change({v:ta.value,a:a2p})};cb.append(cg);w.append(cb)}w.append(top,exs,g,tdo,why);box.textContent="";box.append(w);
+  var L=el("div"),D=el("div");L.style.gridArea="l";D.style.gridArea="r";L.append(b1,keys);D.append(b2,act);g.append(L,D,msg);if(change){var cb=el("div","tr-cl"),cg=el("button","","Changer");cb.append(el("b","","🎓 "+cn));cg.type="button";cg.onclick=function(){change({v:ta.value,a:a2p})};cb.append(cg);w.append(cb)}if(box.dataset.ok){var sc=el("p","trx-s"),lm=box.dataset.lim;sc.append(el("b","","✅ Fait pour les chapitres de base :")," "+box.dataset.ok);if(lm)sc.append(el("br"),el("b","","⚠️ Pas encore :")," "+lm);w.append(sc)}w.append(top,exs,g,tdo,why);box.textContent="";box.append(w);
   function ins(s){var i=ta.selectionStart,j=ta.selectionEnd;ta.focus();if(!document.execCommand||!document.execCommand("insertText",false,s)){ta.value=ta.value.slice(0,i)+s+ta.value.slice(j);ta.selectionStart=ta.selectionEnd=i+s.length}go()}
   function side(){l1.textContent=a2p?"Algorithme":"Python";l2.textContent=a2p?"Python":"Algorithme";ta.setAttribute("aria-label","Ton "+(a2p?"algorithme":"programme Python"));o.setAttribute("aria-label","Traduction en "+(a2p?"Python":"algorithme"));
     ta.placeholder=a2p?"Écris ou colle ton algorithme ici…":"Écris ou colle ton programme Python ici…";keys.textContent="";
