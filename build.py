@@ -748,6 +748,13 @@ def ch_sbar(cls):
             f'<small>{offer(True)}<span class="sb-liv">{" · " if offer(True) else ""}Livraison gratuite</span></small></span>'
             f'<a class="btn btn-main btn-sm" href="{c["shop"]}" target="_blank" rel="noopener" data-ev="shop">🛒 Commander</a></div>')
 
+def pick_sbar(var="shBar"):
+    """Barre « Commander » des pages où l'élève choisit sa classe (traducteur, liste des cours) : cachée avant le choix, puis le livre de sa classe."""
+    data = {c["notif"]: [c.get("nav") or c["short"], c["shop"]] for c in CLASSES}
+    return (f'<div class="sbar sb-pick" id="sb-pick" hidden data-cname=""><span><b></b><small>{offer(True)}<span class="sb-liv">{" · " if offer(True) else ""}Livraison gratuite</span></small></span>'
+            f'<a class="btn btn-main btn-sm" href="/offre/" target="_blank" rel="noopener" data-ev="shop">🛒 Commander</a></div>'
+            f'<script>window.{var}=function(k){{var D={json.dumps(data, ensure_ascii=False, separators=(",", ":"))},b=document.getElementById("sb-pick"),d=D[k];b.hidden=!d;b.classList.toggle("on",!!d);if(!d)return;b.dataset.cname=d[0];b.querySelector("b").textContent="Livre "+d[0];b.querySelector("a").href=d[1];try{{localStorage.setItem("sh-last",k)}}catch(e){{}}}}</script>')
+
 def ch_toc(ch):
     """Sommaire du cours (liens vers chaque partie) + accès direct à l'exercice corrigé."""
     hs = [b["h2"] for b in ch["blocks"] if "h2" in b]
@@ -849,6 +856,7 @@ def chapters_index():
 <p class="ci-none" hidden>Aucun cours ne correspond. Essaie un autre mot ou choisis « Tous ».</p>
 </div>
 </div></main>
+{pick_sbar()}
 <script>(function(){{var P={json.dumps(plan, ensure_ascii=False, separators=(",", ":"))},L={json.dumps(labs, ensure_ascii=False, separators=(",", ":"))};
 var r=document.getElementById("parcours"),g1=r.querySelector(".ci-grid"),g2=r.querySelector(".ci-grid2"),hn=r.querySelector(".ci-hn"),hr=r.querySelector(".ci-hr"),st=r.querySelector(".ci-st"),go=r.querySelector(".ci-go"),none=r.querySelector(".ci-none"),q=document.getElementById("ci-q");
 var cards=[].slice.call(r.querySelectorAll(".pc")),by={{}};cards.forEach(function(c){{by[c.dataset.slug]=c;c.dataset.t=c.querySelector(".pc-t").textContent}});
@@ -856,7 +864,7 @@ var get=function(k){{try{{return localStorage.getItem(k)}}catch(e){{return null}
 var nz=function(x){{return x.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ")}};
 cards.forEach(function(c){{c.dataset.n=nz(c.dataset.q);if(done.indexOf(c.dataset.slug)>-1){{c.classList.add("done");c.querySelector(".pc-go").textContent="✓"}}}});
 var cur="all";
-function draw(){{var w=nz(q.value).trim().split(/\\s+/).filter(Boolean),k=cur,shown=0;document.getElementById("ci-tr").hidden=k==="baceco";
+function draw(){{var w=nz(q.value).trim().split(/\\s+/).filter(Boolean),k=cur,shown=0;document.getElementById("ci-tr").hidden=k==="baceco";shBar(k);
 r.querySelectorAll(".ci-tabs .pt").forEach(function(b){{var a=b.dataset.k===k;b.classList.toggle("on",a);b.setAttribute("aria-pressed",a)}});
 var ok=function(c){{return w.every(function(x){{return c.dataset.n.indexOf(x)>-1}})}};
 if(k==="all"){{cards.forEach(function(c,i){{g1.appendChild(c);c.classList.remove("new");c.querySelector(".pc-n").textContent=("0"+(i+1)).slice(-2);c.querySelector(".pc-t").textContent=c.dataset.t;c.hidden=!ok(c);if(!c.hidden)shown++}});hn.hidden=hr.hidden=true;
@@ -984,7 +992,8 @@ def trad_page():
 <h2>Revoir les cours</h2><div class="chap-links">{les}</div>
 <h2>S'entraîner avec les livres</h2><p>Chaque livre contient des séries d'exercices avec les corrections en algorithme et en Python. Choisis ta classe :</p><div class="chap-links">{cls}</div>
 <section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>
-</div></main>"""
+</div></main>
+{pick_sbar()}"""
     return (head(title, desc, path, "traducteur algorithme python, convertisseur algorithme python, algorithme vers python, python vers algorithme, conventions algorithmiques python, convertir algorithme en python en ligne, tunisie", ld) + body + footer()).replace("</body>", f'<script src="/assets/trad.js?v={_V("trad.js")}" defer></script>\n</body>', 1)
 
 def guide_page():

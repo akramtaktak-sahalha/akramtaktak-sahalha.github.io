@@ -533,8 +533,8 @@ function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null
 var KEY="sh-tr-cls",EXK="sh-tr-ex";
 /* page du traducteur : on choisit d'abord sa classe (retenue sur l'appareil, modifiable) */
 function pick(box){var c=box.querySelector(".trc");if(!c)return mount(box);var bs=[].slice.call(c.querySelectorAll("button")),k=null;
-  function open(b,focus){box.dataset.no=b.dataset.no;["cname","ok","lim"].forEach(function(a){box.dataset[a]=b.dataset[a]||""});try{localStorage.setItem(KEY,b.dataset.k)}catch(e){}
-    var t=mount(box,function(st){box.dataset.st=JSON.stringify(st);delete box.dataset.on;box.textContent="";box.append(c);c.scrollIntoView({block:"center"});bs[0].focus({preventScroll:true})});if(focus)t.focus({preventScroll:true})}
+  function open(b,focus){box.dataset.no=b.dataset.no;["cname","ok","lim"].forEach(function(a){box.dataset[a]=b.dataset[a]||""});try{localStorage.setItem(KEY,b.dataset.k);localStorage.setItem("sh-fcls",b.dataset.k)}catch(e){}if(window.shBar)shBar(b.dataset.k);
+    var t=mount(box,function(st){box.dataset.st=JSON.stringify(st);delete box.dataset.on;box.textContent="";box.append(c);if(window.shBar)shBar("");c.scrollIntoView({block:"center"});bs[0].focus({preventScroll:true})});if(focus)t.focus({preventScroll:true})}
   bs.forEach(function(b){b.onclick=function(){open(b,innerWidth>760)}});
   try{k=localStorage.getItem(KEY)}catch(e){}var b=bs.filter(function(x){return x.dataset.k==k})[0];if(b)open(b)}
 function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
