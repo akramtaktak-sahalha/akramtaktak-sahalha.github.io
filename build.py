@@ -435,10 +435,11 @@ def home():
 {seo_block()}
 </div></section>
 </main>
+{pick_sbar()}
 <script>(function(){{
 var P={paths},L={links},get=function(k){{try{{return localStorage.getItem(k)}}catch(e){{return null}}}};
 var k=get("sh-fcls"),d=[];try{{d=JSON.parse(get("sh-done")||"[]")}}catch(e){{}}
-var box=document.querySelector(".hm-resume");
+if(k)shBar(k);var box=document.querySelector(".hm-resume");
 if(box&&k&&P[k]&&d.length){{var lst=P[k],n=0,nx=null;lst.forEach(function(x){{if(d.indexOf(x[0])>-1)n++;else if(!nx)nx=x}});
 var go=box.querySelector(".hm-rgo");box.querySelector(".hm-rt").textContent="👋 Re-bonjour ! "+n+" / "+lst.length+" cours lus en "+L[k][1];
 if(nx){{go.href="/chapitres/"+nx[0]+"/";go.textContent="▶ Continuer : "+nx[1]}}else{{go.href="/"+L[k][0]+"/#livre";go.textContent="🏆 Parcours terminé : passe au livre"}}box.hidden=false}}
