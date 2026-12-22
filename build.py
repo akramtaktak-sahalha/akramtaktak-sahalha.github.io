@@ -1483,7 +1483,7 @@ nb.append('👋 Re-bonjour ! Ton livre ',nw,' est juste en dessous ↓');nb.oncl
 <section class="lp-hero"><div class="wrap">
 <p class="lp-ar">تقرا ولا تعرف شكون يقرا؟ 🎓<br><span>إختار القسم، و شوف كيفاه تسلكها في الانفو</span></p>
 <h1>Informatique : <em>ton livre, ta classe</em></h1>
-<p class="lp-step">Étape 1 sur 2 · 👇 Tape sur ta classe</p>
+<p class="lp-step">Étape 1 sur 2 · 👇 Choisis la classe</p>
 <div id="classes" class="lp-grid">{grid}</div>
 {f'<p class="lp-promo lp-promo-h">🔥 {promo}</p><p class="lp-cd" data-fin="{fin}" hidden></p>' if promo else ''}<div class="lp-friend">Un(e) ami(e) galère en info ? 🎓<button type="button" class="lp-share" data-c="">📲 Envoie-lui le livre</button></div>{trust}
 </div></section>
