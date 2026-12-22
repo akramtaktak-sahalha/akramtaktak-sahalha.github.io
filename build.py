@@ -562,6 +562,7 @@ def class_page(c):
 <div class="reveal in d2"><a href="#apercu" class="open-book" aria-label="Feuilleter le livre">{cov_hero}</a></div>
 </div></section>
 {parcours(c)}
+{trad_block(c)}
 
 <section id="fiches" style="background:var(--cream2)"><div class="wrap">
 <div class="reveal"><span class="eyebrow">Gratuit</span><h2>Fiches PDF – {c['short']}</h2><p class="sub">Clique pour ouvrir ou télécharger. Chaque fiche résume le cours avec les points « À retenir ».</p></div>
@@ -902,6 +903,67 @@ r.querySelectorAll(".st").forEach(function(b){b.addEventListener("click",functio
 r.querySelectorAll(".path-panel").forEach(function(p){p.querySelectorAll(".pt[data-k]").forEach(function(b){b.addEventListener("click",function(){cls(p,b)})});cls(p,p.querySelector(".pt.on"))});
 sec(location.hash&&r.querySelector('.st[data-sec="'+location.hash.slice(1)+'"]')?location.hash.slice(1):r.querySelector(".st.on").dataset.sec);})();</script>"""
     return f'<div class="path" id="parcours"><div class="sec-tabs" role="tablist" aria-label="Section">{"".join(secs)}</div>{"".join(panels)}</div>{js}'
+
+def trad_no(k):
+    """Notions du traducteur pas encore étudiées dans cette classe (d'après ses cours ; Selon commence en 3ème pour les sciences)."""
+    has = {ch["slug"] for ch in class_chaps(k)}
+    need = [("tq", "repeter-tant-que"), ("rep", "repeter-tant-que"), ("idx", "tableaux"), ("sp", "sous-programmes"), ("mat", "matrices")]
+    return ",".join((["selon"] if k == "2sc" else []) + [n for n, s in need if s not in has])
+def trad_block(c):
+    """Traducteur Algorithme <-> Python sur la page d'une classe : le script (assets/trad.js) ne se charge qu'au clic."""
+    if c["notif"] == "baceco": return ""
+    return f"""<section id="traducteur" class="trs"><div class="wrap">
+<div class="reveal"><span class="eyebrow">Nouveau · Gratuit</span><h2>Traducteur Algorithme ⇄ Python</h2><p class="sub">Écris ton algorithme, il devient un programme Python. Ou l'inverse. Tu vois la ligne où tu t'es trompé(e) et la règle utilisée, selon les conventions algorithmiques du ministère.</p></div>
+<div class="trx" data-src="/assets/trad.js?v={_V("trad.js")}" data-no="{trad_no(c["notif"])}" data-cname="{esc(c["short"])}">
+<div class="ch-codes"><figure class="ch-code"><figcaption>Algorithme</figcaption><pre><code>{_code(TRAD_EX[0])}</code></pre></figure><figure class="ch-code"><figcaption>Python</figcaption><pre><code>{_code(TRAD_EX[1])}</code></pre></figure></div>
+<p class="trx-b"><button type="button" class="btn btn-main">⇄ Ouvrir le traducteur</button> <a href="/traducteur-algorithme-python/">Voir le tableau des conventions →</a></p>
+</div></div></section>
+<script>(function(){{var x=document.querySelector(".trx"),b=x.querySelector("button");b.addEventListener("click",function(){{b.disabled=true;b.textContent="Ouverture…";var s=document.createElement("script");s.src=x.dataset.src;s.onload=function(){{TRAD.mount(x)}};s.onerror=function(){{s.remove();b.disabled=false;b.textContent="Pas de connexion : réessaie"}};document.body.appendChild(s)}})}})()</script>"""
+TRAD_EX = ("""Pour i de 1 à n Faire
+  Si i mod 2 = 0 Alors
+    Écrire(i)
+  Fin Si
+Fin Pour""", """for i in range(1, n + 1) :
+    if i % 2 == 0 :
+        print(i)""")
+def trad_page():
+    path = "traducteur-algorithme-python/"
+    url = f"{BASE}/{path}"
+    faq = [("Comment traduire un algorithme en Python ?", "Colle ton algorithme dans la case de gauche : le programme Python apparaît à côté. Déclare le type de tes variables en haut, par exemple « n : entier », pour que Lire(n) devienne n = int(input()). Le bouton « Inverser » fait la traduction dans l'autre sens, de Python vers l'algorithme."),
+           ("Quelles conventions algorithmiques sont utilisées ?", "Celles du ministère de l'Éducation tunisien pour le lycée : ← pour affecter, div et mod, Si … Fin Si, Pour … Fin Pour, Répéter … Jusqu'à. En Python, le traducteur n'utilise jamais break, comme le demandent ces conventions."),
+           ("Pourquoi Python n'a pas de boucle Répéter ?", "Python a seulement for et while. Pour écrire Répéter … Jusqu'à condition, on fait le traitement une première fois, puis on le répète avec while not (condition). Exemple : lire n une fois, puis while not (n > 0) : relire n."),
+           ("Est-ce que mon programme est envoyé quelque part ?", "Non. La traduction se fait dans ton téléphone ou ton ordinateur. Rien n'est envoyé ni enregistré."),
+           ("Qu'est-ce que le traducteur ne sait pas encore faire ?", "Les enregistrements et les fichiers ne sont pas encore traduits : il te le dit et te montre la ligne. Il vérifie l'écriture, pas l'idée : teste toujours ton programme avec des exemples.")]
+    rows = [["x ← 5", "x = 5"], ["Écrire(\"n = \", n)", "print(\"n = \", n)"], ["Lire(n)   (n entier)", "n = int(input())"], ["Lire(x)   (x réel)", "x = float(input())"], ["Lire(ch)   (ch chaîne)", "ch = input()"],
+            ["a div b", "a // b"], ["a mod b", "a % b"], ["a = b", "a == b"], ["a ≠ b", "a != b"], ["a ≤ b", "a <= b"], ["et, ou, non", "and, or, not"], ["Vrai, Faux", "True, False"],
+            ["Si … Alors", "if … :"], ["Sinon Si … Alors", "elif … :"], ["Sinon", "else :"], ["Selon x", "match x :"], ["Pour i de 1 à n Faire", "for i in range(1, n + 1) :"], ["Pour i de n à 1 (Pas = -1) Faire", "for i in range(n, 0, -1) :"], ["Tant que … Faire", "while … :"],
+            ["Répéter … Jusqu'à c", "traitement, puis while not (c) : traitement"], ["T : Tableau de 20 entiers", "T = array([int()] * 20)"], ["Fonction, Procédure", "def"], ["Retourner r", "return r"],
+            ["Long(ch)", "len(ch)"], ["Pos(ch1, ch2)", "ch2.find(ch1)"], ["Sous_chaine(ch, d, f)", "ch[d:f]"], ["Effacer(ch, d, f)", "ch[:d] + ch[f:]"], ["Majus(ch)", "ch.upper()"], ["Convch(n)", "str(n)"], ["Valeur(ch)", "int(ch) ou float(ch)"], ["Estnum(ch)", "ch.isdecimal()"],
+            ["Ord(c), Chr(n)", "ord(c), chr(n)"], ["Ent(x), Arrondi(x)", "int(x), round(x)"], ["Abs(x), RacineCarré(x)", "abs(x), sqrt(x)"], ["Aléa(a, b)", "randint(a, b)"]]
+    tbl = _blocks([{"table": {"head": ["Algorithme", "Python"], "mono": [0, 1], "rows": rows}}])
+    les = "".join(f'<a class="chip-link" href="/chapitres/{s}/">{esc(CHAP_BY_SLUG[s]["name"])} <span>→</span></a>' for s in ("operations-elementaires", "si-sinon", "boucle-pour", "repeter-tant-que", "tableaux", "sous-programmes") if s in CHAP_BY_SLUG)
+    cls = "".join(f'<a class="chip-link" href="/{c["slug"]}/#livre">📘 {esc(c["short"])} <span>→</span></a>' for c in CLASSES if c["notif"] != "baceco")
+    title = "Traducteur algorithme Python en ligne, gratuit | Sahalha"
+    desc = "Convertis ton algorithme en Python, ou ton programme Python en algorithme avec son TDO. Gratuit, erreurs expliquées, conventions du lycée tunisien."
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebApplication", "name": "Traducteur Algorithme ⇄ Python", "url": url, "description": desc, "inLanguage": "fr-TN", "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "browserRequirements": "JavaScript", "isAccessibleForFree": True,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TND"}, "publisher": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Traducteur algorithme Python", "item": url}]}, faq_ld(faq)]}
+    body = f"""{nav(path)}
+<main data-clarity-unmask="true" id="main" class="chap trp">
+<div class="wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › Traducteur algorithme Python</nav>
+<h1>Traducteur Algorithme ⇄ Python <small>gratuit, selon les conventions du lycée tunisien</small></h1>
+<p class="ch-intro">Écris ou colle ton algorithme : il devient un programme Python. Clique sur « Inverser » pour passer de Python à l'algorithme, avec son tableau de déclaration des objets (TDO). S'il y a une erreur, tu vois la ligne et comment la corriger.</p>
+<div class="trx" data-go="1"><noscript>Active JavaScript pour utiliser le traducteur. Le tableau des conventions est juste en dessous.</noscript></div>
+<div class="trp-t"><h2>Le tableau de conversion Algorithme → Python</h2><p>Les principales conventions utilisées par le traducteur, à garder sous la main pour réviser.</p>{tbl}
+<h2>Exemple : afficher les nombres pairs de 1 à n</h2>{_blocks([{"code": {"algo": TRAD_EX[0], "py": TRAD_EX[1]}}])}
+<ul class="ch-list"><li>« Pour i de 1 à n » devient range(1, n + 1), car range s'arrête juste avant la dernière valeur.</li><li>« mod » devient %, et le = de la comparaison devient ==.</li><li>« Fin Si » et « Fin Pour » disparaissent : en Python, c'est le décalage vers la droite qui les remplace.</li></ul>
+<h2>Revoir les cours</h2><div class="chap-links">{les}</div>
+<h2>S'entraîner avec les livres</h2><p>Chaque livre contient des séries d'exercices avec les corrections en algorithme et en Python. Choisis ta classe :</p><div class="chap-links">{cls}</div>
+<section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>
+</div></main>"""
+    return (head(title, desc, path, "traducteur algorithme python, convertisseur algorithme python, algorithme vers python, python vers algorithme, conventions algorithmiques python, convertir algorithme en python en ligne, tunisie", ld) + body + footer()).replace("</body>", f'<script src="/assets/trad.js?v={_V("trad.js")}" defer></script>\n</body>', 1)
 
 def guide_page():
     """Page pilier « Informatique au lycée en Tunisie » : qui on est, ce qu'on offre (gratuit / livres), le programme classe par classe."""
@@ -1508,7 +1570,8 @@ if CHAPS:
     write("chapitres/index.html", chapters_index())
     for ch in CHAPS: write("chapitres/" + ch["slug"] + "/index.html", chapter_page(ch))
     write("informatique-lycee-tunisie/index.html", guide_page())
-urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
+    write("traducteur-algorithme-python/index.html", trad_page())
+urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/", f"{BASE}/traducteur-algorithme-python/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
 # lastmod : la date ne change que si le contenu visible de la page (<main>) change, sinon Google ignore ces dates
 _LMP = os.path.join(OUT, "content", "lastmod.json")
 _LM = json.load(open(_LMP, encoding="utf-8")) if os.path.exists(_LMP) else {}
@@ -1528,7 +1591,7 @@ _ll = ["# Sahalha Teshel (تسهال مع أكرم)", "",
        "Chaque cours donne l'explication, l'algorithme et le programme Python côte à côte, un exemple déroulé pas à pas, les pièges fréquents et un exercice corrigé. Les fiches de révision PDF sont gratuites. Les livres Sahalha (imprimés, PDF inclus) contiennent les séries d'exercices et les sujets du Bac corrigés.", "",
        "## Par classe"] + [f"- [{c['short']}]({BASE}/{c['slug']}/): {c.get('meta') or c['desc']}" for c in CLASSES] + [
        "", "## Guide", f"- [Informatique au lycée en Tunisie]({BASE}/informatique-lycee-tunisie/): le programme classe par classe, les cours, les fiches et les livres",
-       f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", "", "## Cours"] + [
+       f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", f"- [Traducteur Algorithme ⇄ Python]({BASE}/traducteur-algorithme-python/): convertit un algorithme en Python et un programme Python en algorithme (avec TDO), selon les conventions du lycée tunisien, et explique les erreurs", "", "## Cours"] + [
        f"- [{ch['h1']}]({BASE}/chapitres/{ch['slug']}/): " + re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref") or ch["desc"]) for ch in CHAPS] + [
        "", "## Auteur", f"- [Akram Taktak]({BASE}/qui-est-akram/): créateur de Sahalha, senior data scientist, formateur Python, Excel et Access, plus de 1000 élèves formés", "", "## Liens", f"- [YouTube]({YT})", f"- [TikTok]({TIKTOK})", f"- [Facebook]({FB})", f"- [Instagram]({IG})"]
 write("llms.txt", "\n".join(_ll) + "\n")
