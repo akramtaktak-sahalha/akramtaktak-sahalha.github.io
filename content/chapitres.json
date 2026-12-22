@@ -698,7 +698,8 @@
    {
     "code": {
      "algo": "Si a mod b = 0 Alors\n  Écrire(\"divise\")\nSinon\n  Écrire(\"ne divise pas\")\nFin Si",
-     "py": "if a % b == 0 :\n    print(\"divise\")\nelse :\n    print(\"ne divise pas\")"
+     "py": "if a % b == 0 :\n    print(\"divise\")\nelse :\n    print(\"ne divise pas\")",
+     "tr": 1
     }
    },
    {
@@ -710,7 +711,8 @@
    {
     "code": {
      "algo": "Si x > 0 Alors\n  Écrire(\"positif\")\nSinon Si x < 0 Alors\n  Écrire(\"négatif\")\nSinon\n  Écrire(\"nul\")\nFin Si",
-     "py": "if x > 0 :\n    print(\"positif\")\nelif x < 0 :\n    print(\"négatif\")\nelse :\n    print(\"nul\")"
+     "py": "if x > 0 :\n    print(\"positif\")\nelif x < 0 :\n    print(\"négatif\")\nelse :\n    print(\"nul\")",
+     "tr": 1
     }
    },
    {
@@ -727,7 +729,8 @@
    {
     "code": {
      "algo": "Selon c\n  \"e\" ou \"E\" : Écrire(\"Été\")\n  \"h\" ou \"H\" : Écrire(\"Hiver\")\n  Sinon Écrire(\"Autre\")\nFin Selon",
-     "py": "match c :\n    case \"e\" | \"E\" : print(\"Été\")\n    case \"h\" | \"H\" : print(\"Hiver\")\n    case _ : print(\"Autre\")"
+     "py": "match c :\n    case \"e\" | \"E\" : print(\"Été\")\n    case \"h\" | \"H\" : print(\"Hiver\")\n    case _ : print(\"Autre\")",
+     "tr": 1
     }
    },
    {
@@ -1010,7 +1013,8 @@
    {
     "code": {
      "algo": "s ← 0\nPour i de 1 à n Faire\n  s ← s + i\nFin Pour\nÉcrire(\"La somme est :\", s)",
-     "py": "s = 0\nfor i in range(1, n + 1) :\n    s = s + i\nprint(\"La somme est :\", s)"
+     "py": "s = 0\nfor i in range(1, n + 1) :\n    s = s + i\nprint(\"La somme est :\", s)",
+     "tr": 1
     }
    },
    {
@@ -1375,7 +1379,8 @@
    {
     "code": {
      "algo": "Pour i de 0 à N-1 Faire\n  Écrire(\"Donner un entier : \")\n  Lire(T[i])\nFin Pour",
-     "py": "for i in range(N) :\n    T[i] = int(input(\"Donner un entier : \"))"
+     "py": "for i in range(N) :\n    T[i] = int(input(\"Donner un entier : \"))",
+     "tr": 1
     }
    },
    {
@@ -1579,7 +1584,8 @@
    {
     "code": {
      "algo": "i ← 1\nRépéter\n  Écrire(i)\n  i ← i + 1\nJusqu'à i > 5\n\ni ← 1\nTant que i ≤ 5 Faire\n  Écrire(i)\n  i ← i + 1\nFin Tant que",
-     "py": "i = 1\nwhile i <= 5 :\n    print(i)\n    i = i + 1"
+     "py": "i = 1\nwhile i <= 5 :\n    print(i)\n    i = i + 1",
+     "tr": 1
     }
    },
    {
@@ -1631,7 +1637,8 @@
    {
     "code": {
      "algo": "Répéter\n  Écrire(\"Donner n (1 à 9) : \")\n  Lire(n)\nJusqu'à ((n ≥ 1) et (n ≤ 9))",
-     "py": "n = int(input(\"Donner n (1 à 9) : \"))\nwhile not ((n >= 1) and (n <= 9)) :\n    n = int(input(\"Donner n (1 à 9) : \"))"
+     "py": "n = int(input(\"Donner n (1 à 9) : \"))\nwhile not ((n >= 1) and (n <= 9)) :\n    n = int(input(\"Donner n (1 à 9) : \"))",
+     "tr": 1
     }
    },
    {
@@ -1643,7 +1650,8 @@
    {
     "code": {
      "algo": "nb ← 0\nTant que n > 1 Faire\n  n ← n div 2\n  nb ← nb + 1\nFin Tant que\nÉcrire(\"Nombre de divisions :\", nb)",
-     "py": "nb = 0\nwhile n > 1 :\n    n = n // 2\n    nb = nb + 1\nprint(\"Nombre de divisions :\", nb)"
+     "py": "nb = 0\nwhile n > 1 :\n    n = n // 2\n    nb = nb + 1\nprint(\"Nombre de divisions :\", nb)",
+     "tr": 1
     }
    },
    {
@@ -1858,7 +1866,8 @@
    {
     "code": {
      "algo": "Fonction somme (a : entier, b : entier) : entier\nDébut\n  Retourner a + b\nFin\n\ns ← somme(x, 5)",
-     "py": "def somme (a, b) :\n    return a + b\n\ns = somme(x, 5)"
+     "py": "def somme (a, b) :\n    return a + b\n\ns = somme(x, 5)",
+     "tr": 1
     }
    },
    {
@@ -1875,7 +1884,8 @@
    {
     "code": {
      "algo": "Procédure afficher (T : Tab, n : entier)\nDébut\n  Pour i de 0 à n-1 Faire\n    Écrire(T[i], \" \")\n  Fin Pour\nFin\n\nafficher(T, n)",
-     "py": "def afficher (T, n) :\n    for i in range(n) :\n        print(T[i], end=\" \")\n\nafficher(T, n)"
+     "py": "def afficher (T, n) :\n    for i in range(n) :\n        print(T[i], end=\" \")\n\nafficher(T, n)",
+     "tr": 1
     }
    },
    {
@@ -1940,7 +1950,8 @@
    {
     "code": {
      "algo": "Procédure saisie (@n : entier)\nDébut\n  Écrire(\"Donner n : \")\n  Lire(n)\nFin\n\nAppel : saisie(n)",
-     "py": "def saisie () :\n    n = int(input(\"Donner n : \"))\n    return n\n\n# Appel :\nn = saisie()"
+     "py": "def saisie () :\n    n = int(input(\"Donner n : \"))\n    return n\n\n# Appel :\nn = saisie()",
+     "tr": 1
     }
    },
    {
@@ -2209,7 +2220,8 @@
    {
     "code": {
      "algo": "Procédure saisie_n (@n : entier)\nDébut\n  Répéter\n    Écrire(\"Donner n (2 à 20) : \")\n    Lire(n)\n  Jusqu'à (n ≥ 2) et (n ≤ 20)\nFin",
-     "py": "def saisie_n () :\n    n = int(input(\"Donner n (2 à 20) : \"))\n    while not (2 <= n <= 20) :\n        n = int(input(\"Donner n (2 à 20) : \"))\n    return n\n\n# appel : n = saisie_n()"
+     "py": "def saisie_n () :\n    n = int(input(\"Donner n (2 à 20) : \"))\n    while not (2 <= n <= 20) :\n        n = int(input(\"Donner n (2 à 20) : \"))\n    return n\n\n# appel : n = saisie_n()",
+     "tr": 1
     }
    },
    {
@@ -2221,7 +2233,8 @@
    {
     "code": {
      "algo": "Procédure remplir (@T : TAB, n : entier)\nDébut\n  Pour i de 0 à n-1 Faire\n    Répéter\n      Écrire(\"T[\", i, \"] = \")\n      Lire(T[i])\n    Jusqu'à T[i] > 0\n  Fin Pour\nFin",
-     "py": "def remplir (T, n) :\n    for i in range(n) :\n        T[i] = int(input(\"T[\" + str(i) + \"] = \"))\n        while not (T[i] > 0) :\n            T[i] = int(input(\"T[\" + str(i) + \"] = \"))"
+     "py": "def remplir (T, n) :\n    for i in range(n) :\n        T[i] = int(input(\"T[\" + str(i) + \"] = \"))\n        while not (T[i] > 0) :\n            T[i] = int(input(\"T[\" + str(i) + \"] = \"))",
+     "tr": 1
     }
    },
    {
@@ -2233,7 +2246,8 @@
    {
     "code": {
      "algo": "Procédure afficher (T : TAB, n : entier)\nDébut\n  Pour i de 0 à n-1 Faire\n    Écrire(T[i], \" \")\n  Fin Pour\nFin",
-     "py": "def afficher (T, n) :\n    for i in range(n) :\n        print(T[i], end=\" \")\n    print()"
+     "py": "def afficher (T, n) :\n    for i in range(n) :\n        print(T[i], end=\" \")\n    print()",
+     "tr": 1
     }
    },
    {
@@ -2242,7 +2256,8 @@
    {
     "code": {
      "algo": "Fonction somme (T : TAB, n : entier) : entier\nDébut\n  s ← 0\n  Pour i de 0 à n-1 Faire\n    s ← s + T[i]\n  Fin Pour\n  Retourner s\nFin\n\nmoy ← somme(T, n) / n",
-     "py": "def somme (T, n) :\n    s = 0\n    for i in range(n) :\n        s = s + T[i]\n    return s\n\nmoy = somme(T, n) / n"
+     "py": "def somme (T, n) :\n    s = 0\n    for i in range(n) :\n        s = s + T[i]\n    return s\n\nmoy = somme(T, n) / n",
+     "tr": 1
     }
    },
    {
@@ -2251,7 +2266,8 @@
    {
     "code": {
      "algo": "Fonction maximum (T : TAB, n : entier) : entier\nDébut\n  m ← T[0]\n  Pour i de 1 à n-1 Faire\n    Si T[i] > m Alors\n      m ← T[i]\n    Fin Si\n  Fin Pour\n  Retourner m\nFin",
-     "py": "def maximum (T, n) :\n    m = T[0]\n    for i in range(1, n) :\n        if T[i] > m :\n            m = T[i]\n    return m"
+     "py": "def maximum (T, n) :\n    m = T[0]\n    for i in range(1, n) :\n        if T[i] > m :\n            m = T[i]\n    return m",
+     "tr": 1
     }
    },
    {
@@ -2263,7 +2279,8 @@
    {
     "code": {
      "algo": "Fonction indice_min (T : TAB, n : entier) : entier\nDébut\n  p ← 0\n  Pour i de 1 à n-1 Faire\n    Si T[i] < T[p] Alors\n      p ← i\n    Fin Si\n  Fin Pour\n  Retourner p\nFin",
-     "py": "def indice_min (T, n) :\n    p = 0\n    for i in range(1, n) :\n        if T[i] < T[p] :\n            p = i\n    return p"
+     "py": "def indice_min (T, n) :\n    p = 0\n    for i in range(1, n) :\n        if T[i] < T[p] :\n            p = i\n    return p",
+     "tr": 1
     }
    },
    {
@@ -2275,7 +2292,8 @@
    {
     "code": {
      "algo": "Fonction occurrence (T : TAB, n, x : entier) : entier\nDébut\n  nb ← 0\n  Pour i de 0 à n-1 Faire\n    Si T[i] = x Alors\n      nb ← nb + 1\n    Fin Si\n  Fin Pour\n  Retourner nb\nFin",
-     "py": "def occurrence (T, n, x) :\n    nb = 0\n    for i in range(n) :\n        if T[i] == x :\n            nb = nb + 1\n    return nb"
+     "py": "def occurrence (T, n, x) :\n    nb = 0\n    for i in range(n) :\n        if T[i] == x :\n            nb = nb + 1\n    return nb",
+     "tr": 1
     }
    },
    {
@@ -2284,7 +2302,8 @@
    {
     "code": {
      "algo": "Fonction existe (T : TAB, n, x : entier) : booléen\nDébut\n  i ← 0\n  trouve ← Faux\n  Tant que (trouve = Faux) et (i < n) Faire\n    Si T[i] = x Alors\n      trouve ← Vrai\n    Sinon\n      i ← i + 1\n    Fin Si\n  Fin Tant que\n  Retourner trouve\nFin",
-     "py": "def existe (T, n, x) :\n    i = 0\n    trouve = False\n    while (trouve == False) and (i < n) :\n        if T[i] == x :\n            trouve = True\n        else :\n            i = i + 1\n    return trouve"
+     "py": "def existe (T, n, x) :\n    i = 0\n    trouve = False\n    while (trouve == False) and (i < n) :\n        if T[i] == x :\n            trouve = True\n        else :\n            i = i + 1\n    return trouve",
+     "tr": 1
     }
    },
    {
@@ -2296,7 +2315,8 @@
    {
     "code": {
      "algo": "Procédure inverser (@T : TAB, n : entier)\nDébut\n  Pour i de 0 à (n div 2) - 1 Faire\n    aux ← T[i]\n    T[i] ← T[n-1-i]\n    T[n-1-i] ← aux\n  Fin Pour\nFin",
-     "py": "def inverser (T, n) :\n    for i in range(n // 2) :\n        aux = T[i]\n        T[i] = T[n - 1 - i]\n        T[n - 1 - i] = aux"
+     "py": "def inverser (T, n) :\n    for i in range(n // 2) :\n        aux = T[i]\n        T[i] = T[n - 1 - i]\n        T[n - 1 - i] = aux",
+     "tr": 1
     }
    },
    {
@@ -2308,7 +2328,8 @@
    {
     "code": {
      "algo": "Fonction est_croissant (T : TAB, n : entier) : booléen\nDébut\n  i ← 0\n  Tant que (i < n-1) et (T[i] ≤ T[i+1]) Faire\n    i ← i + 1\n  Fin Tant que\n  Retourner i = n-1\nFin",
-     "py": "def est_croissant (T, n) :\n    i = 0\n    while (i < n - 1) and (T[i] <= T[i + 1]) :\n        i = i + 1\n    return i == n - 1"
+     "py": "def est_croissant (T, n) :\n    i = 0\n    while (i < n - 1) and (T[i] <= T[i + 1]) :\n        i = i + 1\n    return i == n - 1",
+     "tr": 1
     }
    },
    {
@@ -2585,7 +2606,8 @@
    {
     "code": {
      "algo": "Fonction somme_chiffres (n : entier) : entier\nDébut\n  s ← 0\n  Tant que n ≠ 0 Faire\n    s ← s + n mod 10\n    n ← n div 10\n  Fin Tant que\n  Retourner s\nFin",
-     "py": "def somme_chiffres (n) :\n    s = 0\n    while n != 0 :\n        s = s + n % 10\n        n = n // 10\n    return s"
+     "py": "def somme_chiffres (n) :\n    s = 0\n    while n != 0 :\n        s = s + n % 10\n        n = n // 10\n    return s",
+     "tr": 1
     }
    },
    {
@@ -2597,7 +2619,8 @@
    {
     "code": {
      "algo": "Fonction inverse (n : entier) : entier\nDébut\n  r ← 0\n  Tant que n ≠ 0 Faire\n    r ← r * 10 + n mod 10\n    n ← n div 10\n  Fin Tant que\n  Retourner r\nFin\n\nFonction palindrome (n : entier) : booléen\nDébut\n  Retourner inverse(n) = n\nFin",
-     "py": "def inverse (n) :\n    r = 0\n    while n != 0 :\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n\ndef palindrome (n) :\n    return inverse(n) == n"
+     "py": "def inverse (n) :\n    r = 0\n    while n != 0 :\n        r = r * 10 + n % 10\n        n = n // 10\n    return r\n\ndef palindrome (n) :\n    return inverse(n) == n",
+     "tr": 1
     }
    },
    {
@@ -2612,7 +2635,8 @@
    {
     "code": {
      "algo": "Fonction premier (n : entier) : booléen\nDébut\n  test ← n > 1\n  i ← 2\n  Tant que (test = Vrai) et (i ≤ n div 2) Faire\n    Si n mod i = 0 Alors\n      test ← Faux\n    Sinon\n      i ← i + 1\n    Fin Si\n  Fin Tant que\n  Retourner test\nFin",
-     "py": "def premier (n) :\n    test = n > 1\n    i = 2\n    while (test == True) and (i <= n // 2) :\n        if n % i == 0 :\n            test = False\n        else :\n            i = i + 1\n    return test"
+     "py": "def premier (n) :\n    test = n > 1\n    i = 2\n    while (test == True) and (i <= n // 2) :\n        if n % i == 0 :\n            test = False\n        else :\n            i = i + 1\n    return test",
+     "tr": 1
     }
    },
    {
@@ -2624,7 +2648,8 @@
    {
     "code": {
      "algo": "Fonction pgcd (a, b : entier) : entier\nDébut\n  Tant que b ≠ 0 Faire\n    r ← a mod b\n    a ← b\n    b ← r\n  Fin Tant que\n  Retourner a\nFin",
-     "py": "def pgcd (a, b) :\n    while b != 0 :\n        r = a % b\n        a = b\n        b = r\n    return a"
+     "py": "def pgcd (a, b) :\n    while b != 0 :\n        r = a % b\n        a = b\n        b = r\n    return a",
+     "tr": 1
     }
    },
    {
@@ -2633,7 +2658,8 @@
    {
     "code": {
      "algo": "Fonction pgcd (a, b : entier) : entier\nDébut\n  Tant que a ≠ b Faire\n    Si a > b Alors\n      a ← a - b\n    Sinon\n      b ← b - a\n    Fin Si\n  Fin Tant que\n  Retourner a\nFin",
-     "py": "def pgcd (a, b) :\n    while a != b :\n        if a > b :\n            a = a - b\n        else :\n            b = b - a\n    return a"
+     "py": "def pgcd (a, b) :\n    while a != b :\n        if a > b :\n            a = a - b\n        else :\n            b = b - a\n    return a",
+     "tr": 1
     }
    },
    {
@@ -2651,7 +2677,8 @@
    {
     "code": {
      "algo": "Fonction ppcm (a, b : entier) : entier\nDébut\n  Retourner (a * b) div pgcd(a, b)\nFin",
-     "py": "def ppcm (a, b) :\n    return (a * b) // pgcd(a, b)"
+     "py": "def ppcm (a, b) :\n    return (a * b) // pgcd(a, b)",
+     "tr": 1
     }
    },
    {
@@ -2663,7 +2690,8 @@
    {
     "code": {
      "algo": "Fonction factorielle (n : entier) : entier\nDébut\n  f ← 1\n  Pour i de 2 à n Faire\n    f ← f * i\n  Fin Pour\n  Retourner f\nFin",
-     "py": "def factorielle (n) :\n    f = 1\n    for i in range(2, n + 1) :\n        f = f * i\n    return f"
+     "py": "def factorielle (n) :\n    f = 1\n    for i in range(2, n + 1) :\n        f = f * i\n    return f",
+     "tr": 1
     }
    },
    {
@@ -2678,7 +2706,8 @@
    {
     "code": {
      "algo": "Fonction parfait (n : entier) : booléen\nDébut\n  s ← 0\n  Pour i de 1 à n div 2 Faire\n    Si n mod i = 0 Alors\n      s ← s + i\n    Fin Si\n  Fin Pour\n  Retourner s = n\nFin",
-     "py": "def parfait (n) :\n    s = 0\n    for i in range(1, n // 2 + 1) :\n        if n % i == 0 :\n            s = s + i\n    return s == n"
+     "py": "def parfait (n) :\n    s = 0\n    for i in range(1, n // 2 + 1) :\n        if n % i == 0 :\n            s = s + i\n    return s == n",
+     "tr": 1
     }
    },
    {
@@ -2690,7 +2719,8 @@
    {
     "code": {
      "algo": "Fonction binaire (n : entier) : chaîne\nDébut\n  ch ← \"\"\n  Répéter\n    ch ← convch(n mod 2) + ch\n    n ← n div 2\n  Jusqu'à n = 0\n  Retourner ch\nFin",
-     "py": "def binaire (n) :\n    ch = str(n % 2)\n    n = n // 2\n    while n != 0 :\n        ch = str(n % 2) + ch\n        n = n // 2\n    return ch"
+     "py": "def binaire (n) :\n    ch = str(n % 2)\n    n = n // 2\n    while n != 0 :\n        ch = str(n % 2) + ch\n        n = n // 2\n    return ch",
+     "tr": 1
     }
    },
    {
@@ -2705,7 +2735,8 @@
    {
     "code": {
      "algo": "Fonction armstrong (n : entier) : booléen\nDébut\n  ch ← convch(n)\n  k ← long(ch)\n  s ← 0\n  Pour i de 0 à k-1 Faire\n    s ← s + valeur(ch[i]) ^ k\n  Fin Pour\n  Retourner s = n\nFin",
-     "py": "def armstrong (n) :\n    ch = str(n)\n    k = len(ch)\n    s = 0\n    for i in range(k) :\n        s = s + int(ch[i]) ** k\n    return s == n"
+     "py": "def armstrong (n) :\n    ch = str(n)\n    k = len(ch)\n    s = 0\n    for i in range(k) :\n        s = s + int(ch[i]) ** k\n    return s == n",
+     "tr": 1
     }
    },
    {
@@ -2914,7 +2945,8 @@
    {
     "code": {
      "algo": "Fonction recherche_Seq (T : Tab, n, x : entier) : booléen\nDébut\n  i ← 0\n  test ← Faux\n  Tant que ((test = Faux) et (i < n)) Faire\n    Si (T[i] = x) Alors\n      test ← Vrai\n    Sinon\n      i ← i + 1\n    Fin Si\n  Fin Tant que\n  Retourner test\nFin",
-     "py": "def recherche_Seq (T, n, x) :\n    i = 0\n    test = False\n    while (test == False) and (i < n) :\n        if T[i] == x :\n            test = True\n        else :\n            i = i + 1\n    return test"
+     "py": "def recherche_Seq (T, n, x) :\n    i = 0\n    test = False\n    while (test == False) and (i < n) :\n        if T[i] == x :\n            test = True\n        else :\n            i = i + 1\n    return test",
+     "tr": 1
     }
    },
    {
@@ -2982,7 +3014,8 @@
    {
     "code": {
      "algo": "Fonction rech_Dicho (T : Tab, n, x : entier) : booléen\nDébut\n  test ← Faux\n  min ← 0\n  max ← n - 1\n  Répéter\n    m ← (min + max) div 2\n    Si T[m] = x Alors\n      test ← Vrai\n    Sinon Si (T[m] > x) Alors\n      max ← m - 1\n    Sinon\n      min ← m + 1\n    Fin Si\n  Jusqu'à ((test = Vrai) ou (min > max))\n  Retourner test\nFin",
-     "py": "def rech_Dicho (T, n, x) :\n    test = False\n    min = 0\n    max = n - 1\n    while not ((test == True) or (min > max)) :\n        m = (min + max) // 2\n        if T[m] == x :\n            test = True\n        elif T[m] > x :\n            max = m - 1\n        else :\n            min = m + 1\n    return test"
+     "py": "def rech_Dicho (T, n, x) :\n    test = False\n    min = 0\n    max = n - 1\n    while not ((test == True) or (min > max)) :\n        m = (min + max) // 2\n        if T[m] == x :\n            test = True\n        elif T[m] > x :\n            max = m - 1\n        else :\n            min = m + 1\n    return test",
+     "tr": 1
     }
    },
    {
@@ -3232,7 +3265,8 @@
    {
     "code": {
      "algo": "Procédure tri_bulles (@T : Tab, n : entier)\nDébut\n  Répéter\n    Echange ← Faux\n    Pour i de 0 à n-2 Faire\n      Si (T[i] > T[i+1]) Alors\n        aux ← T[i]\n        T[i] ← T[i+1]\n        T[i+1] ← aux\n        Echange ← Vrai\n      Fin Si\n    Fin Pour\n    n ← n - 1\n  Jusqu'à ((Echange = Faux) ou (n = 1))\nFin",
-     "py": "def tri_bulles (T, n) :\n    echange = True\n    while (echange == True) and (n > 1) :\n        echange = False\n        for i in range(n - 1) :\n            if T[i] > T[i + 1] :\n                aux = T[i]\n                T[i] = T[i + 1]\n                T[i + 1] = aux\n                echange = True\n        n = n - 1"
+     "py": "def tri_bulles (T, n) :\n    echange = True\n    while (echange == True) and (n > 1) :\n        echange = False\n        for i in range(n - 1) :\n            if T[i] > T[i + 1] :\n                aux = T[i]\n                T[i] = T[i + 1]\n                T[i + 1] = aux\n                echange = True\n        n = n - 1",
+     "tr": 1
     }
    },
    {
@@ -3660,7 +3694,8 @@
    {
     "code": {
      "algo": "Procédure tri_sélection (@T : Tab, N : entier)\nDébut\n  Pour i de 0 à N-2 Faire\n    min ← recherche_indice_min(T, i, N)\n    Si i ≠ min Alors\n      aux ← T[i]\n      T[i] ← T[min]\n      T[min] ← aux\n    Fin Si\n  Fin Pour\nFin\n\nFonction recherche_indice_min (T : Tab, start, N : entier) : entier\nDébut\n  indiceMin ← start\n  Pour j de start+1 à N-1 Faire\n    Si T[j] < T[indiceMin] Alors\n      indiceMin ← j\n    Fin Si\n  Fin Pour\n  Retourner indiceMin\nFin",
-     "py": "def recherche_indice_min (T, start, n) :\n    indiceMin = start\n    for j in range(start + 1, n) :\n        if T[j] < T[indiceMin] :\n            indiceMin = j\n    return indiceMin\n\ndef tri_selection (T, n) :\n    for i in range(n - 1) :\n        min = recherche_indice_min(T, i, n)\n        if i != min :\n            aux = T[i]\n            T[i] = T[min]\n            T[min] = aux"
+     "py": "def recherche_indice_min (T, start, n) :\n    indiceMin = start\n    for j in range(start + 1, n) :\n        if T[j] < T[indiceMin] :\n            indiceMin = j\n    return indiceMin\n\ndef tri_selection (T, n) :\n    for i in range(n - 1) :\n        min = recherche_indice_min(T, i, n)\n        if i != min :\n            aux = T[i]\n            T[i] = T[min]\n            T[min] = aux",
+     "tr": 1
     }
    },
    {
@@ -3750,7 +3785,8 @@
    {
     "code": {
      "algo": "Procédure tri_sélection (@T : Tab, N : entier)\nDébut\n  Pour i de 0 à N-2 Faire\n    indiceMin ← i\n    Pour j de i+1 à N-1 Faire\n      Si T[j] < T[indiceMin] Alors\n        indiceMin ← j\n      Fin Si\n    Fin Pour\n    aux ← T[i]\n    T[i] ← T[indiceMin]\n    T[indiceMin] ← aux\n  Fin Pour\nFin",
-     "py": "def tri_selection (T, n) :\n    for i in range(n - 1) :\n        indiceMin = i\n        for j in range(i + 1, n) :\n            if T[j] < T[indiceMin] :\n                indiceMin = j\n        aux = T[i]\n        T[i] = T[indiceMin]\n        T[indiceMin] = aux"
+     "py": "def tri_selection (T, n) :\n    for i in range(n - 1) :\n        indiceMin = i\n        for j in range(i + 1, n) :\n            if T[j] < T[indiceMin] :\n                indiceMin = j\n        aux = T[i]\n        T[i] = T[indiceMin]\n        T[indiceMin] = aux",
+     "tr": 1
     }
    },
    {
@@ -4024,7 +4060,8 @@
    {
     "code": {
      "algo": "Procédure tri_insertion (@T : Tab, n : entier)\nDébut\n  Pour i de 1 à n-1 Faire\n    Tmp ← T[i]\n    j ← i\n    Tant que ((j > 0) et (T[j-1] > Tmp)) Faire\n      T[j] ← T[j-1]\n      j ← j - 1\n    Fin Tant que\n    T[j] ← Tmp\n  Fin Pour\nFin",
-     "py": "def tri_insertion (T, n) :\n    for i in range(1, n) :\n        Tmp = T[i]\n        j = i\n        while (j > 0) and (T[j-1] > Tmp) :\n            T[j] = T[j-1]\n            j = j - 1\n        T[j] = Tmp"
+     "py": "def tri_insertion (T, n) :\n    for i in range(1, n) :\n        Tmp = T[i]\n        j = i\n        while (j > 0) and (T[j-1] > Tmp) :\n            T[j] = T[j-1]\n            j = j - 1\n        T[j] = Tmp",
+     "tr": 1
     }
    },
    {
@@ -4811,7 +4848,8 @@
    {
     "code": {
      "algo": "Procédure remplir (L, C : entier ; @M : Mat)\nDébut\n  Pour i de 0 à L - 1 Faire\n    Pour j de 0 à C - 1 Faire\n      Écrire(\"M[\", i, \",\", j, \"] = \")\n      Lire(M[i, j])\n    Fin Pour\n  Fin Pour\nFin\n\nProcédure afficher (L, C : entier ; M : Mat)\nDébut\n  Pour i de 0 à L - 1 Faire\n    Pour j de 0 à C - 1 Faire\n      Écrire(M[i, j], \" \")\n    Fin Pour\n    Écrire_nl(\"\")\n  Fin Pour\nFin",
-     "py": "def remplir (L, C, M) :\n    for i in range(L) :\n        for j in range(C) :\n            M[i][j] = int(input(\"M[\" + str(i) + \"][\" + str(j) + \"] = \"))\n\ndef afficher (L, C, M) :\n    for i in range(L) :\n        for j in range(C) :\n            print(M[i][j], end=\" \")\n        print()"
+     "py": "def remplir (L, C, M) :\n    for i in range(L) :\n        for j in range(C) :\n            M[i][j] = int(input(\"M[\" + str(i) + \"][\" + str(j) + \"] = \"))\n\ndef afficher (L, C, M) :\n    for i in range(L) :\n        for j in range(C) :\n            print(M[i][j], end=\" \")\n        print()",
+     "tr": 1
     }
    },
    {
@@ -4878,7 +4916,8 @@
    {
     "code": {
      "algo": "Procédure tab_somme (L, C : entier ; M : Mat ;\n                     @T : Tab)\nDébut\n  Pour i de 0 à L - 1 Faire\n    T[i] ← 0\n    Pour j de 0 à C - 1 Faire\n      T[i] ← T[i] + M[i, j]\n    Fin Pour\n  Fin Pour\nFin\n\nProcédure diagonales (n : entier ; M : Mat ;\n                      @sp, @ss : entier)\nDébut\n  sp ← 0\n  ss ← 0\n  Pour i de 0 à n - 1 Faire\n    sp ← sp + M[i, i]\n    ss ← ss + M[i, n - 1 - i]\n  Fin Pour\nFin",
-     "py": "def tab_somme (L, C, M, T) :\n    for i in range(L) :\n        T[i] = 0\n        for j in range(C) :\n            T[i] = T[i] + M[i][j]\n\ndef diagonales (n, M) :\n    sp = 0\n    ss = 0\n    for i in range(n) :\n        sp = sp + M[i][i]\n        ss = ss + M[i][n - 1 - i]\n    return sp, ss\n\n# appel : sp, ss = diagonales(n, M)"
+     "py": "def tab_somme (L, C, M, T) :\n    for i in range(L) :\n        T[i] = 0\n        for j in range(C) :\n            T[i] = T[i] + M[i][j]\n\ndef diagonales (n, M) :\n    sp = 0\n    ss = 0\n    for i in range(n) :\n        sp = sp + M[i][i]\n        ss = ss + M[i][n - 1 - i]\n    return sp, ss\n\n# appel : sp, ss = diagonales(n, M)",
+     "tr": 1
     }
    },
    {
@@ -4890,7 +4929,8 @@
    {
     "code": {
      "algo": "Procédure max_pos (L, C : entier ; M : Mat)\nDébut\n  lm ← 0\n  cm ← 0\n  Pour i de 0 à L - 1 Faire\n    Pour j de 0 à C - 1 Faire\n      Si M[i, j] > M[lm, cm] Alors\n        lm ← i\n        cm ← j\n      Fin Si\n    Fin Pour\n  Fin Pour\n  Écrire(\"Max = \", M[lm, cm], \" à la ligne \", lm,\n         \" colonne \", cm)\nFin",
-     "py": "def max_pos (L, C, M) :\n    lm = 0\n    cm = 0\n    for i in range(L) :\n        for j in range(C) :\n            if M[i][j] > M[lm][cm] :\n                lm = i\n                cm = j\n    print(\"Max =\", M[lm][cm], \"à la ligne\", lm, \"colonne\", cm)"
+     "py": "def max_pos (L, C, M) :\n    lm = 0\n    cm = 0\n    for i in range(L) :\n        for j in range(C) :\n            if M[i][j] > M[lm][cm] :\n                lm = i\n                cm = j\n    print(\"Max =\", M[lm][cm], \"à la ligne\", lm, \"colonne\", cm)",
+     "tr": 1
     }
    },
    {
@@ -4905,7 +4945,8 @@
    {
     "code": {
      "algo": "Procédure transposer (n : entier ; @M : Mat)\nDébut\n  Pour i de 0 à n - 2 Faire\n    Pour j de i + 1 à n - 1 Faire\n      aux ← M[i, j]\n      M[i, j] ← M[j, i]\n      M[j, i] ← aux\n    Fin Pour\n  Fin Pour\nFin",
-     "py": "def transposer (n, M) :\n    for i in range(n - 1) :\n        for j in range(i + 1, n) :\n            aux = M[i][j]\n            M[i][j] = M[j][i]\n            M[j][i] = aux"
+     "py": "def transposer (n, M) :\n    for i in range(n - 1) :\n        for j in range(i + 1, n) :\n            aux = M[i][j]\n            M[i][j] = M[j][i]\n            M[j][i] = aux",
+     "tr": 1
     }
    },
    {
@@ -5459,7 +5500,8 @@
    {
     "code": {
      "algo": "Fonction conv_10_b (n, b : entier) : chaîne\nDébut\n  ch ← \"\"\n  Tant que n ≠ 0 Faire\n    r ← n mod b\n    Si r < 10 Alors\n      ch ← convch(r) + ch\n    Sinon\n      ch ← Chr(r + 55) + ch\n    Fin Si\n    n ← n div b\n  Fin Tant que\n  Retourner ch\nFin",
-     "py": "def conv_10_b (n, b) :\n    ch = \"\"\n    while n != 0 :\n        r = n % b\n        if r < 10 :\n            ch = str(r) + ch\n        else :\n            ch = chr(r + 55) + ch\n        n = n // b\n    return ch"
+     "py": "def conv_10_b (n, b) :\n    ch = \"\"\n    while n != 0 :\n        r = n % b\n        if r < 10 :\n            ch = str(r) + ch\n        else :\n            ch = chr(r + 55) + ch\n        n = n // b\n    return ch",
+     "tr": 1
     }
    },
    {
@@ -5474,7 +5516,8 @@
    {
     "code": {
      "algo": "Fonction valeur_chiffre (c : caractère) : entier\nDébut\n  Si \"0\" ≤ c ≤ \"9\" Alors\n    Retourner Ord(c) - 48\n  Sinon\n    Retourner Ord(c) - 55\n  Fin Si\nFin\n\nFonction conv_b_10 (ch : chaîne ; b : entier) : entier\nDébut\n  n ← 0\n  Pour i de 0 à long(ch) - 1 Faire\n    n ← n * b + valeur_chiffre(ch[i])\n  Fin Pour\n  Retourner n\nFin",
-     "py": "def valeur_chiffre (c) :\n    if \"0\" <= c <= \"9\" :\n        return ord(c) - 48\n    else :\n        return ord(c) - 55\n\ndef conv_b_10 (ch, b) :\n    n = 0\n    for i in range(len(ch)) :\n        n = n * b + valeur_chiffre(ch[i])\n    return n"
+     "py": "def valeur_chiffre (c) :\n    if \"0\" <= c <= \"9\" :\n        return ord(c) - 48\n    else :\n        return ord(c) - 55\n\ndef conv_b_10 (ch, b) :\n    n = 0\n    for i in range(len(ch)) :\n        n = n * b + valeur_chiffre(ch[i])\n    return n",
+     "tr": 1
     }
    },
    {
@@ -5540,7 +5583,8 @@
    {
     "code": {
      "algo": "Fonction conv_b1_b2 (ch : chaîne ; b1, b2 : entier) : chaîne\nDébut\n  Retourner conv_10_b(conv_b_10(ch, b1), b2)\nFin",
-     "py": "def conv_b1_b2 (ch, b1, b2) :\n    return conv_10_b(conv_b_10(ch, b1), b2)"
+     "py": "def conv_b1_b2 (ch, b1, b2) :\n    return conv_10_b(conv_b_10(ch, b1), b2)",
+     "tr": 1
     }
    },
    {
@@ -5616,7 +5660,8 @@
    {
     "code": {
      "algo": "Fonction reel_b_10 (ch : chaîne ; b : entier) : réel\nDébut\n  p ← pos(\".\", ch)\n  Si p = -1 Alors\n    p ← long(ch)\n  Fin Si\n  ent ← 0\n  Pour i de 0 à p - 1 Faire\n    ent ← ent * b + valeur_chiffre(ch[i])\n  Fin Pour\n  frac ← 0\n  poids ← 1 / b\n  Pour i de p + 1 à long(ch) - 1 Faire\n    frac ← frac + valeur_chiffre(ch[i]) * poids\n    poids ← poids / b\n  Fin Pour\n  Retourner ent + frac\nFin",
-     "py": "def reel_b_10 (ch, b) :\n    p = ch.find(\".\")\n    if p == -1 :\n        p = len(ch)\n    ent = 0\n    for i in range(p) :\n        ent = ent * b + valeur_chiffre(ch[i])\n    frac = 0\n    poids = 1 / b\n    for i in range(p + 1, len(ch)) :\n        frac = frac + valeur_chiffre(ch[i]) * poids\n        poids = poids / b\n    return ent + frac"
+     "py": "def reel_b_10 (ch, b) :\n    p = ch.find(\".\")\n    if p == -1 :\n        p = len(ch)\n    ent = 0\n    for i in range(p) :\n        ent = ent * b + valeur_chiffre(ch[i])\n    frac = 0\n    poids = 1 / b\n    for i in range(p + 1, len(ch)) :\n        frac = frac + valeur_chiffre(ch[i]) * poids\n        poids = poids / b\n    return ent + frac",
+     "tr": 1
     }
    },
    {
@@ -6411,7 +6456,8 @@
    {
     "code": {
      "algo": "Fonction somme_carres (n : entier) : entier\nDébut\n  s ← 0\n  Pour i de 1 à n Faire\n    s ← s + i * i\n  Fin Pour\n  Retourner s\nFin",
-     "py": "def somme_carres (n) :\n    s = 0\n    for i in range(1, n + 1) :\n        s = s + i * i\n    return s"
+     "py": "def somme_carres (n) :\n    s = 0\n    for i in range(1, n + 1) :\n        s = s + i * i\n    return s",
+     "tr": 1
     }
    },
    {
@@ -6426,7 +6472,8 @@
    {
     "code": {
      "algo": "Fonction fibonacci (n : entier) : entier\nDébut\n  Si n ≤ 1 Alors\n    Retourner n\n  Fin Si\n  a ← 0\n  b ← 1\n  Pour i de 2 à n Faire\n    c ← a + b\n    a ← b\n    b ← c\n  Fin Pour\n  Retourner b\nFin",
-     "py": "def fibonacci (n) :\n    if n <= 1 :\n        return n\n    a = 0\n    b = 1\n    for i in range(2, n + 1) :\n        c = a + b\n        a = b\n        b = c\n    return b"
+     "py": "def fibonacci (n) :\n    if n <= 1 :\n        return n\n    a = 0\n    b = 1\n    for i in range(2, n + 1) :\n        c = a + b\n        a = b\n        b = c\n    return b",
+     "tr": 1
     }
    },
    {
@@ -6509,7 +6556,8 @@
    {
     "code": {
      "algo": "Fonction heures (n0, seuil : entier) : entier\nDébut\n  u ← n0\n  h ← 0\n  Tant que u ≤ seuil Faire\n    u ← u * 18 div 10\n    h ← h + 1\n  Fin Tant que\n  Retourner h\nFin",
-     "py": "def heures (n0, seuil) :\n    u = n0\n    h = 0\n    while u <= seuil :\n        u = u * 18 // 10\n        h = h + 1\n    return h\n\nprint(heures(100, 1000000))"
+     "py": "def heures (n0, seuil) :\n    u = n0\n    h = 0\n    while u <= seuil :\n        u = u * 18 // 10\n        h = h + 1\n    return h\n\nprint(heures(100, 1000000))",
+     "tr": 1
     }
    },
    {
@@ -6524,7 +6572,8 @@
    {
     "code": {
      "algo": "Fonction tribonacci (n : entier) : entier\nDébut\n  t[0] ← 0\n  t[1] ← 0\n  t[2] ← 1\n  Si n < 3 Alors\n    Retourner t[n]\n  Fin Si\n  Pour i de 3 à n Faire\n    nouveau ← t[0] + t[1] + t[2]\n    t[0] ← t[1]\n    t[1] ← t[2]\n    t[2] ← nouveau\n  Fin Pour\n  Retourner t[2]\nFin",
-     "py": "from numpy import array\n\ndef tribonacci (n) :\n    t = array([int()] * 3)\n    t[0] = 0\n    t[1] = 0\n    t[2] = 1\n    if n < 3 :\n        return t[n]\n    for i in range(3, n + 1) :\n        nouveau = t[0] + t[1] + t[2]\n        t[0] = t[1]\n        t[1] = t[2]\n        t[2] = nouveau\n    return t[2]"
+     "py": "from numpy import array\n\ndef tribonacci (n) :\n    t = array([int()] * 3)\n    t[0] = 0\n    t[1] = 0\n    t[2] = 1\n    if n < 3 :\n        return t[n]\n    for i in range(3, n + 1) :\n        nouveau = t[0] + t[1] + t[2]\n        t[0] = t[1]\n        t[1] = t[2]\n        t[2] = nouveau\n    return t[2]",
+     "tr": 1
     }
    },
    {
@@ -6539,7 +6588,8 @@
    {
     "code": {
      "algo": "Fonction suivant (ch : chaîne) : chaîne\nDébut\n  res ← \"\"\n  i ← 0\n  Tant que i < Long(ch) Faire\n    j ← i\n    Tant que (j < Long(ch)) et (ch[j] = ch[i]) Faire\n      j ← j + 1\n    Fin Tant que\n    res ← res + Convch(j - i) + ch[i]\n    i ← j\n  Fin Tant que\n  Retourner res\nFin",
-     "py": "def suivant (ch) :\n    res = \"\"\n    i = 0\n    while i < len(ch) :\n        j = i\n        while j < len(ch) and ch[j] == ch[i] :\n            j = j + 1\n        res = res + str(j - i) + ch[i]\n        i = j\n    return res"
+     "py": "def suivant (ch) :\n    res = \"\"\n    i = 0\n    while i < len(ch) :\n        j = i\n        while j < len(ch) and ch[j] == ch[i] :\n            j = j + 1\n        res = res + str(j - i) + ch[i]\n        i = j\n    return res",
+     "tr": 1
     }
    },
    {
@@ -6871,7 +6921,8 @@
    {
     "code": {
      "algo": "Fonction leibniz (eps : réel) : réel\nDébut\n  s ← 0\n  k ← 0\n  terme ← 1\n  Tant que terme ≥ eps Faire\n    Si k mod 2 = 0 Alors\n      s ← s + terme\n    Sinon\n      s ← s - terme\n    Fin Si\n    k ← k + 1\n    terme ← 1 / (2 * k + 1)\n  Fin Tant que\n  Retourner 4 * s\nFin",
-     "py": "def leibniz (eps) :\n    s = 0\n    k = 0\n    terme = 1\n    while terme >= eps :\n        if k % 2 == 0 :\n            s = s + terme\n        else :\n            s = s - terme\n        k = k + 1\n        terme = 1 / (2 * k + 1)\n    return 4 * s\n\nprint(leibniz(0.0001))"
+     "py": "def leibniz (eps) :\n    s = 0\n    k = 0\n    terme = 1\n    while terme >= eps :\n        if k % 2 == 0 :\n            s = s + terme\n        else :\n            s = s - terme\n        k = k + 1\n        terme = 1 / (2 * k + 1)\n    return 4 * s\n\nprint(leibniz(0.0001))",
+     "tr": 1
     }
    },
    {
@@ -7055,7 +7106,8 @@
    {
     "code": {
      "algo": "Fonction volume (x : réel) : réel\nDébut\n  Retourner x * Carré(10 - 2 * x)\nFin\n\nFonction valeur (pas : réel) : réel\nDébut\n  x ← pas\n  xm ← x\n  vm ← volume(x)\n  Tant que x + pas < 5 Faire\n    x ← x + pas\n    Si volume(x) > vm Alors\n      vm ← volume(x)\n      xm ← x\n    Fin Si\n  Fin Tant que\n  Retourner xm\nFin",
-     "py": "def volume (x) :\n    return x * (10 - 2 * x) ** 2\n\ndef valeur (pas) :\n    x = pas\n    xm = x\n    vm = volume(x)\n    while x + pas < 5 :\n        x = x + pas\n        if volume(x) > vm :\n            vm = volume(x)\n            xm = x\n    return xm"
+     "py": "def volume (x) :\n    return x * (10 - 2 * x) ** 2\n\ndef valeur (pas) :\n    x = pas\n    xm = x\n    vm = volume(x)\n    while x + pas < 5 :\n        x = x + pas\n        if volume(x) > vm :\n            vm = volume(x)\n            xm = x\n    return xm",
+     "tr": 1
     }
    },
    {
@@ -7115,7 +7167,8 @@
    {
     "code": {
      "algo": "Fonction taux (pas : réel) : réel\nDébut\n  t ← 0\n  Tant que Puissance(1 + t, 5) < 2 Faire\n    t ← t + pas\n  Fin Tant que\n  Retourner t\nFin",
-     "py": "def taux (pas) :\n    t = 0\n    while (1 + t) ** 5 < 2 :\n        t = t + pas\n    return t"
+     "py": "def taux (pas) :\n    t = 0\n    while (1 + t) ** 5 < 2 :\n        t = t + pas\n    return t",
+     "tr": 1
     }
    },
    {

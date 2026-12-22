@@ -158,7 +158,7 @@ def nav(active):
         dds += (f'<div class="dd{" on" if on else ""}"><button class="dd-t" type="button" aria-expanded="false" aria-controls="dd{i}">{g}'
                 f'<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>'
                 f'<div class="dd-m" id="dd{i}">{subs}</div></div>')
-    links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' if CHAPS else "")
+    links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' + ("" if active.startswith("offre") else f'<a href="/traducteur-algorithme-python/"{cur("traducteur-algorithme-python/")}>Traducteur</a>') if CHAPS else "")
     return f"""<header class="nav" data-clarity-unmask="true"><div class="wrap">
 <a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
 <nav class="links" aria-label="Menu">{links}<a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="{SHOP}" target="_blank" rel="noopener">🛒 Boutique</a></nav>
@@ -391,7 +391,9 @@ def home():
 <a class="gp-tile" href="#fiches"><span class="gp-badge free">Gratuit</span><i>📄</i><b>Fiches PDF</b><p>L'essentiel de chaque cours sur 2 à 4 pages, avec les points « À retenir ».</p><span class="gp-go">Télécharger →</span></a>
 <a class="gp-tile" href="#videos"><span class="gp-badge free">Gratuit</span><i>🎥</i><b>Vidéos et lives</b><p>Les notions et les pièges du Bac en vidéo, en tunisien, sur YouTube.</p><span class="gp-go">Regarder →</span></a>
 <a class="gp-tile hot" href="/offre/"><span class="gp-badge">Livre</span><i>📘</i><b>Livres corrigés</b><p>Toutes les séries d'exercices et leurs corrections, des devoirs et des sujets Bac corrigés.</p><span class="gp-go">Voir les livres →</span></a>
-</div></div></section>
+</div>
+<a class="hm-tr" href="/traducteur-algorithme-python/"><i aria-hidden="true">⇄</i><span><b>Traducteur Algorithme ⇄ Python</b><small>Choisis ta classe, écris ton algorithme : il devient du Python, avec tes erreurs expliquées. Gratuit.</small></span><em>Essayer →</em></a>
+</div></section>
 
 <section id="fiches"><div class="wrap">
 <div class="reveal"><span class="eyebrow">Gratuit</span><h2>Fiches de révision PDF</h2><p class="sub">L'essentiel de chaque cours sur 2 à 4 pages, en algorithme et en Python (ou Access et Pandas pour le Bac Éco). Choisis ta classe pour télécharger ses fiches gratuites.</p></div>
@@ -701,7 +703,7 @@ def _blocks(bl):
         elif "list" in b: out.append(f'<ul class="ch-list {b.get("cls","")}">' + "".join(f"<li>{esc(x)}</li>" for x in b["list"]) + "</ul>")
         elif "olist" in b: out.append('<ol class="ch-list">' + "".join(f"<li>{esc(x)}</li>" for x in b["olist"]) + "</ol>")
         elif "pre" in b: out.append(f'<figure class="ch-code one"><figcaption>{esc(b.get("lang","Algorithme"))}</figcaption><pre><code>{_code(b["pre"])}</code></pre></figure>')
-        elif "code" in b: out.append(f'<div class="ch-codes"><figure class="ch-code"><figcaption>{esc(b["code"].get("la","Algorithme"))}</figcaption><pre><code>{_code(b["code"]["algo"])}</code></pre></figure><figure class="ch-code"><figcaption>{esc(b["code"].get("lb","Python"))}</figcaption><pre><code>{_code(b["code"]["py"])}</code></pre></figure></div>')
+        elif "code" in b: out.append(f'<div class="ch-codes"><figure class="ch-code"><figcaption>{esc(b["code"].get("la","Algorithme"))}</figcaption><pre><code>{_code(b["code"]["algo"])}</code></pre></figure><figure class="ch-code"><figcaption>{esc(b["code"].get("lb","Python"))}</figcaption><pre><code>{_code(b["code"]["py"])}</code></pre></figure></div>' + ('<p class="ch-try"><a href="/traducteur-algorithme-python/" data-try>⇄ Essayer ce code dans le traducteur</a></p>' if b["code"].get("tr") else ""))
         elif "table" in b:
             t = b["table"]; mono = set(t.get("mono", []))
             cap = f'<caption>{esc(t["caption"])}</caption>' if t.get("caption") else ""
@@ -797,6 +799,8 @@ def chapter_page(ch):
 </div>
 </main>"""
     page = head(ch["title"], ch.get("meta") or ch["desc"], path, ch["kw"], ld, og_type="article") + body + footer()
+    if "data-try" in body:  # l'exemple du cours part avec l'élève vers le traducteur
+        page = page.replace("</body>", """<script>document.addEventListener("click",function(e){var a=e.target.closest("[data-try]");if(!a)return;var c=a.parentNode.previousElementSibling.querySelector("code");try{sessionStorage.setItem("sh-tr-ex",[].map.call(c.querySelectorAll(".ln"),function(l){return l.textContent.replace(/\\u200b/g,"")}).join("\\n"))}catch(x){}})</script>\n</body>""", 1)
     if 'class="viz"' in body:
         page = page.replace("</body>", f'<script src="/assets/viz.js?v={_V("viz.js")}" defer></script>\n</body>', 1)
     return page
@@ -828,6 +832,7 @@ def chapters_index():
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Cours</span></nav>
 <h1>Cours d'informatique <small>algorithme, Python, Access et Pandas : {len(CHAPS)} cours gratuits avec exercice corrigé</small></h1>
 <p class="ch-intro">{len(CHAPS)} cours gratuits d'informatique du lycée en Tunisie, de la 2ème au Bac, sans compte. Chaque cours : l'explication, l'algorithme et le Python côte à côte (Access et Pandas en Bac Éco), un exemple déroulé, les pièges fréquents et un exercice corrigé. Choisis ta classe pour voir tes cours dans l'ordre du programme, ou cherche une notion. <a href="/informatique-lycee-tunisie/">Le programme classe par classe →</a></p>
+<p class="ch-try"><a href="/traducteur-algorithme-python/">⇄ Nouveau : traduis ton algorithme en Python</a></p>
 <div class="ci" id="parcours">
 <div class="hm-search ci-search" role="search"><label for="ci-q" class="sr-only">Chercher un cours</label><span aria-hidden="true">🔍</span><input id="ci-q" type="search" placeholder="Cherche : tri, tant que, if elif, pandas…" autocomplete="off" enterkeyhint="search"></div>
 <p class="path-q">Ta classe 👇</p>
@@ -929,11 +934,11 @@ Fin Pour""", """for i in range(1, n + 1) :
 def trad_page():
     path = "traducteur-algorithme-python/"
     url = f"{BASE}/{path}"
-    faq = [("Comment traduire un algorithme en Python ?", "Colle ton algorithme dans la case de gauche : le programme Python apparaît à côté. Déclare le type de tes variables en haut, par exemple « n : entier », pour que Lire(n) devienne n = int(input()). Le bouton « Inverser » fait la traduction dans l'autre sens, de Python vers l'algorithme."),
+    faq = [("Comment traduire un algorithme en Python ?", "Choisis ta classe, puis colle ton algorithme dans la première case : le programme Python apparaît à côté. Déclare le type de tes variables en haut, par exemple « n : entier », pour que Lire(n) devienne n = int(input()). Le bouton « Inverser » fait la traduction dans l'autre sens, de Python vers l'algorithme."),
            ("Quelles conventions algorithmiques sont utilisées ?", "Celles du ministère de l'Éducation tunisien pour le lycée : ← pour affecter, div et mod, Si … Fin Si, Pour … Fin Pour, Répéter … Jusqu'à. En Python, le traducteur n'utilise jamais break, comme le demandent ces conventions."),
            ("Pourquoi Python n'a pas de boucle Répéter ?", "Python a seulement for et while. Pour écrire Répéter … Jusqu'à condition, on fait le traitement une première fois, puis on le répète avec while not (condition). Exemple : lire n une fois, puis while not (n > 0) : relire n."),
            ("Est-ce que mon programme est envoyé quelque part ?", "Non. La traduction se fait dans ton téléphone ou ton ordinateur. Rien n'est envoyé ni enregistré."),
-           ("Qu'est-ce que le traducteur ne sait pas encore faire ?", "Les enregistrements et les fichiers ne sont pas encore traduits : il te le dit et te montre la ligne. Il vérifie l'écriture, pas l'idée : teste toujours ton programme avec des exemples.")]
+           ("Qu'est-ce que le traducteur ne sait pas encore faire ?", "Les enregistrements, les fichiers et les interfaces Qt ne sont pas encore traduits : il te le dit et te montre la ligne. Un programme complet avec plusieurs fonctions et procédures se traduit. Il vérifie l'écriture, pas l'idée : teste toujours ton programme avec des exemples.")]
     rows = [["x ← 5", "x = 5"], ["Écrire(\"n = \", n)", "print(\"n = \", n)"], ["Lire(n)   (n entier)", "n = int(input())"], ["Lire(x)   (x réel)", "x = float(input())"], ["Lire(ch)   (ch chaîne)", "ch = input()"],
             ["a div b", "a // b"], ["a mod b", "a % b"], ["a = b", "a == b"], ["a ≠ b", "a != b"], ["a ≤ b", "a <= b"], ["et, ou, non", "and, or, not"], ["Vrai, Faux", "True, False"],
             ["Si … Alors", "if … :"], ["Sinon Si … Alors", "elif … :"], ["Sinon", "else :"], ["Selon x", "match x :"], ["Pour i de 1 à n Faire", "for i in range(1, n + 1) :"], ["Pour i de n à 1 (Pas = -1) Faire", "for i in range(n, 0, -1) :"], ["Tant que … Faire", "while … :"],
@@ -943,6 +948,7 @@ def trad_page():
     tbl = _blocks([{"table": {"head": ["Algorithme", "Python"], "mono": [0, 1], "rows": rows}}])
     les = "".join(f'<a class="chip-link" href="/chapitres/{s}/">{esc(CHAP_BY_SLUG[s]["name"])} <span>→</span></a>' for s in ("operations-elementaires", "si-sinon", "boucle-pour", "repeter-tant-que", "tableaux", "sous-programmes") if s in CHAP_BY_SLUG)
     cls = "".join(f'<a class="chip-link" href="/{c["slug"]}/#livre">📘 {esc(c["short"])} <span>→</span></a>' for c in CLASSES if c["notif"] != "baceco")
+    picks = "".join(f'<button type="button" data-k="{c["notif"]}" data-no="{trad_no(c["notif"])}" data-cname="{esc(c["short"])}">{esc(c["short"])}</button>' for c in CLASSES if c["notif"] != "baceco")
     title = "Traducteur algorithme Python en ligne, gratuit | Sahalha"
     desc = "Convertis ton algorithme en Python, ou ton programme Python en algorithme avec son TDO. Gratuit, erreurs expliquées, conventions du lycée tunisien."
     ld = {"@context": "https://schema.org", "@graph": [
@@ -954,8 +960,8 @@ def trad_page():
 <div class="wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › Traducteur algorithme Python</nav>
 <h1>Traducteur Algorithme ⇄ Python <small>gratuit, selon les conventions du lycée tunisien</small></h1>
-<p class="ch-intro">Écris ou colle ton algorithme : il devient un programme Python. Clique sur « Inverser » pour passer de Python à l'algorithme, avec son tableau de déclaration des objets (TDO). S'il y a une erreur, tu vois la ligne et comment la corriger.</p>
-<div class="trx" data-go="1"><noscript>Active JavaScript pour utiliser le traducteur. Le tableau des conventions est juste en dessous.</noscript></div>
+<p class="ch-intro">Écris ton algorithme : il devient un programme Python. Ou l'inverse, avec le TDO. S'il y a une erreur, tu vois la ligne et comment la corriger.</p>
+<div class="trx" data-go="1"><div class="trc"><h2>Choisis ta classe pour commencer</h2><p>Le traducteur s'adapte : il te montre les exemples et les cours de ta classe.</p><div class="trc-g">{picks}</div><p class="trc-e">Bac Économie et Gestion ? Ton programme, c'est Access et Pandas : <a href="/informatique-bac-economie-gestion/">va sur la page de ta classe →</a></p><noscript>Active JavaScript pour utiliser le traducteur. Le tableau des conventions est juste en dessous.</noscript></div></div>
 <div class="trp-t"><h2>Le tableau de conversion Algorithme → Python</h2><p>Les principales conventions utilisées par le traducteur, à garder sous la main pour réviser.</p>{tbl}
 <h2>Exemple : afficher les nombres pairs de 1 à n</h2>{_blocks([{"code": {"algo": TRAD_EX[0], "py": TRAD_EX[1]}}])}
 <ul class="ch-list"><li>« Pour i de 1 à n » devient range(1, n + 1), car range s'arrête juste avant la dernière valeur.</li><li>« mod » devient %, et le = de la comparaison devient ==.</li><li>« Fin Si » et « Fin Pour » disparaissent : en Python, c'est le décalage vers la droite qui les remplace.</li></ul>
