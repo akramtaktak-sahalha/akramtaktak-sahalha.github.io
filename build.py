@@ -1225,7 +1225,7 @@ def landing_page():
             photos_html = ""
         strip_html = ""
         vf = f"video/demo-{k}.mp4"
-        play = (f'<button type="button" class="lp-play" data-v="/{vf}" data-poster="/video/demo-{k}.webp" aria-label="Voir la démo du livre en vidéo"><i aria-hidden="true">▶</i><span>Voir la démo · {49 if k == "bac" else 43} s</span></button>') if os.path.exists(os.path.join(OUT, vf)) else ""
+        play = (f'<button type="button" class="lp-play" data-v="/{vf}" data-poster="/video/demo-{k}.webp" aria-label="Voir la démo du livre en vidéo"><i aria-hidden="true">▶</i><span><em class="pl-m">🎬 Regarde la démo du livre</em><em class="pl-d">Voir la démo</em> · {49 if k == "bac" else 43} s</span></button>') if os.path.exists(os.path.join(OUT, vf)) else ""
         des = des2 = ""
         if k in FORMULES:  # prix de départ : l'option la moins chère hors packs vidéo
             # prix de la formule présélectionnée (pas « dès » le moins cher : évite l'effet « prix d'appel »)
@@ -1284,7 +1284,7 @@ CT('etape',ETP[0]);CT('classe','aucune');
 function fmTag(p){var f=p&&p.querySelector('.fm');if(!f)return'';var v=(f.dataset.c?f.dataset.c+'-':'')+(f.dataset.f==='pdf'?'pdf':'imprime')+(f.dataset.w?'-video':'');CT('formule',v);return v}
 function clTag(k,p){CT('classe',k);CE('classe_'+k);etape(1);fmTag(p)}
 document.addEventListener('click',function(e){var b=e.target.closest('.lp-offer .fm button[data-v]');if(b){var p=b.closest('.lp-offer'),k=p.id.slice(2);setTimeout(function(){var v=fmTag(p);etape(2);CE('formule_'+k+'_'+v.replace(/-/g,'_'))},0);return}
- var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a,#lp-lb .lb-go,#lp-lb .lb-go2');if(g&&(cur||lk)){var k2=cur?cur.id.slice(2):lk;etape(3);CT('boutique',k2);CE('boutique_'+k2)}},true);
+ var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a,#lp-lb .lb-go,#lp-lb .lb-go2,#lp-vd .vd-cmd');if(g&&(cur||lk)){var k2=cur?cur.id.slice(2):lk;etape(3);CT('boutique',k2);CE('boutique_'+k2)}},true);
 
 var sc=function(){if(scrollY>60){document.body.classList.add('lp-sc');removeEventListener('scroll',sc)}};addEventListener('scroll',sc,{passive:true});
 function unBack(){var bk=document.querySelector('.lp-back'),sp=document.querySelector('.lp-hero .lp-step');if(bk){bk.remove();if(sp)sp.style.display=''}}
@@ -1330,7 +1330,7 @@ function tick(){var ms=fin-new Date();document.querySelectorAll('.cpn-cd').forEa
 c.textContent='⏳ Se termine dans '+(j?j+' j ':'')+z(h)+' h '+z(m)+' min '+z(sec)+' s'});if(ms<=0)document.querySelectorAll('.fm-cpn').forEach(function(x){x.remove()})}tick();setInterval(tick,1000)})();try{window.clarity&&clarity('set','coupon','vu')}catch(e){}
 document.querySelectorAll('.lp-offer .fm').forEach(function(f){cpnPrix(f);f.addEventListener('click',function(){setTimeout(function(){cpnPrix(f)},0)})});
 /* Commander : on copie le code tout seul, l'élève n'a qu'à le coller au paiement */
-document.addEventListener('click',function(e){var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a,#lp-lb .lb-go,#lp-lb .lb-go2');if(!g)return;fb(CPN);try{navigator.clipboard&&navigator.clipboard.writeText(CPN).catch(function(){})}catch(er){}
+document.addEventListener('click',function(e){var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a,#lp-lb .lb-go,#lp-lb .lb-go2,#lp-vd .vd-cmd');if(!g)return;fb(CPN);try{navigator.clipboard&&navigator.clipboard.writeText(CPN).catch(function(){})}catch(er){}
 var o=g.closest('.lp-offer'),k=o?o.dataset.c:'';try{window.clarity&&clarity('event','coupon_auto_'+(k||'barre'))}catch(er){}document.querySelectorAll('.lp-cpn button').forEach(function(b){b.textContent='✅ Code copié ! Colle-le dans « Code promo »'})},true)}
 document.querySelectorAll('.lp-cpn button').forEach(function(b){var lab=b.textContent;b.addEventListener('click',function(){var k=b.closest('.lp-offer').dataset.c;fb(CPN);try{navigator.clipboard&&navigator.clipboard.writeText(CPN).catch(function(){})}catch(e){}
 b.textContent='✅ Copié ! Appuie sur Commander puis colle-le dans « Code promo »';try{window.clarity&&clarity('event','coupon_copie_'+k)}catch(e){}T('Coupon',{classe:k});setTimeout(function(){b.textContent=lab},9000)})});
@@ -1442,14 +1442,20 @@ le.querySelector('.lb-cpn').addEventListener('click',function(e){var b=e.target.
 b.textContent='✅ Copié ! Appuie sur Commander puis colle-le';try{window.clarity&&clarity('event','coupon_copie_apercu_'+lk)}catch(er){}T('Coupon',{classe:lk,ou:'apercu'})});
 le.querySelector('.lb-go2').addEventListener('click',function(){T('VisionneurCommande',{classe:lk,fin:1});CE('apercu_commande_'+lk)});
 var vd=document.getElementById('lp-vd'),vv=vd.querySelector('video'),ve=vd.querySelector('.vd-end'),vk='';
+/* Démo : prix et Commander de la formule choisie (même lien que la carte) ; « Changer de formule » seulement s'il y en a plusieurs */
+function vdGo(o){var g=o.querySelector('.lp-go'),n=o.querySelector('.fm-new'),fp=o.querySelector('.fm-price'),c=ve.querySelector('.vd-cpn'),c0=o.querySelector('.lp-cpn'),v=n?parseFloat(n.textContent.replace(',','.')):0;
+vd.querySelectorAll('.vd-cmd').forEach(function(b){b.href=g.href;['value','fm'].forEach(function(d){if(g.dataset[d])b.dataset[d]=g.dataset[d];else delete b.dataset[d]});b.innerHTML='🛒 Commander'+(v>0?' · <b>'+n.textContent+'</b>':'')});
+ve.querySelector('.vd-n').textContent=o.querySelector('h2').textContent;ve.querySelector('.lb-pr').innerHTML=fp?fp.innerHTML:'';ve.querySelector('.vd-go').hidden=!o.querySelector('.fm button[data-v]');
+var on=RET&&v>0&&c0&&!c0.hidden&&!!o.querySelector('.fm-cpn');c.hidden=!on;if(on)c.innerHTML='🎁 Avec ton code <b>'+CPN+'</b> : <b>'+(Math.round(v*95)/100).toFixed(1).replace('.',',')+'\u00a0DT</b><br><small>Colle-le dans « Code promo » avant de valider</small>'}
+vd.querySelectorAll('.vd-cmd').forEach(function(b){b.addEventListener('click',function(){vv.pause();CE('demo_commande_'+vk);T('DemoCommande',{classe:vk})})});
 function vdHide(){vv.pause();vd.hidden=true;document.body.style.overflow=''}function vdClose(){vdHide();ovDone(vdHide)}
-document.querySelectorAll('.lp-play').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer');vk=o.dataset.c;ve.hidden=true;vd.classList.remove('at-end');
+document.querySelectorAll('.lp-play').forEach(function(b){b.onclick=function(){var o=b.closest('.lp-offer');vk=o.dataset.c;vdGo(o);CE('demo_'+vk);ve.hidden=true;vd.classList.remove('at-end');
 if(vv.getAttribute('src')!==b.dataset.v){vv.poster=b.dataset.poster;vv.src=b.dataset.v}else vv.currentTime=0;vd.hidden=false;document.body.style.overflow='hidden';ovOpen(vdHide);
 var pr=vv.play();if(pr&&pr.catch)pr.catch(function(){});T('Demo',{classe:vk});shVC(o.dataset.s)}});
-vv.addEventListener('ended',function(){ve.hidden=false;vd.classList.add('at-end');T('DemoFin',{classe:vk})});
+vv.addEventListener('ended',function(){ve.hidden=false;vd.classList.add('at-end');CE('demo_fin_'+vk);T('DemoFin',{classe:vk})});
 vd.querySelector('.vd-x').onclick=vdClose;vd.onclick=function(e){if(e.target===vd)vdClose()};
 vd.querySelectorAll('.vd-go').forEach(function(b){b.onclick=function(){vdClose();toCard(vk)}});
-vd.querySelector('.vd-re').onclick=function(){ve.hidden=true;vd.classList.remove('at-end');vv.currentTime=0;vv.play()};
+vd.querySelector('.vd-rj').onclick=function(){ve.hidden=true;vd.classList.remove('at-end');vv.currentTime=0;vv.play()};
 addEventListener('keydown',function(e){if(!vd.hidden&&e.key==='Escape')vdClose()});
 addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')lbClose();if(e.key==='ArrowRight')lb.querySelector('.lb-n').click();if(e.key==='ArrowLeft')lb.querySelector('.lb-p').click()});
 var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)(d<0?lb.querySelector('.lb-n'):lb.querySelector('.lb-p')).click()});
@@ -1486,7 +1492,7 @@ nb.append('👋 Re-bonjour ! Ton livre ',nw,' est juste en dessous ↓');nb.oncl
 <p class="lp-wa"><a class="btn" href="{WA_DIRECT}" target="_blank" rel="noopener">💬 Une question ? WhatsApp</a></p></div></section>
 </main>
 <div id="lp-lb" class="lp-lb" hidden><button type="button" class="lb-x" aria-label="Fermer">✕</button><button type="button" class="lb-p" aria-label="Page précédente">‹</button><img alt="Page du livre"><button type="button" class="lb-n" aria-label="Page suivante">›</button><div class="lb-end" hidden><img class="lb-cov" alt="Couverture du livre" width="600" height="800"><p class="lb-t"></p><ul class="lb-inc"></ul><p class="lb-pr"></p><p class="lb-nt">💵 Tu paies à la livraison · 🚚 Livraison gratuite</p><div class="lb-cpn" hidden></div><a class="btn btn-main lb-go2" target="_blank" rel="noopener">🛒 Commander</a><a class="lb-more" target="_blank" rel="noopener">👀 Plus de détails</a><button type="button" class="lp-share lb-sh">📲 Envoyer à un ami</button></div><p class="lb-c"></p><a class="btn btn-main lb-go" target="_blank" rel="noopener">{"🛒 Commander" if promo else "💰 Voir les prix"}</a></div>
-<div id="lp-vd" class="lp-vd" hidden><button type="button" class="vd-x" aria-label="Fermer la vidéo">✕</button><video playsinline controls preload="none"></video><div class="vd-end" hidden><p><b>Tu as vu la démo 👀</b><br>Choisis maintenant ta formule</p><button type="button" class="btn btn-main vd-go">🛒 Choisis ta formule</button><button type="button" class="vd-re">↺ Revoir la vidéo</button></div><button type="button" class="btn btn-main vd-go vd-go2">🛒 Choisis ta formule</button></div>
+<div id="lp-vd" class="lp-vd" hidden><button type="button" class="vd-x" aria-label="Fermer la vidéo">✕</button><video playsinline controls preload="none"></video><div class="vd-end" hidden><p><b>Tu as vu la démo 👀</b><br><span class="vd-n"></span></p><p class="lb-pr"></p><p class="lb-nt">💵 Tu paies à la livraison · 🚚 Livraison gratuite</p><p class="vd-cpn" hidden></p><a class="btn btn-main vd-cmd" target="_blank" rel="noopener">🛒 Commander</a><button type="button" class="vd-re vd-go">Changer de formule</button><button type="button" class="vd-re vd-rj">↺ Revoir la vidéo</button></div><a class="btn btn-main vd-cmd vd-go2" target="_blank" rel="noopener">🛒 Commander</a></div>
 <div id="lp-rem" class="lp-sbar lp-rem" role="status"><span><b>👆 Choisis ta classe</b><small>pour voir ton livre et l'offre</small></span><button type="button" class="btn btn-main lp-rem-go"><i>📘 </i>Ma classe</button><button type="button" class="lp-rem-x" aria-label="Fermer le rappel">✕</button></div>
 <div id="lp-sbar" class="lp-sbar"><span><b>Livre</b><small>{"🔥 " + promo.split(" sur")[0] + " · Livraison gratuite" if promo else "Livraison gratuite"}</small></span><a class="btn btn-main" href="#" target="_blank" rel="noopener">{"🛒 Commander" if promo else "💰 Voir les prix"}</a></div>
 <script>{js}</script>"""

@@ -1283,3 +1283,15 @@ html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
 .lp-cpnm-2{display:none}
 .lp-col>.lp-cpnm{font-size:12.5px;padding:6px 8px;max-width:210px}
 @media(max-width:700px){.lp-offer .lp-cpnm-2{display:block;margin:-2px auto 10px}.lp-col>.lp-cpnm{display:none}}
+/* Démo vidéo : bouton plus visible sous le livre + prix et Commander à la fin */
+.lp-play span{font-family:var(--font)}.lp-play em{font-style:normal}.pl-m{display:none}
+@media(max-width:700px){.pl-m{display:inline}.pl-d{display:none}
+.lp-play span{font-size:15px;padding:11px 18px;top:calc(100% + 14px);box-shadow:0 10px 20px -8px rgba(196,82,30,.75);animation:vdring 2.2s ease-out infinite}
+.lp-play i{width:62px;height:62px;font-size:25px}
+.lp-book:has(.lp-play){margin-bottom:72px}}
+@keyframes vdring{0%{outline:2px solid rgba(232,116,58,.75);outline-offset:0}70%,100%{outline:2px solid rgba(232,116,58,0);outline-offset:9px}}
+@media(max-width:360px){.lp-play span{font-size:13px;padding:10px 13px}}
+@media(prefers-reduced-motion:reduce){.lp-play span{animation:none}}
+.vd-end .vd-cmd{width:100%;box-sizing:border-box;justify-content:center;margin:0}
+.vd-end .vd-re[hidden]{display:none}.vd-end .vd-re{padding:4px 0}
+.vd-end .vd-cpn{border:2px dashed #dc2626;border-radius:12px;background:#fef2f2;padding:7px 10px;font-size:14px;color:#3b2417}.vd-end .vd-cpn[hidden]{display:none}
