@@ -1,63 +1,63 @@
 {
  "/": [
-  "2649bdbb1e8e",
-  "2026-12-20"
+  "2957a6d2f36d",
+  "2026-12-22"
  ],
  "/algorithme-python-2eme-informatique/": [
-  "1e0f2562254f",
-  "2026-12-18"
+  "3e84e1eeaebb",
+  "2026-12-22"
  ],
  "/algorithme-python-2eme-sciences/": [
-  "26901620f317",
-  "2026-12-18"
+  "605dd39c8cf4",
+  "2026-12-22"
  ],
  "/algorithme-python-3eme-informatique/": [
-  "db5e39248aed",
-  "2026-12-18"
+  "6c43f92fe2e0",
+  "2026-12-22"
  ],
  "/algorithme-python-3eme-sciences/": [
-  "abf1b26c06f6",
-  "2026-12-18"
+  "b17c8085102c",
+  "2026-12-22"
  ],
  "/bac-algorithme-python-tunisie/": [
-  "f184dd2f76c4",
-  "2026-12-18"
+  "851f44db2366",
+  "2026-12-22"
  ],
  "/chapitres/": [
-  "12a9bdb80558",
-  "2026-12-20"
+  "5dd2b78b4b4f",
+  "2026-12-22"
  ],
  "/chapitres/algorithmes-arithmetiques/": [
-  "3be5a89827f0",
-  "2026-12-20"
+  "a33149bfb841",
+  "2026-12-22"
  ],
  "/chapitres/algorithmes-de-recherche/": [
-  "276257d0eebf",
-  "2026-12-20"
+  "8ce51bc0b491",
+  "2026-12-22"
  ],
  "/chapitres/algorithmes-recurrents/": [
-  "bf67d8e68644",
-  "2026-12-20"
+  "1c662e77b88c",
+  "2026-12-22"
  ],
  "/chapitres/analyser-donnees-pandas/": [
   "7decdeb1d004",
   "2026-12-20"
  ],
  "/chapitres/approximation-optimisation/": [
-  "0b1688e0d62c",
-  "2026-12-20"
+  "5b318863d0e9",
+  "2026-12-22"
  ],
  "/chapitres/bases-de-donnees-access/": [
   "bca1a4b1d0f3",
   "2026-12-20"
  ],
  "/chapitres/boucle-pour/": [
-  "59ff584e41f1",
-  "2026-12-20"
+  "692b80faadea",
+  "2026-12-22"
  ],
  "/chapitres/conversions-de-bases/": [
-  "8c14a569a995",
-  "2026-12-20"
+  "a2b5f6276e8d",
+  "2026-12-22"
  ],
  "/chapitres/enregistrements/": [
   "7c893c225f5a",
@@ -76,8 +76,8 @@
   "2026-12-20"
  ],
  "/chapitres/matrices/": [
-  "a038c943471c",
-  "2026-12-20"
+  "e915fa3dd681",
+  "2026-12-22"
  ],
  "/chapitres/operations-elementaires/": [
   "eb1740a8c479",
@@ -92,8 +92,8 @@
   "2026-12-20"
  ],
  "/chapitres/repeter-tant-que/": [
-  "762793b9c73a",
-  "2026-12-20"
+  "5ccbe56756bf",
+  "2026-12-22"
  ],
  "/chapitres/requetes-action-access/": [
   "a92b68aae62f",
@@ -104,40 +104,40 @@
   "2026-12-20"
  ],
  "/chapitres/si-sinon/": [
-  "2d149db440ef",
-  "2026-12-20"
+  "1f0943efd435",
+  "2026-12-22"
  ],
  "/chapitres/sous-programmes-et-tableaux/": [
-  "980bf0d9240e",
-  "2026-12-20"
+  "ee99138e70f8",
+  "2026-12-22"
  ],
  "/chapitres/sous-programmes/": [
-  "2f3e1a957e2f",
-  "2026-12-20"
+  "132b4e7ed42b",
+  "2026-12-22"
  ],
  "/chapitres/tableaux/": [
-  "851ca13ac0eb",
-  "2026-12-20"
+  "6106caf9ca09",
+  "2026-12-22"
  ],
  "/chapitres/tri-a-bulles/": [
-  "a7451c4bd727",
-  "2026-12-20"
+  "9148cbdf79cd",
+  "2026-12-22"
  ],
  "/chapitres/tri-par-insertion/": [
-  "d487638fb533",
-  "2026-12-20"
+  "69978902ece1",
+  "2026-12-22"
  ],
  "/chapitres/tri-par-selection/": [
-  "f764d2f6db73",
-  "2026-12-20"
+  "f4f2cf6187c2",
+  "2026-12-22"
  ],
  "/confidentialite/": [
   "b8367999ab4a",
   "2026-12-18"
  ],
  "/informatique-bac-economie-gestion/": [
-  "b2c3f495cfac",
-  "2026-12-19"
+  "28c21d2178ca",
+  "2026-12-22"
  ],
  "/informatique-lycee-tunisie/": [
   "9fa4883e4ccc",
@@ -146,5 +146,9 @@
  "/qui-est-akram/": [
   "a5877c64f680",
   "2026-12-20"
+ ],
+ "/traducteur-algorithme-python/": [
+  "21135f2ce0ad",
+  "2026-12-22"
  ]
 }

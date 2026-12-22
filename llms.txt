@@ -15,6 +15,7 @@ Chaque cours donne l'explication, l'algorithme et le programme Python côte à c
 ## Guide
 - [Informatique au lycée en Tunisie](https://sahalha.tn/informatique-lycee-tunisie/): le programme classe par classe, les cours, les fiches et les livres
 - [Tous les cours](https://sahalha.tn/chapitres/): les 26 cours, avec recherche et filtre par classe
+- [Traducteur Algorithme ⇄ Python](https://sahalha.tn/traducteur-algorithme-python/): convertit un algorithme en Python et un programme Python en algorithme (avec TDO), selon les conventions du lycée tunisien, et explique les erreurs
 
 ## Cours
 - [Opérations élémentaires et structures de données simples](https://sahalha.tn/chapitres/operations-elementaires/): Un algorithme s'écrit entre Début et Fin, et ses objets se déclarent dans le TDO. En Python, Lire(x) devient x = int(input()), Écrire devient print et ← devient =. Pour le quotient et le reste d'une division entière : div s'écrit // et mod s'écrit %. Étape suivante : les structures conditionnelles Si / Sinon.
