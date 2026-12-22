@@ -146,6 +146,10 @@ window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;if(loc
 <body>
 <a class="skip" href="#main">Aller au contenu</a>"""
 
+def sans_algo(path):
+    """Pages réservées au Bac Éco (Access et Pandas) : pas de lien vers le traducteur Algorithme <-> Python."""
+    p = path.strip("/")
+    return any(c["slug"] == p for c in CLASSES if c["notif"] == "baceco") or any("chapitres/" + ch["slug"] == p for ch in CHAPS if ch.get("classes") == ["baceco"])
 def nav(active):
     cur = lambda p: " aria-current=page" if p == active else ""
     groups = {}
@@ -158,7 +162,7 @@ def nav(active):
         dds += (f'<div class="dd{" on" if on else ""}"><button class="dd-t" type="button" aria-expanded="false" aria-controls="dd{i}">{g}'
                 f'<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>'
                 f'<div class="dd-m" id="dd{i}">{subs}</div></div>')
-    links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' + ("" if active.startswith("offre") else f'<a href="/traducteur-algorithme-python/"{cur("traducteur-algorithme-python/")}>Traducteur</a>') if CHAPS else "")
+    links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' + ("" if active.startswith("offre") or sans_algo(active) else f'<a href="/traducteur-algorithme-python/"{cur("traducteur-algorithme-python/")}>Algo ⇄ Python</a>') if CHAPS else "")
     return f"""<header class="nav" data-clarity-unmask="true"><div class="wrap">
 <a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
 <nav class="links" aria-label="Menu">{links}<a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="{SHOP}" target="_blank" rel="noopener">🛒 Boutique</a></nav>
@@ -392,7 +396,7 @@ def home():
 <a class="gp-tile" href="#videos"><span class="gp-badge free">Gratuit</span><i>🎥</i><b>Vidéos et lives</b><p>Les notions et les pièges du Bac en vidéo, en tunisien, sur YouTube.</p><span class="gp-go">Regarder →</span></a>
 <a class="gp-tile hot" href="/offre/"><span class="gp-badge">Livre</span><i>📘</i><b>Livres corrigés</b><p>Toutes les séries d'exercices et leurs corrections, des devoirs et des sujets Bac corrigés.</p><span class="gp-go">Voir les livres →</span></a>
 </div>
-<a class="hm-tr" href="/traducteur-algorithme-python/"><i aria-hidden="true">⇄</i><span><b>Traducteur Algorithme ⇄ Python</b><small>Choisis ta classe, écris ton algorithme : il devient du Python, avec tes erreurs expliquées. Gratuit.</small></span><em>Essayer →</em></a>
+<a class="hm-tr" href="/traducteur-algorithme-python/"><i aria-hidden="true">⇄</i><span><b>Traducteur Algorithme ⇄ Python</b><small>Pour les classes qui étudient l'algorithme : écris-le, il devient du Python, avec tes erreurs expliquées. Gratuit.</small></span><em>Essayer →</em></a>
 </div></section>
 
 <section id="fiches"><div class="wrap">
@@ -832,7 +836,7 @@ def chapters_index():
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Cours</span></nav>
 <h1>Cours d'informatique <small>algorithme, Python, Access et Pandas : {len(CHAPS)} cours gratuits avec exercice corrigé</small></h1>
 <p class="ch-intro">{len(CHAPS)} cours gratuits d'informatique du lycée en Tunisie, de la 2ème au Bac, sans compte. Chaque cours : l'explication, l'algorithme et le Python côte à côte (Access et Pandas en Bac Éco), un exemple déroulé, les pièges fréquents et un exercice corrigé. Choisis ta classe pour voir tes cours dans l'ordre du programme, ou cherche une notion. <a href="/informatique-lycee-tunisie/">Le programme classe par classe →</a></p>
-<p class="ch-try"><a href="/traducteur-algorithme-python/">⇄ Nouveau : traduis ton algorithme en Python</a></p>
+<p class="ch-try" id="ci-tr"><a href="/traducteur-algorithme-python/">⇄ Nouveau : traduis ton algorithme en Python</a></p>
 <div class="ci" id="parcours">
 <div class="hm-search ci-search" role="search"><label for="ci-q" class="sr-only">Chercher un cours</label><span aria-hidden="true">🔍</span><input id="ci-q" type="search" placeholder="Cherche : tri, tant que, if elif, pandas…" autocomplete="off" enterkeyhint="search"></div>
 <p class="path-q">Ta classe 👇</p>
@@ -852,7 +856,7 @@ var get=function(k){{try{{return localStorage.getItem(k)}}catch(e){{return null}
 var nz=function(x){{return x.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ")}};
 cards.forEach(function(c){{c.dataset.n=nz(c.dataset.q);if(done.indexOf(c.dataset.slug)>-1){{c.classList.add("done");c.querySelector(".pc-go").textContent="✓"}}}});
 var cur="all";
-function draw(){{var w=nz(q.value).trim().split(/\\s+/).filter(Boolean),k=cur,shown=0;
+function draw(){{var w=nz(q.value).trim().split(/\\s+/).filter(Boolean),k=cur,shown=0;document.getElementById("ci-tr").hidden=k==="baceco";
 r.querySelectorAll(".ci-tabs .pt").forEach(function(b){{var a=b.dataset.k===k;b.classList.toggle("on",a);b.setAttribute("aria-pressed",a)}});
 var ok=function(c){{return w.every(function(x){{return c.dataset.n.indexOf(x)>-1}})}};
 if(k==="all"){{cards.forEach(function(c,i){{g1.appendChild(c);c.classList.remove("new");c.querySelector(".pc-n").textContent=("0"+(i+1)).slice(-2);c.querySelector(".pc-t").textContent=c.dataset.t;c.hidden=!ok(c);if(!c.hidden)shown++}});hn.hidden=hr.hidden=true;
