@@ -627,12 +627,18 @@ function tidy(src){var st=[],w=[],cont=false,TOP=function(){return st[st.length-
     w.push(d);cont=/\b(et|ou)$/.test(n)});
   return{w:w,next:dep()+(cont?1:0),out:src.split("\n").map(function(L,i){return L.trim()?"  ".repeat(w[i])+L.trim():""}).join("\n")}}
 
+/* ---------- Python ou algorithme ? ---------- */
+function lang(src){var p=0,a=0;src.split("\n").forEach(function(L){var n=nz(L).replace(/"[^"]*"/g,'""').trim();if(!n)return;
+    if(/←|<-(?!\d)|:=/.test(n)||/^(debut|fin|fin ?(si|pour|tant ?que|selon)|si\b.*\balors|sinon|pour\b.*\bfaire|tant ?que|repeter|jusqu.*|ecrire(_nl)? ?\(.*|lire ?\(.*|procedure\b.*|fonction\b.*|algorithme\b.*|retourner\b.*|selon\b.*)/.test(n))a++;
+    else if(/^(def \w+ ?\(|from \w+ import|import \w|elif\b|else ?:|if\b.*:|while\b.*:|for \w+ in\b|return\b|print ?\(|global \w|match\b.*:|case\b.*:)/.test(n)||/^[\w\[\], ]+ ?[-+*\/]?= ?[^=]/.test(n))p++});
+  return p>2*a?"py":a>2*p?"algo":""}
+
 /* ---------- entrée ---------- */
 function cx0(){return{err:[],tip:[],used:{},tdo:[]}}
 function done(cx,out){var s={},u=function(a){return a.filter(function(x){var k=(x.l||"")+x.m;if(s[k])return false;s[k]=1;return true}).sort(function(a,b){return(a.l||999)-(b.l||999)})};return{out:out,err:u(cx.err),tip:u(cx.tip),used:cx.used,tdo:cx.tdo}}
 function run(src,p,g,ov){var cx=cx0(),out="";cx.ov=ov;cx.flag=function(){return false};if(!src.trim())return done(cx,"");
   try{out=g(p(src,cx),cx)}catch(e){if(e instanceof Err)cx.err.push({l:e.l,m:e.m});else{cx.err.push({m:"je n'arrive pas à traduire ce texte. Vérifie les lignes une par une."});cx.bug=String(e&&e.stack||e)}}var r=done(cx,out);r.bug=cx.bug;r.obj=cx.obj;r.vt=cx.vt;r.tdnt=cx.tdnt;return r}
-var TRAD={tidy:tidy,/* ov : types choisis dans le tableau, { "": {n:"Réel"}, "moyenne": {s:"Réel"} } */
+var TRAD={tidy:tidy,lang:lang,/* ov : types choisis dans le tableau, { "": {n:"Réel"}, "moyenne": {s:"Réel"} } */
   algo2py:function(s,ov){var o={},k,r;for(k in ov||{})o[nz(k)]=ov[k];r=run(s,parseAlgo,genPy,o);if(!r.obj)return r;
     var v={};try{v=TRAD.py2algo(r.out).vt||{}}catch(e){}
     r.obj.forEach(function(b){var V=v[b.m]||{};b.r.forEach(function(x){if(!x.t){var t=V[x.p];x.t=t||null;if(!t)x.q=true}})});return r},
@@ -680,7 +686,7 @@ function pick(box){var c=box.querySelector(".trc");if(!c)return mount(box);var b
   try{k=localStorage.getItem(KEY)}catch(e){}var b=bs.filter(function(x){return x.dataset.k==k})[0];if(b)open(b)}
 function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   if(!document.getElementById("tr-css")){var st=el("style");st.id="tr-css";st.textContent=CSS;document.head.appendChild(st)}
-  var no=(box.dataset.no||"").split(",").filter(Boolean),cn=box.dataset.cname||"",a2p=true,last=null,tm,R=TRAD,busy=0,esc=0,nLines=1;
+  var no=(box.dataset.no||"").split(",").filter(Boolean),cn=box.dataset.cname||"",a2p=true,last=null,tm,R=TRAD,busy=0,esc=0,note="",nLines=1;
   var w=el("div","tr");w.setAttribute("data-clarity-mask","true");
   var top=el("div","tr-top"),l1=el("div","tr-l"),sw=el("button","tr-sw","⇄\u00a0 Inverser"),l2=el("div","tr-l");sw.type="button";top.append(l1,sw,l2);
   var g=el("div","tr-g"),b1=el("div","tr-b"),nb=el("div","tr-n"),ta=el("textarea"),b2=el("div","tr-b"),o=el("pre","tr-o");
@@ -689,7 +695,7 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   cp.type=cl.type="button";act.append(cp,cl);msg.setAttribute("aria-live","polite");why.append(su,wl);
   exs.append(el("span","","Essaie un exemple :"));
   var list=EX.base.slice();if(no.indexOf("rep")<0)list.push(EX.boucle);if(no.indexOf("sp")<0)list.push(EX.tab);list.push(EX.err);
-  list.forEach(function(x){var b=el("button","",x[0]);b.type="button";b.onclick=function(){ov={};opn={};if(a2p)ta.value=x[1];else ta.value=x===EX.err?'n = int(input())\nif n > 0\n    n = n - 1\nprint(n)':R.algo2py(x[1]).out;go()};exs.append(b)});
+  list.forEach(function(x){var b=el("button","",x[0]);b.type="button";b.onclick=function(){note="";ov={};opn={};if(a2p)ta.value=x[1];else ta.value=x===EX.err?'n = int(input())\nif n > 0\n    n = n - 1\nprint(n)':R.algo2py(x[1]).out;go()};exs.append(b)});
   var L=el("div"),D=el("div");L.style.gridArea="l";D.style.gridArea="r";L.append(b1,keys);D.append(b2,act);g.append(L,D,msg);if(change){var cb=el("div","tr-cl"),cg=el("button","","Changer");cb.append(el("b","","🎓 "+cn));cg.type="button";cg.onclick=function(){change({v:ta.value,a:a2p,o:ov})};cb.append(cg);w.append(cb)}if(box.dataset.ok){var sc=el("p","trx-s"),lm=box.dataset.lim;sc.append(el("b","","✅ Fait pour les chapitres de base :")," "+box.dataset.ok);if(lm)sc.append(el("br"),el("b","","⚠️ Pas encore :")," "+lm);w.append(sc)}g.append(tdo);w.append(top,exs,g,why);box.textContent="";box.append(w);
   function ins(s){var i=ta.selectionStart,j=ta.selectionEnd;ta.focus();if(!document.execCommand||!document.execCommand("insertText",false,s)){ta.value=ta.value.slice(0,i)+s+ta.value.slice(j);ta.selectionStart=ta.selectionEnd=i+s.length}go()}
   function side(){g.className="tr-g "+(a2p?"a":"p");l1.textContent=a2p?"Algorithme":"Python";l2.textContent=a2p?"Python":"Algorithme";ta.setAttribute("aria-label","Ton "+(a2p?"algorithme":"programme Python"));o.setAttribute("aria-label","Traduction en "+(a2p?"Python":"algorithme"));
@@ -701,7 +707,8 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   function lead(i){return/^ */.exec(ta.value.slice(i))[0].length}
   /* met la ligne qui commence en i à n espaces, le curseur suit */
   function setInd(i,n){var k=lead(i),p=ta.selectionStart;if(k==n)return;put(i,i+k," ".repeat(n),p<i?p:Math.max(i+n,p+n-k))}
-  function range(){var v=ta.value.replace(/\t/g,"  "),p=ta.selectionStart,b=bol(p),ln=ta.value.slice(0,b).split("\n").length-1,col=Math.max(0,p-b-lead(b)),t=R.tidy(v).out,ls=t.split("\n"),q=0;for(var i=0;i<ln;i++)q+=ls[i].length+1;put(0,ta.value.length,t,Math.min(t.length,q+/^ */.exec(ls[ln]||"")[0].length+col));go()}
+  function flip(){a2p=!a2p;ov={};opn={};side();clearTimeout(tm);go()}
+  function range(){if(R.lang(ta.value)=="py"){flip();return}var v=ta.value.replace(/\t/g,"  "),p=ta.selectionStart,b=bol(p),ln=ta.value.slice(0,b).split("\n").length-1,col=Math.max(0,p-b-lead(b)),t=R.tidy(v).out,ls=t.split("\n"),q=0;for(var i=0;i<ln;i++)q+=ls[i].length+1;put(0,ta.value.length,t,Math.min(t.length,q+/^ */.exec(ls[ln]||"")[0].length+col));go()}
   function shift(s){var N=a2p?2:4,i=bol(ta.selectionStart),e=ta.selectionEnd,A=ta.selectionStart,B=e,t=ta.value.slice(i,e),many=t.indexOf("\n")>=0;
     if(!many){var k=lead(i);setInd(i,Math.max(0,s>0?(Math.floor(k/N)+1)*N:(Math.ceil(k/N)-1)*N));go();return}
     var o=t.split("\n").map(function(L){return s>0?(L?" ".repeat(N)+L:L):L.replace(new RegExp("^ {1,"+N+"}"),"")}).join("\n");put(i,e,o,i,i+o.length);go()}
@@ -752,20 +759,23 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
     var n=Math.max(1,ta.value.split("\n").length);nb.textContent="";for(var i=1;i<=n;i++)nb.append(el("i",bad[i]?"bad":"",i));b1.style.minHeight=b2.style.minHeight=Math.min(480,Math.max(innerWidth>760?270:210,n*(innerWidth>760?22.5:25.7)+30))+"px";nb.scrollTop=ta.scrollTop;
     o.textContent="";if(!r.out)o.append(el("span","c",ta.value.trim()?"La traduction arrive dès que la première erreur est corrigée.":"La traduction apparaît ici."));
     else r.out.split("\n").forEach(function(z){o.append(/^\s*[#{]/.test(z)?el("span","c",z+"\n"):document.createTextNode(z+"\n"))});
-    msg.textContent="";r.err.slice(0,5).forEach(function(e){msg.append(el("li","",(e.l?"Ligne "+e.l+" : ":"")+e.m))});if(r.err.length>5)msg.append(el("li","","… et "+(r.err.length-5)+" autres. Corrige d'abord les premières."));
+    msg.textContent="";if(note)msg.append(el("li","t",note));
+    /* mauvais côté : un seul message et un bouton, pas une liste d'erreurs */
+    var lg=r.err.length?R.lang(ta.value):"";if(lg&&(lg=="py")==a2p&&ta.value.trim().indexOf("\n")>0){var li=el("li","t","C'est "+(a2p?"du Python":"un algorithme")+". "),fb=el("button","tr-sw","⇄ Traduire en "+(a2p?"algorithme":"Python"));fb.type="button";fb.onclick=flip;li.append(fb);msg.append(li);nb.querySelectorAll(".bad").forEach(function(z){z.className=""});o.textContent="";o.append(el("span","c","La traduction apparaît ici."));tdo.textContent="";wl.textContent="";why.hidden=true;return}
+    r.err.slice(0,5).forEach(function(e){msg.append(el("li","",(e.l?"Ligne "+e.l+" : ":"")+e.m))});if(r.err.length>5)msg.append(el("li","","… et "+(r.err.length-5)+" autres. Corrige d'abord les premières."));
     if(!r.err.length)r.tip.filter(function(e){return!e.tb}).slice(0,4).forEach(function(e){msg.append(el("li","t","💡 "+(e.l?"Ligne "+e.l+" : ":"")+e.m))});
     var out=no.filter(function(k){return r.used[k]&&NM[k]});if(out.length)msg.append(el("li","t","📚 Pas encore au programme de "+cn+" : "+out.map(function(k){return NM[k]}).join(", ")+"."));
     if(r.out&&!r.err.length)msg.prepend(el("li","ok","✅ Traduction terminée, aucune erreur d'écriture trouvée."));
     tables(r);
     var ru=W.filter(function(x){return r.used[x[0]]&&!(x[0]=="idx"&&r.used.mat)});why.hidden=!r.out||!ru.length;su.textContent="Pourquoi ? Les "+(ru.length>1?ru.length+" règles utilisées":"règles utilisées")+" ici";wl.textContent="";
     ru.forEach(function(x){var li=el("li");li.innerHTML=x[2];if(no.indexOf(x[0])<0){var a=el("a","","Revoir le cours →");a.href="/chapitres/"+x[1]+"/";li.append(" ",a)}wl.append(li)})}
-  sw.onclick=function(){if(last&&last.out&&!last.err.length){var nv=a2p?{}:fromPy(last);ta.value=last.out;ov=nv}else ov={};opn={};a2p=!a2p;side();go()};
-  cl.onclick=function(){ta.value="";ov={};opn={};go();ta.focus()};
+  sw.onclick=function(){note="";if(last&&last.out&&!last.err.length){var nv=a2p?{}:fromPy(last);ta.value=last.out;ov=nv}else ov={};opn={};a2p=!a2p;side();go()};
+  cl.onclick=function(){note="";ta.value="";ov={};opn={};go();ta.focus()};
   cp.onclick=function(){if(!last||!last.out)return;var ok=function(){cp.textContent="✅ Copié";setTimeout(function(){cp.textContent="📋 Copier le résultat"},1500)};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(last.out).then(ok,function(){});else{var t=el("textarea");t.value=last.out;document.body.append(t);t.select();document.execCommand("copy");t.remove();ok()}};
   ["focus","blur"].forEach(function(n){ta.addEventListener(n,function(){document.body.classList.toggle("tr-typing",n=="focus")})});ta.addEventListener("scroll",function(){nb.scrollTop=ta.scrollTop});
   ta.addEventListener("input",function(e){if(!busy){var y=e.inputType||"";
-      var ln=ta.value.split("\n").length,more=ln-nLines>1&&!/^history|^delete/.test(y);nLines=ln;
-      if(more){if(a2p)range()}
+      var ln=ta.value.split("\n").length,more=ln-nLines>1&&!/^history|^delete/.test(y)||ln>1&&/^insertFrom(Paste|Drop)$/.test(y);nLines=ln;
+      note="";if(more){var lg=R.lang(ta.value);if(lg&&(lg=="py")==a2p){flip();note="🔁 J'ai reconnu "+(a2p?"un algorithme":"du Python")+" : j'ai changé le sens de la traduction.";if(a2p)range()}else if(a2p)range()}
       else if(y=="insertLineBreak"||y=="insertParagraph"||y=="insertText"&&(e.data==="\n"||e.data===null&&ta.value[ta.selectionStart-1]=="\n"))nl();
       else if(y=="insertText"&&!e.isComposing)closeLine();
       nLines=ta.value.split("\n").length}
