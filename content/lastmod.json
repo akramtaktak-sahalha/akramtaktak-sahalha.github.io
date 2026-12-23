@@ -40,8 +40,8 @@
   "2026-12-23"
  ],
  "/chapitres/analyser-donnees-pandas/": [
-  "7decdeb1d004",
-  "2026-12-20"
+  "b2707a57f734",
+  "2026-12-23"
  ],
  "/chapitres/approximation-optimisation/": [
   "f1f565b0f99c",
@@ -72,8 +72,8 @@
   "2026-12-23"
  ],
  "/chapitres/manipuler-dataframe-pandas/": [
-  "3524d02c696f",
-  "2026-12-20"
+  "edb641f277f7",
+  "2026-12-23"
  ],
  "/chapitres/matrices/": [
   "2bbdfff2df0f",
@@ -84,8 +84,8 @@
   "2026-12-23"
  ],
  "/chapitres/pandas-premiers-pas/": [
-  "9fb2ec4254fc",
-  "2026-12-20"
+  "74c6d7d2b726",
+  "2026-12-23"
  ],
  "/chapitres/qt-designer-bac-pratique/": [
   "36b01f1f43cd",
@@ -96,12 +96,12 @@
   "2026-12-23"
  ],
  "/chapitres/requetes-action-access/": [
-  "a92b68aae62f",
-  "2026-12-20"
+  "2b1a1dead2e1",
+  "2026-12-23"
  ],
  "/chapitres/requetes-selection-access/": [
-  "1a40b3abbb6e",
-  "2026-12-20"
+  "aac5cd693149",
+  "2026-12-23"
  ],
  "/chapitres/si-sinon/": [
   "52e58b6dc088",
@@ -136,7 +136,7 @@
   "2026-12-18"
  ],
  "/informatique-bac-economie-gestion/": [
-  "00bf7e0a19a1",
+  "cb57bb86804f",
   "2026-12-23"
  ],
  "/informatique-lycee-tunisie/": [
@@ -146,6 +146,10 @@
  "/qui-est-akram/": [
   "a5877c64f680",
   "2026-12-20"
+ ],
+ "/sujet-blanc-bac-economie-gestion/": [
+  "57c38c368f40",
+  "2026-12-23"
  ],
  "/traducteur-algorithme-python/": [
   "21a1b65a2de1",
