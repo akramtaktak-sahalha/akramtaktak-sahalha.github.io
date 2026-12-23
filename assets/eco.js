@@ -15,13 +15,14 @@ function show(v,t){if(v==null)return "";if(t=="D")return fr(v);if(typeof v=="num
 function near(a,b){return typeof a=="number"&&typeof b=="number"?Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(a),Math.abs(b)):a===b}
 function low(s){return String(s).toLowerCase()}
 function lev(a,b){a=low(a);b=low(b);var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var q=[i];for(j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=q}return p[b.length]}
-function closest(x,L){var b=null,n=3;L.forEach(function(l){var d=lev(x,l);if(d<n){n=d;b=l}});return b}
+function closest(x,L){var b=null,n=String(x).length<4?2:3;L.forEach(function(l){var d=lev(x,l);if(d<n){n=d;b=l}});return b}
 /* ---------- Access : criteres ---------- */
 var KW={et:"ET",and:"ET",ou:"OU",or:"OU",entre:"ENTRE",between:"ENTRE",comme:"COMME",like:"COMME",est:"EST",is:"EST",pas:"PAS",not:"PAS",null:"NULL",dans:"IN","in":"IN"};
 var TN={T:"du texte",N:"un nombre",D:"une date"};
 function critTok(s){var i=0,o=[],m;while(i<s.length){var r=s.slice(i);
   if(m=/^\s+/.exec(r)){}
   else if(r[0]=='"'){m=/^"([^"]*)"/.exec(r);if(!m)fail("Il manque un guillemet : un texte s'écrit \"comme ça\".");o.push({k:"str",v:m[1]})}
+  else if(m=/^'([^']*)'/.exec(r))o.push({k:"str",v:m[1]});
   else if(r[0]=="#"){m=/^#([^#]*)#/.exec(r);if(!m)fail("Il manque un dièse : une date s'écrit #jj/mm/aaaa#.");var d=iso(m[1]);if(!d)fail("« "+m[1]+" » n'est pas une date correcte. Écris #jj/mm/aaaa#, par exemple #15/03/2026#.");o.push({k:"date",v:d})}
   else if(r[0]=="["){m=/^\[([^\[\]]*)\]/.exec(r);if(!m)fail("Il manque un crochet : un paramètre s'écrit [Ta question :].");if(!m[1].trim())fail("Écris une question entre les crochets, par exemple [Donner le numéro :].");o.push({k:"par",v:m[1].trim()})}
   else if(r[0]=="]")fail("Il manque le crochet ouvrant [.");
@@ -57,7 +58,7 @@ function parseCrit(src,t,champs){src=quotes(src).trim();if(!src)return null;var 
   if(x.k=="("){i++;v=or();if(pk().k!=")")fail("Il manque une parenthèse fermante.");i++;return {f:v.f,s:"("+v.s+")"}}
   if(x.k=="ENTRE"){i++;v=val();if(pk().k!="ET")fail("Après Entre, il faut deux valeurs séparées par Et : Entre … Et …");i++;w=val();
    return {f:function(a,P){var p=v.g(P),q=w.g(P);if(a==null||p==null||q==null)return false;if(cmp(p,q)>0){var z=p;p=q;q=z}return cmp(a,p)>=0&&cmp(a,q)<=0},s:"Entre "+v.s+" Et "+w.s}}
-  if(x.k=="COMME"){i++;var y=T[i++];if(!y||y.k!="str"&&y.k!="bare")fail("Après Comme, il faut un modèle entre guillemets, par exemple Comme \"A*\".");var p=y.k=="str"?y.v:y.w;consts.push(p.replace(/[*?]/g,""));return {f:like(p),s:'Comme "'+p+'"'}}
+  if(x.k=="COMME"){i++;var y=T[i++];if(y&&y.k=="par"){i--;var pv=val();return {f:function(a,P){var z=pv.g(P);return z!=null&&like(String(z))(a)},s:"Comme "+pv.s}}if(!y||y.k!="str"&&y.k!="bare")fail("Après Comme, il faut un modèle entre guillemets, par exemple Comme \"A*\".");var p=y.k=="str"?y.v:y.w;consts.push(p.replace(/[*?]/g,""));return {f:like(p),s:'Comme "'+p+'"'}}
   if(x.k=="EST"){i++;var n=0;if(pk().k=="PAS"){n=1;i++}if(pk().k!="NULL")fail("Écris Est Null ou Est Pas Null.");i++;return {f:function(a){return (a==null||a==="")==!n},s:n?"Est Pas Null":"Est Null"}}
   if(x.k=="NULL"){i++;return {f:function(a){return a==null},s:"Est Null"}}
   if(x.k=="IN"){i++;if(pk().k!="(")fail("Écris In (\"valeur1\";\"valeur2\").");i++;var L=[];for(;;){L.push(val());if(pk().k==";"){i++;continue}break}if(pk().k!=")")fail("Il manque une parenthèse fermante.");i++;return {f:function(a,P){return L.some(function(l){return rel("=",l)(a,P)})},s:"In ("+L.map(function(l){return l.s}).join(";")+")"}}
@@ -72,23 +73,23 @@ function parseCrit(src,t,champs){src=quotes(src).trim();if(!src)return null;var 
 /* ---------- Access : expressions (champ calcule, mise a jour) ---------- */
 var FN={"année":["Année",function(d){return +d.slice(0,4)}],mois:["Mois",function(d){return +d.slice(5,7)}],jour:["Jour",function(d){return +d.slice(8,10)}]};FN.annee=FN.year=FN["année"];FN.month=FN.mois;FN.day=FN.jour;
 /* champs : [{k:"TABLE.f", n:"f", t:"N"}] */
-function parseExpr(src,champs){src=quotes(src).trim();var alias="",m=/^\s*([^:\[\]"*+\/()]+?)\s*:\s*(.+)$/.exec(src);if(m){alias=m[1];src=m[2]}
+function parseExpr(src,champs){src=quotes(src).trim();var alias="",m=/^\s*([^:\[\]"'*+\/()=]+?)\s*:\s*(.+)$/.exec(src);if(m){alias=m[1];src=m[2]}src=src.replace(/^=\s*/,"").replace(/(\[[^\]]*\]|[A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*[!.]\s*(\[[^\]]*\]|[A-Za-zÀ-ÿ_][\wÀ-ÿ]*)/g,function(z,a,b){return "["+(a+"."+b).replace(/[\[\]]/g,"")+"]"});
  var i=0,deps=[];function ws(){while(src[i]==" ")i++}
  function fld(n){var c=champs.filter(function(c){return low(c.n)==low(n)||low(c.k)==low(n)})[0];if(!c){var s=closest(n,champs.map(function(c){return c.n}));fail("Aucun champ ne s'appelle « "+n+" » dans les tables ajoutées : Access demanderait sa valeur."+(s?" Tu voulais écrire ["+s+"] ?":""))}
-  if(deps.indexOf(c.k)<0)deps.push(c.k);return {g:function(r){return r[c.k]},t:c.t,s:"["+c.n+"]"}}
+  if(deps.indexOf(c.k)<0)deps.push(c.k);return {g:function(r){return r[c.k]},t:c.t,s:"["+c.n+"]",k:c.k}}
  function atom(){ws();var r=src.slice(i),m;if(!r)fail("L'expression n'est pas finie : il manque une valeur.");
   if(r[0]=="("){i++;var a=sum();ws();if(src[i]!=")")fail("Il manque une parenthèse fermante.");i++;return {g:a.g,t:a.t,s:"("+a.s+")"}}
   if(r[0]=="-"){i++;var b=atom();return {g:function(x){return -b.g(x)},t:"N",s:"-"+b.s}}
   if(m=/^\d+([.,]\d+)?/.exec(r)){i+=m[0].length;ws();if(src[i]=="%")fail("Access ne connaît pas le signe % ici. Augmenter de 10 %, c'est multiplier par 1,1.");var v=parseFloat(m[0].replace(",","."));return {g:function(){return v},t:"N",s:show(v)}}
   if(m=/^\[([^\]]*)\]/.exec(r)){i+=m[0].length;return fld(m[1].trim())}
-  if(m=/^"([^"]*)"/.exec(r)){i+=m[0].length;return {g:function(){return m[1]},t:"T",s:m[0]}}
+  if(m=/^"([^"]*)"|^'([^']*)'/.exec(r)){i+=m[0].length;return {g:function(){return m[1]!=null?m[1]:m[2]},t:"T",s:m[0]}}
   if(m=/^[A-Za-zÀ-ÿ_][\wÀ-ÿ.]*/.exec(r)){i+=m[0].length;ws();var f=FN[low(m[0])];if(src[i]=="("){if(!f)fail("Je ne connais pas la fonction « "+m[0]+" ». Fonctions acceptées ici : Année, Mois, Jour.");i++;var a2=sum();ws();if(src[i]!=")")fail("Il manque une parenthèse fermante.");i++;if(a2.t!="D")fail(f[0]+" a besoin d'une date : "+f[0]+"([ChampDate]).");return {g:function(x){return f[1](a2.g(x))},t:"N",s:f[0]+"("+a2.s+")"}}return fld(m[0])}
   fail("Je ne comprends pas « "+r[0]+" » dans l'expression.")}
  function num(a,b){if(a.t!="N"||b.t!="N")fail("On ne peut calculer qu'avec des nombres.")}
  function prod(){var a=atom();for(;;){ws();var o=src[i];if(o!="*"&&o!="/")return a;i++;a=(function(p,q,o){num(p,q);return {g:function(r){return o=="*"?p.g(r)*q.g(r):p.g(r)/q.g(r)},t:"N",s:p.s+o+q.s}})(a,atom(),o)}}
  function sum(){var a=prod();for(;;){ws();var o=src[i];if(o!="+"&&o!="-")return a;i++;a=(function(p,q,o){num(p,q);return {g:function(r){return o=="+"?p.g(r)+q.g(r):p.g(r)-q.g(r)},t:"N",s:p.s+o+q.s}})(a,prod(),o)}}
  var r=sum();ws();if(i<src.length)fail("Je ne comprends pas la fin de l'expression : « "+src.slice(i)+" ».");
- return {g:r.g,t:r.t,s:(alias?alias+": ":"")+r.s,alias:alias,deps:deps}}
+ return {g:r.g,t:r.t,k:r.k||null,s:(alias?alias+": ":"")+r.s,alias:alias,deps:deps}}
 /* ---------- Access : execution ---------- */
 var OPN={G:"Regroupement",S:"Somme",M:"Moyenne",N:"Compte",X:"Max",I:"Min",W:"Où"},OPL={S:"SommeDe",M:"MoyenneDe",N:"CompteDe",X:"MaxDe",I:"MinDe"};
 function champsDe(S,tables){var o=[];S.tables.forEach(function(t){if(tables.indexOf(t.n)>=0)t.champs.forEach(function(c){o.push({k:t.n+"."+c[0],n:c[0],t:c[1],tb:t.n})})});return o}
@@ -97,7 +98,7 @@ function db(S,alt){var o={};S.tables.forEach(function(t){o[t.n]=(alt?S.alt:S.dat
 function prepare(S,q){if(!q.tables.length)fail("Ajoute d'abord une table : touche son nom au-dessus de la grille.");
  var F=champsDe(S,q.tables),names=F.map(function(f){return f.n}),pars=[],cols=[];
  q.cols.forEach(function(c,j){if(!c.f&&!c.x)return;var o={j:j,show:c.show!==0&&c.show!==false,tri:c.tri||"",op:q.tot&&q.type!="maj"?(c.op||"G"):""};
-  try{if(c.f=="*x"||c.x){if(!c.x)fail("Écris l'expression, par exemple Mois([DateX]).");o.e=parseExpr(c.x,F);o.t=o.e.t;o.g=o.e.g;o.n=o.e.alias||"Expr"+(j+1);o.k=null}
+  try{if(c.f=="*x"||c.x){if(!c.x)fail("Écris l'expression, par exemple Mois([DateX]).");o.e=parseExpr(c.x,F);o.t=o.e.t;o.g=o.e.g;o.al=o.e.alias||"";o.k=o.e.k;o.n=o.k?o.k.split(".")[1]:o.al||"Expr"+(j+1)}
    else{var f=F.filter(function(f){return f.k==c.f})[0];if(!f)fail("La table "+c.f.split(".")[0]+" n'est plus ajoutée.");o.t=f.t;o.k=f.k;o.n=f.n;o.g=function(r){return r[f.k]}}
    if((o.op=="S"||o.op=="M")&&o.t!="N")fail(OPN[o.op]+" a besoin d'un nombre : « "+o.n+" » contient "+TN[o.t]+".");
    if(o.op=="W")o.show=false;
@@ -130,7 +131,7 @@ function run(S,q,D,P){P=P||{};var p=prepare(S,q),C=p.cols,R=joint(S,D,q.tables);
  var T2=C.map(function(c,i){return [i,c.tri]}).filter(function(x){return x[1]});
  if(T2.length)out=out.map(function(r,i){return [r,i]}).sort(function(a,b){for(var k=0;k<T2.length;k++){var i=T2[k][0],x=a[0][i],y=b[0][i],d=typeof x=="string"&&C[i].t=="T"?x.localeCompare(y,"fr"):cmp(x,y);if(d)return T2[k][1]=="D"?-d:d}return a[1]-b[1]}).map(function(x){return x[0]});
  var V=C.map(function(c,i){return i}).filter(function(i){return C[i].show});
- return {cols:V.map(function(i){var c=C[i];return {n:(OPL[c.op]||"")+c.n,t:c.op=="N"?"N":c.t,j:c.j,i:i}}),rows:out.map(function(r){return V.map(function(i){return r[i]})}),all:out,C:C}}
+ return {cols:V.map(function(i){var c=C[i];return {n:c.al||(OPL[c.op]||"")+c.n,t:c.op=="N"?"N":c.t,j:c.j,i:i}}),rows:out.map(function(r){return V.map(function(i){return r[i]})}),all:out,C:C}}
 /* ---------- Access : correction ---------- */
 function canon(S,k){if(!k)return k;var a=k.split(".");return S.rel.some(function(l){return l[2]==a[1]&&(l[0]==a[0]||l[1]==a[0])})?"~."+a[1]:k}
 function refQ(q){return {type:q.type||"sel",tables:q.tables,tot:q.tot||0,cols:q.cols.map(function(c){return {f:c.f,show:c.show===0?0:1,tri:c.tri||"",crit:c.crit||"",ou:c.ou||"",op:c.op||"",maj:c.maj||""}})}}
@@ -211,12 +212,14 @@ function opMsg(r,s,n){var a={S:"« Total » veut dire additionner les valeurs : 
 ECO.acc={parseCrit:parseCrit,parseExpr:parseExpr,prepare:prepare,run:run,check:check,db:db,refQ:refQ,champsDe:champsDe,parOf:parOf,OPN:OPN,show:show,E:E};
 ECO._={E:E,iso:iso,fail:fail,esc:esc,quotes:quotes,near:near,closest:closest,rnd:rnd,show:show,low:low};
 })();
-/* ---------- Pandas : petit interprete, limite aux methodes de l'annexe officielle ---------- */
+/* ---------- Pandas : petit interprete, methodes de l'annexe officielle + les autres ecritures courantes ---------- */
 (function(){"use strict";
 var U=ECO._,quotes=U.quotes,near=U.near,closest=U.closest;
 function PE(m,l){this.m=m;this.l=l}
 var LN=0;function fail(m){throw new PE(m,LN)}
 /* lexique */
+function low(s){return String(s).toLowerCase()}
+function echap(s){return s.replace(/\\(.)/g,function(z,c){if("nt\\\"'".indexOf(c)>=0)return {n:"\n",t:"\t"}[c]||c;if(/[0-7abfrvxuUN]/.test(c))fail("En Python, « \\"+c+" » a un sens spécial dans un texte. Écris le chemin avec des / : C:/Bac2027/…");return z})}
 function lex(src){src=quotes(src).replace(/\r/g,"").replace(/\t/g,"    ");var o=[],i=0,ln=1,dep=[],m,bol=true;
  while(i<src.length){LN=ln;var r=src.slice(i);
   if(bol&&(m=/^( +)(\S)/.exec(r))&&m[2]!="#"&&!dep.length)fail(/^(for|while|if|def)\b/m.test(src)?"Pas besoin de for, while ou if : une seule instruction Pandas de l'annexe suffit.":"Il y a un espace au début de la ligne : en Python, enlève-le.");
@@ -224,8 +227,9 @@ function lex(src){src=quotes(src).replace(/\r/g,"").replace(/\t/g,"    ");var o=
   bol=false;
   if(m=/^ +/.exec(r)){i+=m[0].length;continue}
   if(m=/^#[^\n]*/.exec(r)){i+=m[0].length;continue}
-  if(m=/^("""|''')/.exec(r))fail("Pas besoin de triple guillemets ici.");
-  if(m=/^"([^"\n]*)"|^'([^'\n]*)'/.exec(r)){o.push({k:"str",v:m[1]!=null?m[1]:m[2],l:ln});i+=m[0].length;continue}
+  if(m=/^[rRfF]?("""|''')/.exec(r))fail("Pas besoin de triple guillemets ici.");
+  if(m=/^([rRfF]?)(?:"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)')/.exec(r)){var sv=m[2]!=null?m[2]:m[3],pf=low(m[1]);o.push({k:pf=="f"?"fstr":"str",v:pf=="r"?sv:echap(sv),l:ln});i+=m[0].length;continue}
+  if(m=/^[rRfF]?(["'])/.exec(r))fail("Il manque un guillemet fermant."+(/^.[^"'\n]*\\["']/.test(r)?" Le signe \\ à la fin annule le guillemet : écris le chemin avec /.":""));
   if(r[0]=='"'||r[0]=="'")fail("Il manque un guillemet fermant.");
   if(m=/^\d+(\.\d*)?|^\.\d+/.exec(r)){o.push({k:"num",v:parseFloat(m[0]),f:m[0].indexOf(".")>=0?1:0,l:ln});i+=m[0].length;continue}
   if(m=/^[A-Za-z_À-ÿ][\wÀ-ÿ]*/.exec(r)){o.push({k:"id",v:m[0],l:ln});i+=m[0].length;continue}
@@ -245,6 +249,7 @@ function parse(src){var T=lex(src),i=0,P=[];
  function atom(){var t=pk();LN=t.l||LN;
   if(t.k=="num"){i++;return {k:"num",v:t.v,f:t.f,l:t.l}}
   if(t.k=="str"){i++;return {k:"str",v:t.v,l:t.l}}
+  if(t.k=="fstr"){i++;var FP=[],fs=t.v.split(/(\{\{|\}\}|\{[^{}]*\})/),fl=t.l;fs.forEach(function(z){if(z=="{{"||z=="}}"){FP.push({k:"str",v:z[0]});return}if(z[0]!="{"||z.length<2){if(/[{}]/.test(z))fail("Dans f\"…\", il manque une accolade.");if(z)FP.push({k:"str",v:z});return}var fm=/^\{(.*?)(?::\.(\d)f)?\}$/.exec(z),pe=parse(fm[1]);if(pe.length!=1||pe[0].k!="ex")fail("Dans f\"…\", écris une valeur entre les accolades.");FP.push({k:"fmt",e:pe[0].e,p:fm[2]})});return {k:"fstr",v:FP,l:fl}}
   if(t.k=="id"){i++;return {k:"name",v:t.v,l:t.l}}
   if(t.k=="("){i++;if(is(")")){i++;return {k:"tuple",v:[]}}var e=expr();if(is(",")){var L=[e];while(is(",")){i++;if(is(")"))break;L.push(expr())}eat(")");return {k:"tuple",v:L,l:t.l}}eat(")","Il manque « ) » ou une virgule.");e.par=1;return e}
   if(t.k=="["){i++;var L2=[];while(!is("]")){L2.push(expr());if(is(",")){i++;continue}if(!is("]"))fail("Il manque une virgule entre deux éléments de la liste, ou un « ] ».")}i++;return {k:"list",v:L2,l:t.l}}
@@ -265,10 +270,10 @@ function parse(src){var T=lex(src),i=0,P=[];
  function not(){if(is("id","not")){var o=T[i++];return {k:"not",a:not(),l:o.l}}return cmp()}
  var expr=word("or",word("and",not));
  while(i<T.length){if(is("nl")){i++;continue}var l=pk().l;LN=l;if(pk().k=="id"&&/^(import|from)$/i.test(pk().v)&&pk().v!=U.low(pk().v))fail("« "+U.low(pk().v)+" » s'écrit en minuscules.");
-  if(is("id","import")){i++;var m=eat("id","Après import, il manque le nom de la bibliothèque.").v;while(is(".")){i++;m+="."+eat("id").v}var as=null;if(is("id","as")){i++;as=eat("id","Après as, il manque le petit nom, par exemple pd.").v}P.push({k:"imp",m:m,as:as,l:l})}
-  else if(is("id","from")){i++;var m2=eat("id").v;while(is(".")){i++;m2+="."+eat("id").v}if(!is("id","import"))fail("Écris : from pandas import *");i++;if(!is("*")&&pk().k!="id")fail("Écris : from pandas import *");var nm=is("*")?"*":pk().v;i++;P.push({k:"from",m:m2,n:nm,l:l})}
+  if(is("id","import")){do{i++;var m=eat("id","Après import, il manque le nom de la bibliothèque.").v;while(is(".")){i++;m+="."+eat("id").v}var as=null;if(is("id","as")){i++;as=eat("id","Après as, il manque le petit nom, par exemple pd.").v}P.push({k:"imp",m:m,as:as,l:l})}while(is(","))}
+  else if(is("id","from")){i++;var m2=eat("id").v;while(is(".")){i++;m2+="."+eat("id").v}if(!is("id","import"))fail("Écris : from pandas import *");do{i++;if(!is("*")&&pk().k!="id")fail("Écris : from pandas import *");var nm=is("*")?"*":pk().v,na=null;i++;if(is("id","as")){i++;na=eat("id").v}P.push({k:"from",m:m2,n:nm,as:na,l:l})}while(is(","))}
   else if(["for","while","if","def","class","lambda"].indexOf(pk().v)>=0&&pk().k=="id")fail("« "+pk().v+" » n'est pas utile ici : une seule instruction Pandas de l'annexe suffit.");
-  else{var e=expr();if(["=","+=","-=","*=","/="].indexOf(pk().k)>=0){var op=T[i++].k,v=expr();if(e.k!="name"&&e.k!="sub"&&e.k!="attr"){LN=l;fail(e.k=="cmp"?"Pour mettre une valeur, un seul = suffit.":"À gauche du =, il faut un nom de variable ou une colonne.")}P.push({k:"set",t:e,v:op=="="?v:{k:"bin",o:op[0],a:e,b:v,l:l},l:l})}else P.push({k:"ex",e:e,l:l})}
+  else{var e=expr();if(is(",")){var tl=[e];while(is(",")){i++;if(is("nl")||is("="))break;tl.push(expr())}e={k:"tuple",v:tl,l:l}}if(["=","+=","-=","*=","/="].indexOf(pk().k)>=0){var op=T[i++].k,v=expr();if(is(",")){var tr=[v];while(is(",")){i++;if(is("nl"))break;tr.push(expr())}v={k:"tuple",v:tr,l:l}}if(e.k!="name"&&e.k!="tuple"&&e.k!="sub"&&e.k!="attr"){LN=l;fail(e.k=="cmp"?"Pour mettre une valeur, un seul = suffit.":"À gauche du =, il faut un nom de variable ou une colonne.")}P.push({k:"set",t:e,v:op=="="?v:{k:"bin",o:op[0],a:e,b:v,l:l},l:l})}else P.push({k:"ex",e:e,l:l})}
   if(!is("nl")){LN=pk().l||l;fail("Une instruction par ligne : je ne comprends pas « "+(pk().v!=null?pk().v:pk().k)+" » à cet endroit.")}}
  return P}
 /* valeurs */
@@ -289,7 +294,7 @@ function strs(x,w){if(typeof x=="string")return [x];if(x&&(x.t=="l"||x.t=="t"))r
 function isMask(x){return x&&x.t=="s"&&x.d=="bool"}
 function mask(x){return rng(x.v.length).filter(function(i){return x.v[i]===true})}
 function slice(s,n){var a=s.a?s.a.v:0,b=s.b?s.b.v:n;if(a<0)a+=n;if(b<0)b+=n;return rng(n).filter(function(i){return i>=a&&i<b})}
-function arith(o,a,b){var S=a&&a.t=="s"?a:b&&b.t=="s"?b:null;
+function arith(o,a,b){if(o=="%"&&typeof a=="string"&&/%[dsif.]/.test(a)){var pv=b&&b.t=="t"?b.v:[b],pj=0,pr=a.replace(/%(?:\.(\d))?([dsif])/g,function(z,p,c){if(pj>=pv.length)fail("Il manque une valeur après %.");var x=pv[pj++];return c=="s"?txt(x):c=="f"?raw(x).toFixed(p==null?6:+p):String(Math.trunc(raw(x)))});return pr}var S=a&&a.t=="s"?a:b&&b.t=="s"?b:null;
  function f(x,y){if(x==null||y==null)return null;if(typeof x=="boolean")x=+x;if(typeof y=="boolean")y=+y;
   if(o=="+"&&typeof x=="string"&&typeof y=="string")return x+y;
   if(typeof x!="number"||typeof y!="number")fail("On ne peut pas faire « "+o+" » entre "+(typeof x=="string"?"le texte « "+x+" »":"un nombre")+" et "+(typeof y=="string"?"le texte « "+y+" »":"un nombre")+"."+(typeof x=="string"||typeof y=="string"?" Un nom de colonne seul est un texte : écris df[\"colonne\"].":""));
@@ -299,7 +304,8 @@ function arith(o,a,b){var S=a&&a.t=="s"?a:b&&b.t=="s"?b:null;
  var n=S.v.length,av=a&&a.t=="s"?a.v:null,bv=b&&b.t=="s"?b.v:null;if(av&&bv&&av.length!=bv.length)fail("Les deux colonnes n'ont pas le même nombre de lignes.");
  var ra=av?null:raw(a),rb=bv?null:raw(b),v=rng(n).map(function(i){return f(av?av[i]:ra,bv?bv[i]:rb)}),fl=o=="/"||(a.d=="float"||b.d=="float"||a.f||b.f);
  return ser(av&&bv&&a.n!==b.n?null:S.n,v,S.ix,dt(v,fl?"float":""))}
-function compar(o,a,b){function f(x,y){if(o=="==")return near(x,y)&&x!=null;if(o=="!=")return !(near(x,y)&&x!=null);if(x==null||y==null)return false;if(typeof x!=typeof y&&!(typeof x!="string"&&typeof y!="string"))fail("On ne peut pas comparer "+(typeof x=="string"?"un texte":"un nombre")+" avec "+(typeof y=="string"?"un texte":"un nombre")+". "+(typeof y=="string"?"Enlève les guillemets autour du nombre.":"Mets le texte entre guillemets."));return o=="<"?x<y:o==">"?x>y:o=="<="?x<=y:x>=y}
+function ixs(x){return x&&(x.t=="ix"||x.t=="cl")?ser(null,x.v.slice(),rng(x.v.length)):x}
+function compar(o,a,b){a=ixs(a);b=ixs(b);function f(x,y){if(o=="==")return near(x,y)&&x!=null;if(o=="!=")return !(near(x,y)&&x!=null);if(x==null||y==null)return false;if(typeof x!=typeof y&&!(typeof x!="string"&&typeof y!="string"))fail("On ne peut pas comparer "+(typeof x=="string"?"un texte":"un nombre")+" avec "+(typeof y=="string"?"un texte":"un nombre")+". "+(typeof y=="string"?"Enlève les guillemets autour du nombre.":"Mets le texte entre guillemets."));return o=="<"?x<y:o==">"?x>y:o=="<="?x<=y:x>=y}
  if(a&&a.t=="df"||b&&b.t=="df")fail("Choisis la colonne à comparer : df[\"colonne\"].");
  var S=a&&a.t=="s"?a:b&&b.t=="s"?b:null;if(!S)return f(raw(a),raw(b));
  var av=a&&a.t=="s"?a.v:null,bv=b&&b.t=="s"?b.v:null,ra=av?null:raw(a),rb=bv?null:raw(b);
@@ -311,32 +317,37 @@ function stat(n,s){var v=s.v.filter(function(x){return x!=null});if(n=="count")r
  var m=v.reduce(function(a,b){return n=="max"?(b>a?b:a):(b<a?b:a)});return wrap(m,s.d)}
 function cmpV(x,y){return x===y?0:x==null?1:y==null?-1:x<y?-1:1}
 function sortIx(cols,asc,n){return rng(n).sort(function(a,b){for(var k=0;k<cols.length;k++){var x=cols[k].v[a],y=cols[k].v[b];if(x==null||y==null){if(x!==y)return x==null?1:-1;continue}var d=cmpV(x,y);if(d)return asc[k]?d:-d}return a-b})}
-function bool(x,w){if(typeof x!="boolean")fail(w+" attend True ou False (avec une majuscule).");return x}
-var DM=["head","tail","info","describe","rename","drop","drop_duplicates","dropna","groupby","sort_values","sort_index","count","mean","min","max","sum"],SM=["mean","min","max","sum","count","isin","head","tail","drop_duplicates","dropna","sort_values","sort_index","describe","round"];
+function bool(x,w){if(x&&x.t=="n"&&(x.v===0||x.v===1))return x.v===1;if(typeof x!="boolean")fail(w+" attend True ou False (avec une majuscule).");return x}
+var DM=["head","tail","info","copy","query","assign","describe","rename","drop","drop_duplicates","dropna","groupby","sort_values","sort_index","count","mean","min","max","sum"],SM=["mean","min","max","sum","count","isin","head","tail","drop_duplicates","dropna","sort_values","sort_index","describe","round"];
 function noKw(kw,ok,f){for(var k in kw)if(ok.indexOf(k)<0){var s=closest(k,ok);fail("« "+k+" » n'est pas une option de "+f+"."+(s?" Tu voulais écrire « "+s+" » ?":""))}}
 function Interp(files){var env={},out=[],pend=null,pd={t:"m",n:"pandas"},plt={t:"m",n:"pyplot"};
- function rd(a,kw){noKw(kw,["sep","delimiter","filepath_or_buffer"],"read_csv");var fn=a[0]!=null?a[0]:kw.filepath_or_buffer;if(typeof fn!="string")fail("read_csv attend le nom du fichier entre guillemets.");
+ function rd(a,kw){noKw(kw,["sep","delimiter","filepath_or_buffer","encoding","decimal","header","engine"],"read_csv");if(kw.encoding!=null&&!/^utf[-_]?8([-_]sig)?$/i.test(kw.encoding))fail("Ici le fichier est en utf-8 : enlève encoding.");if(kw.decimal!=null&&kw.decimal!==".")fail("Dans ce fichier, les nombres sont écrits avec un point : enlève decimal.");if("header" in kw&&kw.header!=="infer"&&raw(kw.header)!==0)fail("La première ligne du fichier contient les noms des colonnes : enlève header.");var fn=a[0]!=null?a[0]:kw.filepath_or_buffer;if(typeof fn!="string")fail("read_csv attend le nom du fichier entre guillemets.");
   var base=fn.replace(/\\/g,"/").split("/").pop(),F=files[base];if(!F){var L=Object.keys(files),s=closest(base,L);fail("Le fichier « "+fn+" » est introuvable."+(s?" Le vrai nom est « "+s+" ».":" Fichier disponible : « "+L[0]+" »."))}
   var sep=a[1]!=null?a[1]:kw.sep!=null?kw.sep:kw.delimiter!=null?kw.delimiter:",";if(a.length>1)fail("Écris le nom de l'option : sep=\";\".");
   if(sep!==";")return DF([{n:F.cols.join(";"),d:"object",v:F.rows.map(function(r){return r.map(function(x,j){return F.fl[j]?x.toFixed(2):x}).join(";")})}],rng(F.rows.length));
   return DF(F.cols.map(function(c,j){var v=F.rows.map(function(r){return r[j]});return {n:c,v:v,d:F.fl[j]?"float":dt(v)}}),rng(F.rows.length))}
- function mk(a){var d=a[0];if(!d||d.t!="d")fail("DataFrame attend un dictionnaire entre accolades.");var n=d.V[0]&&d.V[0].v.length;return DF(d.K.map(function(k,j){var v=d.V[j].v.map(raw);if(v.length!=n)fail("Toutes les colonnes doivent avoir le même nombre de valeurs.");return {n:k,v:v,d:dt(v)}}),rng(n))}
- function plot(d,kind){return function(a,kw){noKw(kw,["x","y","title","color","kind"],"plot."+kind);if(a.length)fail("Écris les noms des options : x=\"…\", y=\"…\", title=\"…\", color=\"…\".");
+ function mk(a){var d=a[0];if(d&&d.t=="df")return cp(d);if(!d||d.t!="d")fail("DataFrame attend un dictionnaire entre accolades.");var n=d.V[0]&&d.V[0].v.length;return DF(d.K.map(function(k,j){var v=d.V[j].v.map(raw);if(v.length!=n)fail("Toutes les colonnes doivent avoir le même nombre de valeurs.");return {n:k,v:v,d:dt(v)}}),rng(n))}
+ function plot(d,kind){return function(a,kw){if(kind=="?"){kind=kw.kind==null?"line":kw.kind;if(a.length)fail("Écris les noms des options : kind=\"bar\", x=\"…\", y=\"…\".");if(["bar","line","barh","pie","hist","box","area","scatter"].indexOf(kind)<0)fail("kind=\""+kind+"\" n'existe pas : pour un diagramme en barres, écris kind=\"bar\".")}noKw(kw,["x","y","title","color","kind","legend","rot","figsize","grid","xlabel","ylabel","fontsize","width","edgecolor","alpha"],"plot."+kind);if(a.length>2)fail("Écris les noms des options : x=\"…\", y=\"…\", title=\"…\", color=\"…\".");["x","y"].forEach(function(k,j){if(a[j]!=null)kw[k]=a[j]});
    if(d.t!="df")fail("Fais le graphique sur le DataFrame : df.plot."+kind+"(x=…, y=…).");
    ["x","y"].forEach(function(k){if(kw[k]==null)fail("Il manque "+k+"= (la colonne de l'axe "+k+").")});var x=col(d,kw.x),ys=strs(kw.y,"y");var y=col(d,ys[0]);if(y.d=="object")fail("L'axe y doit être une colonne de nombres : « "+y.n+" » contient du texte.");
-   pend={t:"plot",kind:kind,x:x.n,y:y.n,xs:x.v.slice(),ys:y.v.slice(),title:kw.title==null?"":String(kw.title),color:kw.color==null?"":String(kw.color)};return pend}}
+   pend={t:"plot",kind:kind,x:x.n,y:y.n,xs:x.v.slice(),ys:y.v.slice(),title:kw.title==null?"":String(kw.title),color:couleur(kw.color)};return pend}}
  function meth(o,n){var F;
+  if(o.t=="s"&&{mul:1,add:1,sub:1,div:1,gt:1,ge:1,lt:1,le:1,eq:1,ne:1}[n]){var OP={mul:"*",add:"+",sub:"-",div:"/",gt:">",ge:">=",lt:"<",le:"<=",eq:"==",ne:"!="}[n];return appliq(o,n,function(a,b){return /[<>!]|==/.test(OP)?compar(OP,a,b):arith(OP,a,b)})}
+  if((o.t=="s"||o.t=="g")&&(n=="agg"||n=="aggregate"))return appliq(o,n,function(o,f){if(["count","mean","min","max","sum"].indexOf(f)<0)fail("agg attend le nom du calcul entre guillemets, par exemple agg(\"sum\").");return meth(o,f).c([],{})});
+  if((o.t=="df"||o.t=="s")&&(n=="copy"||n=="to_string"))return {t:"f",n:n,c:function(){return Object.assign(cp(o),n=="copy"?{}:{str:1})}};
   if(o.t=="df"){
+   if(n=="assign")F=function(a,kw){var r=cp(o);for(var k in kw)put(r,k,kw[k]);return r};
+   if(n=="query")F=function(a){if(typeof a[0]!="string")fail("query attend la condition entre guillemets.");var P=parse(a[0]),sv=env,z;if(P.length!=1||P[0].k!="ex")fail("query attend une condition, par exemple \"NbJours > 5\".");env={};o.cols.forEach(function(c){env[c.n]=ser(c.n,c.v,o.ix,c.d)});try{z=ev(et(P[0].e))}finally{env=sv}if(!isMask(z))fail("query attend une condition, par exemple \"NbJours > 5\".");return take(o,mask(z))};
    if(n=="head"||n=="tail")F=function(a){var k=a[0]?raw(a[0]):5,L=o.ix.length;return take(o,rng(L).filter(function(i){return n=="head"?i<k:i>=L-k}))};
    if(n=="info")F=function(){out.push({t:"tx",v:"RangeIndex: "+o.ix.length+" entries\nColonnes : "+o.cols.length+"\n"+o.cols.map(function(c){return c.n+"  "+c.v.filter(function(x){return x!=null}).length+" non-null  "+dtn(c.d)}).join("\n")});return null};
    if(n=="describe")F=function(){var C=o.cols.filter(function(c){return c.d=="int"||c.d=="float"});return DF(C.map(function(c){return {n:c.n,d:"float",v:desc(c.v)}}),DX.slice())};
-   if(n=="rename")F=function(a,kw){noKw(kw,["columns","inplace"],"rename");var d=kw.columns;if(!d||d.t!="d")fail("rename attend columns={\"ancien\": \"nouveau\"}.");var r=cp(o);d.K.forEach(function(k,j){r.cols.forEach(function(c,i){if(c.n===k)r.cols[i].n=d.V[j]})});return inp(o,r,kw)};
-   if(n=="drop")F=function(a,kw){noKw(kw,["columns","index","axis","inplace"],"drop");var r;if(kw.columns!=null||kw.axis&&raw(kw.axis)==1){var L=strs(kw.columns!=null?kw.columns:a[0],"drop");L.forEach(function(x){col(o,x)});r=cp(o);r.cols=r.cols.filter(function(c){return L.indexOf(c.n)<0})}
+   if(n=="rename")F=function(a,kw){noKw(kw,["columns","inplace","axis"],"rename");var d=kw.columns;if(d==null&&kw.axis!=null&&(kw.axis==="columns"||kw.axis.v===1))d=a[0];if(!d||d.t!="d")fail("rename attend columns={\"ancien\": \"nouveau\"}.");var r=cp(o);d.K.forEach(function(k,j){r.cols.forEach(function(c,i){if(c.n===k)r.cols[i].n=d.V[j]})});return inp(o,r,kw)};
+   if(n=="drop")F=function(a,kw){noKw(kw,["columns","index","axis","inplace"],"drop");var r;if(kw.columns!=null||kw.axis&&(raw(kw.axis)==1||kw.axis==="columns")){var L=strs(kw.columns!=null?kw.columns:a[0],"drop");L.forEach(function(x){col(o,x)});r=cp(o);r.cols=r.cols.filter(function(c){return L.indexOf(c.n)<0})}
      else{var x=kw.index!=null?kw.index:a[0];if(x==null)fail("drop attend les numéros des lignes, ou columns=[\"…\"].");var I=x.t=="l"||x.t=="ix"?x.v.map(raw2):[raw(x)];I.forEach(function(k){if(o.ix.indexOf(k)<0)fail(typeof k=="string"?"Pour supprimer une colonne, écris columns=[\""+k+"\"].":"La ligne "+k+" n'existe pas.")});r=take(o,rng(o.ix.length).filter(function(i){return I.indexOf(o.ix[i])<0}))}return inp(o,r,kw)};
    if(n=="drop_duplicates")F=function(a,kw){noKw(kw,["inplace"],n);var S={};return inp(o,take(o,rng(o.ix.length).filter(function(i){var k=JSON.stringify(o.cols.map(function(c){return c.v[i]}));if(S[k])return false;return S[k]=1})),kw)};
    if(n=="dropna")F=function(a,kw){noKw(kw,["axis","inplace"],n);var ax=kw.axis?raw(kw.axis):0;if(ax==1){var r=cp(o);r.cols=r.cols.filter(function(c){return c.v.every(function(x){return x!=null})});return inp(o,r,kw)}return inp(o,take(o,rng(o.ix.length).filter(function(i){return o.cols.every(function(c){return c.v[i]!=null})})),kw)};
    if(n=="groupby")F=function(a,kw){noKw(kw,["by"],n);var b=strs(a[0]!=null?a[0]:kw.by,"groupby");b.forEach(function(x){col(o,x)});return {t:"g",d:o,by:b}};
-   if(n=="sort_values")F=function(a,kw){noKw(kw,["by","ascending","inplace"],n);var b=a[0]!=null?a[0]:kw.by;if(b==null)fail("sort_values attend by=[\"colonne\"].");b=strs(b,"by");var s=kw.ascending,A;if(s===undefined)A=b.map(function(){return true});else if(s&&s.t=="l"){A=s.v.map(function(x){return bool(x,"ascending")});if(A.length!=b.length)fail("by a "+b.length+" colonne"+(b.length>1?"s":"")+" mais ascending a "+A.length+" valeur"+(A.length>1?"s":"")+" : il en faut autant.")}else{bool(s,"ascending");A=b.map(function(){return s})}
+   if(n=="sort_values")F=function(a,kw){noKw(kw,["by","ascending","inplace","axis","kind","na_position"],n);if(kw.axis!=null&&kw.axis!=="index"&&raw(kw.axis)!==0)fail("Pour trier les lignes, enlève axis.");var b=a[0]!=null?a[0]:kw.by;if(b==null)fail("sort_values attend by=[\"colonne\"].");b=strs(b,"by");var s=kw.ascending,A;if(s===undefined)A=b.map(function(){return true});else if(s&&(s.t=="l"||s.t=="t")){A=s.v.map(function(x){return bool(x,"ascending")});if(A.length!=b.length)fail("by a "+b.length+" colonne"+(b.length>1?"s":"")+" mais ascending a "+A.length+" valeur"+(A.length>1?"s":"")+" : il en faut autant.")}else{bool(s,"ascending");A=b.map(function(){return s})}
      return inp(o,take(o,sortIx(b.map(function(x){return col(o,x)}),A,o.ix.length)),kw)};
    if(n=="sort_index")F=function(a,kw){noKw(kw,["ascending","axis","inplace"],n);if(kw.axis&&raw(kw.axis)==1){var r=cp(o);r.cols.sort(function(x,y){return cmpV(x.n,y.n)});return inp(o,r,kw)}return inp(o,take(o,sortIx([{v:o.ix}],[kw.ascending!==false],o.ix.length)),kw)};
    if(["count","mean","min","max","sum"].indexOf(n)>=0)F=function(){if(n!="count"&&o.cols.some(function(c){return c.d=="object"}))fail("Choisis d'abord la colonne : df[\"colonne\"]."+n+"().");return ser(null,o.cols.map(function(c){return stat(n,c).v}),o.cols.map(function(c){return c.n}))};
@@ -355,6 +366,9 @@ function Interp(files){var env={},out=[],pend=null,pd={t:"m",n:"pandas"},plt={t:
      var r=ser(v.n,K.map(function(k){return raw(stat(n,ser(v.n,M[JSON.stringify(k)],[],v.d)))}),K.map(function(k){return k.join(" / ")}),n=="mean"?"float":n=="count"?"int":v.d);r.in=o.by.join(" / ");if(o.dbl){var z=DF([{n:r.n,d:r.d,v:r.v}],r.ix);z.in=r.in;return z}return r};
   }
   if(!F)return null;return {t:"f",n:n,c:F}}
+ function couleur(c){if(c==null)return "";if(c.t=="l"||c.t=="t"){var L=c.v.map(couleur);return L.length&&L.every(function(x){return x==L[0]})?L[0]:L.join(", ")}if(typeof c!="string")fail("La couleur s'écrit entre guillemets.");var n=low(c).trim();return {g:"green","#008000":"green"}[n]||n}
+ function appliq(o,c,b){return {t:"f",n:c,c:function(a){if(a[0]==null)fail(c+" attend une valeur entre parenthèses.");return b(o,a[0])}}}
+ function et(e){if(!e||typeof e!="object")return e;if(e.k=="bool")return {k:"bin",o:e.o=="and"?"&":"|",a:et(e.a),b:et(e.b),l:e.l};if(e.k=="not")return {k:"un",o:"~",a:et(e.a),l:e.l};return e}
  function raw2(x){return x&&x.t=="n"?x.v:x}
  function inp(o,r,kw){if(kw.inplace===true){o.cols=r.cols;o.ix=r.ix;return null}return r}
  function dtn(d){return {int:"int64",float:"float64",object:"object",bool:"bool"}[d]}
@@ -363,15 +377,20 @@ function Interp(files){var env={},out=[],pend=null,pd={t:"m",n:"pandas"},plt={t:
  function attr(o,n){
   if(o==null)fail("Cette instruction ne renvoie rien : on ne peut pas ajouter « ."+n+" ».");
   if(o.t=="m"){if(o.n=="pandas"){if(n=="read_csv")return {t:"f",n:n,c:rd};if(n=="DataFrame")return {t:"f",n:n,c:mk};if(n=="read_excel")fail("Ici le fichier est un .csv : utilise read_csv.");var s=closest(n,["read_csv","DataFrame"]);fail("pandas ne connaît pas « "+n+" »."+(s?" Tu voulais écrire « "+s+" » ?":""))}
-   if(n=="show")return {t:"f",n:n,c:function(){if(!pend)fail("Il n'y a pas de graphique à afficher : fais d'abord plot.bar(…).");out.push(pend);pend=null;return null}};if(n=="title")fail("Mets le titre dans plot.bar : title=\"…\".");fail("Dans l'annexe, plt sert seulement à afficher le graphique : plt.show().")}
+   if(o.n=="matplotlib"){if(n=="pyplot")return plt;fail("Écris : import matplotlib.pyplot as plt")}
+   if(["title","xlabel","ylabel","xticks","yticks","legend","grid","tight_layout","figure"].indexOf(n)>=0)return {t:"f",n:n,c:function(a){if(n=="title"){if(!pend)fail("Écris plt.title(…) après le graphique, sinon le titre est perdu.");pend.title=txt(a[0])}return null}};
+   if(["bar","plot","barh"].indexOf(n)>=0)fail("Comme dans l'annexe, fais le graphique à partir du DataFrame : df.plot.bar(x=…, y=…).");
+   if(n=="show")return {t:"f",n:n,c:function(){if(!pend)fail("Il n'y a pas de graphique à afficher : fais d'abord plot.bar(…).");out.push(pend);pend=null;return null}};fail("« plt."+n+" » n'est pas dans l'annexe. Pour afficher le graphique : plt.show().")}
+  if(o.t=="plot"&&/^set_(title|xlabel|ylabel)$/.test(n))return {t:"f",n:n,c:function(a){if(n=="set_title")o.title=txt(a[0]);return null}};
+  if(typeof o=="string"&&n=="format")return {t:"f",n:n,c:function(a){var j=0;return o.replace(/\{\}/g,function(){if(j>=a.length)fail("Il y a plus d'accolades que de valeurs.");return txt(a[j++])})}};
   if(o.t=="df"||o.t=="s"){var L=o.t=="df"?o.ix.length:o.v.length;
    if(n=="shape")return {t:"t",v:o.t=="df"?[N(L),N(o.cols.length)]:[N(L)]};if(n=="size")return N(o.t=="df"?L*o.cols.length:L);
    if(n=="columns"&&o.t=="df")return {t:"cl",v:o.cols.map(function(c){return c.n})};if(n=="index")return {t:"ix",v:o.ix.slice()};
-   if(n=="loc"||n=="iloc")return {t:n,o:o};if(n=="plot")return {t:"pl",o:o};if(n=="values")return {t:"l",v:o.v?o.v.map(function(x){return wrap(x,o.d)}):[]}}
+   if(n=="loc"||n=="iloc")return {t:n,o:o};if(n=="at"||n=="iat")return {t:n=="at"?"loc":"iloc",o:o,at:1};if(n=="plot")return {t:"pl",o:o,n:"plot",c:plot(o,"?")};if(n=="values")return {t:"l",v:o.v?o.v.map(function(x){return wrap(x,o.d)}):[]}}
   if(o.t=="pl"){if(n=="bar"||n=="line")return {t:"f",n:n,c:plot(o.o,n)};fail("L'annexe donne plot.bar et plot.line. « "+n+" » n'y est pas.")}
   var m=meth(o,n);if(m)return m;
-  if(o.t=="df"){if(o.cols.some(function(c){return c.n===n})){var c=col(o,n);return ser(c.n,c.v.slice(),o.ix.slice(),c.d)}var K=DM.concat(["shape","size","columns","loc","iloc","plot"],o.cols.map(function(c){return c.n})),s2=closest(n,K);fail("Un DataFrame ne connaît pas « "+n+" »."+(s2?" Tu voulais écrire « "+s2+" » ?":" Regarde l'annexe."))}
-  if(o.t=="s"){var s3=closest(n,SM);fail("Une colonne ne connaît pas « "+n+" »."+(s3?" Tu voulais écrire « "+s3+" » ?":" Regarde l'annexe."))}
+  if(o.t=="df"){if(o.cols.some(function(c){return c.n===n})){var c=col(o,n);return ser(c.n,c.v.slice(),o.ix.slice(),c.d)}var K=DM.concat(["shape","size","columns","loc","iloc","plot"],o.cols.map(function(c){return c.n})),s2=closest(n,K);fail(s2?"Un DataFrame ne connaît pas « "+n+" ». Tu voulais écrire « "+s2+" » ?":hors(n))}
+  if(o.t=="s"){var s3=closest(n,SM);fail(s3?"Une colonne ne connaît pas « "+n+" ». Tu voulais écrire « "+s3+" » ?":hors(n))}
   if(o.t=="g"&&o.d.cols.some(function(c){return c.n===n}))return {t:"g",d:o.d,by:o.by,c:n};
   fail("« ."+n+" » n'est pas possible ici.")}
  function sub(o,i){
@@ -383,20 +402,27 @@ function Interp(files){var env={},out=[],pend=null,pd={t:"m",n:"pandas"},plt={t:
    if(i&&i.t=="n")fail("Pour choisir une ligne par son numéro, écris df.loc["+i.v+"].");fail("Entre crochets, il faut un nom de colonne entre guillemets, ou une condition.")}
   if(o&&o.t=="s"){if(isMask(i))return takeS(o,mask(i));if(i&&i.t=="sl")return takeS(o,slice(i,o.v.length));var k=raw2(i),p=o.ix.indexOf(k);if(p<0)fail("« "+k+" » n'existe pas dans cette colonne.");return wrap(o.v[p],o.d)}
   if(o&&o.t=="g"){if(typeof i=="string"||i.t=="l"&&i.v.length==1){var nm=typeof i=="string"?i:i.v[0];col(o.d,nm);return {t:"g",d:o.d,by:o.by,c:nm,dbl:typeof i!="string"}}fail("Choisis une seule colonne à calculer.")}
-  if(o&&(o.t=="loc"||o.t=="iloc")){var d=o.o,r=i,c2=null;if(i&&i.t=="t"){r=i.v[0];c2=i.v[1]}var P=lines(o,r);
+  if(o&&(o.t=="loc"||o.t=="iloc")){var d=o.o,r=i,c2=null;if(i&&i.t=="t"){r=i.v[0];c2=i.v[1];if(c2&&c2.t=="sl"&&d.t=="df"){if(c2.a||c2.b){var CN=d.cols.map(function(c){return c.n});c2={t:"l",v:(o.t=="iloc"?slice(c2,CN.length):lcol(d,CN,c2)).map(function(j){return CN[j]})};if(o.t=="iloc")c2.done=1}}}var P=lines(o,r);
    if(d.t=="s"){return P.one?wrap(d.v[P.p[0]],d.d):takeS(d,P.p)}
-   if(c2!=null&&!(c2.t=="sl")){var cn=o.t=="iloc"?(c2.t=="l"?{t:"l",v:c2.v.map(function(x){return nth(d,raw(x))})}:nth(d,raw(c2))):c2;if(typeof cn=="string"){var c3=col(d,cn);if(P.one)return wrap(c3.v[P.p[0]],c3.d);return takeS(ser(c3.n,c3.v,d.ix,c3.d),P.p)}var D=sub(take(d,P.p),cn);return D}
+   if(c2!=null&&!(c2.t=="sl")){var cn=o.t=="iloc"&&!c2.done?(c2.t=="l"?{t:"l",v:c2.v.map(function(x){return nth(d,raw(x))})}:nth(d,raw(c2))):c2;if(typeof cn=="string"){var c3=col(d,cn);if(P.one)return wrap(c3.v[P.p[0]],c3.d);return takeS(ser(c3.n,c3.v,d.ix,c3.d),P.p)}var D=sub(take(d,P.p),cn);return D}
    if(P.one)return ser(P.l,d.cols.map(function(c){return c.v[P.p[0]]}),d.cols.map(function(c){return c.n}));return take(d,P.p)}
   if(o&&(o.t=="l"||o.t=="t"||o.t=="cl"||o.t=="ix")){if(i&&i.t=="sl")return {t:o.t,v:slice(i,o.v.length).map(function(k){return o.v[k]})};var q=raw(i);if(q<0)q+=o.v.length;if(q>=o.v.length)fail("Il n'y a pas d'élément numéro "+q+".");return o.v[q]}
   fail("Les crochets ne sont pas possibles ici.")}
+ function lcol(d,CN,s){[s.a,s.b].forEach(function(x){if(x)col(d,x)});var a=s.a?CN.indexOf(s.a):0,b=s.b?CN.indexOf(s.b):CN.length-1;return rng(CN.length).filter(function(j){return j>=a&&j<=b})}
  function nth(d,j){if(typeof j!="number")fail("iloc attend des numéros. Avec un nom de colonne, utilise loc.");if(j<0)j+=d.cols.length;if(!d.cols[j])fail("Il n'y a pas de colonne numéro "+j+".");return d.cols[j].n}
  function lines(o,r){var ix=o.o.ix,n=ix.length;if(isMask(r))return {p:mask(r)};
   if(r&&r.t=="sl"){if(o.t=="iloc")return {p:slice(r,n)};var a=r.a?ix.indexOf(raw2(r.a)):0,b=r.b?ix.indexOf(raw2(r.b)):n-1;if(b<0&&r.b&&r.b.v>=n)b=n-1;if(a<0)a=0;return {p:rng(n).filter(function(i){return i>=a&&i<=b})}}
   var L=r&&r.t=="l"?r.v.map(raw):[raw(r)],p=L.map(function(k){if(o.t=="iloc"){if(typeof k!="number")fail("iloc attend des numéros.");if(k<0)k+=n;if(k>=n)fail("Il n'y a pas de ligne "+k+".");return k}var q=ix.indexOf(k);if(q<0)fail(typeof k=="string"?"loc attend d'abord le numéro de la ligne, puis la colonne : df.loc[2, \""+k+"\"].":"La ligne "+k+" n'existe pas : les lignes vont de "+ix[0]+" à "+ix[n-1]+".");return q});
   return {p:p,one:!(r&&r.t=="l"),l:L[0]}}
+ function vals(x,w){if(x&&x.t=="s")return ser(x.n,x.v.slice(),x.ix,x.d);if(x&&(x.t=="l"||x.t=="t")){var v=x.v.map(raw);return ser(null,v,rng(v.length),dt(v,x.v.some(function(y){return y&&y.f})?"float":""))}fail(w+" attend une colonne ou une liste.")}
+ var BI={len:function(a){var x=a[0];if(typeof x=="string")return N(x.length);if(x&&x.t=="df")return N(x.ix.length);if(x&&x.v&&x.v.length!=null)return N(x.v.length);fail("len attend un DataFrame, une colonne ou une liste.")},
+  sum:function(a){return stat("sum",vals(a[0],"sum"))},max:function(a){return stat("max",vals(a.length>1?{t:"l",v:a}:a[0],"max"))},min:function(a){return stat("min",vals(a.length>1?{t:"l",v:a}:a[0],"min"))},
+  str:function(a){var x=a[0];return x&&(x.t=="df"||x.t=="s")?Object.assign(cp(x),{str:1}):txt(x)},int:function(a){var x=a[0]&&a[0].t=="s"&&a[0].v.length==1?a[0].v[0]:raw(a[0]),n=typeof x=="string"?(/^\s*-?\d+\s*$/.test(x)?+x:NaN):+x;if(isNaN(n))fail("int attend un nombre.");return N(Math.trunc(n))},float:function(a){var n=+raw(a[0]);if(isNaN(n))fail("float attend un nombre.");return N(n,1)},
+  abs:function(a){return N(Math.abs(raw(a[0])),a[0].f)},list:function(a){var x=a[0];if(x&&x.t=="df")return {t:"l",v:x.cols.map(function(c){return c.n})};if(x&&x.t=="cl")return {t:"l",v:x.v.slice()};var s=vals(x,"list");return {t:"l",v:s.v.map(function(y){return wrap(y,s.d)})}}};
  function ev(e){LN=e.l||LN;var a,b;switch(e.k){
   case "num":return N(e.v,e.f);case "str":return e.v;
-  case "name":if(e.v=="True")return true;if(e.v=="False")return false;if(e.v=="None")return null;if(e.v in env)return env[e.v];if(e.v=="print")return {t:"f",n:"print",c:function(A){A.forEach(function(x){if(x&&x.t=="f")fail("Il manque les parenthèses après « "+x.n+" ».")});A.length==1?out.push(cp(A[0])===null?{t:"tx",v:"None"}:cp(A[0])):out.push({t:"tx",v:A.map(txt).join(" ")});return null}};
+  case "fstr":return e.v.map(ev).map(txt).join("");case "fmt":a=ev(e.e);return e.p==null?a:raw(a).toFixed(+e.p);
+  case "name":if(e.v=="True")return true;if(e.v=="False")return false;if(e.v=="None")return null;if(e.v in env)return env[e.v];if(e.v=="print")return {t:"f",n:"print",c:function(A){A.forEach(function(x){if(x&&x.t=="f")fail("Il manque les parenthèses après « "+x.n+" ».")});if(A.length==1){out.push(A[0]==null?{t:"tx",v:"None"}:cp(A[0]));return null}var bf=[];function vide(){if(bf.length)out.push({t:"tx",v:bf.join(" ").trim()});bf=[]}A.forEach(function(x){if(x&&(x.t=="df"||x.t=="s")){vide();out.push(cp(x))}else bf.push(txt(x))});vide();return null}};if(BI[e.v])return {t:"f",n:e.v,c:BI[e.v]};
    if(e.v=="round")return {t:"f",n:"round",c:function(A){var p=Math.pow(10,A[1]?raw(A[1]):0);return N(Math.round(raw(A[0])*p)/p,A[1]?1:0)}};
    if(e.v=="true"||e.v=="false")fail("En Python, on écrit "+(e.v=="true"?"True":"False")+" avec une majuscule.");
    if(e.v=="pd"||e.v=="plt"||e.v=="pandas")fail("« "+e.v+" » n'est pas défini : il manque la ligne « import "+(e.v=="plt"?"matplotlib.pyplot as plt":e.v=="pd"?"pandas as pd":"pandas")+" ».");
@@ -406,7 +432,7 @@ function Interp(files){var env={},out=[],pend=null,pd={t:"m",n:"pandas"},plt={t:
   case "slice":a=e.a?ev(e.a):null;b=e.b?ev(e.b):null;return {t:"sl",a:a,b:b};
   case "attr":return attr(ev(e.o),e.n);
   case "sub":a=ev(e.o);return sub(a,ev(e.i));
-  case "call":a=ev(e.f);var A=e.a.map(ev),K={};for(var k in e.kw)K[k]=ev(e.kw[k]);LN=e.l;if(!a||a.t!="f"){if(e.f.k=="attr"&&["shape","size","columns","index"].indexOf(e.f.n)>=0)fail("« "+e.f.n+" » est une propriété : pas de parenthèses après.");if(e.f.k=="attr"&&(e.f.n=="loc"||e.f.n=="iloc"))fail(e.f.n+" s'utilise avec des crochets [ ], pas des parenthèses.");if(a&&a.t=="pl")fail("Précise le type de graphique : plot.bar(…).");fail("On ne peut pas mettre de parenthèses ici.")}return a.c(A,K);
+  case "call":a=ev(e.f);var A=e.a.map(ev),K={};for(var k in e.kw)K[k]=ev(e.kw[k]);LN=e.l;if(!a||a.t!="f"&&a.t!="pl"){if(e.f.k=="attr"&&["shape","size","columns","index"].indexOf(e.f.n)>=0)fail("« "+e.f.n+" » est une propriété : pas de parenthèses après.");if(e.f.k=="attr"&&(e.f.n=="loc"||e.f.n=="iloc"))fail(e.f.n+" s'utilise avec des crochets [ ], pas des parenthèses.");fail("On ne peut pas mettre de parenthèses ici.")}return a.c(A,K);
   case "un":a=ev(e.a);if(e.o=="~"){if(!isMask(a))fail("~ s'utilise devant une condition.");return ser(a.n,a.v.map(function(x){return !x}),a.ix,"bool")}if(e.o=="+")return a;return arith("*",a,N(-1));
   case "bin":a=ev(e.a);b=ev(e.b);LN=e.l;if(e.o=="&"||e.o=="|"){if(!isMask(a)||!isMask(b))fail("Avec "+e.o+", mets chaque condition entre parenthèses : (condition 1) "+e.o+" (condition 2).");return ser(null,a.v.map(function(x,i){return e.o=="&"?x&&b.v[i]:x||b.v[i]}),a.ix,"bool")}
    [a,b].forEach(function(x){if(x&&x.t=="f")fail("Il manque les parenthèses après « "+x.n+" ».")});return arith(e.o,a,b);
@@ -414,28 +440,37 @@ function Interp(files){var env={},out=[],pend=null,pd={t:"m",n:"pandas"},plt={t:
   case "bool":a=ev(e.a);b=ev(e.b);if(a&&a.t=="s"||b&&b.t=="s")fail("Avec Pandas, « "+e.o+" » s'écrit "+(e.o=="and"?"&":"|")+", avec des parenthèses autour de chaque condition.");return e.o=="and"?a&&b:a||b;
   case "not":a=ev(e.a);if(a&&a.t=="s")fail("Avec Pandas, utilise != ou ~ à la place de not.");return !a}
   fail("Instruction non reconnue.")}
+ function put(o,i,v){if(v==null)fail("La partie à droite du = ne renvoie rien.");var n=o.ix.length,w=v&&v.t=="s"?v.v.slice():v&&v.t=="l"?v.v.map(raw):null;if(v&&v.t=="df")fail("À droite du =, il faut une seule colonne ou un calcul.");
+     if(!w){var x=raw(v);w=rng(n).map(function(){return x})}else if(w.length!=n)fail("Il faut "+n+" valeurs (une par ligne), tu en as donné "+w.length+".");
+     var c=o.cols.filter(function(c){return c.n===i})[0],d=v&&v.t=="s"?v.d:dt(w,v&&v.f?"float":"");if(c){c.v=w;c.d=d}else o.cols.push({n:i,v:w,d:d})}
  function set(t,v){
   if(v&&v.t=="f")fail("Il manque les parenthèses après « "+v.n+" ».");
   if(t.k=="name"){env[t.v]=v;return}
+  if(t.k=="tuple"){if(!v||["t","l"].indexOf(v.t)<0||v.v.length!=t.v.length)fail("Il faut autant de noms à gauche du = que de valeurs à droite.");t.v.forEach(function(x,j){set(x,v.v[j])});return}
+  if(t.k=="attr"){var ob=ev(t.o);if(ob&&ob.t=="df"&&t.n=="columns"){var NC=strs(v,"columns");if(NC.length!=ob.cols.length)fail("Il faut "+ob.cols.length+" noms de colonnes, tu en as donné "+NC.length+".");ob.cols.forEach(function(c,j){c.n=NC[j]});return}if(ob&&ob.t=="df"&&ob.cols.some(function(c){return c.n===t.n})){put(ob,t.n,v);return}}
   if(t.k=="attr")fail("Pour créer ou modifier une colonne, écris df[\""+t.n+"\"] = …");
+  if(t.k!="sub")fail("On ne peut pas mettre de valeur ici.");
+  var cx=t.o,cd=cx.k=="sub"||cx.k=="attr"?ev(cx.o):null,cc=cd&&cd.t=="df"?(cx.k=="attr"?cx.n:ev(cx.i)):null;
+  if(typeof cc=="string"&&cd.cols.some(function(c){return c.n===cc})){t={k:"sub",o:{k:"attr",o:cx.o,n:"loc"},i:{k:"tuple",v:[t.i,{k:"str",v:cc}]}}}
+  /* df["col"].loc[6] = … : meme chose que df.loc[6, "col"] = … */
+  if(cx.k=="attr"&&/^(loc|iloc|at|iat)$/.test(cx.n)&&(cx.o.k=="sub"||cx.o.k=="attr")){var d2=ev(cx.o.o),c2=d2&&d2.t=="df"?(cx.o.k=="attr"?cx.o.n:ev(cx.o.i)):null;if(typeof c2=="string"&&d2.cols.some(function(c){return c.n===c2})){var il=/^i/.test(cx.n),jc=d2.cols.map(function(c){return c.n}).indexOf(c2);t={k:"sub",o:{k:"attr",o:cx.o.o,n:cx.n},i:{k:"tuple",v:[t.i,il?{k:"num",v:jc}:{k:"str",v:c2}]}}}}
   var o=ev(t.o),i=ev(t.i);
-  if(o&&o.t=="df"){if(typeof i=="string"){if(v===null&&t.v!==null)fail("La partie à droite du = ne renvoie rien.");var n=o.ix.length,w=v&&v.t=="s"?v.v.slice():v&&v.t=="l"?v.v.map(raw):null;if(v&&v.t=="df")fail("À droite du =, il faut une seule colonne ou un calcul.");
-     if(!w){var x=raw(v);w=rng(n).map(function(){return x})}else if(w.length!=n)fail("Il faut "+n+" valeurs (une par ligne), tu en as donné "+w.length+".");
-     var c=o.cols.filter(function(c){return c.n===i})[0],d=v&&v.t=="s"?v.d:dt(w,v&&v.f?"float":"");if(c){c.v=w;c.d=d}else o.cols.push({n:i,v:w,d:d});return}
+  if(o&&o.t=="df"){if(i&&i.t=="l"&&i.v.length==1)i=i.v[0];if(typeof i=="string"){put(o,i,v);return}
    if(i&&i.t=="n")fail("Pour ajouter ou modifier une ligne, écris df.loc["+i.v+"] = [ … ].");fail("À gauche du =, il faut un nom de colonne entre guillemets.")}
   if(o&&(o.t=="loc"||o.t=="iloc")){var D=o.o,r=i,cn=null;if(i&&i.t=="t"){r=i.v[0];cn=i.v[1];if(o.t=="iloc")cn=nth(D,raw(cn))}
-   if(cn!=null){if(typeof cn!="string"){if(cn.t=="l"&&cn.v.length==1)cn=cn.v[0];else fail("Après la virgule, il faut un nom de colonne entre guillemets.")}var C=D.cols.filter(function(c){return c.n===cn})[0];if(!C){col(D,cn)}
+   if(cn!=null){if(typeof cn!="string"){if(cn.t=="l"&&cn.v.length==1)cn=cn.v[0];else fail("Après la virgule, il faut un nom de colonne entre guillemets.")}var C=D.cols.filter(function(c){return c.n===cn})[0];if(!C&&r&&r.t=="sl"&&!r.a&&!r.b){put(D,cn,v);return}if(!C){col(D,cn)}
      var P;if(r&&r.t=="n"&&o.t=="loc"&&D.ix.indexOf(r.v)<0)fail("La ligne "+r.v+" n'existe pas : les lignes vont de "+D.ix[0]+" à "+D.ix[D.ix.length-1]+".");P=lines(o,r).p;var y=v&&v.t=="s"?null:raw(v);P.forEach(function(p,k){C.v[p]=y===null&&v&&v.t=="s"?(v.v.length==D.ix.length?v.v[p]:v.v[k]):y});C.d=dt(C.v,C.d=="float"?"float":"");return}
    if(!v||v.t!="l")fail("Pour une ligne entière, donne une liste entre crochets : df.loc[8] = [ … ].");if(v.v.length!=D.cols.length)fail("Une ligne a "+D.cols.length+" valeurs (une par colonne), tu en as donné "+v.v.length+".");
    var kx=raw(r),q=o.t=="iloc"?kx:D.ix.indexOf(kx);if(q<0||q>=D.ix.length){if(o.t=="iloc")fail("Pour ajouter une ligne, utilise loc.");q=D.ix.length;D.ix.push(kx)}D.cols.forEach(function(c,j){c.v[q]=raw(v.v[j]);c.d=dt(c.v,c.d=="float"?"float":"")});return}
   fail("On ne peut pas mettre de valeur ici.")}
  function exec(src,g){var P=parse(src);P.forEach(function(s){LN=s.l;
-   if(s.k=="imp"){if(s.m=="pandas")env[s.as||"pandas"]=pd;else if(s.m=="matplotlib.pyplot"){if(!s.as)fail("Écris : import matplotlib.pyplot as plt");env[s.as]=plt}else if(s.m=="numpy"){env[s.as||"numpy"]={t:"m",n:"numpy"}}else fail("Bibliothèque inconnue : « "+s.m+" ». Au programme : pandas et matplotlib.pyplot.");return}
-   if(s.k=="from"){if(s.m=="pandas"){env.read_csv={t:"f",n:"read_csv",c:rd};env.DataFrame={t:"f",n:"DataFrame",c:mk};return}fail("Écris : import pandas as pd")}
+   if(s.k=="imp"){if(s.m=="pandas")env[s.as||"pandas"]=pd;else if(s.m=="matplotlib.pyplot"){if(s.as)env[s.as]=plt;else env.matplotlib={t:"m",n:"matplotlib"}}else if(s.m=="numpy"){env[s.as||"numpy"]={t:"m",n:"numpy"}}else fail("Bibliothèque inconnue : « "+s.m+" ». Au programme : pandas et matplotlib.pyplot.");return}
+   if(s.k=="from"){if(s.m=="matplotlib"&&s.n=="pyplot"){env[s.as||"pyplot"]=plt;return}if(s.m=="matplotlib.pyplot"&&(s.n=="show"||s.n=="*")){env[s.as||"show"]=attr(plt,"show");return}if(s.m=="pandas"){if(s.n=="*"||s.n=="read_csv")env[s.as||"read_csv"]={t:"f",n:"read_csv",c:rd};if(s.n=="*"||s.n=="DataFrame")env[s.as||"DataFrame"]={t:"f",n:"DataFrame",c:mk};if(["*","read_csv","DataFrame"].indexOf(s.n)<0)fail("Écris : import pandas as pd");return}fail("Écris : import pandas as pd")}
    if(s.k=="set"){var v=ev(s.v);LN=s.l;set(s.t,v);if(v===null&&s.t.k=="name"&&g)g.nul=s.t.v;return}
-   var r=ev(s.e);if(s.e.k=="cmp"&&g)g.cmp=1;if(r!=null&&r.t!="plot"&&r.t!="f"&&r.t!="m"){if(s.e.k=="call"&&s.e.f.k=="attr"&&["rename","drop","sort_values","drop_duplicates","dropna"].indexOf(s.e.f.n)>=0&&g)g.lost=s.e.f.n;out.push(Object.assign(cp(r),{bare:1}))}
+   var r=ev(s.e);if(s.e.k=="cmp"&&g)g.cmp=1;if(r&&r.t=="t"&&s.e.k=="tuple"&&r.v.every(function(x){return x==null}))return;if(r!=null&&r.t!="plot"&&r.t!="f"&&r.t!="m"){if(s.e.k=="call"&&s.e.f.k=="attr"&&["rename","drop","sort_values","drop_duplicates","dropna","assign"].indexOf(s.e.f.n)>=0&&g)g.lost=s.e.f.n;out.push(Object.assign(cp(r),{bare:1}))}
    if(r&&r.t=="f")fail("Il manque les parenthèses après « "+r.n+" ».")});if(pend&&g)g.noshow=pend}
  return {env:env,out:out,exec:exec,pend:function(){return pend}}}
+function hors(n){return "« "+n+" » n'est pas dans l'annexe du Bac, et je ne sais pas le corriger ici. Utilise une méthode de l'annexe."}
 function pyNum(x){if(x.f&&x.v%1==0&&Math.abs(x.v)<1e16)return x.v.toFixed(1);return String(x.v)}
 function txt(x){if(x==null)return "None";if(x===true)return "True";if(x===false)return "False";if(typeof x=="string")return x;if(x.t=="n")return pyNum(x);if(x.t=="t")return "("+x.v.map(txt).join(", ")+(x.v.length==1?",":"")+")";if(x.t=="l")return "["+x.v.map(function(y){return typeof y=="string"?"'"+y+"'":txt(y)}).join(", ")+"]";if(x.t=="cl")return "Index(["+x.v.map(function(y){return "'"+y+"'"}).join(", ")+"], dtype='object')";if(x.t=="tx")return x.v;return "…"}
 function cells(v,d){if(d!="float")return v.map(function(x){return x==null?"NaN":x===true?"True":x===false?"False":String(x)});var k=1;v.forEach(function(x){if(x!=null){var s=String(parseFloat(x.toFixed(6))).split(".")[1];if(s)k=Math.max(k,s.length)}});return v.map(function(x){return x==null?"NaN":x.toFixed(k)})}
@@ -454,6 +489,12 @@ function why(st,rf){var A=norm(st),B=norm(rf);
  if(!A&&B)return "L'énoncé demande d'afficher des lignes du DataFrame, pas une seule valeur.";
  if(A&&!B)return "L'énoncé demande une seule valeur, pas "+(st.t=="s"?"toute la colonne":"tout le DataFrame")+".";
  return "Tu obtiens "+txt(st)+", ce n'est pas la bonne valeur."}
+function nums(o){return (txt(o).match(/-?\d+(?:\.\d+)?/g)||[]).map(Number)}
+/* une valeur demandee : acceptee seule, avec un texte devant, ou en plusieurs print */
+function vaut(L,r){if(norm(r))return false;var W=nums(r);L=L.filter(function(o){return !norm(o)});if(!W.length)return false;function ok(N){return N.length==W.length&&N.every(function(x,i){return near(x,W[i])})}return L.some(function(o){return ok(nums(o))})||W.length>1&&ok([].concat.apply([],L.map(nums)))}
+/* memes colonnes dans un autre ordre : juste aussi */
+function range(x,y){var a=norm(x),b=norm(y);if(!a||!b||x.t!="df"||y.t!="df"||a.c.length!=b.c.length)return x;var L=b.c.map(function(n){return x.cols.filter(function(c){return c.n===n})[0]});return L.every(Boolean)?DF(L,x.ix):x}
+function eqc(x,y){return eq(range(x,y),y)}
 function q(L){return L.map(function(x){return "« "+x+" »"}).join(", ")}
 function reels(S){return S.csv.cols.map(function(n){return S.tables.some(function(t){return t.champs.some(function(c){return c[0]==n&&/^Réel/.test(c[2])})})})}
 function files(S,alt){var o={};o[S.csv.nom]={cols:S.csv.cols,rows:alt?S.csv.alt:S.csv.rows,fl:reels(S)};return o}
@@ -462,7 +503,8 @@ function run(S,k,code,alt){var I=Interp(files(S,alt)),g={};I.exec(S.pd.slice(0,k
  try{I.exec(code,g)}catch(e){if(!(e instanceof PE))throw e;I.err=e}I.my=I.out.slice(n);return I}
 function check(S,k,code){var p=S.pd[k];if(!code.replace(/#[^\n]*/g,"").trim())return {ok:false,m:"Écris d'abord ton code.",frac:0,empty:1};
  var R=null,frac=1;
- for(var a=0;a<2&&!R;a++)R=one(a);
+ /* « la ligne d'indice 6 » : le numero et la valeur sont donnes, pas de deuxieme fichier */
+ var fixe=/^\w+\.loc\[\d/.test(p.py)?1:2;for(var a=0;a<fixe&&!R;a++)R=one(a);
  return R||{ok:true,frac:1,m:""};
  function one(alt){var I=run(S,k,code,alt),J=run(S,k,p.py,alt),pre=alt?"Avec ce fichier c'est juste, mais avec un autre fichier ta réponse serait fausse : n'écris pas la valeur ou les numéros de lignes toi-même, laisse Pandas les trouver.":"";
   if(I.err)return {ok:false,err:1,l:I.err.l,m:(p.vars||[]).some(function(v){return !(v in J.env0)&&I.err.m.indexOf("« "+v+" » n'est pas défini")==0})?I.err.m.split(" » ")[0]+" » n'existe pas encore : garde ton résultat dedans, avec "+p.vars[0]+" = …":I.err.m,frac:0};
@@ -470,16 +512,16 @@ function check(S,k,code){var p=S.pd[k];if(!code.replace(/#[^\n]*/g,"").trim())re
   for(i=0;i<vs.length;i++){var v=vs[i],x=I.env[v],y=J.env[v];
    if(I.g.nul==v){msg=msg||"Avec inplace=True, l'instruction ne renvoie rien : écris-la sans « "+v+" = »."}
    else if(I.g.lost&&!eq(x,y))msg=msg||"« "+I.g.lost+" » donne un nouveau DataFrame, mais tu ne l'as pas gardé. Écris : "+v+" = … ";
-   else if(!x||x.t!="df"){var o=Object.keys(I.env).filter(function(n){return I.env[n]&&I.env[n].t=="df"&&!(n in J.env)})[0];msg=msg||(o?"Tu l'as nommé « "+o+" », mais l'énoncé demande « "+v+" ».":x?"« "+v+" » doit être un DataFrame.":"Il manque le DataFrame « "+v+" ».")}
-   else if(!eq(x,y)){msg=msg||(x.cols.length==1&&x.cols[0].n.indexOf(";")>=0?"Le DataFrame a une seule colonne : le séparateur est faux. Ajoute sep=\";\".":eq(x,run(S,k,"",alt).env[v])?(I.g.cmp?"== compare, il ne change rien. Pour mettre une valeur, écris un seul =.":"« "+v+" » n'a pas changé : relis la question."):why(x,y))}
+   else if(!x||x.t!="df"||x.str){var o=Object.keys(I.env).filter(function(n){return I.env[n]&&I.env[n].t=="df"&&!(n in J.env)})[0];msg=msg||(o?"Tu l'as nommé « "+o+" », mais l'énoncé demande « "+v+" ».":x?"« "+v+" » doit être un DataFrame.":"Il manque le DataFrame « "+v+" ».")}
+   else if(!eqc(x,y)){msg=msg||(x.cols.length==1&&x.cols[0].n.indexOf(";")>=0?"Le DataFrame a une seule colonne : le séparateur est faux. Ajoute sep=\";\".":eq(x,run(S,k,"",alt).env[v])?(I.g.cmp?"== compare, il ne change rien. Pour mettre une valeur, écris un seul =.":"« "+v+" » n'a pas changé : relis la question."):why(x,y))}
    else good++}
-  if(p.out){var ro=J.my[J.my.length-1],so=I.my.filter(function(o){return o.t!="plot"}),hit=so.filter(function(o){return eq(o,ro)})[0];
+  if(p.out){var ro=J.my[J.my.length-1],so=I.my.filter(function(o){return o.t!="plot"}),hit=so.some(function(o){return eqc(o,ro)})||vaut(so,ro);
    if(hit)good++;else if(!msg||good==vs.length&&vs.length)msg=so.length?(vs.length&&good==vs.length?"Le calcul est bon, mais tu n'affiches pas le bon résultat. ":"")+why(so[so.length-1],ro):(vs.length?"Le calcul est bon. Il manque":"Il manque")+" l'affichage : utilise print(…).";
 }
   if(p.plot){var w=J.my.filter(function(o){return o.t=="plot"})[0],z=I.my.filter(function(o){return o.t=="plot"})[0];
    if(!z)msg=I.g.noshow?"Le graphique est prêt, mais il manque plt.show() pour l'afficher.":"Il manque le graphique : utilise plot.bar(…).";
    else if(z.kind!=w.kind)msg="L'énoncé demande un diagramme en barres : plot.bar.";else if(z.x!=w.x)msg="L'axe x doit être « "+w.x+" ».";else if(z.y!=w.y)msg="L'axe y doit être « "+w.y+" ».";
-   else if(U.low(z.title).trim()!=U.low(w.title))msg=z.title?"Le titre demandé est « "+w.title+" ».":"Il manque le titre : title=\""+w.title+"\".";else if(z.color!=w.color)msg=z.color?"La couleur demandée est « "+w.color+" ».":"Il manque la couleur : color=\""+w.color+"\".";else good++;
+   else if(U.low(z.title).trim().replace(/\s+/g," ")!=U.low(w.title))msg=z.title?"Le titre demandé est « "+w.title+" ».":"Il manque le titre : title=\""+w.title+"\".";else if(z.color!=w.color)msg=z.color?"La couleur demandée est « "+w.color+" ».":"Il manque la couleur : color=\""+w.color+"\".";else good++;
    if(z&&good<parts)good+=.5}
   if(good==parts)return null;
   if(/^(Les lignes sont bonnes|Les colonnes sont bonnes|Ces colonnes ne sont pas|La colonne .* n'est pas demand|Le graphique est prêt)/.test(msg))good=Math.max(good,parts/2);
@@ -495,7 +537,7 @@ function filled(S,it,v){if(!v)return false;var k=it.k0,i=init(S,it);if(k=="rel")
 /* ----- correction : m = message, w = case a colorer, t = table a ouvrir ----- */
 function out(tot,bad,M){return {ok:!M.length,frac:Math.max(0,(tot-bad)/tot),marks:M}}
 function fich(v,nom,ext){var M=[],n=v.n.trim(),b=0,r=new RegExp("\\.("+ext+")$","i"),x=n.replace(r,"");if(low(x)!=low(nom)){b++;M.push({w:"n",m:"Le nom demandé est « "+nom+" », écrit exactement comme dans l'énoncé."})}if(v.d!=DOS){b++;M.push({w:"d",m:"Le fichier doit être dans ton dossier de travail : "+DOS+"."})}return out(2,b,M)}
-function vs(e,r,t){var f=A.parseCrit(e,t,[]),g=A.parseCrit(r,t,[]),x;if(!f)return "vide";for(x=-5;x<=40;x+=.5)if(!!f.f(x,{})!=!!g.f(x,{}))return x;return null}
+function vs(e,r,t,ent){var f=A.parseCrit(e,t,[]),g=A.parseCrit(r,t,[]),x;if(!f)return "vide";for(x=-5;x<=40;x+=ent?1:.5)if(!!f.f(x,{})!=!!g.f(x,{}))return x;return null}
 function tables(S,v){var M=[],bad=0;S.tables.forEach(function(t){var R=v[t.n],F=R.filter(function(x){return x.n.trim()}),find=function(n){return F.filter(function(x){return low(x.n.trim())==low(n)})[0]};
   function m(w,s){M.push({t:t.n,w:w,m:t.n+" : "+s})}
   if(!F.length){bad+=4;m("add","la table est vide. Ajoute ses champs.");return}
@@ -505,7 +547,7 @@ function tables(S,v){var M=[],bad=0;S.tables.forEach(function(t){var R=v[t.n],F=
    if(x.t!=TN[c[1]]){bt=1;m(i+".t","« "+c[0]+" » est de type "+TN[c[1]]+" dans la description.");return}
    if(c[1]!="D"&&String(x.s).trim()!=c[2]){bp=1;m(i+".s","la taille de « "+c[0]+" » est "+c[2]+".")}
    if(c[3]&&x.f!=c[3]){bp=1;m(i+".f","le format de « "+c[0]+" » est « "+c[3]+" ».")}
-   if(c[5]){var z;try{z=vs(x.v,c[5],c[1])}catch(e){if(!(e instanceof U.E))throw e;bp=1;m(i+".v","« Valide si » de « "+c[0]+" » : "+e.m);return}
+   if(c[5]){var z;try{z=vs(x.v,c[5],c[1],/^(Entier|Octet)/.test(c[2]))}catch(e){if(!(e instanceof U.E))throw e;bp=1;m(i+".v","« Valide si » de « "+c[0]+" » : "+e.m);return}
      if(z=="vide"){bp=1;m(i+".v","« "+c[0]+" » a une contrainte ("+low(c[4])+") : écris-la dans « Valide si ».")}else if(z!=null){bp=1;m(i+".v","avec ton « Valide si », "+String(z).replace(".",",")+(A.parseCrit(x.v,c[1],[]).f(z,{})?" est accepté":" est refusé")+" pour « "+c[0]+" ». La contrainte dit : "+low(c[4])+".")}}
    else if(x.v.trim()){bp=1;m(i+".v","la description ne donne pas de contrainte pour « "+c[0]+" » : vide « Valide si ».")}});
   bad+=(bt?1:0)+(bp?1:0);
