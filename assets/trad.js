@@ -593,8 +593,10 @@ function genAlgo(A,cx){
   var nk={};function NM(t){var b=t.dim.length>1||t.two?"Mat":"Tab",L=nk[b]=nk[b]||[],i;if(!t.tab)return b;i=L.indexOf(t.tab);if(i<0){L.push(t.tab);i=L.length-1}return b+(i?i+1:"")}
   for(var kk in A.decl)NM(A.decl[kk]);
   var out=[],tdo=[],nt={};
+  /* @ : un tableau changé ici, ou par un module appelé, dans n'importe quel ordre */
+  A.mods.forEach(function(m){m.mo={}});for(var mp=0;mp<=A.mods.length;mp++)A.mods.forEach(function(m){var mo=m.mo;walk(m.body,function(s){var t=s.k=="asg"?s.t:s.k=="read"?s.v[0]:null;if(t&&t.k=="idx")mo[t.b.n]=1;if(s.k=="call"&&F[s.n])s.a.forEach(function(a,i){if(a.k=="id"&&F[s.n].mo&&F[s.n].mo[(F[s.n].ps[i]||{}).n])mo[a.n]=1})});});
   A.mods.forEach(function(m){V=m.V;var fn=m.rt&&m.rt.length==1,mo={};if(m.rt&&m.rt.length>1){var last=m.body[m.body.length-1],ok=last&&last.k=="ret"&&last.e.every(function(e){return e.k=="id"}),c=0;walk(m.body,function(s){if(s.k=="ret")c++});if(!ok||c>1)cx.err.push({l:m.l,m:"une fonction renvoie un seul résultat. Pour plusieurs résultats, termine par « return a, b »."})}
-    walk(m.body,function(s){var t=s.k=="asg"?s.t:s.k=="read"?s.v[0]:null;if(t&&t.k=="idx")mo[t.b.n]=1;if(s.k=="call"&&F[s.n])s.a.forEach(function(a,i){if(a.k=="id"&&F[s.n].mo&&F[s.n].mo[(F[s.n].ps[i]||{}).n])mo[a.n]=1})});m.mo=mo;if(Object.keys(mo).length||m.rt&&m.rt.length>1||m.ps.some(function(p){return p.by}))cx.used.by=1;
+    mo=m.mo;if(Object.keys(mo).length||m.rt&&m.rt.length>1||m.ps.some(function(p){return p.by}))cx.used.by=1;
     var ps=m.ps.map(function(p){var y=m.V[p.n];if(y&&y.tab!==undefined){var ny=NM(y);if(!nt[ny]||!nt[ny].dim.length)nt[ny]=y}return(mo[p.n]||p.by?"@":"")+p.n+" : "+pt(y,p.n,m.l)});
     if(m.rt&&m.rt.length>1)m.body[m.body.length-1].e.forEach(function(e,i){ps.push("@"+g(e)+" : "+pt(m.rt[i],g(e),m.l))});
     if(fn&&m.ps.some(function(p){return p.by}))cx.tip.push({l:m.l,m:"« "+m.n+" » renvoie un résultat et change aussi une autre variable : en algorithme, écris plutôt une procédure avec @."});
