@@ -157,7 +157,8 @@ function parseAlgo(src,cx){
   lines.forEach(function(L){if(!L.length)return;if(L[0].n=="fonction"||L[0].n=="procedure")hasMod[(L[1]||{}).n]=1;
     if(L.some(function(t){return t.n=="enregistrement"}))throw new Err("les enregistrements ne sont pas encore traduits.",L[0].l);
     if(L.length>3&&L[0].t=="id"&&/^[=:]$/.test(L[1].v)&&L[2].n=="tableau"){types[L[0].n]=type(L.slice(2));if(L[1].v=="=")drop[L[0].l]=1}});
-  var loc={},sec=null,alt={};
+  var loc={},sec=null,alt={},where={},tdnt=[];
+  lines.forEach(function(L){if(L.length>3&&L[0].t=="id"&&L[1].v=="="&&L[2].n=="tableau")tdnt.push([L[0].v,(src.split("\n")[L[0].l-1]||"").replace(/^[^=]*=\s*/,"").trim()])});
   lines.forEach(function(L){if(!L.length||drop[L[0].l])return;var f=L[0];
     if(f.n=="fonction"||f.n=="procedure"||f.n=="debut")sec=null;
     if(/^(objets?|tdnt|algorithme)$/.test(f.n)||f.n=="tdo"&&L.length==1||/^(types?|nature)$/.test(f.n)&&(L.length==1||L[1].v=="/")){if(f.n!="objet"&&f.n!="objets")sec=null;drop[f.l]=1;return}
@@ -168,7 +169,8 @@ function parseAlgo(src,cx){
     if(/^const/.test(f.n)&&L.length==3&&L[1].v=="="){consts.push([L[0].v,{k:L[2].t=="str"?"str":"num",v:L[2].v}]);drop[f.l]=1;return}
     var i=0,ns=[];while(L[i]&&L[i].t=="id"){ns.push(L[i]);i++;if(L[i]&&L[i].v==","){i++;continue}break}
     if(!ns.length||!L[i])return;var sp=L[i].v==":"||L[i].v=="|";if(!sp&&(/^(retourner|sinon|alors|faire|repeter|lire|ecrire)$/.test(f.n)||L[i].t!="id"))return;var y=type(L.slice(sp?i+1:i));if(!y)return;
-    ns.forEach(function(t){if(sec){(loc[sec]=loc[sec]||{})[t.v]=y;return}var o=decl[t.v];
+    var al=L[sp?i+1:i],as=al&&types[al.n]&&!TY[al.n]&&al.n!="tableau"?al.v:null;
+    ns.forEach(function(t){where[(sec||"")+"|"+t.v]={l:f.l,as:as};if(sec){(loc[sec]=loc[sec]||{})[t.v]=y;return}var o=decl[t.v];
       if(o&&(o.tab!==undefined)!=(y.tab!==undefined))alt[t.v]=o.tab!==undefined?{a:o,s:y}:{a:y,s:o};
       else if(o&&JSON.stringify(o)!=JSON.stringify(y))cx.tip.push({m:"« "+t.v+" » est déclaré deux fois avec deux types : j'ai gardé le dernier."});decl[t.v]=y});drop[f.l]=1});
   T=T.filter(function(t){return!drop[t.l]||t.t=="nl"||t.t=="eof"});cx.mods=hasMod;
@@ -252,7 +254,7 @@ function parseAlgo(src,cx){
     if(x.k=="call"&&x.u){end();return{k:"call",n:x.n,a:x.a,l:l}}
     if(x.k=="id"&&(o2.t=="nl"||o2.t=="eof"))throw new Err("« "+x.n+" » tout seul n'est pas une instruction : écris une affectation (←), Lire(…) ou Écrire(…).",l);
     throw new Err("je ne reconnais pas cette instruction.",l)})}
-  main=body("*",1);return{mods:mods,main:main,decl:decl,consts:consts,loc:loc,alt:alt}}
+  main=body("*",1);return{mods:mods,main:main,decl:decl,consts:consts,loc:loc,alt:alt,where:where,tdnt:tdnt}}
 
 /* ---------- lecture d'un programme Python ---------- */
 function parsePy(src,cx){
@@ -330,7 +332,7 @@ function parsePy(src,cx){
           if(!P.kw("range")){throw new Err("dans nos conventions, la boucle for s'écrit avec range : for "+v.v+" in range(…).",l)}P.nx();P.need("(","range s'écrit avec des parenthèses.");var ra=P.args();if(!ra.length||ra.length>3)throw new Err("range attend 1, 2 ou 3 valeurs.",l);
           var fo={k:"for",v:v.v,a:ra.length>1?ra[0]:{k:"num",v:"0"},s:ra[2]||null,l:l},ng=fo.s&&fo.s.k=="un";fo.z=plus(ra.length>1?ra[1]:ra[0],ng?1:-1);fo.b=sub(x,"for");o.push(fo);continue}
         if(t.v=="def"){P.nx();cx.used.sp=1;var nm=P.nx();P.need("(","il manque les parenthèses après le nom de la fonction.");var ps=[];while(!P.is(")")){var z=P.nx();if(z.t!="id")throw new Err("je ne comprends pas les paramètres.",l);ps.push({n:z.v});if(P.is("=")||P.is(":"))throw new Err("écris seulement les noms des paramètres.",l);if(!P.eat(",")&&!P.is(")"))throw new Err("il manque une virgule ou « ) » dans les paramètres.",l)}P.nx();
-          var g0=cx.gl;cx.gl={};var mb=sub(x,"def");mods.push({n:nm.v,ps:ps,l:l,body:mb,gl:cx.gl});cx.gl=g0;continue}
+          var g0=cx.gl,a0=arrs;cx.gl={};arrs={};var mb=sub(x,"def"),am=arrs;arrs=a0;for(var ak in am)if(cx.gl[ak]){arrs[ak]=am[ak];delete am[ak]}mods.push({n:nm.v,ps:ps,l:l,body:mb,gl:cx.gl,arr:am});cx.gl=g0;continue}
         if(t.v=="match"&&P.T[1].t!="op"){P.nx();cx.used.selon=1;var se={k:"sel",e:P.expr(),c:[],l:l};if(!P.eat(":"))cx.err.push({l:l,m:"il manque « : » à la fin de la ligne."});
           var ci=L[p]?L[p].i:0;if(ci<=ind)throw new Err("sous match, il faut des lignes case décalées vers la droite.",l);
           while(L[p]&&L[p].i==ci&&L[p].t[0].v=="case"){var k=L[p++];start(k);P.nx();
@@ -367,6 +369,16 @@ function numeric(b,py){var S={},add=function(e){if(!e)return;e=unp(e);var r=root
       if(e.k=="un"&&e.o=="-")add(e.a);if(e.k=="cmp"&&e.x.some(ar))e.x.forEach(add);if(e.k=="in"&&e.s.some(function(v){return v.some(ar)}))add(e.x);if(e.k=="idx")e.i.forEach(add);
       if(e.k=="call"&&/^(ent|abs|chr|arrondi|racinecarre|alea|carre|puissance)$/.test(e.n)&&!(py&&e.n=="ent"))e.a.forEach(add)})})});
   return S}
+
+/* types sûrs d'après l'usage : un indice est un entier, un texte se mesure avec Long… */
+function certain(b){var C={},put=function(e,t){e=unp(e);if(e.k=="bin"&&/^[-+*]$/.test(e.o)&&t=="Entier"){put(e.a,t);put(e.b,t);return}var r=root_(e);if(r&&!C[r])C[r]=t};
+  walk(b,function(s){if(s.k=="for"){put(s.a,"Entier");put(s.z,"Entier")}
+    exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="idx"){e.i.forEach(function(i){put(i,"Entier")})}
+      if(e.k=="bin"&&/^(\/\/|%)$/.test(e.o)){put(e.a,"Entier");put(e.b,"Entier")}
+      if(e.k=="call"&&e.b){if(/^(chr|alea)$/.test(e.n))e.a.forEach(function(a){put(a,"Entier")});if(/^(long|majus|estnum|sous_chaine|valeur|effacer|ord)$/.test(e.n))put(e.a[0],"Chaîne");if(e.n=="pos"){put(e.a[0],"Chaîne");put(e.a[1],"Chaîne")}}
+      if(e.k=="cmp"&&e.x.some(function(q){return unp(q).k=="str"}))e.x.forEach(function(q){put(q,"Chaîne")});
+      if(e.k=="in"&&e.s.some(function(v){return v[0].k=="str"}))put(e.x,"Chaîne");
+      if(e.k=="bin"&&e.o=="+"&&(unp(e.a).k=="str"||unp(e.b).k=="str")){put(e.a,"Chaîne");put(e.b,"Chaîne")}})})});return C}
 
 /* ---------- écriture en Python ---------- */
 var OPA={"//":"div","%":"mod","**":"^",and:"et",or:"ou"},CMA={"==":"=","!=":"≠","<=":"≤",">=":"≥"};
@@ -427,11 +439,11 @@ function genPy(A,cx){
   function kind(n,b,deep){var r=null,up=function(k){if(k&&!r)r=k},me=function(e){e=unp(e);return e.k=="idx"&&e.b.k=="id"&&e.b.n==n},ek=function(e){e=unp(e);if(e.k=="str")return"Chaîne";if(e.k=="bool"||e.k=="cmp"||e.k=="in")return"Booléen";if(e.k=="num")return/\./.test(e.v)?"Réel":null;if(e.k=="call"&&e.b)return/^(convch|chr|sous_chaine|majus|effacer)$/.test(e.n)?"Chaîne":/^(racinecarre|float)$/.test(e.n)||e.n=="arrondi"&&e.a.length>1?"Réel":null;if(e.k=="bin"){if(e.o=="/")return"Réel";return ek(e.a)||ek(e.b)}return null};
     walk(b,function(s){if(s.k=="asg"&&me(s.t))up(ek(s.e));exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="cmp"&&e.x.some(me))e.x.forEach(function(q){if(unp(q).k=="str")up("Chaîne")});if(e.k=="call"&&e.b&&/^(long|majus|estnum|ord|valeur)$/.test(e.n)&&me(e.a[0]))up("Chaîne")})})});
     if(!r&&!deep)calls(b,function(m,a){a.forEach(function(x,j){var p=m.ps[j];if(x.k=="id"&&x.n==n&&p)up(isT(p.t)&&p.t.tab||kind(p.n,m.body,1))})});return r}
-  var hint={};
-  function scope(b,ps,md){var D={},k,lo=md&&A.loc[nz(md)]||{},ix=null;for(k in A.decl)D[k]=A.decl[k];for(k in A.alt){ix=ix||arrs(b);D[k]=ix[k]?A.alt[k].a:A.alt[k].s}for(k in lo)D[k]=lo[k];ps.forEach(function(p){if(p.t)D[p.n]=p.t});var hi=hint[nz(md||"")]||{};for(k in hi)if(!D[k])D[k]=hi[k];return{D:D,N:numeric(b),told:{}}}
+  var hint={},OV=cx.ov||{},G=null,uns=cx.uns={};function doubt(md,n){md=nz(md||"");(uns[md]=uns[md]||{})[n]=1}
+  function scope(b,ps,md){var D={},k,lo=md&&A.loc[nz(md)]||{},ix=null;for(k in A.decl)D[k]=A.decl[k];for(k in A.alt){ix=ix||arrs(b);D[k]=ix[k]?A.alt[k].a:A.alt[k].s}for(k in lo)D[k]=lo[k];ps.forEach(function(p){if(p.t)D[p.n]=p.t});var ov=OV[nz(md||"")]||{},om=OV[""]||{};for(k in ov)if(!ps.some(function(p){return p.n==k}))D[k]=ov[k];if(md)for(k in om)if(G&&G[k])D[k]=om[k];var hi=hint[nz(md||"")]||{};for(k in hi)if(!D[k])D[k]=hi[k];return{D:D,N:numeric(b),told:{},C:certain(b),md:md||"",P:ps.reduce(function(o,p){o[p.n]=1;return o},{})}}
   function ty(S,v,l){var n=v.k=="id"?v.n:v.b.n,d=S.D[n],r=null;if(v.k=="idx")r=d&&d.tab||null;else if(typeof d=="string")r=d;else if(d&&d.tab!==undefined){cx.err.push({l:l,m:"un tableau se lit case par case : Lire("+n+"[i]) dans une boucle Pour."})}
     if(r)return r;var s=S.N[v.k=="id"?n:n+"[]"]||v.k=="idx",y=s?"Entier":"Chaîne";
-    if(!S.told[n]&&!(d&&v.k=="id")){S.told[n]=1;cx.tip.push({l:l,m:"je ne connais pas le type de « "+n+" » : j'ai supposé "+(v.k=="idx"?"un tableau d'entiers. Tu peux ajouter en haut « "+n+" : Tableau de 20 Réel ».":y+". Si c'est faux, ajoute en haut « "+n+" : "+(y=="Entier"?"Réel":"Entier")+" ».")})}return y}
+    var cz=S.C[v.k=="id"?n:n+"[]"];if(cz)return cz;if(!S.told[n]&&!(d&&v.k=="id")){S.told[n]=1;if(!S.P[n])doubt(S.md,n);cx.tip.push({tb:!S.P[n],l:l,m:"je ne connais pas le type de « "+n+" » : j'ai supposé "+(v.k=="idx"?"un tableau d'entiers. Tu peux ajouter en haut « "+n+" : Tableau de 20 Réel ».":y+". Si c'est faux, ajoute en haut « "+n+" : "+(y=="Entier"?"Réel":"Entier")+" ».")})}return y}
   function txt(e,S){e=unp(e);return e.k=="str"||e.k=="bin"&&e.o=="+"&&(txt(e.a,S)||txt(e.b,S))||e.k=="call"&&e.b&&/^(convch|chr|majus|sous_chaine)$/.test(e.n)||e.k=="id"&&/^(Chaîne|Caractère)$/.test(S.D[e.n])}
   function endTxt(a,S){var e=unp(a[a.length-1]);while(e.k=="bin"&&e.o=="+")e=unp(e.b);return e.k=="str"||a.length==1&&e===unp(a[0])&&txt(e,S)}
   function prompt(a,S){return a.map(function(e){return txt(e,S)?g(e.k=="id"||e.k=="str"?e:unp(e)):"str("+g(unp(e))+")"}).join(" + ")}
@@ -472,7 +484,7 @@ function genPy(A,cx){
   var nCon=function(d){return A.consts.some(function(c){return c[0]==d})},dimIds=function(t){var o=[];t.dim.forEach(function(d){walkE(d,function(e){if(e.k=="id"&&!nCon(e.n))o.push(e.n)})});return o};
   var mk=function(k,t){cx.imp.numpy=1;var v={Entier:"int()","Réel":"float()","Chaîne":"str","Caractère":"str()","Booléen":"bool()"}[t.tab||"Entier"],q=function(d){return g(d.k=="bin"?{k:"par",e:d}:d)};return cx.ren(k)+" = array("+(t.dim.length>1?"[["+v+"] * "+q(t.dim[1])+"] * "+q(t.dim[0]):"["+v+"] * "+q(t.dim[0]))+")"};
   var num=function(v){return{k:"num",v:String(v)}},LK={Entier:"d'entiers","Réel":"de réels","Chaîne":"de chaînes","Caractère":"de caractères","Booléen":"de booléens"};
-  function guess(n,b,two,l,why){var kd=kind(n,b)||"Entier",t={tab:kd,dim:two?[num(20),num(20)]:[num(100)]};cx.tip.push({l:l,m:why||"« "+n+" » n'est pas déclaré : j'ai créé "+(two?"une matrice de 20 × 20 ":"un tableau de 100 ")+(two?"cases":"cases "+LK[kd])+". Pour choisir, ajoute en haut, par exemple « "+n+" : Tableau de "+(two?"5 lignes * 5 colonnes ":"20 ")+"Entier »."});return t}
+  function guess(n,b,two,l,md){if(typeof md=="string")doubt(md,n);var kd=kind(n,b)||"Entier",t={tab:kd,dim:two?[num(20),num(20)]:[num(100)]};cx.tip.push({tb:1,l:l,m:"« "+n+" » n'est pas déclaré : j'ai créé "+(two?"une matrice de 20 × 20 ":"un tableau de 100 ")+(two?"cases":"cases "+LK[kd])+". Pour choisir, ajoute en haut, par exemple « "+n+" : Tableau de "+(two?"5 lignes * 5 colonnes ":"20 ")+"Entier »."});return t}
   function big(n,t,l){cx.tip.push({l:l,m:"la taille de « "+n+" » n'est pas encore connue à cet endroit : j'ai réservé "+(t.dim.length>1?"20 × 20":"100")+" cases."});return{tab:t.tab,dim:t.dim.map(function(d){return dimIds({dim:[d]}).length?num(t.dim.length>1?20:100):d})}}
   /* le type des cases passe de l'appel au paramètre (T : tab) */
   var S=scope(A.main,[]);for(var pass=0;pass<3;pass++)[{ps:[],body:A.main,n:null}].concat(A.mods).forEach(function(X){var Sx=scope(X.body,X.ps,X.n);calls(X.body,function(m,a){a.forEach(function(x,j){var p=m.ps[j];if(p&&tabP(p)&&!p.t.tab&&x.k=="id"){var dx=Sx.D[x.n],kx=isT(dx)&&dx.tab||kind(x.n,X.body);if(kx)p.t={tab:kx,dim:p.t.dim}}
@@ -480,7 +492,7 @@ function genPy(A,cx){
     if(!pass&&p&&p.t&&x.k=="id"&&Sx.D[x.n]&&!p.t.o&&!Sx.D[x.n].o&&isT(p.t)!=isT(Sx.D[x.n]))cx.err.push({l:x.l,m:"« "+m.n+" » attend "+(isT(p.t)?"un tableau":"une valeur simple")+" à la place de « "+x.n+" ». Vérifie l'ordre des paramètres."})})})});S=scope(A.main,[]);
   A.mods.forEach(function(m){m.ps.forEach(function(p){if(tabP(p)&&!p.t.tab){var kd=kind(p.n,m.body);if(kd)p.t={tab:kd,dim:p.t.dim}}})});
   /* tableaux de chaque module qui ne sont pas des paramètres : partagés (créés dans le programme principal) ou locaux */
-  var mainA=arrs(A.main),mainW=arrs(A.main,1),mainI=ids(A.main),mainS=sets(A.main),cnt={},G={};
+  var mainA=arrs(A.main),mainW=arrs(A.main,1),mainI=ids(A.main),mainS=sets(A.main),cnt={};G={};
   A.mods.forEach(function(m){var P={},st=sets(m.body),al=arrs(m.body),wr=arrs(m.body,1),lo=A.loc[nz(m.n)]||{},Sm=scope(m.body,m.ps,m.n);m.ps.forEach(function(p){P[p.n]=1});m.free={};
     Object.keys(al).forEach(function(k){if(P[k]||st[k]||nCon(k))return;if(isT(Sm.D[k])||!Sm.D[k]&&(wr[k]||mainW[k])){m.free[k]=1;if(!lo[k])cnt[k]=(cnt[k]||0)+1}})});
   A.mods.forEach(function(m){Object.keys(m.free).forEach(function(k){if(!(A.loc[nz(m.n)]||{})[k]&&(A.main.length&&(mainI[k]||cnt[k]>1)))G[k]=1;})});
@@ -493,13 +505,13 @@ function genPy(A,cx){
     if(m.glob.length)pre.push("    global "+m.glob.map(cx.ren).join(", "));
     m.ps.forEach(function(p){if(p.ini)pre.push("    "+cx.ren(p.n)+" = "+({"Réel":"0.0","Chaîne":'""',"Caractère":'""',"Booléen":"False"}[p.t]||"0"))});
     Object.keys(m.free).forEach(function(k){if(G[k]){if(!S.D[k])S.D[k]={tab:kind(k,m.body)||kind(k,A.main)||"Entier",dim:[]};return}
-      var t=S.D[k];if(!t||!t.dim.length)t=guess(k,m.body,dims(k,m.body)>1,m.l);else if(dimIds(t).some(function(d){return!(P[d]||!st[d]&&mainS[d])}))t=big(k,t,m.l);S.D[k]=t;pre.push("    "+mk(k,t))});
+      var t=S.D[k];if(!t||!t.dim.length)t=guess(k,m.body,dims(k,m.body)>1,m.l,m.n);else if(dimIds(t).some(function(d){return!(P[d]||!st[d]&&mainS[d])}))t=big(k,t,m.l);S.D[k]=t;pre.push("    "+mk(k,t))});
     if(typeof m.r=="string")walk(m.body,function(s){if(s.k=="ret"&&s.e[0].k=="id"&&!S.D[s.e[0].n])S.D[s.e[0].n]=m.r});
     var b=pre.concat(gen(m.body,1,S));if(m.outs.length)b.push("    return "+m.outs.map(cx.ren).join(", "));if(!b.filter(function(z){return!/^\s*#/.test(z)}).length)b.push("    pass");out.push(h);out=out.concat(b,[""])});
   var H=[],wait=[],main=A.main.slice(),known={},res=[],seen={};
   A.consts.forEach(function(c){H.push(cx.ren(c[0])+" = "+g(c[1]))});
   Object.keys(mainI).concat(Object.keys(G)).forEach(function(k){if(seen[k]||nCon(k))return;seen[k]=1;var t=S.D[k],two=function(){var d=dims(k,A.main);A.mods.forEach(function(m){if(m.needs&&m.needs[k])d=Math.max(d,dims(k,m.body))});return d>1};
-    if(!t&&!mainS[k]&&(mainW[k]||G[k])||isT(t)&&!t.dim.length&&!mainS[k]){var bs=A.main;A.mods.forEach(function(m){if(m.needs&&m.needs[k])bs=bs.concat(m.body)});var z=guess(k,bs,two());if(t&&t.tab)z.tab=t.tab;S.D[k]=t=z}
+    if(!t&&!mainS[k]&&(mainW[k]||G[k])||isT(t)&&!t.dim.length&&!mainS[k]){var bs=A.main;A.mods.forEach(function(m){if(m.needs&&m.needs[k])bs=bs.concat(m.body)});var z=guess(k,bs,two(),null,"");if(t&&t.tab)z.tab=t.tab;S.D[k]=t=z}
     if(isT(t)&&t.dim.length&&(mainA[k]||G[k]||mainI[k]))dimIds(t).length?wait.push([k,t]):H.push(mk(k,t))});
   /* un tableau de taille n se crée juste après la lecture de n, ou avant si on s'en sert déjà */
   function uses(s,k){var r=!!ids([s])[k];if(!r)calls([s],function(m){if(m.needs&&m.needs[k])r=true});return r}
@@ -507,6 +519,14 @@ function genPy(A,cx){
   main.forEach(function(s,i){var early=wait.filter(function(w){return uses(s,w[0])});if(early.length){flush(i);early.forEach(function(w){res.push(mk(w[0],big(w[0],w[1],s.l)))});wait=wait.filter(function(w){return early.indexOf(w)<0})}
     sets([s],known);var ok=wait.filter(function(w){return dimIds(w[1]).every(function(d){return known[d]})});if(ok.length){flush(i+1);ok.forEach(function(w){res.push(mk(w[0],w[1]))});wait=wait.filter(function(w){return ok.indexOf(w)<0})}});
   flush(main.length);
+  /* TDOG et TDOL : les objets de chaque partie, dans l'ordre du texte */
+  function names_(b){var o=[],s={},add=function(n){if(n!="___"&&!s[n]){s[n]=1;o.push(n)}};walk(b,function(q){if(q.k=="for")add(q.v);exprs(q).forEach(function(x){walkE(x,function(e){if(e.k=="id")add(e.n)})})});return o}
+  function row(n,Sx,md){var k=nz(md),w=(A.where||{})[k+"|"+n]||(k?(A.where||{})["|"+n]:null),t=Sx.D[n]||null,o=(OV[k]||{})[n];return{n:n,p:cx.ren(n),t:t,own:!!((A.where||{})[k+"|"+n]),l:w?w.l:0,as:w&&!o?w.as:null,set:!!o,q:!!(uns[k]||{})[n]}}
+  var ob=cx.obj=[];if(A.main.length||!A.mods.length){var mr=names_(A.main).filter(function(n){return!nCon(n)&&!isPi[n]});Object.keys(G).forEach(function(n){if(mr.indexOf(n)<0)mr.push(n)});A.mods.forEach(function(m){m.glob.forEach(function(n){if(mr.indexOf(n)<0)mr.push(n)})});
+    ob.push({m:"",r:mr.map(function(n){return row(n,S,"")}),c:A.consts.map(function(c){return[c[0],g(c[1])]}).concat(Object.keys(isPi).map(function(n){return[n,"3.14159…"]})),f:A.mods.map(function(m){return[m.n,m.fn?"Fonction":"Procédure"]})})}
+  A.mods.forEach(function(m){var P={},st=sets(m.body),Sm=scope(m.body,m.ps,m.n);m.ps.forEach(function(p){P[p.n]=1});m.glob.forEach(function(n){P[n]=1});
+    ob.push({m:m.n,r:names_(m.body).filter(function(n){return!P[n]&&!nCon(n)&&!isPi[n]&&!G[n]&&(st[n]||m.free[n]||!A.main.length)}).map(function(n){return row(n,Sm,m.n)})})});
+  cx.tdnt=A.tdnt||[];
   var im=[];if(cx.imp.numpy)im.push("from numpy import array");if(cx.imp.math||cx.imp.pi)im.push("from math import "+[cx.imp.pi&&"pi",cx.imp.math&&"sqrt"].filter(Boolean).join(", "));if(cx.imp.random)im.push("from random import randint");
   if(im.length)im.push("");if(out.length&&(H.length||res.length))res.unshift("# Programme principal");else if(out.length)out.pop();
   if(out.length&&H.length){H.unshift(res.shift())}
@@ -527,12 +547,12 @@ function genAlgo(A,cx){
   var F={},ret={};A.mods.forEach(function(m){F[m.n]=m});
   var str=function(t){return t=="Chaîne"||t=="Caractère"};
   function T1(e,V){if(!e)return null;switch(e.k){case"num":return/\./.test(e.v)?"Réel":"Entier";case"str":return e.v.length==1?"Caractère":"Chaîne";case"bool":case"cmp":case"in":return"Booléen";case"par":return T1(e.e,V);
-    case"un":return e.o=="not"?"Booléen":T1(e.a,V);case"id":return V[e.n]||(A.decl[e.n]&&!A.decl[e.n].up?A.decl[e.n]:null);case"slice":return"Chaîne";case"idx":var b=T1(e.b,V);return b&&b.tab!==undefined?b.tab:str(b)?"Caractère":null;
+    case"un":return e.o=="not"?"Booléen":T1(e.a,V);case"id":if(e.n=="pi"&&!V.pi)return"Réel";return V[e.n]||(A.decl[e.n]&&!A.decl[e.n].up?A.decl[e.n]:null);case"slice":return"Chaîne";case"idx":var b=T1(e.b,V);return b&&b.tab!==undefined?b.tab:str(b)?"Caractère":null;
     case"bin":if(e.o=="and"||e.o=="or")return"Booléen";if(e.o=="/")return"Réel";var a=T1(e.a,V),c=T1(e.b,V);if(e.o=="//"||e.o=="%")return a=="Réel"||c=="Réel"?"Réel":"Entier";if(e.o=="+"&&(str(a)||str(c)))return"Chaîne";if(a=="Réel"||c=="Réel")return"Réel";if(e.o=="+"&&(!a||!c))return a||c;return"Entier";
     case"call":if(e.b)return{long:"Entier",convch:"Chaîne",ent:"Entier",abs:T1(e.a[0],V),ord:"Entier",chr:"Caractère",arrondi:e.a.length>1?"Réel":"Entier",racinecarre:"Réel",alea:"Entier",float:"Réel",pos:"Entier",estnum:"Booléen",majus:"Chaîne"}[e.n]||null;return ret[e.n]||null}return null}
   function mrg(a,b){if(!a)return b;if(!b||a==b)return a;if(typeof a=="object"||typeof b=="object")return typeof a=="object"?a:b;if(a=="Entier"&&b=="Réel"||a=="Réel"&&b=="Entier")return"Réel";if(str(a)&&str(b))return"Chaîne";return a}
   var VM={};for(var k in A.decl)VM[k]=A.decl[k];
-  A.mods.forEach(function(m){m.V={};m.ps.forEach(function(p){m.V[p.n]=null})});
+  A.mods.forEach(function(m){m.V={};m.ps.forEach(function(p){m.V[p.n]=null});for(var ak in m.arr||{})m.V[ak]=m.arr[ak]});
   function infer(b,V){walk(b,function(s){if(s.k=="asg"&&s.t.k=="id")V[s.t.n]=mrg(V[s.t.n],T1(s.e,V));if(s.k=="asg"&&s.t.k=="idx"){var z=s.t.b.n;if(V[z]&&V[z].tab===null)V[z]={tab:T1(s.e,V),dim:V[z].dim}}
       if(s.k=="read"&&s.v[0].k=="id")V[s.v[0].n]=mrg(V[s.v[0].n],s.ty);if(s.k=="read"&&s.v[0].k=="idx"&&V[s.v[0].b.n]&&V[s.v[0].b.n].tab===null)V[s.v[0].b.n]={tab:s.ty,dim:V[s.v[0].b.n].dim};if(s.k=="for")V[s.v]=mrg(V[s.v],"Entier");
       if(s.k=="mcall"&&F[s.n]&&F[s.n].rt)s.t.forEach(function(t,i){if(t.k=="id")V[t.n]=mrg(V[t.n],F[s.n].rt[i])});
@@ -580,14 +600,14 @@ function genAlgo(A,cx){
     if(fn&&m.ps.some(function(p){return p.by}))cx.tip.push({l:m.l,m:"« "+m.n+" » renvoie un résultat et change aussi une autre variable : en algorithme, écris plutôt une procédure avec @."});
     out.push((fn?"Fonction ":"Procédure ")+m.n+" ("+ps.join(", ")+")"+(fn?" : "+pt(m.rt[0],m.n,m.l):""),"Début");out=out.concat(gen(m.body,1),["Fin",""]);
     var rows=[],skip={};m.ps.forEach(function(p){skip[p.n]=1});if(m.rt&&m.rt.length>1)m.body[m.body.length-1].e.forEach(function(e){skip[e.n]=1});
-    Object.keys(m.V).forEach(function(k){if(!skip[k]&&!cx.flag(k,m.body))rows.push([k,tn(m.V[k])||"?"])});if(rows.length)tdo.push({t:"TDO local – "+m.n,r:rows})});
+    Object.keys(m.V).forEach(function(k){if(!skip[k]&&!cx.flag(k,m.body))rows.push([k,tn(m.V[k])||"?"])});if(rows.length)tdo.push({t:"TDOL de "+m.n,r:rows})});
   V=VM;var bd=A.main;if(bd.length||!A.mods.length){out.push("Algorithme "+(A.mods.length?"Principal":"Programme"),"Début");out=out.concat(gen(bd,1),["Fin"]);
-    var rows=[];Object.keys(VM).forEach(function(k){if(cx.flag(k,bd))return;var t=VM[k],nm=t&&t.tab!==undefined&&NM(t);if(nm&&!nt[nm])nm=null;if(nm&&t.dim.length){if(!nt[nm].dim.length)nt[nm]=t;else if(js(nt[nm].dim)!=js(t.dim))nm=null}rows.push([k,nm||tn(t)||"?"])});A.mods.forEach(function(m){rows.push([m.n,m.rt&&m.rt.length==1?"Fonction":"Procédure"])});if(rows.length)tdo.push({t:A.mods.length?"TDO global":"TDO",r:rows})}
+    var rows=[];Object.keys(VM).forEach(function(k){if(cx.flag(k,bd))return;var t=VM[k],nm=t&&t.tab!==undefined&&NM(t);if(nm&&!nt[nm])nm=null;if(nm&&t.dim.length){if(!nt[nm].dim.length)nt[nm]=t;else if(js(nt[nm].dim)!=js(t.dim))nm=null}rows.push([k,nm||tn(t)||"?"])});A.mods.forEach(function(m){rows.push([m.n,m.rt&&m.rt.length==1?"Fonction":"Procédure"])});if(rows.length)tdo.push({t:A.mods.length?"TDOG":"TDO",r:rows})}
   else out.pop();
   var nr=Object.keys(nt).filter(function(k){return nt[k].dim.length});if(nr.length)tdo.unshift({t:"TDNT",r:nr.map(function(k){return[k,tn(nt[k])]})});
   var pin=0;[A.main].concat(A.mods.map(function(m){return m.body})).forEach(function(b){walk(b,function(s){exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="id"&&e.n=="pi")pin=1})})})});
-  if(pin&&!VM.pi&&!A.mods.some(function(m){return m.V.pi!==undefined})){var tt=tdo.filter(function(t){return/^TDO( global)?$/.test(t.t)})[0];if(!tt)tdo.push(tt={t:"TDO",r:[]});tt.r.push(["pi","Constante = 3.14159"])}
-  cx.tdo=tdo;return out.join("\n")}
+  if(pin&&!VM.pi&&!A.mods.some(function(m){return m.V.pi!==undefined})){var tt=tdo.filter(function(t){return/^TDOG?$/.test(t.t)})[0];if(!tt)tdo.push(tt={t:"TDO",r:[]});tt.r.push(["pi","Constante = 3.14159"])}
+  cx.vt={"":VM};A.mods.forEach(function(m){cx.vt[m.n]=m.V});cx.tdo=tdo;return out.join("\n")}
 
 /* ---------- décalages d'un algorithme : d'après les mots (Si, Pour, Fin Si…), jamais obligatoires ---------- */
 function tidy(src){var st=[],w=[],cont=false,TOP=function(){return st[st.length-1]},
@@ -610,9 +630,12 @@ function tidy(src){var st=[],w=[],cont=false,TOP=function(){return st[st.length-
 /* ---------- entrée ---------- */
 function cx0(){return{err:[],tip:[],used:{},tdo:[]}}
 function done(cx,out){var s={},u=function(a){return a.filter(function(x){var k=(x.l||"")+x.m;if(s[k])return false;s[k]=1;return true}).sort(function(a,b){return(a.l||999)-(b.l||999)})};return{out:out,err:u(cx.err),tip:u(cx.tip),used:cx.used,tdo:cx.tdo}}
-function run(src,p,g){var cx=cx0(),out="";cx.flag=function(){return false};if(!src.trim())return done(cx,"");
-  try{out=g(p(src,cx),cx)}catch(e){if(e instanceof Err)cx.err.push({l:e.l,m:e.m});else{cx.err.push({m:"je n'arrive pas à traduire ce texte. Vérifie les lignes une par une."});cx.bug=String(e&&e.stack||e)}}var r=done(cx,out);r.bug=cx.bug;return r}
-var TRAD={tidy:tidy,algo2py:function(s){return run(s,parseAlgo,genPy)},
+function run(src,p,g,ov){var cx=cx0(),out="";cx.ov=ov;cx.flag=function(){return false};if(!src.trim())return done(cx,"");
+  try{out=g(p(src,cx),cx)}catch(e){if(e instanceof Err)cx.err.push({l:e.l,m:e.m});else{cx.err.push({m:"je n'arrive pas à traduire ce texte. Vérifie les lignes une par une."});cx.bug=String(e&&e.stack||e)}}var r=done(cx,out);r.bug=cx.bug;r.obj=cx.obj;r.vt=cx.vt;r.tdnt=cx.tdnt;return r}
+var TRAD={tidy:tidy,/* ov : types choisis dans le tableau, { "": {n:"Réel"}, "moyenne": {s:"Réel"} } */
+  algo2py:function(s,ov){var o={},k,r;for(k in ov||{})o[nz(k)]=ov[k];r=run(s,parseAlgo,genPy,o);if(!r.obj)return r;
+    var v={};try{v=TRAD.py2algo(r.out).vt||{}}catch(e){}
+    r.obj.forEach(function(b){var V=v[b.m]||{};b.r.forEach(function(x){if(!x.t){var t=V[x.p];x.t=t||null;if(!t)x.q=true}})});return r},
   py2algo:function(s){var QT=/\b(PyQt\d?|loadUi|QApplication|QMessageBox|QTableWidgetItem)\b|\.(show|exec_?|connect|text|setText|clear|setPlainText|addItem|currentText|isChecked|setRowCount|setColumnCount|insertRow|setItem|toPlainText)\b/,tx=s.split("\n");return run(s,parsePy,function(A,cx){
     var q=0;if(QT.test(s))cx.err=cx.err.filter(function(e){if(!e.l||!QT.test(tx[e.l-1]||""))return true;if(q++)return false;e.m="c'est la partie Qt (la fenêtre) : elle ne se traduit pas en algorithme. Garde seulement tes modules (def …).";return true});
     cx.flag=function(n,b){if(!/^fin\d*$/i.test(n))return false;var r=false;walk(b,function(s){if(s.k=="while"&&s.c.k=="un"&&s.c.a.k=="id"&&s.c.a.n==n){var o=0;walk(b,function(q){exprs(q).forEach(function(x){walkE(x,function(e){if(e.k=="id"&&e.n==n)o++})})});if(o==3)r=true}});return r};
@@ -624,7 +647,7 @@ root.TRAD=TRAD;if(typeof module!="undefined"&&module.exports)module.exports=TRAD
 
 /* ===== Interface ===== */
 (function(){"use strict";if(typeof document=="undefined")return;
-var CSS=".tr{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}.tr *{box-sizing:border-box}.tr-cl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.tr-cl span{color:var(--muted)}.tr-cl button{margin-left:auto}.tr-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.tr-l{flex:1;font-weight:800;font-size:17px}.tr-l:last-child{text-align:left}.tr button{font:700 14px var(--font);cursor:pointer;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;min-height:42px}.tr button:hover{border-color:var(--orange)}.tr button:focus-visible,.tr textarea:focus-visible{outline:3px solid var(--peach);outline-offset:2px}.tr .tr-sw{background:var(--orange);border-color:var(--orange);color:#fff}.tr-g{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'l r' 'm m';gap:0 12px}.tr-g>div{min-width:0}.tr-g .tr-m{grid-area:m}.tr-b{background:#24140d;border-radius:14px;min-height:270px;display:flex;color:#fff7ef;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;min-width:0}.tr-n{padding:12px 6px 12px 10px;color:#b98f78;text-align:right;user-select:none;white-space:pre;min-width:34px;overflow:hidden}.tr-n i{font-style:normal;display:block}.tr-n .bad{background:#c2301f;color:#fff;border-radius:4px;padding:0 3px}.tr textarea{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;padding:12px 10px 12px 6px;resize:none;white-space:pre;overflow:auto;tab-size:4}.tr textarea::placeholder{color:#b98f78}.tr-o{flex:1;margin:0;padding:12px 14px;overflow:auto;white-space:pre;min-width:0;font:inherit}.tr-o .c{color:#ffb27a}.tr-k{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tr .tr-k button{min-width:42px;padding:6px 10px;border-radius:10px;font-family:ui-monospace,Menlo,Consolas,monospace}.tr-a{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;align-items:center}.tr-a.x{margin:0 0 12px}.tr-a span{font-size:14px;color:var(--muted)}.tr-m{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}.tr-m li{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;background:#fdeceb;color:#8a1f14}.tr-m li.t{background:var(--cream2);color:var(--ink2)}.tr-m li.ok{background:#e4f7ea;color:#14532d}.tr details{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--cream)}.tr summary{font-weight:800;cursor:pointer}.tr-w{padding:0;margin:10px 0 0;list-style:none;display:grid;gap:10px;font-size:15px}.tr-w code{background:var(--cream2);border-radius:6px;padding:1px 6px;font-size:14px}.tr-w a{color:#a3401a;font-weight:700}.tr-w em{display:block;font-style:normal;color:var(--muted);font-size:14px}.tr-t{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}.tr-t table{border-collapse:collapse;font-size:14.5px;background:#fff}.tr-t caption{text-align:left;font-weight:800;padding-bottom:4px}.tr-t th,.tr-t td{border:1px solid var(--line);padding:6px 12px;text-align:left}.tr-t th{background:var(--cream2)}@media(max-width:760px){.tr{padding:12px;border-radius:16px}.tr-g{grid-template-columns:1fr;grid-template-areas:'l' 'm' 'r'}.tr-g .tr-m{margin:0 0 12px}.tr-b{min-height:210px}.tr textarea{font-size:16px}.tr-n{font-size:16px}.tr-o{font-size:14px}.tr-l{font-size:16px}}";
+var CSS=".tr{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}.tr *{box-sizing:border-box}.tr-cl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.tr-cl span{color:var(--muted)}.tr-cl button{margin-left:auto}.tr-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}.tr-l{flex:1;font-weight:800;font-size:17px}.tr-l:last-child{text-align:left}.tr button{font:700 14px var(--font);cursor:pointer;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;min-height:42px}.tr button:hover{border-color:var(--orange)}.tr button:focus-visible,.tr textarea:focus-visible{outline:3px solid var(--peach);outline-offset:2px}.tr .tr-sw{background:var(--orange);border-color:var(--orange);color:#fff}.tr-g{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'l r' 'm m';gap:0 12px}.tr-g>div{min-width:0}.tr-g .tr-m{grid-area:m}.tr-g .tr-td{grid-area:t}.tr-g.a{grid-template-areas:'l r' 't r' 'm m'}.tr-g.p{grid-template-areas:'l r' 'l t' 'm m'}.tr-b{background:#24140d;border-radius:14px;min-height:270px;display:flex;color:#fff7ef;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;min-width:0}.tr-n{padding:12px 6px 12px 10px;color:#b98f78;text-align:right;user-select:none;white-space:pre;min-width:34px;overflow:hidden}.tr-n i{font-style:normal;display:block}.tr-n .bad{background:#c2301f;color:#fff;border-radius:4px;padding:0 3px}.tr textarea{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;padding:12px 10px 12px 6px;resize:none;white-space:pre;overflow:auto;tab-size:4}.tr textarea::placeholder{color:#b98f78}.tr-o{flex:1;margin:0;padding:12px 14px;overflow:auto;white-space:pre;min-width:0;font:inherit}.tr-o .c{color:#ffb27a}.tr-k{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tr .tr-k button{min-width:42px;padding:6px 10px;border-radius:10px;font-family:ui-monospace,Menlo,Consolas,monospace}.tr-a{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;align-items:center}.tr-a.x{margin:0 0 12px}.tr-a span{font-size:14px;color:var(--muted)}.tr-m{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}.tr-m li{border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;background:#fdeceb;color:#8a1f14}.tr-m li.t{background:var(--cream2);color:var(--ink2)}.tr-m li.ok{background:#e4f7ea;color:#14532d}.tr details{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--cream)}.tr summary{font-weight:800;cursor:pointer}.tr-w{padding:0;margin:10px 0 0;list-style:none;display:grid;gap:10px;font-size:15px}.tr-w code{background:var(--cream2);border-radius:6px;padding:1px 6px;font-size:14px}.tr-w a{color:#a3401a;font-weight:700}.tr-w em{display:block;font-style:normal;color:var(--muted);font-size:14px}.tr-td>details{margin-top:12px;padding:0}.tr-td summary{padding:12px 14px;min-height:44px}.tr-td summary small{font-weight:600;color:var(--muted);font-size:14px}.tr-td .q{display:inline-block;background:#ffe9c7;color:#7a4300;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;margin-left:4px;white-space:nowrap}.tr-in{padding:0 12px 12px}.tr-in details{margin-top:8px;padding:0;background:#fff}.tr-in details .tr-x{padding:0 10px 10px}.tr-x p{margin:0;padding:2px 4px;color:var(--muted);font-size:14.5px}.tr-x table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}.tr-x th,.tr-x td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:middle}.tr-x th{background:var(--cream2)}.tr-x td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;min-width:88px}.tr-x tr.w td{background:#fff6e6}.tr-x select,.tr-x input{font:600 16px var(--font);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:7px 8px;min-height:42px;max-width:100%}.tr-x input{width:66px}.tr .tr-x .ok{padding:6px 12px;border-color:#e3a64a;margin:3px 0 3px 6px}.tr-x .z{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center}.tr .tr-cpt{margin-top:10px}@media(max-width:760px){.tr{padding:12px;border-radius:16px}.tr-g{grid-template-columns:1fr;grid-template-areas:'l' 'm' 'r'}.tr-g.a{grid-template-columns:1fr;grid-template-areas:'l' 'm' 't' 'r'}.tr-g.p{grid-template-columns:1fr;grid-template-areas:'l' 'm' 'r' 't'}.tr-g.a .tr-td{margin:0 0 14px}.tr-g .tr-m{margin:0 0 12px}.tr-b{min-height:210px}.tr textarea{font-size:16px}.tr-n{font-size:16px}.tr-o{font-size:14px}.tr-l{font-size:16px}}";
 /* règle -> [clé, cours, explication] ; affichée seulement si le programme l'utilise */
 var W=[["asg","operations-elementaires","<code>x ← 5</code> devient <code>x = 5</code>. En Python, un seul <code>=</code> veut dire « mets la valeur dans x »."],
 ["cmp","si-sinon","Comparer <code>x = 5</code> devient <code>x == 5</code>, et <code>≠</code> devient <code>!=</code>. Le double <code>==</code> pose une question : « est-ce égal ? »"],
@@ -662,14 +685,14 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   var top=el("div","tr-top"),l1=el("div","tr-l"),sw=el("button","tr-sw","⇄\u00a0 Inverser"),l2=el("div","tr-l");sw.type="button";top.append(l1,sw,l2);
   var g=el("div","tr-g"),b1=el("div","tr-b"),nb=el("div","tr-n"),ta=el("textarea"),b2=el("div","tr-b"),o=el("pre","tr-o");
   nb.setAttribute("aria-hidden","true");ta.spellcheck=false;ta.setAttribute("autocapitalize","off");ta.setAttribute("autocomplete","off");ta.setAttribute("autocorrect","off");o.tabIndex=0;b1.append(nb,ta);b2.append(o);
-  var keys=el("div","tr-k"),act=el("div","tr-a"),cp=el("button","","📋 Copier le résultat"),cl=el("button","","Effacer"),msg=el("ul","tr-m"),tdo=el("div","tr-t"),why=el("details"),su=el("summary"),wl=el("ul","tr-w"),exs=el("div","tr-a x");
+  var keys=el("div","tr-k"),act=el("div","tr-a"),cp=el("button","","📋 Copier le résultat"),cl=el("button","","Effacer"),msg=el("ul","tr-m"),tdo=el("div","tr-td"),ov={},opn={},why=el("details"),su=el("summary"),wl=el("ul","tr-w"),exs=el("div","tr-a x");
   cp.type=cl.type="button";act.append(cp,cl);msg.setAttribute("aria-live","polite");why.append(su,wl);
   exs.append(el("span","","Essaie un exemple :"));
   var list=EX.base.slice();if(no.indexOf("rep")<0)list.push(EX.boucle);if(no.indexOf("sp")<0)list.push(EX.tab);list.push(EX.err);
-  list.forEach(function(x){var b=el("button","",x[0]);b.type="button";b.onclick=function(){if(a2p)ta.value=x[1];else ta.value=x===EX.err?'n = int(input())\nif n > 0\n    n = n - 1\nprint(n)':R.algo2py(x[1]).out;go()};exs.append(b)});
-  var L=el("div"),D=el("div");L.style.gridArea="l";D.style.gridArea="r";L.append(b1,keys);D.append(b2,act);g.append(L,D,msg);if(change){var cb=el("div","tr-cl"),cg=el("button","","Changer");cb.append(el("b","","🎓 "+cn));cg.type="button";cg.onclick=function(){change({v:ta.value,a:a2p})};cb.append(cg);w.append(cb)}if(box.dataset.ok){var sc=el("p","trx-s"),lm=box.dataset.lim;sc.append(el("b","","✅ Fait pour les chapitres de base :")," "+box.dataset.ok);if(lm)sc.append(el("br"),el("b","","⚠️ Pas encore :")," "+lm);w.append(sc)}w.append(top,exs,g,tdo,why);box.textContent="";box.append(w);
+  list.forEach(function(x){var b=el("button","",x[0]);b.type="button";b.onclick=function(){ov={};opn={};if(a2p)ta.value=x[1];else ta.value=x===EX.err?'n = int(input())\nif n > 0\n    n = n - 1\nprint(n)':R.algo2py(x[1]).out;go()};exs.append(b)});
+  var L=el("div"),D=el("div");L.style.gridArea="l";D.style.gridArea="r";L.append(b1,keys);D.append(b2,act);g.append(L,D,msg);if(change){var cb=el("div","tr-cl"),cg=el("button","","Changer");cb.append(el("b","","🎓 "+cn));cg.type="button";cg.onclick=function(){change({v:ta.value,a:a2p,o:ov})};cb.append(cg);w.append(cb)}if(box.dataset.ok){var sc=el("p","trx-s"),lm=box.dataset.lim;sc.append(el("b","","✅ Fait pour les chapitres de base :")," "+box.dataset.ok);if(lm)sc.append(el("br"),el("b","","⚠️ Pas encore :")," "+lm);w.append(sc)}g.append(tdo);w.append(top,exs,g,why);box.textContent="";box.append(w);
   function ins(s){var i=ta.selectionStart,j=ta.selectionEnd;ta.focus();if(!document.execCommand||!document.execCommand("insertText",false,s)){ta.value=ta.value.slice(0,i)+s+ta.value.slice(j);ta.selectionStart=ta.selectionEnd=i+s.length}go()}
-  function side(){l1.textContent=a2p?"Algorithme":"Python";l2.textContent=a2p?"Python":"Algorithme";ta.setAttribute("aria-label","Ton "+(a2p?"algorithme":"programme Python"));o.setAttribute("aria-label","Traduction en "+(a2p?"Python":"algorithme"));
+  function side(){g.className="tr-g "+(a2p?"a":"p");l1.textContent=a2p?"Algorithme":"Python";l2.textContent=a2p?"Python":"Algorithme";ta.setAttribute("aria-label","Ton "+(a2p?"algorithme":"programme Python"));o.setAttribute("aria-label","Traduction en "+(a2p?"Python":"algorithme"));
     ta.placeholder=a2p?"Écris ou colle ton algorithme ici…":"Écris ou colle ton programme Python ici…";keys.textContent="";
     (a2p?["←","≠","≤","≥","∈"].concat(no.indexOf("sp")<0?["@","[","]"]:[]):["⇥","⇤",":","==","!=","(",")","[","]","\"","//","%"]).concat(a2p?["✨ Ranger les lignes"]:[]).forEach(function(k){var b=el("button","",k),sh=k=="⇥"?1:k=="⇤"?-1:0;b.type="button";b.setAttribute("aria-label",sh>0?"Décaler la ligne à droite":sh?"Ramener la ligne à gauche":k[0]=="✨"?"Ranger les lignes : décalages automatiques":"Insérer "+k);b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){sh?shift(sh):k[0]=="✨"?range():ins(k)};keys.append(b)})}
   /* remplace un morceau en gardant « annuler » (Ctrl + Z) */
@@ -692,20 +715,52 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   /* « Fin Si », « Sinon », « Jusqu'à » se placent dès qu'ils sont écrits */
   function closeLine(){var p=ta.selectionStart,i=bol(p),e=ta.value.indexOf("\n",p);if(e<0)e=ta.value.length;if(e!=p||!a2p)return;
     if(/^ *(fin[ _]*(si|pour|tant[ _]*que|selon)|sinon|jusqu['’]?[àa])$/i.test(ta.value.slice(i,p))){var t=R.tidy(ta.value.slice(0,p));setInd(i,2*t.w[t.w.length-1])}}
-  function decl(r){var d=[],t=[],seen={};r.tdo.forEach(function(x){x.r.forEach(function(z){if(/^(Fonction|Procédure)$/.test(z[1])||/\?/.test(z[1])||seen[z[0]])return;if(x.t=="TDNT"){t.push(z[0]+" = "+z[1])}else{seen[z[0]]=1;d.push(z[0]+" : "+z[1])}})});return t.concat(d).join("\n")}
-  function go(){nLines=ta.value.split("\n").length;var r=last=a2p?R.algo2py(ta.value):R.py2algo(ta.value),bad={};r.err.forEach(function(e){if(e.l)bad[e.l]=1});
+  function fromPy(r){var o={},k,n;for(k in r.vt||{}){o[k]={};for(n in r.vt[k]){var t=r.vt[k][n];if(t&&!(isT(t)&&!t.dim.length))o[k][n]=t}}return o}
+  /* ---- TDO : une table par partie (TDNT, TDOG, un TDOL par module) ---- */
+  var TYS=["Entier","Réel","Chaîne","Caractère","Booléen"],Dn=function(d){return d.k=="num"?d.v:d.k=="id"?d.n:d.k=="bin"?Dn(d.a)+" "+d.o+" "+Dn(d.b):d.k=="par"?"("+Dn(d.e)+")":"?"},
+    isT=function(t){return t&&t.tab!==undefined},txtT=function(t){return!t?"?":isT(t)?"Tableau de "+(t.dim.length>1?Dn(t.dim[0])+" lignes * "+Dn(t.dim[1])+" colonnes ":t.dim.length?Dn(t.dim[0])+" ":"")+(t.tab||"?"):t};
+  /* change le type : dans la déclaration si l'élève l'a écrite, sinon dans la mémoire du tableau */
+  function setType(m,x,t){var L=ta.value.split("\n"),q=x.own&&x.l&&/^(\s*)([^:|]+?)(\s*[:|]\s*)(.+)$/.exec(L[x.l-1]);
+    if(q){var ns=q[2].split(",").map(function(n){return n.trim()}),v=txtT(t);v=isT(t)?v:v.toLowerCase();if(ns.length>1){var rest=ns.filter(function(n){return n!=x.n});L[x.l-1]=q[1]+rest.join(", ")+q[3]+q[4];L.splice(x.l,0,q[1]+x.n+q[3]+v)}else L[x.l-1]=q[1]+q[2]+q[3]+v;ta.value=L.join("\n")}
+    else(ov[m]=ov[m]||{})[x.n]=t;go()}
+  function cell(m,x){var td=el("td"),z=el("span","z"),t=x.t,key=m+"|"+x.n;if(x.as){td.textContent=x.as;return td}
+    var sel=function(v,lab,f,k){var s=el("select");s.setAttribute("aria-label",lab);s.dataset.k=k;if(!v)s.append(new Option("choisir…",""));TYS.forEach(function(y){s.append(new Option(y,y,false,y==v))});s.onchange=function(){if(s.value)f(s.value)};return s};
+    if(isT(t)){z.append(el("span","","Tableau de"));t.dim.forEach(function(d,i){if(d.k=="num"){var n=el("input");n.type="number";n.min=1;n.max=1000;n.value=d.v;n.dataset.k=key+i;n.setAttribute("aria-label",(t.dim.length>1?i?"Colonnes":"Lignes":"Nombre de cases")+" de "+x.n);n.onchange=function(){var v=Math.min(1000,Math.max(1,parseInt(n.value,10)||20));setType(m,x,{tab:t.tab||"Entier",dim:t.dim.map(function(e,j){return j==i?{k:"num",v:String(v)}:e})})};z.append(n)}else z.append(el("b","",Dn(d)));if(t.dim.length>1)z.append(el("span","",i?"colonnes":"lignes *"))});
+      z.append(sel(t.tab,"Type des cases de "+x.n,function(v){setType(m,x,{tab:v,dim:t.dim})},key))}
+    else z.append(sel(t,"Type de "+x.n,function(v){setType(m,x,v)},key));td.append(z);
+    if(x.q&&t){var b=el("button","ok","✓ C'est bon");b.type="button";b.setAttribute("aria-label",x.n+" : le type proposé est bon");b.onclick=function(){setType(m,x,t)};td.append(b)}return td}
+  function table(rows,h1,h2){var t=el("table"),h=el("tr");h.append(el("th","",h1),el("th","",h2));t.append(h);rows.forEach(function(r){t.append(r)});return t}
+  function line(a,b,c){var q=el("tr",c||"");q.append(el("td","",a),typeof b=="string"?el("td","",b):b);return q}
+  function fold(k,open,title,small,nq,body,cl){var d=el("details",cl||""),su=el("summary","",title+" ");if(small)su.append(el("small","",small));if(nq)su.append(el("span","q","⚠️ "+nq+" à vérifier"));
+    if(open&&nq)opn[k]=true;d.open=k in opn?opn[k]:open;su.onclick=function(){setTimeout(function(){opn[k]=d.open},0)};d.append(su,body);return d}
+  function tables(r){var P=[],nb=0,nq=0,wide=innerWidth>760,pl=function(n){return n+" objet"+(n>1?"s":"")};
+    if(a2p){if(!r.obj)return void(ta.value.trim()||(tdo.textContent=""));
+      if(r.tdnt.length)P.push(["TDNT",r.tdnt.map(function(z){return line(z[0],z[1])}),0,1]);
+      r.obj.forEach(function(b){var q=0,n=b.r.length+(b.c||[]).length+(b.f||[]).length,rows=b.r.map(function(x){if(x.q)q++;return line(x.n,cell(b.m,x),x.q?"w":"")}).concat((b.c||[]).map(function(c){return line(c[0],"Constante = "+c[1])}),(b.f||[]).map(function(f){return line(f[0],f[1])}));nb+=n;nq+=q;P.push([b.m?"TDOL de "+b.m:r.obj.length>1?"TDOG":"TDO",rows,q])})}
+    else{var ls=r.out?r.tdo.slice():[],rk=function(x){return x.t=="TDNT"?0:/^TDOL/.test(x.t)?2:1};ls.sort(function(a,b){return rk(a)-rk(b)});ls.forEach(function(x){nb+=x.t=="TDNT"?0:x.r.length;P.push([x.t,x.r.map(function(z){return line(z[0],z[1])}),0,x.t=="TDNT"])})}
+    var ae=document.activeElement,fk=tdo.contains(ae)&&ae.dataset.k;tdo.textContent="";if(!nb)return;
+    var box=el("div","tr-in"),many=P.length>1;P.forEach(function(p){var x=el("div","tr-x");x.append(p[1].length?table(p[1],p[3]?"Nouveau type":"Objet",p[3]?"Définition":"Type / Nature"):el("p","","Aucun objet local."));
+      if(!many){box.append(x);return}box.append(fold(p[0],p[2]>0||!/^TDOL/.test(p[0])||!a2p&&P.length<4,p[0],p[3]?"":p[1].length?pl(p[1].length):"aucun objet local",p[2],x))});
+    var c=el("button","tr-cpt","📋 Copier le TDO");c.type="button";c.onclick=function(){copyT(P,c)};box.append(c);
+    tdo.append(fold("*",wide||!a2p||nq>0,"📋 TDO :",pl(nb),nq,box));if(fk){var f=[].slice.call(tdo.querySelectorAll("[data-k]")).filter(function(z){return z.dataset.k==fk})[0];if(f)f.focus({preventScroll:true})}}
+  /* copie en vrai tableau pour Word, et en texte ailleurs */
+  function copyT(P,btn){var tx="",h=el("div"),val=function(td){var o="";(function w(n){n.childNodes.forEach(function(c){if(c.nodeType==3)o+=c.nodeValue;else if(c.tagName=="SELECT"||c.tagName=="INPUT")o+=" "+(c.value||"?")+" ";else if(c.tagName!="BUTTON")w(c)})})(td);return o.replace(/\s+/g," ").trim()};
+    P.forEach(function(p){if(!p[1].length)return;var t=el("table");t.border=1;t.style.borderCollapse="collapse";h.append(el("p","",p[0]));tx+=p[0]+"\n";p[1].forEach(function(r){var a=val(r.children[0]),b=val(r.children[1]),q=el("tr");q.append(el("td","",a),el("td","",b));t.append(q);tx+=a+"\t"+b+"\n"});h.append(t);tx+="\n"});
+    var ok=function(){btn.textContent="✅ Copié";setTimeout(function(){btn.textContent="📋 Copier le TDO"},1500)},C=navigator.clipboard;if(!C)return;
+    if(window.ClipboardItem&&C.write)C.write([new ClipboardItem({"text/html":new Blob([h.innerHTML],{type:"text/html"}),"text/plain":new Blob([tx],{type:"text/plain"})})]).then(ok,function(){C.writeText(tx).then(ok,function(){})});else C.writeText(tx).then(ok,function(){})}
+  function go(){nLines=ta.value.split("\n").length;var r=last=a2p?R.algo2py(ta.value,ov):R.py2algo(ta.value),bad={};r.err.forEach(function(e){if(e.l)bad[e.l]=1});
     var n=Math.max(1,ta.value.split("\n").length);nb.textContent="";for(var i=1;i<=n;i++)nb.append(el("i",bad[i]?"bad":"",i));b1.style.minHeight=b2.style.minHeight=Math.min(480,Math.max(innerWidth>760?270:210,n*(innerWidth>760?22.5:25.7)+30))+"px";nb.scrollTop=ta.scrollTop;
     o.textContent="";if(!r.out)o.append(el("span","c",ta.value.trim()?"La traduction arrive dès que la première erreur est corrigée.":"La traduction apparaît ici."));
     else r.out.split("\n").forEach(function(z){o.append(/^\s*[#{]/.test(z)?el("span","c",z+"\n"):document.createTextNode(z+"\n"))});
     msg.textContent="";r.err.slice(0,5).forEach(function(e){msg.append(el("li","",(e.l?"Ligne "+e.l+" : ":"")+e.m))});if(r.err.length>5)msg.append(el("li","","… et "+(r.err.length-5)+" autres. Corrige d'abord les premières."));
-    if(!r.err.length)r.tip.slice(0,4).forEach(function(e){msg.append(el("li","t","💡 "+(e.l?"Ligne "+e.l+" : ":"")+e.m))});
+    if(!r.err.length)r.tip.filter(function(e){return!e.tb}).slice(0,4).forEach(function(e){msg.append(el("li","t","💡 "+(e.l?"Ligne "+e.l+" : ":"")+e.m))});
     var out=no.filter(function(k){return r.used[k]&&NM[k]});if(out.length)msg.append(el("li","t","📚 Pas encore au programme de "+cn+" : "+out.map(function(k){return NM[k]}).join(", ")+"."));
     if(r.out&&!r.err.length)msg.prepend(el("li","ok","✅ Traduction terminée, aucune erreur d'écriture trouvée."));
-    tdo.textContent="";if(!a2p&&r.out)r.tdo.forEach(function(x){var t=el("table"),c=el("caption","",x.t),h=el("tr");h.append(el("th","",x.t=="TDNT"?"Nouveau type":"Objet"),el("th","",x.t=="TDNT"?"Définition":"Type / Nature"));t.append(c,h);x.r.forEach(function(z){var q=el("tr");q.append(el("td","",z[0]),el("td","",z[1]));t.append(q)});tdo.append(t)});
+    tables(r);
     var ru=W.filter(function(x){return r.used[x[0]]&&!(x[0]=="idx"&&r.used.mat)});why.hidden=!r.out||!ru.length;su.textContent="Pourquoi ? Les "+(ru.length>1?ru.length+" règles utilisées":"règles utilisées")+" ici";wl.textContent="";
     ru.forEach(function(x){var li=el("li");li.innerHTML=x[2];if(no.indexOf(x[0])<0){var a=el("a","","Revoir le cours →");a.href="/chapitres/"+x[1]+"/";li.append(" ",a)}wl.append(li)})}
-  sw.onclick=function(){if(last&&last.out&&!last.err.length){var d=a2p?"":decl(last);ta.value=(d?d+"\n\n":"")+last.out}a2p=!a2p;side();go()};
-  cl.onclick=function(){ta.value="";go();ta.focus()};
+  sw.onclick=function(){if(last&&last.out&&!last.err.length){var nv=a2p?{}:fromPy(last);ta.value=last.out;ov=nv}else ov={};opn={};a2p=!a2p;side();go()};
+  cl.onclick=function(){ta.value="";ov={};opn={};go();ta.focus()};
   cp.onclick=function(){if(!last||!last.out)return;var ok=function(){cp.textContent="✅ Copié";setTimeout(function(){cp.textContent="📋 Copier le résultat"},1500)};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(last.out).then(ok,function(){});else{var t=el("textarea");t.value=last.out;document.body.append(t);t.select();document.execCommand("copy");t.remove();ok()}};
   ["focus","blur"].forEach(function(n){ta.addEventListener(n,function(){document.body.classList.toggle("tr-typing",n=="focus")})});ta.addEventListener("scroll",function(){nb.scrollTop=ta.scrollTop});
   ta.addEventListener("input",function(e){if(!busy){var y=e.inputType||"";
@@ -719,7 +774,7 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   ta.addEventListener("keydown",function(e){if(e.key=="Escape"){esc=1;return}if(e.key=="Tab"&&!esc&&!e.ctrlKey&&!e.altKey){e.preventDefault();shift(e.shiftKey?-1:1)}if(e.key!="Shift")esc=0});
   var st0=null,ex=null;try{st0=JSON.parse(box.dataset.st||"null")}catch(e){}
   if(change)try{ex=sessionStorage.getItem(EXK);sessionStorage.removeItem(EXK)}catch(e){}
-  if(st0&&!ex)a2p=st0.a;side();ta.value=ex||(st0?st0.v:EX.base[0][1]);go();return ta}
+  if(st0&&!ex){a2p=st0.a;ov=st0.o||{}}side();ta.value=ex||(st0?st0.v:EX.base[0][1]);go();return ta}
 window.TRAD.mount=mount;
 document.querySelectorAll(".trx[data-go]").forEach(pick);
 })();

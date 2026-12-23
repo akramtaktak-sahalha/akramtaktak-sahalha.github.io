@@ -959,7 +959,7 @@ Fin Pour""", """for i in range(1, n + 1) :
 def trad_page():
     path = "traducteur-algorithme-python/"
     url = f"{BASE}/{path}"
-    faq = [("Comment traduire un algorithme en Python ?", "Choisis ta classe, puis colle ton algorithme dans la première case : le programme Python apparaît à côté. Les décalages se font tout seuls. Déclare le type de tes variables en haut, par exemple « n : entier », pour que Lire(n) devienne n = int(input()). Le bouton « Inverser » fait la traduction dans l'autre sens, de Python vers l'algorithme."),
+    faq = [("Comment traduire un algorithme en Python ?", "Choisis ta classe, puis colle ton algorithme dans la première case : le programme Python apparaît à côté. Les décalages se font tout seuls. Le TDO se remplit tout seul sous ton algorithme, avec un TDOL pour chaque sous-programme : vérifie les types, par exemple « n : Entier », pour que Lire(n) devienne n = int(input()). Le bouton « Inverser » fait la traduction dans l'autre sens, de Python vers l'algorithme."),
            ("Quelles conventions algorithmiques sont utilisées ?", "Celles du ministère de l'Éducation tunisien pour le lycée : ← pour affecter, div et mod, Si … Fin Si, Pour … Fin Pour, Répéter … Jusqu'à. En Python, le traducteur n'utilise jamais break, comme le demandent ces conventions."),
            ("Pourquoi Python n'a pas de boucle Répéter ?", "Python a seulement for et while. Pour écrire Répéter … Jusqu'à condition, on fait le traitement une première fois, puis on le répète avec while not (condition). Exemple : lire n une fois, puis while not (n > 0) : relire n."),
            ("Est-ce que mon programme est envoyé quelque part ?", "Non. La traduction se fait dans ton téléphone ou ton ordinateur. Rien n'est envoyé ni enregistré."),
