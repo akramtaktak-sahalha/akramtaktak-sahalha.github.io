@@ -11,8 +11,26 @@ var PYK=/^(and|or|not|if|elif|else|while|for|in|def|return|match|case|import|fro
 var ALIAS={racine_carre:"racinecarre",racine:"racinecarre",racinecarree:"racinecarre",racine_carree:"racinecarre",souschaine:"sous_chaine",sous_chaines:"sous_chaine",est_num:"estnum",conv_ch:"convch",majuscule:"majus"};
 
 /* ---------- découpage en mots ---------- */
+/* guillemets de Word -> guillemets simples, sans toucher au texte entre guillemets */
+function quotes(L,py){var o="",q=null,D=/[“”«»„]/,A=/[’‘´`]/,T=/[\p{L}]/u;
+  for(var i=0;i<L.length;i++){var c=L[i],rest=L.slice(i+1);
+    if(q){var dq=q=='"'||q=="D";
+      if(c=="\\"&&i+1<L.length){if(!py&&/["']/.test(L[i+1])&&rest.slice(1).indexOf(L[i+1])<0){o+="\\\\";continue}o+=c+L[++i];continue}
+      var end=q=='"'?c=='"'||(D.test(c)&&rest.indexOf('"')<0):q=="D"?c=='"'||/[”“»]/.test(c):c=="'"||(A.test(c)&&(q=="A"||rest.indexOf("'")<0));
+      if(end&&!dq&&!py&&T.test(L[i+1]||"")&&/['’]/.test(rest)){o+="\\'";continue}
+      if(end){o+=dq?'"':"'";q=null}else o+=dq&&c=='"'?'\\"':c;continue}
+    if(py&&c=="#"){o+=L.slice(i);break}
+    if(c=='"'){q='"';o+=c;continue}if(D.test(c)){q="D";o+='"';continue}
+    if(c=="'"||A.test(c)){o+="'";if(py||!/(^|[^\p{L}])(jusqu\s*|[dl])$/iu.test(L.slice(0,i)))q=c=="'"?"'":"A";continue}
+    o+=c.replace(/[−–—]/,"-").replace(/⟵|⬅/,"←")}
+  return o}
+/* « // » dans un algorithme : une remarque, ou la division écrite comme en Python ? */
+function remark(L,i,first){if(first)return true;var a=L.slice(i+2),b=L.slice(0,i);if(/\S\s{2,}$/.test(b)||/^\s*(e|é|É)cri|^\s*lire/i.test(b)&&/\)\s*$/.test(b))return true;
+  return!/^\s*(\d+(\.\d+)?|[\p{L}_][\p{L}\p{N}_]*\s*(\[[^\]]*\]|\([^)]*\))?|\(.*\))\s*([-+*\/)=<>≤≥≠,].*|(mod|div|et|ou|alors|faire)\b.*)?$/iu.test(a)}
 function lex(src,py,err){
-  src=src.normalize("NFC").replace(/\r/g,"").replace(/\t/g,"    ").replace(/\u00a0|\u202f/g," ").replace(/[“”«»„]/g,'"').replace(/[’‘´`]/g,"'").replace(/[−–—]/g,"-").replace(/⟵|🡐|⬅/g,"←");
+  src=src.normalize("NFC").replace(/\r/g,"").replace(/\t/g,"    ").replace(/\u00a0|\u202f/g," ").replace(/🡐/g,"←");
+  if(py)src=src.replace(/^( *)("""|''')([\s\S]*?)\2 *$/gm,function(z,i,q,t){return t.split("\n").map(function(x){return i+"# "+x.trim()}).join("\n")});
+  src=src.split("\n").map(function(L){return quotes(L,py)}).join("\n");
   var T=[],raw=src.split("\n");
   raw.forEach(function(L,li){
     var ln=li+1,N=nz(L),i=0,n=L.length,m,first=true;
@@ -21,7 +39,7 @@ function lex(src,py,err){
     while(i<n){
       var r=L.slice(i),q=N.slice(i),c=L[i];
       if(c==" "){i++;continue}
-      if(c=="#"||(!py&&r.startsWith("//")&&first)){T.push({t:"com",v:r.replace(/^(#|\/\/)\s*/,""),l:ln,c:i,f:first});break}
+      if(c=="#"||(!py&&r.startsWith("//")&&remark(L,i,first))){T.push({t:"com",v:r.replace(/^(#|\/\/)\s*/,""),l:ln,c:i,f:first});break}
       if(!py&&c=="{"&&!(T.length&&/^(∈|dans)$/.test(T[T.length-1].n))){var e=L.indexOf("}",i);if(e<0)e=n;T.push({t:"com",v:L.slice(i+1,e).trim(),l:ln,c:i,f:first});i=e+1;continue}
       if(!py&&(m=/^jusqu\s*'?\s*a(?![a-z0-9_])/.exec(q))){push("id","jusqua",m[0].length);continue}
       if(!py&&(m=/^fin[ _]*(si|pour|tant[ _]*que|tq|selon)(?![a-z0-9_])/.exec(q))){push("id","fin"+m[1].replace(/[ _]/g,"").replace(/^tq$/,"tantque"),m[0].length);continue}
@@ -32,14 +50,18 @@ function lex(src,py,err){
       if(m=/^(\d+\.\d+|\d+)/.exec(r)){push("num",m[0],m[0].length);continue}
       if(c=='"'||c=="'"){var j=i+1,b="";while(j<n&&L[j]!=c){if(L[j]=="\\"&&j+1<n){b+=L[j]+L[j+1];j+=2}else b+=L[j++]}
         if(j>=n){err.push({l:ln,m:"il manque un guillemet à la fin du texte."});}
-        if(c=="'")b=b.replace(/"/g,'\\"');push("str",b,j+1-i);continue}
+        if(c=="'")b=b.replace(/\\'/g,"'").replace(/\\?"/g,'\\"');push("str",b,j+1-i);continue}
       if(m=/^(<-|←|:=|<=|>=|!=|<>|==|\+=|-=|\*=|\/\/=|\/=|%=|\*\*|\/\/|\.\.|[≤≥≠=<>+\-*\/^×÷%()\[\],;:|@.{}?∈])/.exec(r)){
         var o={"≤":"<=","≥":">=","≠":"!=","<>":"!=","×":"*","÷":"/","^":py?"^":"**"}[m[0]]||m[0];push("op",o,m[0].length);continue}
       throw new Err(c=="…"?"remplace les « … » par ton code.":"caractère non reconnu : "+c,ln);
     }
     T.push({t:"nl",v:"",n:"",l:ln,c:n});
   });
-  T.push({t:"eof",v:"",n:"",l:raw.length,c:0});return T}
+  T.push({t:"eof",v:"",n:"",l:raw.length,c:0});
+  /* une condition ou un calcul qui continue à la ligne suivante */
+  if(!py)T=T.filter(function(t,i){if(t.t!="nl")return true;var a=T[i-1],b=T[i+1];if(!a||!b||a.t=="nl"||b.t=="nl"||b.t=="eof")return true;
+    if(a.t=="id"&&/^(et|ou)$/.test(a.n)||a.t=="op"&&/^[+,]$/.test(a.v)||b.t=="id"&&/^(et|ou)$/.test(b.n)&&!/^(←|<-|=|:=|\[|:|,)$/.test((T[i+2]||{}).v)){b.f=false;return false}return true});
+  return T}
 
 /* ---------- expressions (mêmes priorités dans les deux langages) ---------- */
 function Expr(T,py,cx){this.T=T;this.p=0;this.py=py;this.cx=cx;this.d=0}
@@ -99,6 +121,7 @@ E.post=function(){var a=this.atom();
 E.atom=function(){var t=this.nx();
   if(t.t=="num")return{k:"num",v:t.v};if(t.t=="str")return{k:"str",v:t.v};
   if(t.t=="op"&&t.v=="("){this.d++;var e=this.expr();this.close(")");return{k:"par",e:e}}
+  if(this.py&&t.t=="id"&&/^(math|random|np|numpy)$/.test(t.v)&&this.is(".")){this.nx();t=this.nx()}
   if(t.t=="id"){var n=this.py?t.v:t.n;
     if(n==(this.py?"True":"vrai"))return{k:"bool",v:true};if(n==(this.py?"False":"faux"))return{k:"bool",v:false};
     if(this.py&&(n=="true"||n=="false")&&!this.is("(")){this.cx.err.push({l:t.l,m:"en Python, on écrit "+(n=="true"?"True":"False")+" avec une majuscule."});return{k:"bool",v:n=="true"}}
@@ -113,7 +136,7 @@ E.call=function(t,a){var n=t.v,c=null,k;
   else{c=ALIAS[t.n]||t.n;if(!NARG[c])c=null;
     if(/^(fin_fichier|ouvrir|fermer|lire_ligne)$/.test(t.n))throw new Err("les fichiers ne sont pas encore traduits.",t.l)}
   if(c&&this.cx.mods&&this.cx.mods[nz(n)])c=null;
-  if(c){if(NARG[c]&&a.length!=NARG[c]&&!(c=="arrondi"&&this.py))throw new Err((this.py?n:NAMES[c])+" attend "+NARG[c]+" valeur"+(NARG[c]>1?"s":"")+" entre parenthèses.",t.l);this.cx.used.predef=1;return{k:"call",n:c,a:a,b:1}}
+  if(c){if(NARG[c]&&a.length!=NARG[c]&&!(c=="arrondi"&&a.length==2))throw new Err((this.py?n:NAMES[c])+" attend "+NARG[c]+" valeur"+(NARG[c]>1?"s":"")+" entre parenthèses.",t.l);this.cx.used.predef=1;return{k:"call",n:c,a:a,b:1}}
   return{k:"call",n:n,a:a,u:1,l:t.l}};
 
 /* ---------- lecture d'un algorithme ---------- */
@@ -122,23 +145,32 @@ function parseAlgo(src,cx){
   var T=lex(src,false,cx.err),lines=[],cur=[];T.forEach(function(t){if(t.t=="nl"||t.t=="eof"){lines.push(cur);cur=[]}else if(t.t!="com")cur.push(t)});
   var decl={},types={},consts=[],drop={},hasMod={};
   function type(tk){var i=0,s=tk.map(function(t){return t.n}).join(" "),el;if(!tk.length)return null;
-    if(tk[0].n=="tableau"){var j=1;if(tk[j]&&tk[j].n=="de")j++;var d=[],e=[];
-      for(;j<tk.length;j++){var x=tk[j];if(TY[x.n]){e.push(TY[x.n]);break}if(x.t=="num"||(x.t=="id"&&!/^(lignes?|colonnes?|de|x|d)$/.test(x.n)))d.push(x)}
-      var ok=d.filter(function(x){return x.t=="num"||x.t=="id"});return{tab:e[0]||"Entier",dim:ok.slice(0,2).map(function(x){return x.t=="num"?{k:"num",v:x.v}:{k:"id",n:x.v}})}}
+    if(tk[0].n=="tableau"){var j=1,d=[[]],e=null;
+      for(;j<tk.length;j++){var x=tk[j];if(TY[x.n]){e=TY[x.n];break}if(/^(de|d|et|a|dimensions?|cases?|elements?)$/.test(x.n))continue;
+        if(x.v==".."){d[d.length-1]=[];continue}if(/^(lignes?|colonnes?|x)$/.test(x.n)||/^[*,\[\]]$/.test(x.v)){d.push([]);continue}d[d.length-1].push(x)}
+      var dm=d.filter(function(q){return q.length}).slice(0,2).map(function(q){if(q.length==1)return q[0].t=="num"?{k:"num",v:q[0].v}:q[0].t=="id"?{k:"id",n:q[0].v}:null;
+        try{var X=new Expr(q.concat([{t:"nl",v:"",n:"",l:q[0].l},{t:"eof",v:"",n:"",l:q[0].l}]),false,{err:[],tip:[],used:{}}),r=X.expr();return X.pk().t=="nl"?unp(r):null}catch(z){return null}}).filter(Boolean);
+      return{tab:e||"Entier",dim:dm}}
     if(TY[tk[0].n]&&(tk.length==1||/^chaine de caracteres$/.test(s)))return TY[tk[0].n];
     if(tk.length==1&&tk[0].t=="id"&&(types[tk[0].n]||/^(tab|mat|tableau|matrice)\d*$/.test(tk[0].n)))return types[tk[0].n]||{tab:null,dim:[]};
     return null}
   lines.forEach(function(L){if(!L.length)return;if(L[0].n=="fonction"||L[0].n=="procedure")hasMod[(L[1]||{}).n]=1;
-    if(L.length>3&&L[0].t=="id"&&L[1].v=="="&&L[2].n=="tableau"){types[L[0].n]=type(L.slice(2));drop[L[0].l]=1}});
+    if(L.some(function(t){return t.n=="enregistrement"}))throw new Err("les enregistrements ne sont pas encore traduits.",L[0].l);
+    if(L.length>3&&L[0].t=="id"&&/^[=:]$/.test(L[1].v)&&L[2].n=="tableau"){types[L[0].n]=type(L.slice(2));if(L[1].v=="=")drop[L[0].l]=1}});
+  var loc={},sec=null,alt={};
   lines.forEach(function(L){if(!L.length||drop[L[0].l])return;var f=L[0];
-    if(f.n=="objet"||f.n=="tdnt"||f.n=="tdo"&&L.length==1||f.n=="algorithme"){drop[f.l]=1;return}
-    if(f.n=="tdo")L=L.slice(L[1].v==":"?2:1);
+    if(f.n=="fonction"||f.n=="procedure"||f.n=="debut")sec=null;
+    if(/^(objets?|tdnt|algorithme)$/.test(f.n)||f.n=="tdo"&&L.length==1||/^(types?|nature)$/.test(f.n)&&(L.length==1||L[1].v=="/")){if(f.n!="objet"&&f.n!="objets")sec=null;drop[f.l]=1;return}
+    if(f.n=="tdo"){var nm=L.slice(1).filter(function(t){return hasMod[t.n]})[0];sec=nm?nm.n:null;if(nm||!L.some(function(t){return t.v==":"})){drop[f.l]=1;return}L=L.slice(L[1].v==":"?2:1)}
+    if(L.length>1&&L.length<5&&L[0].t=="id"&&/^(fonction|procedure|module)$/.test(L[L.length-1].n)&&!/^(fonction|procedure)$/.test(L[0].n)){drop[f.l]=1;return}
     if(f.n=="const"||f.n=="constante"){L=L.slice(1)}
-    if(L.length>2&&L[0].t=="id"&&/^(constante|const)$/.test((L[2]||{}).n)){var c=L.slice(3).filter(function(t){return t.v!="="&&t.v!=":"});if(c.length==1){consts.push([L[0].v,{k:c[0].t=="str"?"str":"num",v:c[0].v}]);drop[f.l]=1;return}}
+    if(L.length>2&&L[0].t=="id"&&/^(constante|const)$/.test((L[2]||{}).n)){var c=L.slice(3).filter(function(t){return t.v!="="&&t.v!=":"&&t.n!=L[0].n});if(c.length==1){consts.push([L[0].v,{k:c[0].t=="str"?"str":"num",v:c[0].v}]);drop[f.l]=1;return}}
     if(/^const/.test(f.n)&&L.length==3&&L[1].v=="="){consts.push([L[0].v,{k:L[2].t=="str"?"str":"num",v:L[2].v}]);drop[f.l]=1;return}
     var i=0,ns=[];while(L[i]&&L[i].t=="id"){ns.push(L[i]);i++;if(L[i]&&L[i].v==","){i++;continue}break}
-    if(!ns.length||!L[i]||(L[i].v!=":"&&L[i].v!="|"))return;var y=type(L.slice(i+1));if(!y)return;
-    ns.forEach(function(t){if(decl[t.v]&&JSON.stringify(decl[t.v])!=JSON.stringify(y))cx.tip.push({m:"« "+t.v+" » est déclaré deux fois avec deux types : j'ai gardé le dernier."});decl[t.v]=y});drop[f.l]=1});
+    if(!ns.length||!L[i])return;var sp=L[i].v==":"||L[i].v=="|";if(!sp&&(/^(retourner|sinon|alors|faire|repeter|lire|ecrire)$/.test(f.n)||L[i].t!="id"))return;var y=type(L.slice(sp?i+1:i));if(!y)return;
+    ns.forEach(function(t){if(sec){(loc[sec]=loc[sec]||{})[t.v]=y;return}var o=decl[t.v];
+      if(o&&(o.tab!==undefined)!=(y.tab!==undefined))alt[t.v]=o.tab!==undefined?{a:o,s:y}:{a:y,s:o};
+      else if(o&&JSON.stringify(o)!=JSON.stringify(y))cx.tip.push({m:"« "+t.v+" » est déclaré deux fois avec deux types : j'ai gardé le dernier."});decl[t.v]=y});drop[f.l]=1});
   T=T.filter(function(t){return!drop[t.l]||t.t=="nl"||t.t=="eof"});cx.mods=hasMod;
   var P=new Expr(T,false,cx),open=[],mods=[],main=[],lit=src.split("\n");
   var LBL={finsi:"Fin Si",finpour:"Fin Pour",fintantque:"Fin Tant que",finselon:"Fin Selon",jusqua:"Jusqu'à",fin:"Fin"},OP={finsi:"Si",finpour:"Pour",fintantque:"Tant que",finselon:"Selon",jusqua:"Répéter",fin:"Début"};
@@ -152,6 +184,7 @@ function parseAlgo(src,cx){
       if(stop&&stop())break;
       var c=closer();
       if(c){if(c==end){P.nx();break}
+        if(c=="fin"&&end!="*"&&open.indexOf("fin")<0){cx.err.push({l:line,m:"il manque « "+LBL[end]+" » pour fermer ce « "+OP[end]+" »."});break}
         if(end=="*"){P.nx();if(c=="fin")skipLine();if(c!="fin"){cx.err.push({l:t.l,m:"« "+LBL[c]+" » sans « "+OP[c]+" » avant."});skipLine()}continue}
         if(open.indexOf(c)>=0){cx.err.push({l:t.l,m:"avant « "+LBL[c]+" », il faut fermer « "+OP[end]+" » (ligne "+line+") avec « "+LBL[end]+" »."});break}
         cx.err.push({l:t.l,m:"« "+LBL[c]+" » ne correspond à rien ici."});P.nx();if(c=="jusqua")skipLine();continue}
@@ -167,7 +200,7 @@ function parseAlgo(src,cx){
     try{var nm=P.nx();if(nm.t!="id")throw new Err("il manque le nom après « "+t.v+" ».",l);m.n=nm.v;
       if(P.is("(")){P.nx();P.d++;var g=[],by=false;
         while(!P.is(")")){if(P.eat("@")){by=true}if(P.kw("var")&&P.pk(1).t=="id"){P.nx();by=true}var x=P.nx();if(x.t!="id")throw new Err("les paramètres s'écrivent (nom : type, nom : type).",l);g.push({n:x.v,by:by});
-          if(P.eat(":")){var ty=[];while(!P.is(",")&&!P.is(";")&&!P.is(")")){if(P.pk().t=="eof")throw new Err("il manque une parenthèse fermante « ) ».",l);ty.push(P.nx())}var y=type(ty)||(ty.length?{tab:null,dim:[],o:1}:null);g.forEach(function(q){q.t=y;m.ps.push(q)});g=[];by=false}
+          if(P.eat(":")){var ty=[];while(!P.is(",")&&!P.is(";")&&!P.is(")")){if(P.pk().t=="eof")throw new Err("il manque une parenthèse fermante « ) ».",l);ty.push(P.nx())}var y=type(ty)||(ty.length&&ty[0].v!="?"?{tab:null,dim:[],o:1}:null);g.forEach(function(q){q.t=y;m.ps.push(q)});g=[];by=false}
           else by=false;if(!P.eat(","))P.eat(";");if(P.pk().t=="eof")throw new Err("il manque une parenthèse fermante « ) ».",l)}
         g.forEach(function(q){m.ps.push(q);cx.tip.push({l:l,m:"écris le type de « "+q.n+" » : ("+q.n+" : entier)."})});P.close(")")}
       if(P.eat(":")){var r=[];while(P.pk().t!="nl"&&P.pk().t!="eof")r.push(P.nx());m.r=type(r)}
@@ -189,16 +222,18 @@ function parseAlgo(src,cx){
             P.eat(":");e=body("finsi",l)}break}
         return{k:"if",c:c,e:e,l:l}}
       case"tantque":P.nx();cx.used.tq=1;return{k:"while",c:head(function(){return P.expr()},"faire","Faire",l),b:body("fintantque",l),l:l};
-      case"repeter":{P.nx();cx.used.rep=1;var n0=cx.err.length,rb=body("jusqua",l);var last=P.T[P.p-1];if(last.n!="jusqua")return{k:"rep",b:rb,c:{k:"id",n:"___"},l:l};var rc=P.expr();end();return{k:"rep",b:rb,c:rc,l:l}}
+      case"repeter":{P.nx();cx.used.rep=1;var n0=cx.err.length,rb=body("jusqua",l);var last=P.T[P.p-1];if(last.n!="jusqua")return{k:"rep",b:rb,c:{k:"id",n:"___"},l:l};if(/^(nl|eof|com)$/.test(P.pk().t)){cx.err.push({l:last.l,m:"il manque la condition après « Jusqu'à »."});return{k:"rep",b:rb,c:{k:"id",n:"___"},l:l}}var rc=P.expr();end();return{k:"rep",b:rb,c:rc,l:l}}
       case"pour":{P.nx();cx.used.pour=1;var o={k:"for",l:l};
         head(function(){var v=P.nx();if(v.t!="id")throw new Err("il manque le compteur : Pour i de 1 à n Faire.",l);o.v=v.v;if(P.eat("←")||P.eat("<-")){}else if(!P.kw("de"))throw new Err("écris : Pour "+v.v+" de début à fin Faire.",l);else P.nx();
           o.a=P.expr();if(!P.kw("a")&&!P.kw("jusqua"))throw new Err("il manque « à » : Pour "+v.v+" de début à fin Faire.",l);P.nx();o.z=P.expr();P.eat(",");
           var br=P.is("(")||P.is("[");if(br||P.kw("pas")){if(br)P.nx();if(!P.kw("pas"))throw new Err("après la valeur finale, seul (Pas = …) est possible.",l);P.nx();P.eat("=")||P.eat(":");if(P.kw("de"))P.nx();o.s=P.expr();if(br&&!P.eat(")")&&!P.eat("]"))throw new Err("il manque « ) » après le pas.",l)}return o},"faire","Faire",l);
         o.b=body("finpour",l);if(!o.z){o.v=o.v||"i";o.a=o.a||{k:"id",n:"___"};o.z={k:"id",n:"___"}}return o}
-      case"selon":{P.nx();cx.used.selon=1;var s={k:"sel",e:P.expr(),c:[],l:l};if(P.kw("faire"))P.nx();
+      case"selon":{P.nx();cx.used.selon=1;var s={k:"sel",e:P.expr(),c:[],l:l};if(P.kw("faire"))P.nx();P.eat(":");
         var lab=function(){var p=P.p,d=0,q=P.T[p];if(!q||!(q.f))return false;for(;;p++){q=P.T[p];if(q.t=="nl"||q.t=="eof")return false;if(q.v=="("||q.v=="[")d++;if(q.v==")"||q.v=="]")d--;if(q.t=="op"&&q.v==":"&&!d)return true}},stp=function(){return P.kw("sinon")||lab()};
         while(P.pk().t=="nl"||P.pk().t=="com")P.nx();
-        var closed=false;while(lab()){var vs=[];do{var a=P.not();if(P.eat("..")){vs.push([a,P.not()])}else vs.push([a])}while(P.eat(",")||(P.kw("ou")&&P.nx()));P.need(":");var bb=body("finselon",l,stp);s.c.push({v:vs,b:bb});if(P.T[P.p-1].n=="finselon"){closed=true;break}}
+        var closed=false;while(lab()){var vs=[];
+          if(P.pk().t=="id"&&P.pk(1).n=="si"){P.nx();P.nx();var gc=unp(P.expr());P.need(":");var bg=body("finselon",l,stp),rg=gc.k=="cmp"&&gc.o.join()=="<=,<="&&gc.x[1].k=="id"&&gc.x[1].n==unp(s.e).n;s.c.push(rg?{v:[[gc.x[0],gc.x[2]]],b:bg}:{v:[],g:gc,b:bg});if(P.T[P.p-1].n=="finselon"){closed=true;break}continue}
+          do{var a=P.not();if(P.eat("..")){vs.push([a,P.not()])}else vs.push([a])}while(P.eat(",")||(P.kw("ou")&&P.nx()));P.need(":");var bb=body("finselon",l,stp);s.c.push({v:vs,b:bb});if(P.T[P.p-1].n=="finselon"){closed=true;break}}
         if(!s.c.length)throw new Err("après Selon, écris les cas : valeur : traitement.",l);
         if(!closed&&P.kw("sinon")){P.nx();P.eat(":");s.d=body("finselon",l)}return s}
       case"ecrire":case"ecrire_nl":case"ecrirenl":P.nx();if(!P.is("("))throw new Err("il manque la parenthèse : Écrire(\"message\", variable).",l);P.nx();{var w={k:"write",a:P.args(),nl:/nl$/.test(t.n),l:l};cx.used.es=1;end();return w}
@@ -217,7 +252,7 @@ function parseAlgo(src,cx){
     if(x.k=="call"&&x.u){end();return{k:"call",n:x.n,a:x.a,l:l}}
     if(x.k=="id"&&(o2.t=="nl"||o2.t=="eof"))throw new Err("« "+x.n+" » tout seul n'est pas une instruction : écris une affectation (←), Lire(…) ou Écrire(…).",l);
     throw new Err("je ne reconnais pas cette instruction.",l)})}
-  main=body("*",1);return{mods:mods,main:main,decl:decl,consts:consts}}
+  main=body("*",1);return{mods:mods,main:main,decl:decl,consts:consts,loc:loc,alt:alt}}
 
 /* ---------- lecture d'un programme Python ---------- */
 function parsePy(src,cx){
@@ -246,15 +281,18 @@ function parsePy(src,cx){
   function arr(x,tg){/* T = array([int()] * 20) */
     var q=P.T.slice(P.p),s=q.filter(function(t){return t.t!="nl"&&t.t!="eof"&&t.t!="com"}).map(function(t){return t.t=="str"?'"'+t.v+'"':t.v}).join(""),m;
     s=s.replace(/^(np|numpy)\./,"");if(!/^array\(/.test(s))return false;if(tg.k!="id")throw new Err("je ne reconnais pas cette déclaration de tableau.",x.l);
-    var E2=function(z){return/^\d+$/.test(z)?{k:"num",v:z}:{k:"id",n:z}},el=function(v){return/^(int|int\(\)|-?\d+)$/.test(v)?"Entier":/^(float|float\(\)|-?\d+\.\d+)$/.test(v)?"Réel":/^(str|str\(\)|"[^"]*")$/.test(v)?"Chaîne":/^(bool|bool\(\)|True|False)$/.test(v)?"Booléen":null};
-    if((m=/^array\(\[\[([^\]]*)\]\*([\w]+)\]\*([\w]+)(,dtype=.*)?\)$/.exec(s))&&el(m[1])){arrs[tg.n]={tab:el(m[1]),dim:[E2(m[3]),E2(m[2])]};cx.used.mat=1;return true}
-    if((m=/^array\(\[([^\]]*)\]\*([\w]+)(,dtype=.*)?\)$/.exec(s))&&el(m[1])){arrs[tg.n]={tab:el(m[1]),dim:[E2(m[2])]};cx.used.idx=1;if(/^-?[1-9]/.test(m[1]))cx.tip.push({l:x.l,m:"en algorithme, déclarer un tableau ne remplit pas ses cases. Ajoute une boucle Pour si la valeur "+m[1]+" est utile."});return true}
+    var E2=function(z){if(/^\d+$/.test(z))return{k:"num",v:z};if(/^[^\d\W]\w*$/.test(z))return{k:"id",n:z};var X=new Expr(lex(z,true,[]),true,{err:[],tip:[],used:{}});return unp(X.expr())},el=function(v){return/^(int|int\(\)|-?\d+)$/.test(v)?"Entier":/^(float|float\(\)|-?\d+\.\d+)$/.test(v)?"Réel":/^(str|str\(\)|"[^"]*")$/.test(v)?"Chaîne":/^(bool|bool\(\)|True|False)$/.test(v)?"Booléen":null};
+    if((m=/^array\(\[\[([^\]]*)\]\*(\w+|\([\w+*\/-]+\))\]\*(\w+|\([\w+*\/-]+\))(,dtype=.*)?\)$/.exec(s))&&el(m[1])){arrs[tg.n]={tab:el(m[1]),dim:[E2(m[3]),E2(m[2])]};cx.used.mat=1;return true}
+    if((m=/^array\(\[([^\]]*)\]\*(\w+|\([\w+*\/-]+\))(,dtype=.*)?\)$/.exec(s))&&el(m[1])){arrs[tg.n]={tab:el(m[1]),dim:[E2(m[2])]};cx.used.idx=1;if(/^-?[1-9]/.test(m[1]))cx.tip.push({l:x.l,m:"en algorithme, déclarer un tableau ne remplit pas ses cases. Ajoute une boucle Pour si la valeur "+m[1]+" est utile."});return true}
+    if(/^array\(\[[^\[\]]+\]\)$/.test(s)){var X=new Expr(P.T,true,cx);X.p=P.p;while(X.T[X.p].v!="[")X.p++;X.p++;X.d=1;var vs=[];do vs.push(X.expr());while(X.eat(","));
+      var kd=vs[0].k=="str"?"Chaîne":vs[0].k=="bool"?"Booléen":vs.some(function(v){return/\./.test((v.a||v).v||"")})?"Réel":"Entier";arrs[tg.n]={tab:kd,dim:[{k:"num",v:String(vs.length)}]};cx.used.idx=1;
+      return{k:"seq",b:vs.map(function(v,i){return{k:"asg",t:{k:"idx",b:tg,i:[{k:"num",v:String(i)}]},e:v,l:x.l}})}}
     throw new Err("je ne reconnais pas cette déclaration de tableau. Exemple : T = array([int()] * 20).",x.l)}
   function st(x){var t=P.pk(),l=x.l,u=P.T[P.p+1]||{};
     if(t.t=="com"){P.nx();return/^programme principal$/i.test(t.v.trim())?null:{k:"com",t:t.v}}
     if(t.t=="str"&&P.T[P.p+1].t=="nl")return{k:"com",t:t.v};
     if(t.v=="import"||t.v=="from"||t.v=="pass")return null;
-    if(t.v=="global"){cx.tip.push({l:l,m:"« global » n'a pas d'équivalent : en algorithme, on passe la variable en paramètre avec @."});return null}
+    if(t.v=="global"){P.T.forEach(function(q){if(q.t=="id"&&q.v!="global"&&cx.gl)cx.gl[q.v]=1});cx.tip.push({l:l,m:"« global » n'a pas d'équivalent en algorithme : j'ai passé la variable en paramètre, avec @ si le module la change."});return null}
     if(t.v=="break"||t.v=="continue")throw new Err("« "+t.v+" » ne se fait pas dans nos conventions : mets la condition dans le while.",l);
     if(/^(try|except|with|class|lambda|finally|del|raise|assert)$/.test(t.v))throw new Err("« "+t.v+" » n'est pas dans les conventions, ou n'est pas encore traduit.",l);
     if(/^(else|elif)$/.test(t.v))throw new Err("« "+t.v+" » sans « if » au même niveau.",l);
@@ -264,11 +302,11 @@ function parsePy(src,cx){
       P.close(")");fin();cx.used.es=1;var bl=a.length>0&&a[a.length-1].k=="str"&&a[a.length-1].v=="\\n";if(bl)a.pop();
       if(en&&!(en.k=="str"&&en.v=="")&&!(en.k=="str"&&en.v=="\\n"))a.push(en);return{k:"write",a:a,nl:!a.length||bl,l:l}}
     var tg=P.post();
-    if(P.is(",")&&tg.k=="id"){var g=[tg];while(P.eat(","))g.push(P.post());P.need("=");var f=P.expr();if(f.k!="call"||!f.u||P.is(","))throw new Err("échange les variables avec une variable aux : aux = a, puis a = b, puis b = aux.",l);fin();return{k:"mcall",t:g,n:f.n,a:f.a,l:l}}
+    if(P.is(",")&&(tg.k=="id"||tg.k=="idx")){var g=[tg];while(P.eat(","))g.push(P.post());P.need("=");var f=P.expr();if(f.k!="call"||!f.u||P.is(","))throw new Err("échange les variables avec une variable aux : aux = a, puis a = b, puis b = aux.",l);fin();return{k:"mcall",t:g,n:f.n,a:f.a,l:l}}
     var o=P.pk();
     if(o.t=="op"&&/^(=|\+=|-=|\*=|\/\/=|\/=|%=)$/.test(o.v)){if(tg.k!="id"&&!(tg.k=="idx"&&tg.b.k=="id"))throw new Err("à gauche de =, il faut une variable.",l);P.nx();
       if(o.v!="="){var q=o.v.slice(0,-1);if(q=="//"||q=="%")cx.used.divmod=1;var r2=P.expr();fin();cx.used.asg=1;return{k:"asg",t:tg,e:B(q,tg,r2.k=="bin"||r2.k=="cmp"?{k:"par",e:r2}:r2),l:l}}
-      var rd=read(x,tg);if(rd)return rd;if(arr(x,tg))return null;
+      var rd=read(x,tg);if(rd)return rd;var ar=arr(x,tg);if(ar)return ar===true?null:ar;
       if(P.is("["))throw new Err("dans nos conventions, un tableau se déclare avec array : T = array([int()] * 20).",l);
       if(P.kw("dict"))throw new Err("les enregistrements (dict) ne sont pas encore traduits.",l);if(P.kw("open"))throw new Err("les fichiers ne sont pas encore traduits.",l);
       var e=P.expr();if(P.is("="))throw new Err("une seule affectation par ligne.",l);fin();cx.used.asg=1;return{k:"asg",t:tg,e:e,l:l}}
@@ -292,16 +330,16 @@ function parsePy(src,cx){
           if(!P.kw("range")){throw new Err("dans nos conventions, la boucle for s'écrit avec range : for "+v.v+" in range(…).",l)}P.nx();P.need("(","range s'écrit avec des parenthèses.");var ra=P.args();if(!ra.length||ra.length>3)throw new Err("range attend 1, 2 ou 3 valeurs.",l);
           var fo={k:"for",v:v.v,a:ra.length>1?ra[0]:{k:"num",v:"0"},s:ra[2]||null,l:l},ng=fo.s&&fo.s.k=="un";fo.z=plus(ra.length>1?ra[1]:ra[0],ng?1:-1);fo.b=sub(x,"for");o.push(fo);continue}
         if(t.v=="def"){P.nx();cx.used.sp=1;var nm=P.nx();P.need("(","il manque les parenthèses après le nom de la fonction.");var ps=[];while(!P.is(")")){var z=P.nx();if(z.t!="id")throw new Err("je ne comprends pas les paramètres.",l);ps.push({n:z.v});if(P.is("=")||P.is(":"))throw new Err("écris seulement les noms des paramètres.",l);if(!P.eat(",")&&!P.is(")"))throw new Err("il manque une virgule ou « ) » dans les paramètres.",l)}P.nx();
-          mods.push({n:nm.v,ps:ps,l:l,body:sub(x,"def")});continue}
+          var g0=cx.gl;cx.gl={};var mb=sub(x,"def");mods.push({n:nm.v,ps:ps,l:l,body:mb,gl:cx.gl});cx.gl=g0;continue}
         if(t.v=="match"&&P.T[1].t!="op"){P.nx();cx.used.selon=1;var se={k:"sel",e:P.expr(),c:[],l:l};if(!P.eat(":"))cx.err.push({l:l,m:"il manque « : » à la fin de la ligne."});
           var ci=L[p]?L[p].i:0;if(ci<=ind)throw new Err("sous match, il faut des lignes case décalées vers la droite.",l);
           while(L[p]&&L[p].i==ci&&L[p].t[0].v=="case"){var k=L[p++];start(k);P.nx();
             if(P.kw("_")&&P.pk(1).v==":"){P.nx();se.d=sub(k,"case");continue}
-            if(P.pk().t=="id"&&P.pk(1).v=="if"){P.nx();P.nx();var g=P.expr();if(g.k!="cmp"||g.o.join()!="<=,<=")throw new Err("ce case n'est pas encore traduit.",k.l);se.c.push({v:[[g.x[0],g.x[2]]],b:sub(k,"case")});continue}
+            if(P.pk().t=="id"&&P.pk(1).v=="if"){P.nx();P.nx();var g=P.expr();se.c.push(g.k=="cmp"&&g.o.join()=="<=,<="?{v:[[g.x[0],g.x[2]]],b:sub(k,"case")}:{v:[],g:g,b:sub(k,"case")});continue}
             var vs=[[P.una()]];while(P.eat("|"))vs.push([P.una()]);se.c.push({v:vs,b:sub(k,"case")})}
           o.push(se);continue}
       }catch(e){if(!(e instanceof Err))throw e;cx.err.push({l:e.l||l,m:e.m});o.push({k:"bad",t:(txt[l-1]||"").trim(),l:l});while(L[p]&&L[p].i>ind)p++;continue}
-      var r=simple(x);if(r)o.push(r)}
+      var r=simple(x);if(r)r.k=="seq"?r.b.forEach(function(z){o.push(z)}):o.push(r)}
     return o}
   var main=[],mi=Math.min.apply(null,L.map(function(x){return x.i}));while(p<L.length){if(L[p].i>mi&&L[p].t[0].t!="com")cx.err.push({l:L[p].l,m:"cette ligne ne doit pas commencer par des espaces."});main=main.concat(block(L[p].i))}
   return{mods:mods,main:main,decl:arrs,consts:[]}}
@@ -314,12 +352,12 @@ function plus(e,d){var u=e;if(u.k=="num"&&/^\d+$/.test(u.v)){var v=+u.v+d;return
   if(u.k=="cmp"||(u.k=="bin"&&/^(and|or)$/.test(u.o)))u={k:"par",e:u};return B(d>0?"+":"-",u,{k:"num",v:String(Math.abs(d))})}
 function kids(e){if(!e)return[];switch(e.k){case"bin":return[e.a,e.b];case"cmp":return e.x;case"un":return[e.a];case"par":return[e.e];case"idx":return[e.b].concat(e.i);case"slice":return[e.b,e.x,e.y].filter(Boolean);case"call":return e.a;case"in":return[e.x].concat.apply([e.x],e.s)}return[]}
 function walkE(e,f){if(!e)return;f(e);kids(e).forEach(function(x){walkE(x,f)})}
-function exprs(s){switch(s.k){case"asg":return[s.t,s.e];case"read":return s.v.concat(s.m?[s.m]:[]);case"write":return s.a;case"if":return s.c.map(function(c){return c[0]});case"while":case"rep":return[s.c];case"for":return[s.a,s.z].concat(s.s?[s.s]:[]);case"sel":var o=[s.e];s.c.forEach(function(c){c.v.forEach(function(v){o=o.concat(v)})});return o;case"call":return s.a;case"mcall":return s.t.concat(s.a);case"ret":return s.e}return[]}
+function exprs(s){switch(s.k){case"asg":return[s.t,s.e];case"read":return s.v.concat(s.m?[s.m]:[]);case"write":return s.a;case"if":return s.c.map(function(c){return c[0]});case"while":case"rep":return[s.c];case"for":return[s.a,s.z].concat(s.s?[s.s]:[]);case"sel":var o=[s.e];s.c.forEach(function(c){c.v.forEach(function(v){o=o.concat(v)});if(c.g)o.push(c.g)});return o;case"call":return s.a;case"mcall":return s.t.concat(s.a);case"ret":return s.e}return[]}
 function subs(s){switch(s.k){case"if":return s.c.map(function(c){return c[1]}).concat(s.e?[s.e]:[]);case"while":case"rep":case"for":return[s.b];case"sel":return s.c.map(function(c){return c.b}).concat(s.d?[s.d]:[])}return[]}
 function walk(b,f){b.forEach(function(s){f(s);subs(s).forEach(function(x){walk(x,f)})})}
 var root_=function(e){e=unp(e);return e.k=="id"?e.n:e.k=="idx"&&e.b.k=="id"?e.b.n+"[]":null};
 /* indices « c'est un nombre » dans l'usage d'une variable (n ou T[]) */
-function numeric(b){var S={},add=function(e){if(!e)return;e=unp(e);var r=root_(e);if(r)S[r]=1;else if(e.k=="bin"&&/^[-+*]$/.test(e.o)||e.k=="un"&&e.o=="-")kids(e).forEach(add)};
+function numeric(b,py){var S={},add=function(e){if(!e)return;e=unp(e);var r=root_(e);if(r)S[r]=1;else if(e.k=="bin"&&/^[-+*]$/.test(e.o)||e.k=="un"&&e.o=="-")kids(e).forEach(add)};
   var ar=function(e){e=unp(e);return e.k=="num"||e.k=="un"&&e.o=="-"||e.k=="bin"&&!/^(and|or|\+)$/.test(e.o)||e.k=="bin"&&e.o=="+"&&(ar(e.a)||ar(e.b))||e.k=="call"&&/^(long|ent|abs|ord|arrondi|racinecarre|alea|valeur|carre|puissance)$/.test(e.n)||(root_(e)&&S[root_(e)])};
   for(var i=0;i<4;i++)walk(b,function(s){if(s.k=="for"){S[s.v]=1;add(s.a);add(s.z)}
     if(s.k=="asg"){if(ar(s.e))add(s.t);else if(root_(s.t)&&S[root_(s.t)]&&root_(s.e))add(s.e)}
@@ -327,7 +365,7 @@ function numeric(b){var S={},add=function(e){if(!e)return;e=unp(e);var r=root_(e
     exprs(s).forEach(function(x){walkE(x,function(e){
       if(e.k=="bin"&&!/^(and|or|\+)$/.test(e.o)){add(e.a);add(e.b)}if(e.k=="bin"&&e.o=="+"&&(ar(e.a)||ar(e.b))){add(e.a);add(e.b)}
       if(e.k=="un"&&e.o=="-")add(e.a);if(e.k=="cmp"&&e.x.some(ar))e.x.forEach(add);if(e.k=="in"&&e.s.some(function(v){return v.some(ar)}))add(e.x);if(e.k=="idx")e.i.forEach(add);
-      if(e.k=="call"&&/^(ent|abs|chr|arrondi|racinecarre|alea|carre|puissance)$/.test(e.n))e.a.forEach(add)})})});
+      if(e.k=="call"&&/^(ent|abs|chr|arrondi|racinecarre|alea|carre|puissance)$/.test(e.n)&&!(py&&e.n=="ent"))e.a.forEach(add)})})});
   return S}
 
 /* ---------- écriture en Python ---------- */
@@ -352,10 +390,15 @@ function fixPow(e){if(!e||typeof e!="object")return e;if(Array.isArray(e))return
   if(o.k=="bin"){if(pw(o.a)&&(o.a.n=="effacer"||o.o=="**"))o.a={k:"par",e:o.a};if(pw(o.b)&&o.b.n=="effacer")o.b={k:"par",e:o.b}}
   if(o.k=="idx"&&pw(o.b))o.b={k:"par",e:o.b};return o}
 function genPy(A,cx){
-  A=fixPow(A);cx.imp={};var g=E2P(cx),out=[],sig={},names={};
+  A=fixPow(A);cx.imp={};var g=E2P(cx),out=[],sig={},names={},isPi={},all=[A.main].concat(A.mods.map(function(m){return m.body}));A.loc=A.loc||{};A.alt=A.alt||{};
   /* mots réservés de Python utilisés comme noms de variables */
-  cx.ren=function(n){if(PYK.test(n)||/^(print|input|range|int|float|str|len|array)$/.test(n))return n+"_";return n};
+  cx.ren=function(n){if(isPi[n])return"pi";if(PYK.test(n)||/^(print|input|range|int|float|str|len|array)$/.test(n))return n+"_";return n};
   walk(A.main.concat.apply(A.main,A.mods.map(function(m){return m.body})),function(s){exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="id")names[e.n]=1})});if(s.k=="for")names[s.v]=1});
+  /* variables qui reçoivent une valeur dans un bloc */
+  function sets(b,o){o=o||{};walk(b,function(q){if(q.k=="asg"&&q.t.k=="id")o[q.t.n]=1;if(q.k=="read")q.v.forEach(function(v){if(v.k=="id")o[v.n]=1});if(q.k=="for")o[q.v]=1;
+    if(q.k=="call"){var m=sig[nz(q.n)];if(m)q.a.forEach(function(x,j){var p=m.ps[j];if(p&&p.by&&typeof p.t=="string"&&x.k=="id")o[x.n]=1})}});return o}
+  function ids(b){var u={};walk(b,function(s){exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="id")u[e.n]=1})})});return u}
+  Object.keys(names).forEach(function(n){if(!/^(pi|π)$/.test(nz(n))||A.decl[n]||A.consts.some(function(c){return c[0]==n}))return;if(all.some(function(b){return sets(b)[n]})||A.mods.some(function(m){return m.ps.some(function(p){return p.n==n})}))return;isPi[n]=1;cx.imp.pi=1});
   var fresh=function(b){var n=b,i=2;while(names[n])n=b+i++;names[n]=1;return n};
   /* @n (type simple) : Python ne modifie pas la variable de l'appelant, on renvoie la valeur avec return */
   function outOnly(n,b){var r=null,occ=function(e){var f=false;walkE(e,function(x){if(x.k=="id"&&x.n==n)f=true});return f};
@@ -365,25 +408,44 @@ function genPy(A,cx){
       else if(s.k=="rep"){r=outOnly(n,s.b);if(r===null&&occ(s.c))r=false}
       else if(exprs(s).some(occ)||subs(s).some(function(x){return outOnly(n,x)!==null}))r=false}
     return r}
-  A.mods.forEach(function(m){var o=[];m.ps.forEach(function(p){if(p.by&&typeof p.t=="string"){o.push(p.n);p.out=outOnly(p.n,m.body)!==false}});m.outs=o;sig[nz(m.n)]=m;if(o.length)cx.used.byret=1;
+  A.mods.forEach(function(m){sig[nz(m.n)]=m});
+  A.mods.forEach(function(m){if(m.fn){var st=sets(m.body);m.ps.forEach(function(p){if(p.by&&typeof p.t=="string"){if(st[p.n])cx.err.push({l:m.l,m:"une fonction renvoie un seul résultat : pour changer aussi « "+p.n+" », écris une procédure avec @."});p.by=false}})}});
+  A.mods.forEach(function(m){var o=[];m.ps.forEach(function(p){if(p.by&&typeof p.t=="string"){o.push(p.n);p.def=outOnly(p.n,m.body)!==false}});m.outs=o;sig[nz(m.n)]=m;if(o.length)cx.used.byret=1;
     if(!m.fn&&o.length)walk(m.body,function(s){if(s.k=="ret")cx.err.push({l:s.l,m:"« Retourner » s'écrit dans une fonction, pas dans une procédure."})});
-    if(m.fn){var r=false;walk(m.body,function(s){if(s.k=="ret")r=true});if(!r)cx.err.push({l:m.l,m:"une fonction doit contenir « Retourner résultat »."})}});
-  function scope(b,ps){var D={},k;for(k in A.decl)D[k]=A.decl[k];ps.forEach(function(p){if(p.t)D[p.n]=p.t});return{D:D,N:numeric(b),told:{}}}
+    if(m.fn){var r=false;walk(m.body,function(s){if(s.k=="ret"||s.k=="bad")r=true});if(!r)cx.err.push({l:m.l,m:"une fonction doit contenir « Retourner résultat »."})}});
+  /* un paramètre @ que personne n'a encore rempli avant l'appel sort seulement : on ne le donne pas à l'appel */
+  [A.main].concat(A.mods).forEach(function(X){var b=X.body||X,kn={};(X.ps||[]).forEach(function(p){kn[p.n]=1});A.consts.forEach(function(c){kn[c[0]]=1});
+    walk(b,function(q){if(q.k=="call"){var m=sig[nz(q.n)];if(m)q.a.forEach(function(x,j){var p=m.ps[j];if(p&&p.by&&typeof p.t=="string"&&x.k=="id")kn[x.n]?p.fed=1:p.empty=1})}
+      if(q.k=="asg"||q.k=="read"||q.k=="call")sets([q],kn);if(q.k=="for")kn[q.v]=1})});
+  A.mods.forEach(function(m){m.ps.forEach(function(p){if(p.by&&typeof p.t=="string"){p.out=p.def||!!(p.empty&&!p.fed);p.ini=p.out&&!p.def}})});
+  /* tableaux : lesquels, où, de quel type */
+  var tabP=function(p){return p&&p.t&&p.t.tab!==undefined},isT=function(t){return t&&t.tab!==undefined};
+  function calls(b,f){walk(b,function(s){if(s.k=="call"||s.k=="mcall"){var m=sig[nz(s.n)];if(m)f(m,s.a)}exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="call"&&e.u){var m=sig[nz(e.n)];if(m)f(m,e.a)}})})})}
+  function arrs(b,wr){var u={};walk(b,function(s){var t=s.k=="asg"?[s.t]:s.k=="read"?s.v:[];t.forEach(function(v){if(v.k=="idx"&&v.b.k=="id")u[v.b.n]=1});if(!wr)exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="idx"&&e.b.k=="id")u[e.b.n]=1})})});
+    calls(b,function(m,a){a.forEach(function(x,j){if(x.k=="id"&&tabP(m.ps[j]))u[x.n]=1})});return u}
+  function dims(n,b,deep){var d=0;walk(b,function(s){exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="idx"&&e.b.k=="id"&&e.b.n==n)d=Math.max(d,e.i.length)})})});if(!d&&!deep)calls(b,function(m,a){a.forEach(function(x,j){if(x.k=="id"&&x.n==n&&m.ps[j])d=Math.max(d,dims(m.ps[j].n,m.body,1))})});return d}
+  function kind(n,b,deep){var r=null,up=function(k){if(k&&!r)r=k},me=function(e){e=unp(e);return e.k=="idx"&&e.b.k=="id"&&e.b.n==n},ek=function(e){e=unp(e);if(e.k=="str")return"Chaîne";if(e.k=="bool"||e.k=="cmp"||e.k=="in")return"Booléen";if(e.k=="num")return/\./.test(e.v)?"Réel":null;if(e.k=="call"&&e.b)return/^(convch|chr|sous_chaine|majus|effacer)$/.test(e.n)?"Chaîne":/^(racinecarre|float)$/.test(e.n)||e.n=="arrondi"&&e.a.length>1?"Réel":null;if(e.k=="bin"){if(e.o=="/")return"Réel";return ek(e.a)||ek(e.b)}return null};
+    walk(b,function(s){if(s.k=="asg"&&me(s.t))up(ek(s.e));exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="cmp"&&e.x.some(me))e.x.forEach(function(q){if(unp(q).k=="str")up("Chaîne")});if(e.k=="call"&&e.b&&/^(long|majus|estnum|ord|valeur)$/.test(e.n)&&me(e.a[0]))up("Chaîne")})})});
+    if(!r&&!deep)calls(b,function(m,a){a.forEach(function(x,j){var p=m.ps[j];if(x.k=="id"&&x.n==n&&p)up(isT(p.t)&&p.t.tab||kind(p.n,m.body,1))})});return r}
+  var hint={};
+  function scope(b,ps,md){var D={},k,lo=md&&A.loc[nz(md)]||{},ix=null;for(k in A.decl)D[k]=A.decl[k];for(k in A.alt){ix=ix||arrs(b);D[k]=ix[k]?A.alt[k].a:A.alt[k].s}for(k in lo)D[k]=lo[k];ps.forEach(function(p){if(p.t)D[p.n]=p.t});var hi=hint[nz(md||"")]||{};for(k in hi)if(!D[k])D[k]=hi[k];return{D:D,N:numeric(b),told:{}}}
   function ty(S,v,l){var n=v.k=="id"?v.n:v.b.n,d=S.D[n],r=null;if(v.k=="idx")r=d&&d.tab||null;else if(typeof d=="string")r=d;else if(d&&d.tab!==undefined){cx.err.push({l:l,m:"un tableau se lit case par case : Lire("+n+"[i]) dans une boucle Pour."})}
     if(r)return r;var s=S.N[v.k=="id"?n:n+"[]"]||v.k=="idx",y=s?"Entier":"Chaîne";
     if(!S.told[n]&&!(d&&v.k=="id")){S.told[n]=1;cx.tip.push({l:l,m:"je ne connais pas le type de « "+n+" » : j'ai supposé "+(v.k=="idx"?"un tableau d'entiers. Tu peux ajouter en haut « "+n+" : Tableau de 20 Réel ».":y+". Si c'est faux, ajoute en haut « "+n+" : "+(y=="Entier"?"Réel":"Entier")+" ».")})}return y}
-  function prompt(a){return a.map(function(e){return e.k=="str"?g(e):"str("+g(unp(e))+")"}).join(" + ")}
+  function txt(e,S){e=unp(e);return e.k=="str"||e.k=="bin"&&e.o=="+"&&(txt(e.a,S)||txt(e.b,S))||e.k=="call"&&e.b&&/^(convch|chr|majus|sous_chaine)$/.test(e.n)||e.k=="id"&&/^(Chaîne|Caractère)$/.test(S.D[e.n])}
+  function endTxt(a,S){var e=unp(a[a.length-1]);while(e.k=="bin"&&e.o=="+")e=unp(e.b);return e.k=="str"||a.length==1&&e===unp(a[0])&&txt(e,S)}
+  function prompt(a,S){return a.map(function(e){return txt(e,S)?g(e.k=="id"||e.k=="str"?e:unp(e)):"str("+g(unp(e))+")"}).join(" + ")}
   function small(b){return b.length<=3&&b.every(function(s){return/^(asg|read|write|call|mcall)$/.test(s.k)})}
   function gen(b,d,S){var o=[],pad="    ".repeat(d),put=function(s){o.push(pad+s)},blk=function(x){var r=gen(x,d+1,S);if(!r.filter(function(z){return!/^\s*#/.test(z)}).length)r.push(pad+"    pass");r.forEach(function(z){o.push(z)})};
     for(var i=0;i<b.length;i++){var s=b[i],nx=b[i+1];switch(s.k){
       case"com":put("# "+s.t);break;case"bad":put("# ligne "+s.l+" non traduite : "+s.t);break;
       case"asg":{var tn=s.t.k=="id"?S.D[s.t.n]:(S.D[s.t.b.n]||{}).tab;cx.flt=tn=="Réel";put(g(s.t)+" = "+g(s.e));cx.flt=false;break}
       case"write":{var a=s.a;
-        if(!s.nl&&nx&&nx.k=="read"&&a.length&&a[a.length-1].k=="str"){nx.m0=a;break}
+        if(!s.nl&&nx&&nx.k=="read"&&a.length&&endTxt(a,S)){nx.m0=a;break}
         if(s.nl&&a.length==1&&a[0].k=="str"&&a[0].v==""){put("print()");break}
-        if(!s.nl&&a.length>1&&a[a.length-1].k=="str"&&/^\s+$/.test(a[a.length-1].v)){put("print("+a.slice(0,-1).map(g).join(", ")+", end="+g(a[a.length-1])+")");cx.used.end=1;break}
+        if(!s.nl&&a.length>1&&a[a.length-1].k=="str"&&/^(\s|\\t)+$/.test(a[a.length-1].v)){put("print("+a.slice(0,-1).map(g).join(", ")+", end="+g(a[a.length-1])+")");cx.used.end=1;break}
         put("print("+a.map(g).join(", ")+")");break}
-      case"read":s.v.forEach(function(v,j){var y=ty(S,v,s.l),q=!j&&s.m0?prompt(s.m0):"",f={Entier:"int","Réel":"float"}[y];
+      case"read":s.v.forEach(function(v,j){var y=ty(S,v,s.l),q=!j&&s.m0?prompt(s.m0,S):"",f={Entier:"int","Réel":"float"}[y];
           if(y=="Booléen")cx.err.push({l:s.l,m:"on ne lit pas un booléen au clavier : lis un entier ou un caractère."});put(g(v)+" = "+(f?f+"(input("+q+"))":"input("+q+")"))});delete s.m0;break;
       case"if":s.c.forEach(function(c,j){put((j?"elif ":"if ")+g(unp(c[0]))+" :");blk(c[1])});if(s.e){put("else :");blk(s.e)}break;
       case"while":put("while "+g(s.c)+" :");blk(s.b);break;
@@ -395,7 +457,8 @@ function genPy(A,cx){
         var z=plus(unp(s.z),neg?-1:1),one=p&&p.k=="num"&&p.v=="1",a0=unp(s.a);if(p&&!one)cx.used.pas=1;
         put("for "+cx.ren(s.v)+" in range("+(a0.k=="num"&&a0.v=="0"&&(!p||one)?"":g(a0)+", ")+g(z)+(p&&!one?", "+g(p):"")+") :");blk(s.b);break}
       case"sel":put("match "+g(unp(s.e))+" :");s.c.forEach(function(c){var R=c.v.filter(function(v){return v[1]}),V=c.v.filter(function(v){return!v[1]}),sn=g(unp(s.e));
-          if(R.length){var cd=c.v.map(function(v){return v[1]?g(v[0])+" <= "+sn+" <= "+g(v[1]):sn+" == "+g(v[0])});put("    case _ if "+(cd.length>1?cd.map(function(x){return"("+x+")"}).join(" or "):cd[0])+" :")}
+          if(c.g)put("    case _ if "+g(c.g)+" :");
+          else if(R.length){var cd=c.v.map(function(v){return v[1]?g(v[0])+" <= "+sn+" <= "+g(v[1]):sn+" == "+g(v[0])});put("    case _ if "+(cd.length>1?cd.map(function(x){return"("+x+")"}).join(" or "):cd[0])+" :")}
           else{V.forEach(function(v){if(!/^(num|str|bool)$/.test(v[0].k)&&!(v[0].k=="un"&&v[0].a.k=="num"))cx.err.push({l:s.l,m:"les cas d'un Selon sont des valeurs (5, \"e\"…), pas des variables."})});put("    case "+V.map(function(v){return g(v[0])}).join(" | ")+" :")}
           var r=gen(c.b,d+2,S);if(!r.length)r=[pad+"        pass"];r.forEach(function(q){o.push(q)})});
         if(s.d){put("    case _ :");var r=gen(s.d,d+2,S);if(!r.length)r=[pad+"        pass"];r.forEach(function(q){o.push(q)})}break;
@@ -406,36 +469,65 @@ function genPy(A,cx){
         put((L.length?L.join(", ")+" = ":"")+g({k:"id",n:s.n})+"("+R2.join(", ")+")");break}
       case"ret":put("return "+s.e.map(function(e){return g(unp(e))}).join(", "));break}}
     return o}
-  var usedIn=function(b,skip){var u={};walk(b,function(s){exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="idx"&&e.b.k=="id"&&!skip[e.b.n])u[e.b.n]=1})})});return u},mainU=usedIn(A.main,{}),pn=function(m){var o={};m.ps.forEach(function(p){o[p.n]=1});return o};
-  var cn=function(t){return t.dim.length&&t.tab};
-  function undTip(n,l){cx.tip.push({l:l,m:"« "+n+" » n'est pas déclaré. Si c'est un tableau, ajoute en haut « "+n+" : Tableau de 20 Entier » pour le créer en Python."})}
-  A.mods.forEach(function(m){var S=scope(m.body,m.ps),h="def "+cx.ren(m.n)+"("+m.ps.filter(function(p){return!(p.by&&typeof p.t=="string"&&p.out)}).map(function(p){return cx.ren(p.n)}).join(", ")+") :";
+  var nCon=function(d){return A.consts.some(function(c){return c[0]==d})},dimIds=function(t){var o=[];t.dim.forEach(function(d){walkE(d,function(e){if(e.k=="id"&&!nCon(e.n))o.push(e.n)})});return o};
+  var mk=function(k,t){cx.imp.numpy=1;var v={Entier:"int()","Réel":"float()","Chaîne":"str","Caractère":"str()","Booléen":"bool()"}[t.tab||"Entier"],q=function(d){return g(d.k=="bin"?{k:"par",e:d}:d)};return cx.ren(k)+" = array("+(t.dim.length>1?"[["+v+"] * "+q(t.dim[1])+"] * "+q(t.dim[0]):"["+v+"] * "+q(t.dim[0]))+")"};
+  var num=function(v){return{k:"num",v:String(v)}},LK={Entier:"d'entiers","Réel":"de réels","Chaîne":"de chaînes","Caractère":"de caractères","Booléen":"de booléens"};
+  function guess(n,b,two,l,why){var kd=kind(n,b)||"Entier",t={tab:kd,dim:two?[num(20),num(20)]:[num(100)]};cx.tip.push({l:l,m:why||"« "+n+" » n'est pas déclaré : j'ai créé "+(two?"une matrice de 20 × 20 ":"un tableau de 100 ")+(two?"cases":"cases "+LK[kd])+". Pour choisir, ajoute en haut, par exemple « "+n+" : Tableau de "+(two?"5 lignes * 5 colonnes ":"20 ")+"Entier »."});return t}
+  function big(n,t,l){cx.tip.push({l:l,m:"la taille de « "+n+" » n'est pas encore connue à cet endroit : j'ai réservé "+(t.dim.length>1?"20 × 20":"100")+" cases."});return{tab:t.tab,dim:t.dim.map(function(d){return dimIds({dim:[d]}).length?num(t.dim.length>1?20:100):d})}}
+  /* le type des cases passe de l'appel au paramètre (T : tab) */
+  var S=scope(A.main,[]);for(var pass=0;pass<3;pass++)[{ps:[],body:A.main,n:null}].concat(A.mods).forEach(function(X){var Sx=scope(X.body,X.ps,X.n);calls(X.body,function(m,a){a.forEach(function(x,j){var p=m.ps[j];if(p&&tabP(p)&&!p.t.tab&&x.k=="id"){var dx=Sx.D[x.n],kx=isT(dx)&&dx.tab||kind(x.n,X.body);if(kx)p.t={tab:kx,dim:p.t.dim}}
+    if(p&&typeof p.t=="string"&&x.k=="id"&&!Sx.D[x.n]){var hk=nz(X.n||"");(hint[hk]=hint[hk]||{})[x.n]=p.t}
+    if(!pass&&p&&p.t&&x.k=="id"&&Sx.D[x.n]&&!p.t.o&&!Sx.D[x.n].o&&isT(p.t)!=isT(Sx.D[x.n]))cx.err.push({l:x.l,m:"« "+m.n+" » attend "+(isT(p.t)?"un tableau":"une valeur simple")+" à la place de « "+x.n+" ». Vérifie l'ordre des paramètres."})})})});S=scope(A.main,[]);
+  A.mods.forEach(function(m){m.ps.forEach(function(p){if(tabP(p)&&!p.t.tab){var kd=kind(p.n,m.body);if(kd)p.t={tab:kd,dim:p.t.dim}}})});
+  /* tableaux de chaque module qui ne sont pas des paramètres : partagés (créés dans le programme principal) ou locaux */
+  var mainA=arrs(A.main),mainW=arrs(A.main,1),mainI=ids(A.main),mainS=sets(A.main),cnt={},G={};
+  A.mods.forEach(function(m){var P={},st=sets(m.body),al=arrs(m.body),wr=arrs(m.body,1),lo=A.loc[nz(m.n)]||{},Sm=scope(m.body,m.ps,m.n);m.ps.forEach(function(p){P[p.n]=1});m.free={};
+    Object.keys(al).forEach(function(k){if(P[k]||st[k]||nCon(k))return;if(isT(Sm.D[k])||!Sm.D[k]&&(wr[k]||mainW[k])){m.free[k]=1;if(!lo[k])cnt[k]=(cnt[k]||0)+1}})});
+  A.mods.forEach(function(m){Object.keys(m.free).forEach(function(k){if(!(A.loc[nz(m.n)]||{})[k]&&(A.main.length&&(mainI[k]||cnt[k]>1)))G[k]=1;})});
+  for(var pp=0;pp<4;pp++)A.mods.forEach(function(m){m.needs=m.needs||{};Object.keys(m.free).forEach(function(k){if(G[k])m.needs[k]=1});calls(m.body,function(q){for(var k in q.needs||{})m.needs[k]=1})});
+  /* variable simple remplie dans un module et utilisée ailleurs sans paramètre : global */
+  var loose=function(b,ps,md){var u=ids(b),st=sets(b),o={},D=scope(b,ps,md).D;ps.forEach(function(p){st[p.n]=1});for(var k in u)if(!st[k]&&!nCon(k)&&!isPi[k]&&!isT(D[k]))o[k]=1;return o},LM=loose(A.main,[]),LO=A.mods.map(function(m){return loose(m.body,m.ps,m.n)});
+  A.mods.forEach(function(m,mi){var st=sets(m.body),P={},lo=A.loc[nz(m.n)]||{};m.ps.forEach(function(p){P[p.n]=1});m.glob=A.main.length?Object.keys(st).filter(function(k){return!P[k]&&!lo[k]&&(LM[k]||mainS[k]&&0||LO.some(function(o,j){return j!=mi&&o[k]&&!mainS[k]}))}):[];
+    m.glob.forEach(function(k){cx.tip.push({l:m.l,m:"« "+k+" » est rempli dans « "+m.n+" » et utilisé ailleurs. Le mieux : passe-le en paramètre avec @, ("+"@"+k+" : …)."})})});
+  A.mods.forEach(function(m){var h="def "+cx.ren(m.n)+"("+m.ps.filter(function(p){return!(p.by&&typeof p.t=="string"&&p.out)}).map(function(p){return cx.ren(p.n)}).join(", ")+") :",S=scope(m.body,m.ps,m.n),pre=[],P={},st=sets(m.body);m.ps.forEach(function(p){P[p.n]=1});
+    if(m.glob.length)pre.push("    global "+m.glob.map(cx.ren).join(", "));
+    m.ps.forEach(function(p){if(p.ini)pre.push("    "+cx.ren(p.n)+" = "+({"Réel":"0.0","Chaîne":'""',"Caractère":'""',"Booléen":"False"}[p.t]||"0"))});
+    Object.keys(m.free).forEach(function(k){if(G[k]){if(!S.D[k])S.D[k]={tab:kind(k,m.body)||kind(k,A.main)||"Entier",dim:[]};return}
+      var t=S.D[k];if(!t||!t.dim.length)t=guess(k,m.body,dims(k,m.body)>1,m.l);else if(dimIds(t).some(function(d){return!(P[d]||!st[d]&&mainS[d])}))t=big(k,t,m.l);S.D[k]=t;pre.push("    "+mk(k,t))});
     if(typeof m.r=="string")walk(m.body,function(s){if(s.k=="ret"&&s.e[0].k=="id"&&!S.D[s.e[0].n])S.D[s.e[0].n]=m.r});
-    var b=gen(m.body,1,S),lu=usedIn(m.body,pn(m)),str1={};walk(m.body,function(s){if(s.k=="asg"&&s.t.k=="id")str1[s.t.n]=1});Object.keys(lu).forEach(function(k){if(mainU[k]||str1[k])return;if(A.decl[k]&&cn(A.decl[k]))b.unshift("    "+mk(k,A.decl[k]));else if(!A.decl[k])undTip(k,m.l)});if(m.outs.length)b.push("    return "+m.outs.map(cx.ren).join(", "));if(!b.filter(function(z){return!/^\s*#/.test(z)}).length)b.push("    pass");out.push(h);out=out.concat(b,[""])});
-  var S=scope(A.main,[]),H=[],tabs=[];
+    var b=pre.concat(gen(m.body,1,S));if(m.outs.length)b.push("    return "+m.outs.map(cx.ren).join(", "));if(!b.filter(function(z){return!/^\s*#/.test(z)}).length)b.push("    pass");out.push(h);out=out.concat(b,[""])});
+  var H=[],wait=[],main=A.main.slice(),known={},res=[],seen={};
   A.consts.forEach(function(c){H.push(cx.ren(c[0])+" = "+g(c[1]))});
-  var used={};walk(A.main,function(s){exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="id")used[e.n]=1;if(e.k=="idx"&&e.b.k=="id"&&!S.D[e.b.n]&&!S.told["#"+e.b.n]){S.told["#"+e.b.n]=1;S.und=S.und||[];S.und.push(e.b.n)}})})});
-  for(var k in A.decl){var t=A.decl[k];if(t.tab&&t.dim.length&&used[k])tabs.push([k,t])}
-  var mk=function(k,t){cx.imp.numpy=1;var v={Entier:"int()","Réel":"float()","Chaîne":"str","Caractère":"str()","Booléen":"bool()"}[t.tab];return cx.ren(k)+" = array("+(t.dim.length>1?"[["+v+"] * "+g(t.dim[1])+"] * "+g(t.dim[0]):"["+v+"] * "+g(t.dim[0]))+")"};
-  var wait=[];tabs.forEach(function(x){if(x[1].dim.every(function(d){return d.k=="num"||A.consts.some(function(c){return c[0]==d.n})}))H.push(mk(x[0],x[1]));else wait.push(x)});
-  var main=A.main.slice(),known={},res=[];
-  /* un tableau de taille n se crée juste après la lecture de n */
-  var cut=0;main.forEach(function(s,i){var set={};walk([s],function(q){if(q.k=="asg"&&q.t.k=="id")set[q.t.n]=1;if(q.k=="read")q.v.forEach(function(v){if(v.k=="id")set[v.n]=1});if(q.k=="call"){var m=sig[nz(q.n)];if(m)q.a.forEach(function(x,j){if(m.ps[j]&&m.ps[j].by&&x.k=="id"&&typeof m.ps[j].t=="string")set[x.n]=1})}});for(var z in set)known[z]=1;
-    var ok=wait.filter(function(w){return w[1].dim.every(function(d){return d.k=="num"||known[d.n]})});if(ok.length){res=res.concat(gen(main.slice(cut,i+1),0,S));cut=i+1;ok.forEach(function(w){res.push(mk(w[0],w[1]))});wait=wait.filter(function(w){return ok.indexOf(w)<0})}});
-  res=res.concat(gen(main.slice(cut),0,S));
-  wait.forEach(function(w){cx.tip.push({m:"la taille du tableau « "+w[0]+" » n'est pas connue : déclare « "+w[0]+" : Tableau de 20 Entier »."})});
-  if(S.und)S.und.forEach(function(n){if(!S.told[n])undTip(n)});
-  var im=[];if(cx.imp.numpy)im.push("from numpy import array");if(cx.imp.math)im.push("from math import sqrt");if(cx.imp.random)im.push("from random import randint");
+  Object.keys(mainI).concat(Object.keys(G)).forEach(function(k){if(seen[k]||nCon(k))return;seen[k]=1;var t=S.D[k],two=function(){var d=dims(k,A.main);A.mods.forEach(function(m){if(m.needs&&m.needs[k])d=Math.max(d,dims(k,m.body))});return d>1};
+    if(!t&&!mainS[k]&&(mainW[k]||G[k])||isT(t)&&!t.dim.length&&!mainS[k]){var bs=A.main;A.mods.forEach(function(m){if(m.needs&&m.needs[k])bs=bs.concat(m.body)});var z=guess(k,bs,two());if(t&&t.tab)z.tab=t.tab;S.D[k]=t=z}
+    if(isT(t)&&t.dim.length&&(mainA[k]||G[k]||mainI[k]))dimIds(t).length?wait.push([k,t]):H.push(mk(k,t))});
+  /* un tableau de taille n se crée juste après la lecture de n, ou avant si on s'en sert déjà */
+  function uses(s,k){var r=!!ids([s])[k];if(!r)calls([s],function(m){if(m.needs&&m.needs[k])r=true});return r}
+  var cut=0,flush=function(i){if(i>cut){res=res.concat(gen(main.slice(cut,i),0,S));cut=i}};
+  main.forEach(function(s,i){var early=wait.filter(function(w){return uses(s,w[0])});if(early.length){flush(i);early.forEach(function(w){res.push(mk(w[0],big(w[0],w[1],s.l)))});wait=wait.filter(function(w){return early.indexOf(w)<0})}
+    sets([s],known);var ok=wait.filter(function(w){return dimIds(w[1]).every(function(d){return known[d]})});if(ok.length){flush(i+1);ok.forEach(function(w){res.push(mk(w[0],w[1]))});wait=wait.filter(function(w){return ok.indexOf(w)<0})}});
+  flush(main.length);
+  var im=[];if(cx.imp.numpy)im.push("from numpy import array");if(cx.imp.math||cx.imp.pi)im.push("from math import "+[cx.imp.pi&&"pi",cx.imp.math&&"sqrt"].filter(Boolean).join(", "));if(cx.imp.random)im.push("from random import randint");
   if(im.length)im.push("");if(out.length&&(H.length||res.length))res.unshift("# Programme principal");else if(out.length)out.pop();
   if(out.length&&H.length){H.unshift(res.shift())}
   return im.concat(out,H,res).join("\n")}
 
 /* ---------- écriture en algorithme ---------- */
+/* « global » : la variable devient un paramètre (avec @ si le module la change), dans l'entête et à chaque appel */
+function lift(A){var gl={},F={};A.mods.forEach(function(m){F[m.n]=m;for(var k in m.gl||{})gl[k]=1});if(!Object.keys(gl).length)return;
+  function each(b,f){walk(b,function(s){if((s.k=="call"||s.k=="mcall")&&F[s.n])f(F[s.n],s);exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="call"&&e.u&&F[e.n])f(F[e.n],e)})})})}
+  A.mods.forEach(function(m){var P={},st={},rd={};m.ps.forEach(function(p){P[p.n]=1});m.P=P;m.add={};
+    walk(m.body,function(s){var t=s.k=="asg"?[s.t]:s.k=="read"?s.v:s.k=="mcall"?s.t:[];t.forEach(function(v){if(v.k=="id")st[v.n]=1});if(s.k=="for")st[s.v]=1;exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="id")rd[e.n]=1})})});
+    for(var k in gl)if(!P[k]){if(m.gl[k]&&st[k])m.add[k]=2;else if(rd[k]&&(m.gl[k]||!st[k]))m.add[k]=1}});
+  for(var i=0;i<A.mods.length+1;i++)A.mods.forEach(function(m){each(m.body,function(q){for(var k in q.add)if(!m.P[k])m.add[k]=Math.max(m.add[k]||0,q.add[k])})});
+  [A.main].concat(A.mods.map(function(m){return m.body})).forEach(function(b){each(b,function(q,c){if(!c.up){c.up=1;c.a=c.a.concat(Object.keys(q.add).map(function(k){return{k:"id",n:k}}))}})});
+  A.mods.forEach(function(m){Object.keys(m.add).forEach(function(k){m.ps.push({n:k,by:m.add[k]==2})})})}
 function genAlgo(A,cx){
+  lift(A);
   var F={},ret={};A.mods.forEach(function(m){F[m.n]=m});
   var str=function(t){return t=="Chaîne"||t=="Caractère"};
   function T1(e,V){if(!e)return null;switch(e.k){case"num":return/\./.test(e.v)?"Réel":"Entier";case"str":return e.v.length==1?"Caractère":"Chaîne";case"bool":case"cmp":case"in":return"Booléen";case"par":return T1(e.e,V);
-    case"un":return e.o=="not"?"Booléen":T1(e.a,V);case"id":return V[e.n]||null;case"slice":return"Chaîne";case"idx":var b=T1(e.b,V);return b&&b.tab!==undefined?b.tab:str(b)?"Caractère":null;
+    case"un":return e.o=="not"?"Booléen":T1(e.a,V);case"id":return V[e.n]||(A.decl[e.n]&&!A.decl[e.n].up?A.decl[e.n]:null);case"slice":return"Chaîne";case"idx":var b=T1(e.b,V);return b&&b.tab!==undefined?b.tab:str(b)?"Caractère":null;
     case"bin":if(e.o=="and"||e.o=="or")return"Booléen";if(e.o=="/")return"Réel";var a=T1(e.a,V),c=T1(e.b,V);if(e.o=="//"||e.o=="%")return a=="Réel"||c=="Réel"?"Réel":"Entier";if(e.o=="+"&&(str(a)||str(c)))return"Chaîne";if(a=="Réel"||c=="Réel")return"Réel";if(e.o=="+"&&(!a||!c))return a||c;return"Entier";
     case"call":if(e.b)return{long:"Entier",convch:"Chaîne",ent:"Entier",abs:T1(e.a[0],V),ord:"Entier",chr:"Caractère",arrondi:e.a.length>1?"Réel":"Entier",racinecarre:"Réel",alea:"Entier",float:"Réel",pos:"Entier",estnum:"Booléen",majus:"Chaîne"}[e.n]||null;return ret[e.n]||null}return null}
   function mrg(a,b){if(!a)return b;if(!b||a==b)return a;if(typeof a=="object"||typeof b=="object")return typeof a=="object"?a:b;if(a=="Entier"&&b=="Réel"||a=="Réel"&&b=="Entier")return"Réel";if(str(a)&&str(b))return"Chaîne";return a}
@@ -444,18 +536,20 @@ function genAlgo(A,cx){
   function infer(b,V){walk(b,function(s){if(s.k=="asg"&&s.t.k=="id")V[s.t.n]=mrg(V[s.t.n],T1(s.e,V));if(s.k=="asg"&&s.t.k=="idx"){var z=s.t.b.n;if(V[z]&&V[z].tab===null)V[z]={tab:T1(s.e,V),dim:V[z].dim}}
       if(s.k=="read"&&s.v[0].k=="id")V[s.v[0].n]=mrg(V[s.v[0].n],s.ty);if(s.k=="read"&&s.v[0].k=="idx"&&V[s.v[0].b.n]&&V[s.v[0].b.n].tab===null)V[s.v[0].b.n]={tab:s.ty,dim:V[s.v[0].b.n].dim};if(s.k=="for")V[s.v]=mrg(V[s.v],"Entier");
       if(s.k=="mcall"&&F[s.n]&&F[s.n].rt)s.t.forEach(function(t,i){if(t.k=="id")V[t.n]=mrg(V[t.n],F[s.n].rt[i])});
-      var cl=function(n,a){var m=F[n];if(m)a.forEach(function(x,i){if(m.ps[i])m.V[m.ps[i].n]=mrg(m.V[m.ps[i].n],T1(x,V))})};if(s.k=="call"||s.k=="mcall")cl(s.n,s.a);exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="call"&&e.u)cl(e.n,e.a)})})})}
+      var cl=function(n,a){var m=F[n];if(m)a.forEach(function(x,i){if(m.ps[i]){m.V[m.ps[i].n]=mrg(m.V[m.ps[i].n],T1(x,V));if(x.k=="id"&&(m.ps[i].by||!V[x.n]))V[x.n]=mrg(V[x.n],m.V[m.ps[i].n])}})};if(s.k=="call"||s.k=="mcall")cl(s.n,s.a);exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="call"&&e.u)cl(e.n,e.a)})})})}
   for(var r=0;r<4;r++){infer(A.main,VM);A.mods.forEach(function(m){infer(m.body,m.V);
       if(r==1){var N=numeric(m.body);m.ps.forEach(function(p){if(m.V[p.n])return;var ix=0,ln=0,st=0;walk(m.body,function(s){if((s.k=="asg"&&s.t.k=="idx"&&s.t.b.n==p.n)||(s.k=="read"&&s.v[0].k=="idx"&&s.v[0].b.n==p.n))st=1;exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="idx"&&e.b.k=="id"&&e.b.n==p.n)ix=Math.max(ix,e.i.length);if(e.k=="call"&&e.b&&/^(long|majus|estnum|pos)$/.test(e.n)&&e.a.some(function(a){return a.k=="id"&&a.n==p.n}))ln=1;if(e.k=="slice"&&e.b.n==p.n)ln=1})})});
           m.V[p.n]=ix&&(st||!ln)?{tab:N[p.n+"[]"]?"Entier":null,dim:[],two:ix>1}:ln?"Chaîne":N[p.n]?"Entier":null})}
       var rs=null;walk(m.body,function(s){if(s.k=="ret"){rs=rs||[];s.e.forEach(function(e,i){rs[i]=mrg(rs[i],T1(e,m.V))})}});m.rt=rs;ret[m.n]=rs&&rs.length==1?rs[0]:null})}
   var V=VM;
-  function g(e){switch(e.k){case"num":return e.v;case"str":return'"'+e.v+'"';case"bool":return e.v?"Vrai":"Faux";case"id":return e.n;case"par":return"("+g(e.e)+")";case"un":return e.o=="not"?"non "+g(e.a):"-"+g(e.a);
-    case"bin":return g(e.a)+" "+(OPA[e.o]||e.o)+" "+g(e.b);case"cmp":return e.x.map(function(x,i){return(i?" "+(CMA[e.o[i-1]]||e.o[i-1])+" ":"")+g(x)}).join("");case"idx":return g(e.b)+"["+e.i.map(g).join(", ")+"]";
+  function g(e){switch(e.k){case"num":return e.v;case"str":return'"'+(e.v=="\\\\"?"\\":e.v)+'"';case"bool":return e.v?"Vrai":"Faux";case"id":return e.n;case"par":return"("+g(e.e)+")";case"un":return e.o=="not"?"non "+g(e.a.k=="cmp"||e.a.k=="in"?{k:"par",e:e.a}:e.a):"-"+g(e.a);
+    case"bin":if(e.o=="and"||e.o=="or"){var pw=function(x){return g(x.k=="cmp"||x.k=="in"||x.k=="un"&&x.o=="not"||x.k=="bin"&&/^(and|or)$/.test(x.o)&&x.o!=e.o?{k:"par",e:x}:x)};return pw(e.a)+" "+OPA[e.o]+" "+pw(e.b)}
+      return g(e.a)+" "+(OPA[e.o]||e.o)+" "+g(e.b);
+    case"cmp":if(e.o.join()=="<=,<="){var ta=T1(e.x[0],V),tb=T1(e.x[2],V);if(ta==tb&&(ta=="Entier"&&T1(e.x[1],V)=="Entier"||ta=="Caractère"&&str(T1(e.x[1],V))))return g(e.x[1])+" ∈ ["+g(e.x[0])+".."+g(e.x[2])+"]"}return e.x.map(function(x,i){return(i?" "+(CMA[e.o[i-1]]||e.o[i-1])+" ":"")+g(x)}).join("");case"idx":return g(e.b)+"["+e.i.map(g).join(", ")+"]";
     case"in":return g(e.x)+" ∈ ["+e.s.map(function(v){return g(v[0])+(v[1]?".."+g(v[1]):"")}).join(", ")+"]";
     case"slice":cx.used.predef=1;return"Sous_chaine("+g(e.b)+", "+(e.x?g(e.x):"0")+", "+(e.y?g(e.y):"Long("+g(e.b)+")")+")";
     case"call":if(!e.b)return e.n+"("+e.a.map(g).join(", ")+")";var n=e.n,t=T1(e.a[0],V);
-      if(n=="float"){if(str(t)||!t)n="valeur";else return g(e.a[0])}if(n=="ent"&&(str(t)))n="valeur";if(n=="arrondi"&&e.a.length>1)cx.tip.push({m:"Arrondi donne un entier en algorithme : « round(x, 2) » n'a pas d'équivalent direct."});
+      if(n=="float"){if(str(t)||!t)n="valeur";else return g(e.a[0])}if(n=="ent"&&(str(t)))n="valeur";
       return NAMES[n]+"("+e.a.map(g).join(", ")+")"}}
   var js=function(x){return JSON.stringify(x,function(k,v){return k=="l"?undefined:v})};
   function gen(b,d){var o=[],pad="  ".repeat(d),put=function(s){o.push(pad+s)},blk=function(x){gen(x,d+1).forEach(function(z){o.push(z)})};
@@ -470,23 +564,29 @@ function genAlgo(A,cx){
       case"if":s.c.forEach(function(c,j){put((j?"Sinon Si ":"Si ")+g(unp(c[0]))+" Alors");blk(c[1])});if(s.e){put("Sinon");blk(s.e)}put("Fin Si");break;
       case"while":put("Tant que "+g(s.c)+" Faire");blk(s.b);put("Fin Tant que");break;case"rep":put("Répéter");blk(s.b);put("Jusqu'à "+g(s.c));break;
       case"for":put("Pour "+s.v+" de "+g(s.a)+" à "+g(s.z)+(s.s&&!(s.s.k=="num"&&s.s.v=="1")?" (Pas = "+g(s.s)+")":"")+" Faire");if(s.s&&s.s.k!="num"&&s.s.k!="un")cx.tip.push({l:s.l,m:"j'ai supposé que le pas est positif."});blk(s.b);put("Fin Pour");break;
-      case"sel":put("Selon "+g(unp(s.e)));s.c.forEach(function(c){put("  "+c.v.map(function(v){return g(v[0])+(v[1]?" .. "+g(v[1]):"")}).join(", ")+" :");gen(c.b,d+2).forEach(function(z){o.push(z)})});if(s.d){put("  Sinon");gen(s.d,d+2).forEach(function(z){o.push(z)})}put("Fin Selon");break;
+      case"sel":put("Selon "+g(unp(s.e)));s.c.forEach(function(c){put(c.g?"  "+g(unp(s.e))+" si "+g(c.g)+" :":"  "+c.v.map(function(v){return g(v[0])+(v[1]?" .. "+g(v[1]):"")}).join(", ")+" :");gen(c.b,d+2).forEach(function(z){o.push(z)})});if(s.d){put("  Sinon");gen(s.d,d+2).forEach(function(z){o.push(z)})}put("Fin Selon");break;
       case"call":put(s.n+"("+s.a.map(g).join(", ")+")");break;case"mcall":put(s.n+"("+s.a.concat(s.t).map(g).join(", ")+")");break;
       case"ret":if(s.e.length>1)break;put("Retourner "+g(unp(s.e[0])));break}});return o}
   var tn=function(t){if(!t)return null;if(typeof t=="string")return t;return"Tableau de "+(t.dim.length>1?g(t.dim[0])+" lignes * "+g(t.dim[1])+" colonnes ":t.dim.length?g(t.dim[0])+" ":"")+(t.tab||"?")};
-  var pt=function(t,n,l){if(!t){cx.tip.push({l:l,m:"complète le type de « "+n+" » : je ne peux pas le deviner."});return"?"}return typeof t=="string"?t.toLowerCase():t.dim.length>1||t.two?"Mat":"Tab"};
+  var pt=function(t,n,l){if(!t){cx.tip.push({l:l,m:"complète le type de « "+n+" » : je ne peux pas le deviner."});return"?"}return typeof t=="string"?t.toLowerCase():NM(t)};
+  /* un nom de type par sorte de tableau : Tab, Tab2… / Mat, Mat2… */
+  var nk={};function NM(t){var b=t.dim.length>1||t.two?"Mat":"Tab",L=nk[b]=nk[b]||[],i;if(!t.tab)return b;i=L.indexOf(t.tab);if(i<0){L.push(t.tab);i=L.length-1}return b+(i?i+1:"")}
+  for(var kk in A.decl)NM(A.decl[kk]);
   var out=[],tdo=[],nt={};
   A.mods.forEach(function(m){V=m.V;var fn=m.rt&&m.rt.length==1,mo={};if(m.rt&&m.rt.length>1){var last=m.body[m.body.length-1],ok=last&&last.k=="ret"&&last.e.every(function(e){return e.k=="id"}),c=0;walk(m.body,function(s){if(s.k=="ret")c++});if(!ok||c>1)cx.err.push({l:m.l,m:"une fonction renvoie un seul résultat. Pour plusieurs résultats, termine par « return a, b »."})}
-    walk(m.body,function(s){var t=s.k=="asg"?s.t:s.k=="read"?s.v[0]:null;if(t&&t.k=="idx")mo[t.b.n]=1;if(s.k=="call"&&F[s.n])s.a.forEach(function(a,i){if(a.k=="id"&&F[s.n].mo&&F[s.n].mo[(F[s.n].ps[i]||{}).n])mo[a.n]=1})});m.mo=mo;if(Object.keys(mo).length||m.rt&&m.rt.length>1)cx.used.by=1;
-    var ps=m.ps.map(function(p){var y=m.V[p.n];if(y&&y.tab!==undefined)nt[y.dim.length>1||y.two?"Mat":"Tab"]=y;return(mo[p.n]?"@":"")+p.n+" : "+pt(y,p.n,m.l)});
+    walk(m.body,function(s){var t=s.k=="asg"?s.t:s.k=="read"?s.v[0]:null;if(t&&t.k=="idx")mo[t.b.n]=1;if(s.k=="call"&&F[s.n])s.a.forEach(function(a,i){if(a.k=="id"&&F[s.n].mo&&F[s.n].mo[(F[s.n].ps[i]||{}).n])mo[a.n]=1})});m.mo=mo;if(Object.keys(mo).length||m.rt&&m.rt.length>1||m.ps.some(function(p){return p.by}))cx.used.by=1;
+    var ps=m.ps.map(function(p){var y=m.V[p.n];if(y&&y.tab!==undefined){var ny=NM(y);if(!nt[ny]||!nt[ny].dim.length)nt[ny]=y}return(mo[p.n]||p.by?"@":"")+p.n+" : "+pt(y,p.n,m.l)});
     if(m.rt&&m.rt.length>1)m.body[m.body.length-1].e.forEach(function(e,i){ps.push("@"+g(e)+" : "+pt(m.rt[i],g(e),m.l))});
+    if(fn&&m.ps.some(function(p){return p.by}))cx.tip.push({l:m.l,m:"« "+m.n+" » renvoie un résultat et change aussi une autre variable : en algorithme, écris plutôt une procédure avec @."});
     out.push((fn?"Fonction ":"Procédure ")+m.n+" ("+ps.join(", ")+")"+(fn?" : "+pt(m.rt[0],m.n,m.l):""),"Début");out=out.concat(gen(m.body,1),["Fin",""]);
     var rows=[],skip={};m.ps.forEach(function(p){skip[p.n]=1});if(m.rt&&m.rt.length>1)m.body[m.body.length-1].e.forEach(function(e){skip[e.n]=1});
     Object.keys(m.V).forEach(function(k){if(!skip[k]&&!cx.flag(k,m.body))rows.push([k,tn(m.V[k])||"?"])});if(rows.length)tdo.push({t:"TDO local – "+m.n,r:rows})});
   V=VM;var bd=A.main;if(bd.length||!A.mods.length){out.push("Algorithme "+(A.mods.length?"Principal":"Programme"),"Début");out=out.concat(gen(bd,1),["Fin"]);
-    var rows=[];Object.keys(VM).forEach(function(k){if(cx.flag(k,bd))return;var t=VM[k],nm=t&&t.tab!==undefined&&(t.dim.length>1?nt.Mat&&"Mat":nt.Tab&&"Tab");if(nm&&t.dim.length)nt[nm]=t;rows.push([k,nm||tn(t)||"?"])});A.mods.forEach(function(m){rows.push([m.n,m.rt&&m.rt.length==1?"Fonction":"Procédure"])});if(rows.length)tdo.push({t:A.mods.length?"TDO global":"TDO",r:rows})}
+    var rows=[];Object.keys(VM).forEach(function(k){if(cx.flag(k,bd))return;var t=VM[k],nm=t&&t.tab!==undefined&&NM(t);if(nm&&!nt[nm])nm=null;if(nm&&t.dim.length){if(!nt[nm].dim.length)nt[nm]=t;else if(js(nt[nm].dim)!=js(t.dim))nm=null}rows.push([k,nm||tn(t)||"?"])});A.mods.forEach(function(m){rows.push([m.n,m.rt&&m.rt.length==1?"Fonction":"Procédure"])});if(rows.length)tdo.push({t:A.mods.length?"TDO global":"TDO",r:rows})}
   else out.pop();
   var nr=Object.keys(nt).filter(function(k){return nt[k].dim.length});if(nr.length)tdo.unshift({t:"TDNT",r:nr.map(function(k){return[k,tn(nt[k])]})});
+  var pin=0;[A.main].concat(A.mods.map(function(m){return m.body})).forEach(function(b){walk(b,function(s){exprs(s).forEach(function(x){walkE(x,function(e){if(e.k=="id"&&e.n=="pi")pin=1})})})});
+  if(pin&&!VM.pi&&!A.mods.some(function(m){return m.V.pi!==undefined})){var tt=tdo.filter(function(t){return/^TDO( global)?$/.test(t.t)})[0];if(!tt)tdo.push(tt={t:"TDO",r:[]});tt.r.push(["pi","Constante = 3.14159"])}
   cx.tdo=tdo;return out.join("\n")}
 
 /* ---------- entrée ---------- */
@@ -499,7 +599,7 @@ var TRAD={algo2py:function(s){return run(s,parseAlgo,genPy)},
     var q=0;if(QT.test(s))cx.err=cx.err.filter(function(e){if(!e.l||!QT.test(tx[e.l-1]||""))return true;if(q++)return false;e.m="c'est la partie Qt (la fenêtre) : elle ne se traduit pas en algorithme. Garde seulement tes modules (def …).";return true});
     cx.flag=function(n,b){if(!/^fin\d*$/i.test(n))return false;var r=false;walk(b,function(s){if(s.k=="while"&&s.c.k=="un"&&s.c.a.k=="id"&&s.c.a.n==n){var o=0;walk(b,function(q){exprs(q).forEach(function(x){walkE(x,function(e){if(e.k=="id"&&e.n==n)o++})})});if(o==3)r=true}});return r};
     if(cx.err.length==0)A.main.concat.apply(A.main,A.mods.map(function(m){return m.body}));
-    [A.main].concat(A.mods.map(function(m){return m.body})).forEach(function(b){var N=numeric(b);walk(b,function(s){if(s.k=="read"&&s.ty=="Chaîne"&&N[root_(s.v[0])]){cx.err.push({l:s.l,m:"input() donne du texte. Pour calculer avec « "+(s.v[0].n||s.v[0].b.n)+" », écris int(input(…)) ou float(input(…))."});s.ty="Entier"}})});
+    [A.main].concat(A.mods.map(function(m){return m.body})).forEach(function(b){var N=numeric(b,true);walk(b,function(s){if(s.k=="read"&&s.ty=="Chaîne"&&N[root_(s.v[0])]){cx.err.push({l:s.l,m:"input() donne du texte. Pour calculer avec « "+(s.v[0].n||s.v[0].b.n)+" », écris int(input(…)) ou float(input(…))."});s.ty="Entier"}})});
     return genAlgo(A,cx)})}};
 root.TRAD=TRAD;if(typeof module!="undefined"&&module.exports)module.exports=TRAD;
 })(typeof window!="undefined"?window:globalThis);
