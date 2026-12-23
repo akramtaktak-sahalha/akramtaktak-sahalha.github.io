@@ -70,6 +70,8 @@ let cbLast='';const cbClass=k=>{try{window.shPx&&shPx('trackCustom','ClickBoutiq
 document.addEventListener('click',e=>{const b=e.target.closest('button.pt[data-k],.fchip[data-f]');if(!b)return;const k=b.dataset.k||b.dataset.f;
   if(!k||k==='all'||!b.classList.contains('on')||k===cbLast)return;cbLast=k;if(!window.fbq&&window.__late)__late();cbClass(k)});
 const CLS={'/algorithme-python-2eme-sciences/':'2sc','/algorithme-python-2eme-informatique/':'2info','/algorithme-python-3eme-sciences/':'3sc','/algorithme-python-3eme-informatique/':'3info','/bac-algorithme-python-tunisie/':'bac','/informatique-bac-economie-gestion/':'baceco'};
+// « Commander » vers la carte des formules (/offre/?formule) : même onglet, c'est une page du site
+document.addEventListener('click',e=>{const a=e.target.closest('a[href*="/offre/?formule"]');if(a&&a.target==='_blank'){a.target='_self';setTimeout(()=>{a.target='_blank'},0)}},true);
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.href||'';
   if(/wa\.me|chat\.whatsapp/.test(h))fire('Lead','Contact');
   // Clic vers une page classe (menu, accueil, pied de page, cours…) : on sait quelle classe intéresse le visiteur.

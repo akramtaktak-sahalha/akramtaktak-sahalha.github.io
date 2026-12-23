@@ -75,11 +75,15 @@ CLASSES = DATA["classes"]
 # Panneau « Choisis ta formule » de /offre/ : liens Converty, prix et anciens prix (content/formules.json)
 _fp = os.path.join(OUT, "content", "formules.json")
 FORMULES = {k: v for k, v in json.load(open(_fp, encoding="utf-8")).items() if not k.startswith("_")} if os.path.exists(_fp) else {}
-# Partout sur le site, « Commander » mène au produit par défaut de la classe (pas à la catégorie Converty)
+# Partout sur le site, « Commander » mène au produit de la classe sur Converty. Si la classe a plusieurs formules imprimées
+# (Tome 1 / Tome 2 / pack, avec ou sans vidéo), il mène à la carte « Choisis ta formule » de /offre/ (?formule=1#classe).
 for _c in CLASSES:
     _f = FORMULES.get(_c["notif"])
     if _f and _f["def"] in _f["opts"]:
         _c["shop_cat"], _c["shop"] = _c["shop"], _f["opts"][_f["def"]][0]
+        _c["choix"] = sum("|imp" in _o for _o in _f["opts"]) > 1
+        if _c["choix"]:
+            _c["shop"] = f'/offre/?formule=1#{_c["notif"]}'
 _CP = os.path.join(OUT, "content", "chapitres.json")
 CHAPS = json.load(open(_CP, encoding="utf-8")) if os.path.exists(_CP) else []
 
@@ -596,11 +600,13 @@ def class_page(c):
 {NOTIF(c['notif'])}
 </div></div></section>
 <section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
-<div class="sbar" data-cls="{c["notif"]}" data-cname="{esc(c["short"])}" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="#f-{c['notif']}" data-ev="shop">Commander</a></div>
+<div class="sbar" data-cls="{c["notif"]}" data-cname="{esc(c["short"])}" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="{c["shop"]}" data-f="f-{c['notif']}"{' data-choix="1"' if c.get("choix") else ""} data-ev="shop">Commander</a></div>
 </main>
 <script>(function(){{var fmT=function(n,p){{shAfter(function(){{window.shPx&&shPx('trackCustom',n,p);try{{window.ttq&&ttq.track(n,p)}}catch(e){{}}}})}};
 {FM_JS}document.querySelectorAll('.fm[data-until]').forEach(function(f){{if(new Date()>new Date(f.dataset.until+'T23:59:59')){{f.classList.add('fm-end');f.querySelector('.lp-go').textContent='🛒 Commander';fmSet(f)}}}});
-var sb=document.querySelector('.sbar a[href^="#f-"]'),fid=sb&&sb.getAttribute('href');sb&&sb.addEventListener('click',function(e){{var f=document.querySelector(fid);if(!f)return;{{var g=f.querySelector('.lp-go');sb.href=g.href;sb.target='_blank';sb.rel='noopener';sb.dataset.value=g.dataset.value;sb.dataset.fm=g.dataset.fm;return}}e.preventDefault();e.stopPropagation();f.scrollIntoView({{behavior:'smooth',block:'center'}});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}},true)}})()</script>"""
+/* Barre « Commander » : la formule choisie sur cette page ; sinon le lien de la classe (Converty, ou la carte de /offre/ s'il y a un choix) */
+var sb=document.querySelector('.sbar a[data-f]'),f=sb&&document.getElementById(sb.dataset.f);if(f){{f.addEventListener('click',function(e){{if(e.target.closest('.fm-seg button'))f.dataset.pick=1}});
+sb.addEventListener('click',function(){{if(sb.dataset.choix&&!f.dataset.pick)return;var g=f.querySelector('.lp-go');sb.href=g.href;sb.target='_blank';sb.rel='noopener';sb.dataset.value=g.dataset.value;sb.dataset.fm=g.dataset.fm}},true)}}}})()</script>"""
     return head(c["title"], c.get("meta") or c["desc"], c["slug"] + "/", c["kw"] + (", python, pandas, access, informatique tunisie, bac tunisie" if c["slug"] == "informatique-bac-economie-gestion" else ", algorithme, python, programmation, informatique tunisie, bac tunisie"), ld) + body + footer()
 
 def write(path, s):
@@ -1568,7 +1574,7 @@ rem.querySelector('.lp-rem-go').onclick=function(){CL('rappel_classe_clic');up(f
 rem.querySelector('.lp-rem-x').onclick=function(){off=true;up(false)};
 var ar=document.querySelector('.lp-hero .lp-ar');if(ar)ar.addEventListener('click',function(){if(chosen())return;CL('titre_tap');wiggle()});
 document.querySelectorAll('.lp-cls').forEach(function(b){b.addEventListener('click',function(){up(false)})})})();
-var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h)){warm(h);show(h,false);/* lien direct vers une classe : on ouvre directement l'étape 2 */var y0=-1,go=function(){if(cur){cur.scrollIntoView({block:'start'});y0=scrollY}};requestAnimationFrame(go);addEventListener('load',function(){setTimeout(function(){if(scrollY===y0)go()},50)},{once:true})}
+var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h)){warm(h);show(h,false);/* lien direct vers une classe : on ouvre directement l'étape 2 */var y0=-1,go=function(){if(cur){/* ?formule : boutons « Commander » du site, droit sur la carte des formules */var fc=/[?&]formule=/.test(location.search)&&document.getElementById('f-'+h);if(fc)fc.scrollIntoView({block:'center'});else cur.scrollIntoView({block:'start'});y0=scrollY}};requestAnimationFrame(go);addEventListener('load',function(){setTimeout(function(){if(scrollY===y0)go()},50)},{once:true})}
 else{var m=ls.g('sh-cls');if(m&&document.getElementById('o-'+m)){warm(m);show(m,false,1);var nb=document.createElement('button'),nw=document.createElement('b');nb.type='button';nb.className='lp-back';nw.textContent=cur.dataset.s;
 nb.append('👋 Re-bonjour ! Ton livre ',nw,' est juste en dessous ↓');nb.onclick=function(){CE('retour_clic');if(cur)cur.scrollIntoView({behavior:'smooth',block:'start'})};var sp=document.querySelector('.lp-hero .lp-step');if(sp)sp.style.display='none';document.getElementById('classes').before(nb)}}})();"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Choisis ta classe – livres Sahalha", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"}
