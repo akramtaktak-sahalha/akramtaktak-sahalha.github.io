@@ -495,39 +495,51 @@ function K(){return "sh-eco-"+S.id+"-"+st.mode}
 function save(){try{localStorage.setItem(K(),JSON.stringify(st))}catch(e){}}
 function load(id,mode){try{return JSON.parse(localStorage.getItem("sh-eco-"+id+"-"+mode))}catch(e){return null}}
 function drop(id,mode){try{localStorage.removeItem("sh-eco-"+id+"-"+mode)}catch(e){}}
+/* amene le resultat sous les yeux : en haut de l'ecran au telephone, sinon la barre du bas le cache */
+function see(e){e.scrollIntoView({block:wide()?"nearest":"start",behavior:"smooth"})}
+function big2(){return window.matchMedia("(min-width:1000px)").matches}
 function wide(){return window.matchMedia("(min-width:721px)").matches}
 function col(){return {f:"",x:"",show:1,tri:"",crit:"",ou:"",op:"",maj:""}}
 function fresh(mode){return {v:1,mode:mode,cur:0,acc:{},py:{},res:{},seen:{}}}
 function items(){return S.req.map(function(q){return {q:q,a:1,id:q.id}}).concat(S.pd.map(function(q,k){return {q:q,k:k,id:q.id}}))}
 function cur(){return items()[st.cur]}
-function acc(id){return st.acc[id]||(st.acc[id]={type:"sel",tables:[],tot:0,cols:wide()?[col(),col(),col(),col()]:[col()]})}
+function acc(id){return st.acc[id]||(st.acc[id]={type:"sel",tables:[],tot:0,cols:[]})}
 /* ----- accueil ----- */
-function home(){clearInterval(tick);S=null;root.innerHTML='<div class="ec-home"><h2>Choisis ton sujet</h2><div class="ec-cards">'+DATA.map(function(s,i){var e=load(s.id,"ex"),t=load(s.id,"tr"),n=t?Object.keys(t.res).filter(function(k){return t.res[k].ok}).length:0;
+function focus(on){document.body.classList.toggle("ec-focus",on)}
+function quit(){if(history.state&&history.state.eco)history.back();else{home();top()}}
+function home(){clearInterval(tick);S=null;focus(false);root.innerHTML='<div class="ec-home"><h2>Choisis ton sujet</h2><div class="ec-cards">'+DATA.map(function(s,i){var e=load(s.id,"ex"),t=load(s.id,"tr"),n=t?Object.keys(t.res).filter(function(k){return t.res[k].ok}).length:0;
   return '<article class="ec-card"><span class="ec-lv">'+esc(s.niveau)+'</span><h3>Sujet '+(i+1)+' : '+esc(s.titre)+'</h3><p>5 requêtes Access et '+s.pd.length+' questions Pandas.</p>'+(e&&e.done?'<p class="ec-last">Ta dernière note : <b>'+note(s,e)+' / 13</b></p>':"")+
    '<button type="button" class="btn btn-main" data-go="tr" data-s="'+i+'">'+(n?"Continuer l'entraînement ("+n+" / "+(5+s.pd.length)+")":"✏️ S'entraîner")+'</button><button type="button" class="btn btn-light" data-go="ex" data-s="'+i+'">'+(e&&!e.done?"⏱ Reprendre l'examen":e&&e.done?"⏱ Refaire l'examen":"⏱ Passer l'examen")+'</button></article>'}).join("")+
   '</div><ul class="ec-rules"><li><b>S\'entraîner :</b> tu vérifies chaque réponse, avec un indice et la correction.</li><li><b>Passer l\'examen :</b> '+DUREE+' minutes, sans aide. Tu as ta note sur 13 et la correction à la fin.</li></ul></div>'}
 function note(s,x){var t=0;s.req.concat(s.pd).forEach(function(q){var r=x.res[q.id];if(r)t+=mark(r,q.pts)});return String(t).replace(".",",")}
 function mark(r,p){return r.ok?p:Math.min(p-.25,Math.max(0,Math.round(r.frac*p*4)/4))}
-function start(i,mode){S=DATA[i];var o=load(S.id,mode);if(mode=="ex"&&o&&o.done)o=null;st=o&&o.v==1?o:fresh(mode);if(mode=="ex"&&!st.end)st.end=Date.now()+DUREE*6e4;save();shell();top()}
-function top(){var y=root.getBoundingClientRect().top+window.pageYOffset-76;if(Math.abs(window.pageYOffset-y)>40)window.scrollTo(0,y)}
+function start(i,mode){S=DATA[i];var o=load(S.id,mode);if(mode=="ex"&&o&&o.done)o=null;st=o&&o.v==1?o:fresh(mode);if(mode=="ex"&&!st.end)st.end=Date.now()+DUREE*6e4;save();try{if(!(history.state&&history.state.eco))history.pushState({eco:1},"")}catch(e){}shell();top()}
+function top(){var y=root.getBoundingClientRect().top+window.pageYOffset-76;window.scrollTo({top:Math.max(0,y),behavior:"instant"})}
 /* ----- cadre ----- */
-function shell(){var ex=st.mode=="ex"&&!st.done;clearInterval(tick);
- root.innerHTML='<div class="ec-top"><button type="button" class="ec-back" data-home>‹ Sujets</button><b>Sujet '+(DATA.indexOf(S)+1)+'</b>'+(ex?'<span class="ec-time" role="timer"></span><button type="button" class="ec-send" data-send>Rendre ma copie</button>':'<span class="ec-md">'+(st.done?"Correction":"Entraînement")+'</span>')+'</div><div class="ec-ask" hidden></div><div class="ec-tabs" role="tablist"></div><div class="ec-body"></div>';
+function shell(){var ex=st.mode=="ex"&&!st.done;clearInterval(tick);focus(true);
+ root.innerHTML='<div class="ec-top"><button type="button" class="ec-back" data-home>‹ Sujets</button><b class="ec-no'+(ex?" ex":"")+'">Sujet '+(DATA.indexOf(S)+1)+'</b>'+(ex?'<span class="ec-time" role="timer"></span><button type="button" class="ec-send" data-send>Rendre ma copie</button>':'<span class="ec-md" aria-live="polite"></span>')+'</div><div class="ec-ask" hidden></div><nav class="ec-tabs" aria-label="Questions"></nav><div class="ec-body"></div><button type="button" class="ec-mini" data-mini hidden></button>';
  tabs();ques();
  if(ex){var f=function(){var s=Math.max(0,Math.round((st.end-Date.now())/1e3)),t=$(".ec-time");if(!t)return clearInterval(tick);t.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);t.classList.toggle("low",s<300);if(!s)finish()};tick=setInterval(f,1000);f()}}
-function tabs(){var g=function(a){return items().map(function(it,i){if(!!it.a!=a)return "";var r=st.res[it.id],hide=st.mode=="ex"&&!st.done,c=hide?(filled(it)?" fait":""):r?(r.ok?" ok":" ko"):"";return '<button type="button" role="tab" aria-selected="'+(i==st.cur)+'" class="ec-tab'+c+(i==st.cur?" on":"")+'" data-q="'+i+'">'+it.id+(c==" ok"?'<i aria-label="juste">✓</i>':c==" ko"?'<i aria-label="à revoir">✗</i>':"")+'</button>'}).join("")};
- $(".ec-tabs").innerHTML='<div><small>Access</small>'+g(true)+'</div><div><small>Pandas</small>'+g(false)+'</div>'}
+/* note cumulee : a l'entrainement on garde la meilleure reponse de chaque question */
+function best(it){return (st.mode=="tr"&&st.best&&st.best[it.id])||st.res[it.id]||{ok:false,frac:0}}
+function total(){var t=0;items().forEach(function(it){t+=mark(best(it),it.q.pts)});return String(t).replace(".",",")}
+function step(d){var n=st.cur+d,L=items().length,ex=st.mode=="ex"&&!st.done;return n<0?'<button type="button" class="ec-pn" disabled>‹ Précédente</button>':n<L?'<button type="button" class="ec-pn'+(d>0?" nx":"")+'" data-q="'+n+'">'+(d>0?"Suivante ›":"‹ Précédente")+"</button>":'<button type="button" class="ec-pn nx" '+(ex?"data-send>Rendre":"data-bil>Mon bilan")+" ›</button>"}
+function tabs(){var L=items().length,ex=st.mode=="ex"&&!st.done,m=$(".ec-md");if(m)m.innerHTML="Note : <b>"+total()+"</b> / 13";
+ $(".ec-tabs").innerHTML=step(-1)+'<div class="ec-qn"><b><span>Question </span>'+(st.cur+1)+" / "+L+"</b><small>"+(cur().a?"Access":"Pandas")+(ex?"<span> · note à la fin</span>":"")+"</small></div>"+step(1)+'<i class="ec-pg"><i style="width:'+Math.round((st.cur+1)/L*100)+'%"></i></i>'}
 function filled(it){return it.a?!!(st.acc[it.id]&&st.acc[it.id].cols.some(function(c){return c.f||c.x})):!!(st.py[it.id]||"").trim()}
 /* ----- question ----- */
-function ques(){var it=cur(),q=it.q,ex=st.mode=="ex"&&!st.done,n=items().length,open=wide();wait=null;
- $(".ec-body").innerHTML='<div class="ec-q"><span class="ec-pt">'+(it.a?"Requête ":"Question ")+it.id+' · '+pts(q.pts)+'</span><p>'+esc(q.txt)+'</p></div>'+
-  '<details class="ec-db"'+(open?" open":"")+'><summary>'+(it.a?"📋 La base de données "+esc(S.base):"📋 Le fichier "+esc(S.csv.nom))+'</summary>'+(it.a?base():csv())+'</details>'+
+function ques(){var it=cur(),q=it.q,ex=st.mode=="ex"&&!st.done,n=items().length,open=big2();wait=null;
+ $(".ec-body").innerHTML='<div class="ec-left"><div class="ec-q"><span class="ec-pt">'+'Question '+(st.cur+1)+' · '+pts(q.pts)+'</span><p>'+esc(q.txt)+'</p></div>'+
+  '<details class="ec-db"'+(open?" open":"")+'><summary>'+(it.a?"📋 Les tables et les données":"📋 Le fichier "+esc(S.csv.nom))+'</summary>'+(it.a?base():csv())+'</details></div><div class="ec-right">'+
   (it.a?'<div class="ec-acc"></div>':pyBox(it))+
   '<div class="ec-bar"><button type="button" class="btn btn-dark" data-run>▶ Exécuter</button>'+(ex?"":'<button type="button" class="btn btn-main" data-check>✓ Vérifier</button><button type="button" class="ec-lk" data-hint>💡 Indice</button><button type="button" class="ec-lk" data-sol>👁 Correction</button>')+'</div>'+
   '<div class="ec-fb" aria-live="polite"></div><div class="ec-out"></div><div class="ec-solu"></div>'+
-  '<div class="ec-nav">'+(st.cur?'<button type="button" class="ec-lk" data-q="'+(st.cur-1)+'">‹ Précédente</button>':"<span></span>")+(st.cur<n-1?'<button type="button" class="btn btn-light" data-q="'+(st.cur+1)+'">Question suivante ›</button>':ex?'<button type="button" class="btn btn-main" data-send>Rendre ma copie</button>':'<button type="button" class="btn btn-light" data-home>Terminer</button>')+'</div>';
- if(it.a)grid();else area();
+  '<div class="ec-nav">'+step(-1)+step(1)+'</div></div>';
+ mini(q.txt);if(it.a)grid();else area();
  if(st.done){verify();sol()}}
+var io;
+/* telephone : quand l'enonce sort de l'ecran, il reste resume en haut ; un tap l'ouvre en entier */
+function mini(t){var m=$(".ec-mini");m.hidden=true;m.classList.remove("open");m.innerHTML="<span>"+esc(t)+"</span>";if(io)io.disconnect();if(!window.IntersectionObserver)return;io=new IntersectionObserver(function(e){var x=e[e.length-1];m.hidden=big2()||x.isIntersecting||x.boundingClientRect.top>0;if(m.hidden)m.classList.remove("open")},{rootMargin:"-90px 0px 0px 0px"});io.observe($(".ec-q"))}
 function tbl(heads,rows,cls,ix){return '<div class="ec-sc"><table class="ec-t '+(cls||"")+'"><thead><tr>'+(ix?"<th>"+(ix.h?esc(ix.h):"")+"</th>":"")+heads.map(function(h){return "<th>"+esc(h)+"</th>"}).join("")+"</tr></thead><tbody>"+rows.map(function(r,i){return "<tr>"+(ix?"<th>"+esc(ix[i])+"</th>":"")+r.map(function(c){return c&&c.h!=null?'<td class="ch">'+c.h+"</td>":"<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"}
 function base(){return '<p class="ec-in">'+esc(S.intro)+' <span>Clé primaire soulignée, clé étrangère suivie de #.</span></p>'+S.tables.map(function(t){return '<div class="ec-tb"><p><b>'+t.n+'</b> ('+t.champs.map(function(c){var k=t.pk.indexOf(c[0])>=0,f=t.fk.indexOf(c[0])>=0;return (k?"<u>"+c[0]+"</u>":c[0])+(f?"#":"")}).join(", ")+') <small>'+esc(t.desc)+'.</small></p>'+tbl(t.champs.map(function(c){return c[0]}),S.data[t.n].map(function(r){return r.map(function(v){return esc(typeof v=="number"?A.show(v):v)})}))+'</div>'}).join("")}
 function csv(){return '<p class="ec-in">Le fichier contient '+esc(S.csv.src)+'. Séparateur : point-virgule.</p><pre class="ec-csv">'+esc(['"'+S.csv.cols.join('";"')+'"'].concat(S.csv.rows.map(function(r){return r.map(function(v){return typeof v=="string"?'"'+v+'"':v}).join(";")})).join("\n"))+'</pre>'}
@@ -537,16 +549,17 @@ function opt(v,l,s){return '<option value="'+esc(v)+'"'+(v===s?" selected":"")+'
 function grid(){var g=acc(cur().id),F=A.champsDe(S,g.tables),mj=g.type=="maj";
  function row(l,lab,h,j){return '<div class="ec-r" data-l="'+l+'"><span>'+lab+"</span>"+h+"</div>"}
  $(".ec-acc").innerHTML='<div class="ec-rib"><div class="ec-seg" role="group" aria-label="Type de requête"><button type="button" data-type="sel" aria-pressed="'+!mj+'">Sélection</button><button type="button" data-type="maj" aria-pressed="'+mj+'">Mise à jour</button></div>'+(mj?"":'<button type="button" class="ec-tot" data-tot aria-pressed="'+!!g.tot+'">Σ Totaux</button>')+'</div>'+
-  '<p class="ec-step"><b>1.</b> Ajoute les tables utiles, puis touche les champs pour les mettre dans la grille.</p><div class="ec-tbs">'+S.tables.map(function(t){var on=g.tables.indexOf(t.n)>=0;return '<div class="ec-tx'+(on?" on":"")+'"><button type="button" data-tb="'+t.n+'" aria-pressed="'+on+'">'+(on?"":"＋ ")+t.n+(on?' <i aria-hidden="true">✕</i>':"")+'</button>'+(on?t.champs.map(function(c){return '<button type="button" class="f" data-f="'+t.n+"."+c[0]+'">'+(t.pk.indexOf(c[0])>=0?"🔑 ":"")+c[0]+"</button>"}).join(""):"")+"</div>"}).join("")+'</div>'+
-  '<p class="ec-step"><b>2.</b> Remplis la grille.</p><div class="ec-g'+(mj?" mj":"")+(g.tot&&!mj?" tt":"")+'"><div class="ec-c ec-h" aria-hidden="true">'+["Champ","Table"].concat(mj?["Mise à jour"]:(g.tot?["Opération"]:[]).concat(["Tri","Afficher"]),["Critères","Ou"]).map(function(x){return "<span>"+x+" :</span>"}).join("")+'</div>'+
+  '<p class="ec-step"><b>1</b> Quelles tables faut-il ?</p><div class="ec-tbs">'+S.tables.map(function(t){var on=g.tables.indexOf(t.n)>=0;return '<button type="button" data-tb="'+t.n+'" aria-pressed="'+on+'">'+(on?"✓ ":"＋ ")+t.n+"</button>"}).join("")+'</div>'+
+  (g.tables.length?'<p class="ec-step"><b>2</b> Touche les champs utiles</p><div class="ec-fs">'+S.tables.filter(function(t){return g.tables.indexOf(t.n)>=0}).map(function(t){return "<div><small>"+t.n+"</small>"+t.champs.map(function(c){var u=g.cols.some(function(x){return x.f==t.n+"."+c[0]});return '<button type="button" class="f'+(u?" on":"")+'" data-f="'+t.n+"."+c[0]+'">'+(u?"✓ ":"")+c[0]+"</button>"}).join("")+"</div>"}).join("")+"</div>":"")+
+  (g.cols.length?'<p class="ec-step"><b>3</b> Remplis la grille</p><div class="ec-g'+(mj?" mj":"")+(g.tot&&!mj?" tt":"")+'"><div class="ec-c ec-h" aria-hidden="true">'+["Champ","Table"].concat(mj?["Mise à jour"]:(g.tot?["Opération"]:[]).concat(["Tri","Afficher"]),["Critères","Ou"]).map(function(x){return "<span>"+x+" :</span>"}).join("")+'</div>'+
   g.cols.map(function(c,j){var id=' data-j="'+j+'"',sel='<select data-k="f"'+id+' aria-label="Champ"><option value="">'+(g.tables.length?"Choisir…":"Ajoute une table")+'</option>'+g.tables.map(function(t){return '<optgroup label="'+t+'">'+T(t).champs.map(function(x){return opt(t+"."+x[0],x[0],c.f)}).join("")+"</optgroup>"}).join("")+(g.tables.length?opt("*x","Expression…",c.f):"")+"</select>";
    if(c.f=="*x")sel+='<input data-k="x"'+id+' value="'+esc(c.x)+'" placeholder="Mois([ChampDate])" aria-label="Expression" autocapitalize="off" autocomplete="off" spellcheck="false">';
    var inp=function(k,ph){return '<input data-k="'+k+'"'+id+' value="'+esc(c[k]||"")+'" placeholder="'+ph+'" aria-label="'+(k=="crit"?"Critères":k=="ou"?"Ou":"Mise à jour")+'" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">'};
-   return '<div class="ec-c'+(c.f?" full":"")+(big(c)?" lg":"")+'" data-c="'+j+'"><button type="button" class="ec-x" data-del="'+j+'" aria-label="Supprimer la colonne '+(j+1)+'">✕</button>'+row("f","Champ",'<div class="ec-fx">'+sel+"</div>")+row("t","Table",'<em>'+(c.f&&c.f!="*x"?c.f.split(".")[0]:"")+"</em>")+
+   return '<div class="ec-c'+(c.f?" full":"")+(big(c)?" lg":"")+(c.ou?" or":"")+'" data-c="'+j+'"><button type="button" class="ec-x" data-del="'+j+'" aria-label="Supprimer la colonne '+(j+1)+'">✕</button>'+row("f","Champ",'<div class="ec-fx">'+sel+"</div>"+'<small class="tn">'+(c.f&&c.f!="*x"?c.f.split(".")[0]:"")+'</small>')+row("t","Table",'<em>'+(c.f&&c.f!="*x"?c.f.split(".")[0]:"")+"</em>")+
     (mj?row("maj","Mise à jour",inp("maj","")):(g.tot?row("op","Opération",'<select data-k="op"'+id+' aria-label="Opération"'+(c.f?"":" disabled")+">"+OPS.map(function(o){return opt(o[0],o[1],c.op||"G")}).join("")+"</select>"):"")+row("tri","Tri",'<select data-k="tri"'+id+' aria-label="Tri">'+opt("","",c.tri)+opt("C","Croissant",c.tri)+opt("D","Décroissant",c.tri)+"</select>")+row("show","Afficher",'<input type="checkbox" data-k="show"'+id+' aria-label="Afficher"'+(c.f&&c.show&&!(g.tot&&c.op=="W")?" checked":"")+(g.tot&&c.op=="W"?" disabled":"")+">"))+
-    row("crit","Critères",inp("crit",""))+row("ou","Ou",inp("ou",""))+"</div>"}).join("")+'</div><button type="button" class="ec-add" data-add>＋ Ajouter une colonne</button>';}
+    row("crit","Critères",inp("crit",""))+row("ou","Ou",inp("ou",""))+'<button type="button" class="ec-or" data-or>＋ Ou</button></div>'}).join("")+'</div>':'')+(g.tables.length?'<button type="button" class="ec-add" data-add>＋ '+(g.cols.length?"Colonne vide ou expression":"Ajouter une colonne vide")+'</button>':'');}
 function big(c){return ((c.crit||"").length>17||(c.ou||"").length>17||(c.maj||"").length>17||c.f=="*x")}
-function put(f){var g=acc(cur().id),j=-1;g.cols.some(function(c,i){if(!c.f){j=i;return true}return false});if(j<0){g.cols.push(col());j=g.cols.length-1}g.cols[j].f=f;if(wide()&&j==g.cols.length-1&&g.cols.length<8)g.cols.push(col());dirty();grid();var e=$('[data-c="'+j+'"]');if(e){e.classList.add("new");setTimeout(function(){e.classList.remove("new")},900)}}
+function put(f){var g=acc(cur().id),j=-1;g.cols.some(function(c,i){if(!c.f){j=i;return true}return false});if(j<0){g.cols.push(col());j=g.cols.length-1}g.cols[j].f=f;dirty();grid();var e=$('[data-c="'+j+'"]');if(e){e.classList.add("new");setTimeout(function(){e.classList.remove("new")},900)}}
 function dirty(){var it=cur();delete st.res[it.id];save();["fb","out"].forEach(function(k){$(".ec-"+k).innerHTML=""});root.querySelectorAll(".bad").forEach(function(e){e.classList.remove("bad")});tabs()}
 /* Access complete ce que l'eleve tape : guillemets, dieses, crochets */
 function pretty(el){var g=acc(cur().id),c=g.cols[+el.dataset.j],k=el.dataset.k,v=el.value.trim();if(!v||!c||!c.f)return;var F=A.champsDe(S,g.tables);
@@ -554,8 +567,8 @@ function pretty(el){var g=acc(cur().id),c=g.cols[+el.dataset.j],k=el.dataset.k,v
   if(r&&r.s!=v){el.value=r.s;c[k]=r.s;save()}el.closest(".ec-c").classList.toggle("lg",big(c))}catch(e){if(!(e instanceof A.E)&&!e.m)throw e}}
 /* ----- Pandas ----- */
 var KEYS=['[',']','(',')','"','=','==','.','_',',','&','>','<',':','{','}'];
-function pyBox(it){var done=S.pd.slice(0,it.k).map(function(p){return p.id});
- return (it.k?'<p class="ec-step">'+(done.length>1?"Les questions "+done[0]+" à "+done[done.length-1]+" sont déjà faites":"La question a est déjà faite")+' pour toi, avec la bonne réponse : « '+S.csv.df+' » existe.</p>':"")+
+function pyBox(it){
+ return (it.k?'<p class="ec-step">'+(it.k>1?"Les questions Pandas d'avant sont déjà faites":"La question d'avant est déjà faite")+' pour toi, avec la bonne réponse : « '+S.csv.df+' » existe.</p>':"")+
   '<div class="ec-py"><div class="ec-ph"><span>'+S.csv.nom.replace(".csv",".py")+'</span></div><textarea rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Ton code Pandas" placeholder="Écris ton code ici">'+esc(st.py[it.id]||"")+'</textarea><div class="ec-keys" aria-label="Touches rapides">'+KEYS.map(function(k){return '<button type="button" tabindex="-1" data-key="'+esc(k)+'">'+esc(k)+"</button>"}).join("")+'</div></div><details class="ec-an"><summary>📎 L\'annexe Pandas (comme le jour du Bac)</summary>'+annexe()+"</details>"}
 function area(){var t=$("textarea");function fit(){t.style.height="auto";t.style.height=Math.max(120,t.scrollHeight+2)+"px"}t.addEventListener("input",function(){st.py[cur().id]=t.value;dirty();fit()});fit()}
 var AN=[["Importation",['import pandas as pd','import matplotlib.pyplot as plt','df = pd.read_csv("Fichier.csv", sep="séparateur")']],["Informations",["df.shape","df.size","df.info()","df.describe()","df.columns"]],["Afficher",["print(df)",'df["Col"]','df[["Col1", "Col2"]]','df["Col"][début:fin]',"df.loc[ligne]","df.loc[début:fin]","df.loc[[ligne1, ligne2]]",'df.loc[ligne, "Col"]',"df.head(n)","df.tail(n)"]],
@@ -580,14 +593,16 @@ function askPar(L){var ex=cur().q.params;$(".ec-out").innerHTML='<form class="ec
 function runPy(){var it=cur(),c=st.py[it.id]||"";if(!c.trim()){say("info","Écris d'abord ton code.");return}var I=P.run(S,it.k,c,0);
  $(".ec-out").innerHTML='<b class="ec-ot">Résultat</b>'+I.my.map(res).join("")+(I.err?"":I.my.length?(I.my.some(function(o){return o.bare})?'<p class="ec-dim">Dans un fichier .py, il faut print(…) pour voir le résultat.</p>':""):'<p class="ec-dim">Pas d\'erreur. Rien à afficher : il n\'y a pas de print(…).</p>');
  if(I.err){if(!I.my.length)$(".ec-out").innerHTML="";say("ko",I.err.m,"Ligne "+(I.err.l||1)+" :")}}
+function nxt(){return !st.done&&st.cur<items().length-1?'<button type="button" class="btn btn-main btn-sm" data-q="'+(st.cur+1)+'">Suivante ›</button>':""}
 function paint(M){M.forEach(function(m){if(m.j>=0){var c=$('[data-c="'+m.j+'"]'),r=c&&(m.l&&$('[data-l="'+m.l+'"]',c));(r||c)&&(r||c).classList.add("bad")}})}
 function verify(){var it=cur(),r;if(it.a){var g=acc(it.id);if(!filled(it)){if(st.done){say("ko","Tu n'as pas répondu à cette question.");return}}
    r=A.check(S,it.q,g);st.res[it.id]={ok:r.ok,frac:r.frac};
    if(!r.err&&!st.done){var p=A.prepare(S,g);if(!r.ok||!p.pars.length)$(".ec-out").innerHTML='<b class="ec-ot">Ton résultat</b>'+sheet(A.run(S,g,A.db(S,0),A.parOf(p,it.q.params||[""])));else $(".ec-out").innerHTML='<b class="ec-ot">Ton résultat avec '+esc(it.q.params[0])+'</b>'+sheet(A.run(S,g,A.db(S,0),A.parOf(p,it.q.params)))}
    root.querySelectorAll(".bad").forEach(function(e){e.classList.remove("bad")});
-   if(r.ok)$(".ec-fb").innerHTML='<div class="ec-say ok"><b>Bravo, c\'est juste !</b> '+(r.notes||[]).map(esc).join(" ")+"</div>";
+   if(r.ok)$(".ec-fb").innerHTML='<div class="ec-say ok"><b>Bravo, c\'est juste !</b> '+(r.notes||[]).map(esc).join(" ")+nxt()+"</div>";
    else{var ms=r.marks.filter(function(m,i,a){return m.m&&a.findIndex(function(x){return x.m==m.m})==i});$(".ec-fb").innerHTML='<div class="ec-say ko"><b>'+(r.err?"Access ne peut pas exécuter :":ms.length>1?"À corriger :":"Pas encore :")+"</b>"+(ms.length>1?"<ul>"+ms.map(function(m){return "<li>"+esc(m.m)+"</li>"}).join("")+"</ul>":" "+esc(ms[0].m))+"</div>";paint(r.err?r.marks.map(function(m){return {j:m.j,l:"crit"}}):r.marks)}}
- else{var c=st.py[it.id]||"";if(!c.trim()){if(st.done)say("ko","Tu n'as pas répondu à cette question.");else say("info","Écris d'abord ton code.");return}r=P.check(S,it.k,c);st.res[it.id]={ok:r.ok,frac:r.frac};runPy();if(r.ok)$(".ec-fb").innerHTML='<div class="ec-say ok"><b>Bravo, c\'est juste !</b></div>';else say("ko",r.m,r.err?"Ligne "+(r.l||1)+" :":"Pas encore :")}
+ else{var c=st.py[it.id]||"";if(!c.trim()){if(st.done)say("ko","Tu n'as pas répondu à cette question.");else say("info","Écris d'abord ton code.");return}r=P.check(S,it.k,c);st.res[it.id]={ok:r.ok,frac:r.frac};runPy();if(r.ok)$(".ec-fb").innerHTML='<div class="ec-say ok"><b>Bravo, c\'est juste !</b>'+nxt()+'</div>';else say("ko",r.m,r.err?"Ligne "+(r.l||1)+" :":"Pas encore :")}
+ if(st.mode=="tr"){var B=st.best||(st.best={}),o=B[it.id];if(!o||r.ok||mark(r,it.q.pts)>mark(o,it.q.pts))B[it.id]={ok:r.ok,frac:r.frac}}
  save();tabs()}
 function sol(){var it=cur(),q=it.q,h='<div class="ec-sl"><h3>Correction</h3>';if(it.a){var R=A.refQ(q),mj=R.type=="maj",L=["Champ","Table"].concat(mj?["Mise à jour"]:(R.tot?["Opération"]:[]).concat(["Tri","Afficher"]),["Critères"]);
    h+=tbl([""].concat(R.cols.map(function(_,i){return "Colonne "+(i+1)})),L.map(function(l){return ["<b>"+l+"</b>"].concat(R.cols.map(function(c){var a=c.f.split(".");return esc(l=="Champ"?a[1]:l=="Table"?a[0]:l=="Mise à jour"?c.maj:l=="Opération"?A.OPN[c.op]:l=="Tri"?{C:"Croissant",D:"Décroissant"}[c.tri]||"":l=="Afficher"?(c.show?"☑":"☐"):c.crit)}))}),"so")+
@@ -595,28 +610,30 @@ function sol(){var it=cur(),q=it.q,h='<div class="ec-sl"><h3>Correction</h3>';if
   else{h+='<pre class="ec-code">'+esc(q.py)+"</pre><p>"+esc(q.why)+"</p>";var I=P.run(S,it.k,q.py,0);if(I.my.length)h+='<b class="ec-ot">Résultat attendu</b>'+I.my.map(res).join("")}
   $(".ec-solu").innerHTML=h+"</div>"}
 function finish(){if(!st||st.done)return;clearInterval(tick);items().forEach(function(it){var r;if(!filled(it))r={ok:false,frac:0};else if(it.a)r=A.check(S,it.q,acc(it.id));else r=P.check(S,it.k,st.py[it.id]);st.res[it.id]={ok:r.ok,frac:r.frac}});st.done=1;st.cur=0;save();report()}
-function report(){clearInterval(tick);var g=function(a,m){var t=0,h=items().map(function(it,i){if(!!it.a!=a)return "";var r=st.res[it.id],k=mark(r,it.q.pts);t+=k;return '<li><button type="button" data-rev="'+i+'"><b>'+it.id+'</b><span>'+esc(it.q.txt)+'</span><em class="'+(r.ok?"ok":k?"mi":"ko")+'">'+String(k).replace(".",",")+" / "+String(it.q.pts).replace(".",",")+"</em></button></li>"}).join("");return "<h3>"+m+" : "+String(t).replace(".",",")+" / "+(a?6:7)+"</h3><ul>"+h+"</ul>"};
- root.innerHTML='<div class="ec-rep"><p class="ec-note"><b>'+note(S,st)+'</b> / 13</p><p>Note calculée par l\'outil, à titre indicatif. Touche une question pour voir ta réponse et la correction.</p>'+g(true,"Requêtes Access")+g(false,"Pandas")+'<div class="ec-nav"><button type="button" class="btn btn-light" data-home>‹ Sujets</button><button type="button" class="btn btn-main" data-rev="0">Voir la correction</button></div></div>';top()}
-function ask(){var n=items().filter(function(i){return !filled(i)}).length,b=$(".ec-ask");b.hidden=false;b.innerHTML='<p>'+(n?"Il reste "+n+" question"+(n>1?"s":"")+" sans réponse. ":"")+'Rendre ta copie maintenant ?</p><button type="button" class="btn btn-main btn-sm" data-yes>Oui, rendre</button><button type="button" class="ec-lk" data-no>Continuer</button>';top()}
+function report(){clearInterval(tick);focus(true);var g=function(a,m){var t=0,h=items().map(function(it,i){if(!!it.a!=a)return "";var r=best(it),k=mark(r,it.q.pts);t+=k;return '<li><button type="button" data-rev="'+i+'"><b>'+(i+1)+'</b><span>'+esc(it.q.txt)+'</span><em class="'+(r.ok?"ok":k?"mi":"ko")+'">'+String(k).replace(".",",")+" / "+String(it.q.pts).replace(".",",")+"</em></button></li>"}).join("");return "<h3>"+m+" : "+String(t).replace(".",",")+" / "+(a?6:7)+"</h3><ul>"+h+"</ul>"};
+ root.innerHTML='<div class="ec-rep"><p class="ec-note"><b>'+total()+'</b> / 13</p><p>Note calculée par l\'outil, à titre indicatif. '+(st.mode=="tr"?"Touche une question pour la reprendre.":"Touche une question pour voir ta réponse et la correction.")+'</p>'+g(true,"Requêtes Access")+g(false,"Pandas")+'<div class="ec-nav"><button type="button" class="btn btn-light" data-home>‹ Sujets</button>'+(st.mode=="tr"?'<button type="button" class="btn btn-light" data-re>Recommencer à zéro</button>':'<button type="button" class="btn btn-main" data-rev="0">Voir la correction</button>')+'</div></div>';top()}
+function ask(){var V=items().map(function(x,i){return filled(x)?-1:i}).filter(function(i){return i>=0}),n=V.length,b=$(".ec-ask");b.hidden=false;b.innerHTML='<p>'+(n?"Il reste "+n+" question"+(n>1?"s":"")+" sans réponse. ":"")+'Rendre ta copie maintenant ?</p>'+(n?'<div class="ec-vd">'+V.map(function(i){return '<button type="button" data-q="'+i+'" aria-label="Aller à la question '+(i+1)+'">'+(i+1)+"</button>"}).join("")+"</div>":"")+'<button type="button" class="btn btn-main btn-sm" data-yes>Oui, rendre</button><button type="button" class="ec-lk" data-no>Continuer</button>';top()}
 function click(e){var b=e.target.closest("button");if(!b||!root.contains(b))return;var d=b.dataset,g;
- if("go" in d)return start(+d.s,d.go);if("home" in d){home();top();return}if("rev" in d){st.cur=+d.rev;save();shell();top();return}
+ if("go" in d)return start(+d.s,d.go);if("home" in d)return quit();if("rev" in d){st.cur=+d.rev;save();shell();top();return}
+ if("bil" in d)return report();if("re" in d){if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Tout effacer ? Touche encore";return}st=fresh("tr");save();shell();top();return}
  if("send" in d)return ask();if("yes" in d)return finish();if("no" in d){$(".ec-ask").hidden=true;return}
- if("q" in d){st.cur=+d.q;save();tabs();ques();top();return}
- if("run" in d)return cur().a?runAcc():runPy();if("check" in d){verify();var f=$(".ec-fb");f.scrollIntoView({block:"nearest",behavior:"smooth"});return}
- if("hint" in d)return say("info",cur().q.indice,"Indice :");if("sol" in d){var s=$(".ec-solu");if(s.innerHTML)s.innerHTML="";else{sol();s.scrollIntoView({block:"nearest",behavior:"smooth"})}return}
+ if("q" in d){$(".ec-ask").hidden=true;st.cur=+d.q;save();tabs();ques();top();return}
+ if("run" in d){cur().a?runAcc():runPy();see($(".ec-out"));return}if("check" in d){verify();see($(".ec-fb"));return}
+ if("hint" in d){say("info",cur().q.indice,"Indice :");see($(".ec-fb"));return}if("sol" in d){var s=$(".ec-solu");if(s.innerHTML)s.innerHTML="";else{sol();see(s)}return}
+ if("mini" in d){b.classList.toggle("open");return}if("or" in d){var oc=b.closest(".ec-c");oc.classList.add("or");$('[data-k=ou]',oc).focus();return}
  if("key" in d){var t=$("textarea"),a=t.selectionStart,z=t.selectionEnd;t.value=t.value.slice(0,a)+d.key+t.value.slice(z);t.focus({preventScroll:true});t.selectionStart=t.selectionEnd=a+d.key.length;t.dispatchEvent(new Event("input"));return}
  if(!cur()||!cur().a)return;g=acc(cur().id);
  if("type" in d){g.type=d.type;dirty();grid()}else if("tot" in d){g.tot=g.tot?0:1;dirty();grid()}
- else if("tb" in d){var i=g.tables.indexOf(d.tb);if(i<0)g.tables.push(d.tb);else{g.tables.splice(i,1);g.cols.forEach(function(c,k){if(c.f.split(".")[0]==d.tb)g.cols[k]=col()})}dirty();grid()}
+ else if("tb" in d){var i=g.tables.indexOf(d.tb);if(i<0)g.tables.push(d.tb);else{g.tables.splice(i,1);g.cols=g.cols.filter(function(c){return c.f.split(".")[0]!=d.tb})}dirty();grid()}
  else if("f" in d)put(d.f);else if("add" in d){g.cols.push(col());save();grid()}
- else if("del" in d){g.cols.splice(+d.del,1);if(!g.cols.length)g.cols.push(col());dirty();grid()}}
+ else if("del" in d){g.cols.splice(+d.del,1);dirty();grid()}}
 function change(e){var t=e.target,k=t.dataset&&t.dataset.k;if(!k||!S)return;var g=acc(cur().id),c=g.cols[+t.dataset.j];
  if(e.type=="input"){if(t.tagName=="INPUT"&&t.type!="checkbox"){c[k]=t.value;dirty()}return}
  if(t.type=="checkbox"){c.show=t.checked?1:0;dirty();return}
- if(t.tagName=="SELECT"){c[k]=t.value;if(k=="f"&&t.value!="*x")c.x="";if(k=="op"&&t.value=="W")c.show=0;if(k=="op"&&t.value!="W"&&!c.show)c.show=1;if(k=="f"&&t.value&&wide()&&+t.dataset.j==g.cols.length-1&&g.cols.length<8)g.cols.push(col());dirty();if(k=="f"||k=="op")grid();return}
+ if(t.tagName=="SELECT"){c[k]=t.value;if(k=="f"&&t.value!="*x")c.x="";if(k=="op"&&t.value=="W")c.show=0;if(k=="op"&&t.value!="W"&&!c.show)c.show=1;dirty();if(k=="f"||k=="op")grid();return}
  pretty(t)}
 ECO.mount=function(el,data){root=el;DATA=data;root.addEventListener("click",click);root.addEventListener("change",change);root.addEventListener("input",change);
  root.addEventListener("submit",function(e){e.preventDefault();if(!wait)return;var v={};wait.forEach(function(p,i){v[p]=e.target["p"+i].value});runAcc(v)});
- ["focusin","focusout"].forEach(function(n){root.addEventListener(n,function(e){if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName)&&e.target.type!="checkbox")document.body.classList.toggle("tr-typing",n=="focusin")})});home()};
+ ["focusin","focusout"].forEach(function(n){root.addEventListener(n,function(e){if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName)&&e.target.type!="checkbox")document.body.classList.toggle("tr-typing",n=="focusin")})});window.addEventListener("popstate",function(){if(S){home();top()}});try{if(history.state&&history.state.eco)history.replaceState(null,"")}catch(e){}home()};
 var el=document.getElementById("eco"),js=document.getElementById("eco-data");if(el&&js)ECO.mount(el,JSON.parse(js.textContent).sujets);
 })();

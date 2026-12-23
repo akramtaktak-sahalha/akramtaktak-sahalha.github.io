@@ -507,7 +507,7 @@
    "csv": {
     "nom": "Locations.csv",
     "df": "locations",
-    "src": "toutes les locations, avec le client et la voiture (avant l'augmentation de R5)",
+    "src": "toutes les locations, avec le client et la voiture (avant l'augmentation des prix)",
     "cols": [
      "NomCl",
      "Ville",
@@ -1251,7 +1251,7 @@
    "csv": {
     "nom": "Ventes.csv",
     "df": "ventes",
-    "src": "toutes les ventes, avec le produit et l'artisan (avant la baisse de R5)",
+    "src": "toutes les ventes, avec le produit et l'artisan (avant la baisse des prix)",
     "cols": [
      "RefP",
      "LibP",
