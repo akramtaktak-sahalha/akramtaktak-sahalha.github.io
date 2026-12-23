@@ -72,6 +72,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button.pt[data-k
 const CLS={'/algorithme-python-2eme-sciences/':'2sc','/algorithme-python-2eme-informatique/':'2info','/algorithme-python-3eme-sciences/':'3sc','/algorithme-python-3eme-informatique/':'3info','/bac-algorithme-python-tunisie/':'bac','/informatique-bac-economie-gestion/':'baceco'};
 // « Commander » vers la carte des formules (/offre/?formule) : même onglet, c'est une page du site
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="/offre/?formule"]');if(a&&a.target==='_blank'){a.target='_self';setTimeout(()=>{a.target='_blank'},0)}},true);
+// Classe du livre cliqué (même code que le choix de classe), envoyée avec ClickBoutique pour le reciblage par classe
+const clsOf=a=>{try{const q=s=>document.querySelector(s),d=x=>x&&x.dataset;
+  return CLS[location.pathname]||d(a.closest('.lp-offer'))?.c||d(q('.lp-offer:not([hidden])'))?.c||d(a.closest('.nx-v'))?.cls||d(a.closest('.ch-sb'))?.k||(a.closest('#sb-pick')?localStorage.getItem('sh-last'):'')||d(q('.nx-v:not([hidden])'))?.cls||''}catch(_){return''}};
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.href||'';
   if(/wa\.me|chat\.whatsapp/.test(h))fire('Lead','Contact');
   // Clic vers une page classe (menu, accueil, pied de page, cours…) : on sait quelle classe intéresse le visiteur.
@@ -79,7 +82,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return
   else if(a.origin===location.origin&&CLS[a.pathname]&&a.pathname!==location.pathname){if(!window.fbq&&window.__late)__late()
     cbClass(CLS[a.pathname])
     if(a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();const to=a.href;setTimeout(()=>{location.href=to},300)}}
-  else if(/converty\.shop/.test(h)){const n=cname(a),p={currency:'TND'};if(n)p.content_name=n;if(a.dataset.value){p.value=+a.dataset.value;p.formule=a.dataset.fm}
+  // « Commander » d'une classe à plusieurs formules (→ /offre/?formule=1#classe) : la classe est connue, ClickBoutique tout de suite (même format), pour le reciblage Meta.
+  else if(a.origin===location.origin&&/[?&]formule=/.test(a.search)&&a.hash){if(!window.fbq&&window.__late)__late()
+    cbClass(a.hash.slice(1))
+    if(a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();const to=a.href;setTimeout(()=>{location.href=to},300)}}
+  else if(/converty\.shop/.test(h)){const n=cname(a),p={currency:'TND'},kc=clsOf(a);if(n)p.content_name=n;if(kc)p.classe=kc;if(a.dataset.value){p.value=+a.dataset.value;p.formule=a.dataset.fm}
     a.href=shopUrl(a);if(!window.fbq&&window.__late)__late();// pixel pas encore chargé : on le lance tout de suite
     fire('ClickBoutique','ClickButton',Object.assign(p,{page:location.pathname}),'cb-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
     // même onglet (ou appli TikTok/Instagram/Facebook, qui ouvrent la boutique à la place de la page) : on laisse ~300 ms au pixel avant de quitter
