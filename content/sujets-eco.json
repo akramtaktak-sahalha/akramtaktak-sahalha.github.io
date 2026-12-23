@@ -1,0 +1,1472 @@
+{
+ "sujets": [
+  {
+   "id": "s1",
+   "niveau": "Débutant",
+   "base": "GestionLocation",
+   "titre": "Une agence de location de voitures",
+   "intro": "Une agence de location de voitures suit ses locations avec la base de données « GestionLocation ».",
+   "tables": [
+    {
+     "n": "VOITURE",
+     "champs": [
+      [
+       "CodeV",
+       "T"
+      ],
+      [
+       "Marque",
+       "T"
+      ],
+      [
+       "Categorie",
+       "T"
+      ],
+      [
+       "PrixJour",
+       "N"
+      ]
+     ],
+     "pk": [
+      "CodeV"
+     ],
+     "fk": [],
+     "desc": "les voitures de l'agence et leur prix par jour, en dinars"
+    },
+    {
+     "n": "CLIENT",
+     "champs": [
+      [
+       "NumCl",
+       "T"
+      ],
+      [
+       "NomCl",
+       "T"
+      ],
+      [
+       "Ville",
+       "T"
+      ]
+     ],
+     "pk": [
+      "NumCl"
+     ],
+     "fk": [],
+     "desc": "les clients"
+    },
+    {
+     "n": "LOCATION",
+     "champs": [
+      [
+       "NumCl",
+       "T"
+      ],
+      [
+       "CodeV",
+       "T"
+      ],
+      [
+       "DateLoc",
+       "D"
+      ],
+      [
+       "NbJours",
+       "N"
+      ]
+     ],
+     "pk": [
+      "NumCl",
+      "CodeV",
+      "DateLoc"
+     ],
+     "fk": [
+      "NumCl",
+      "CodeV"
+     ],
+     "desc": "les locations : quel client, quelle voiture, à quelle date et pour combien de jours"
+    }
+   ],
+   "rel": [
+    [
+     "CLIENT",
+     "LOCATION",
+     "NumCl"
+    ],
+    [
+     "VOITURE",
+     "LOCATION",
+     "CodeV"
+    ]
+   ],
+   "data": {
+    "VOITURE": [
+     [
+      "V01",
+      "Kia",
+      "Citadine",
+      90
+     ],
+     [
+      "V02",
+      "Toyota",
+      "SUV",
+      180
+     ],
+     [
+      "V03",
+      "Fiat",
+      "Citadine",
+      80
+     ],
+     [
+      "V04",
+      "Peugeot",
+      "Berline",
+      120
+     ],
+     [
+      "V05",
+      "Kia",
+      "SUV",
+      160
+     ],
+     [
+      "V06",
+      "Renault",
+      "Berline",
+      100
+     ]
+    ],
+    "CLIENT": [
+     [
+      "C01",
+      "Sami TRIKI",
+      "Tunis"
+     ],
+     [
+      "C02",
+      "Ines GHARSALLI",
+      "Sousse"
+     ],
+     [
+      "C03",
+      "Walid JAZI",
+      "Sfax"
+     ],
+     [
+      "C04",
+      "Rania MEJRI",
+      "Tunis"
+     ]
+    ],
+    "LOCATION": [
+     [
+      "C01",
+      "V02",
+      "28/02/2026",
+      3
+     ],
+     [
+      "C01",
+      "V03",
+      "17/03/2026",
+      7
+     ],
+     [
+      "C01",
+      "V04",
+      "20/04/2026",
+      8
+     ],
+     [
+      "C02",
+      "V01",
+      "01/03/2026",
+      5
+     ],
+     [
+      "C02",
+      "V05",
+      "01/04/2026",
+      6
+     ],
+     [
+      "C03",
+      "V01",
+      "12/04/2026",
+      3
+     ],
+     [
+      "C03",
+      "V04",
+      "10/03/2026",
+      2
+     ],
+     [
+      "C04",
+      "V02",
+      "31/03/2026",
+      4
+     ]
+    ]
+   },
+   "alt": {
+    "VOITURE": [
+     [
+      "V01",
+      "Kia",
+      "Citadine",
+      100
+     ],
+     [
+      "V02",
+      "Toyota",
+      "SUV",
+      101
+     ],
+     [
+      "V03",
+      "Fiat",
+      "Citadine",
+      99
+     ],
+     [
+      "V07",
+      "Fiat",
+      "SUV",
+      60
+     ],
+     [
+      "V08",
+      "Peugeot",
+      "Berline",
+      250
+     ]
+    ],
+    "CLIENT": [
+     [
+      "C01",
+      "Sami TRIKI",
+      "Tunis"
+     ],
+     [
+      "C02",
+      "Ines GHARSALLI",
+      "Sousse"
+     ],
+     [
+      "C03",
+      "Walid JAZI",
+      "Sfax"
+     ],
+     [
+      "C05",
+      "Aya MANSOURI",
+      "Sfax"
+     ]
+    ],
+    "LOCATION": [
+     [
+      "C05",
+      "V07",
+      "31/03/2025",
+      2
+     ],
+     [
+      "C01",
+      "V01",
+      "01/03/2026",
+      1
+     ],
+     [
+      "C02",
+      "V07",
+      "31/03/2026",
+      9
+     ],
+     [
+      "C03",
+      "V08",
+      "15/03/2026",
+      5
+     ],
+     [
+      "C01",
+      "V07",
+      "01/04/2026",
+      5
+     ],
+     [
+      "C05",
+      "V01",
+      "28/02/2026",
+      6
+     ],
+     [
+      "C02",
+      "V01",
+      "05/01/2026",
+      4
+     ]
+    ]
+   },
+   "req": [
+    {
+     "id": "R1",
+     "pts": 1,
+     "txt": "Afficher la marque, la catégorie et le prix par jour (Marque, Categorie, PrixJour) des voitures dont le prix dépasse 100 dinars par jour, de la plus chère à la moins chère.",
+     "tables": [
+      "VOITURE"
+     ],
+     "cols": [
+      {
+       "f": "VOITURE.Marque"
+      },
+      {
+       "f": "VOITURE.Categorie"
+      },
+      {
+       "f": "VOITURE.PrixJour",
+       "tri": "D",
+       "crit": ">100"
+      }
+     ],
+     "why": [
+      [
+       "la marque, la catégorie et le prix",
+       "les 3 champs à afficher, tous dans VOITURE"
+      ],
+      [
+       "dépasse 100",
+       "Critères sous PrixJour : >100. 100 n'est pas compris"
+      ],
+      [
+       "de la plus chère à la moins chère",
+       "Tri Décroissant sous PrixJour"
+      ]
+     ],
+     "indice": "Tous les champs sont dans une seule table. « Dépasse 100 » : est-ce que 100 doit passer ?"
+    },
+    {
+     "id": "R2",
+     "pts": 1.25,
+     "txt": "Afficher, pour un client dont le numéro est donné, ses locations (CodeV, DateLoc, NbJours).",
+     "tables": [
+      "LOCATION"
+     ],
+     "cols": [
+      {
+       "f": "LOCATION.CodeV"
+      },
+      {
+       "f": "LOCATION.DateLoc"
+      },
+      {
+       "f": "LOCATION.NbJours"
+      },
+      {
+       "f": "LOCATION.NumCl",
+       "show": 0,
+       "crit": "[Donner le numéro du client :]"
+      }
+     ],
+     "params": [
+      "C01"
+     ],
+     "altparams": [
+      [
+       "C02"
+      ],
+      [
+       "C05"
+      ]
+     ],
+     "why": [
+      [
+       "CodeV, DateLoc, NbJours",
+       "les 3 champs à afficher, tous dans LOCATION"
+      ],
+      [
+       "dont le numéro est donné",
+       "l'utilisateur tape la valeur : un paramètre entre crochets sous NumCl"
+      ],
+      [
+       "NumCl",
+       "il sert seulement de condition : sa case Afficher est décochée"
+      ]
+     ],
+     "indice": "« Donné » veut dire que l'utilisateur tape la valeur quand la requête s'exécute. En Access, on écrit la question entre crochets : [Donner … :]."
+    },
+    {
+     "id": "R3",
+     "pts": 1.5,
+     "txt": "Afficher les locations du mois de mars 2026 (NomCl, Marque, DateLoc, NbJours), triées par ordre croissant des dates.",
+     "tables": [
+      "CLIENT",
+      "LOCATION",
+      "VOITURE"
+     ],
+     "cols": [
+      {
+       "f": "CLIENT.NomCl"
+      },
+      {
+       "f": "VOITURE.Marque"
+      },
+      {
+       "f": "LOCATION.DateLoc",
+       "tri": "C",
+       "crit": "Entre #01/03/2026# Et #31/03/2026#"
+      },
+      {
+       "f": "LOCATION.NbJours"
+      }
+     ],
+     "why": [
+      [
+       "NomCl, Marque, DateLoc, NbJours",
+       "ces champs sont dans 3 tables : CLIENT, VOITURE et LOCATION"
+      ],
+      [
+       "du mois de mars 2026",
+       "Critères sous DateLoc : du 1er au 31 mars, avec Entre … Et …"
+      ],
+      [
+       "ordre croissant des dates",
+       "Tri Croissant sous DateLoc"
+      ]
+     ],
+     "indice": "Cherche d'abord dans quelle table est chaque champ : il faut 3 tables. Pour un mois entier : du premier jour au dernier jour, avec Entre … Et …"
+    },
+    {
+     "id": "R4",
+     "pts": 1.25,
+     "txt": "Afficher, pour chaque voiture louée (CodeV), le nombre total de jours de location.",
+     "tables": [
+      "LOCATION"
+     ],
+     "tot": 1,
+     "cols": [
+      {
+       "f": "LOCATION.CodeV",
+       "op": "G"
+      },
+      {
+       "f": "LOCATION.NbJours",
+       "op": "S"
+      }
+     ],
+     "why": [
+      [
+       "pour chaque voiture",
+       "clique sur Totaux, puis Regroupement sous CodeV"
+      ],
+      [
+       "le nombre total de jours",
+       "on additionne les NbJours : Somme sous NbJours"
+      ]
+     ],
+     "indice": "« Pour chaque » : clique sur Totaux Σ. « Total » : est-ce qu'on compte des lignes, ou est-ce qu'on additionne des jours ?"
+    },
+    {
+     "id": "R5",
+     "pts": 1,
+     "txt": "Augmenter de 10 % le prix par jour des voitures de la catégorie « SUV ».",
+     "type": "maj",
+     "tables": [
+      "VOITURE"
+     ],
+     "cols": [
+      {
+       "f": "VOITURE.PrixJour",
+       "maj": "[PrixJour]*1,1"
+      },
+      {
+       "f": "VOITURE.Categorie",
+       "crit": "\"SUV\""
+      }
+     ],
+     "why": [
+      [
+       "Augmenter",
+       "on change les données : requête Mise à jour"
+      ],
+      [
+       "de 10 %",
+       "le prix plus 10 % du prix : [PrixJour]*1,1"
+      ],
+      [
+       "de la catégorie « SUV »",
+       "Critères sous Categorie : \"SUV\""
+      ]
+     ],
+     "indice": "« Augmenter » change les données : choisis « Mise à jour » en haut de la grille. Augmenter de 10 %, c'est multiplier par 1,1."
+    }
+   ],
+   "csv": {
+    "nom": "Locations.csv",
+    "df": "locations",
+    "src": "toutes les locations, avec le client et la voiture (avant l'augmentation de R5)",
+    "cols": [
+     "NomCl",
+     "Ville",
+     "CodeV",
+     "Marque",
+     "Categorie",
+     "PrixJour",
+     "NbJours"
+    ],
+    "rows": [
+     [
+      "Sami TRIKI",
+      "Tunis",
+      "V02",
+      "Toyota",
+      "SUV",
+      180,
+      3
+     ],
+     [
+      "Sami TRIKI",
+      "Tunis",
+      "V03",
+      "Fiat",
+      "Citadine",
+      80,
+      7
+     ],
+     [
+      "Sami TRIKI",
+      "Tunis",
+      "V04",
+      "Peugeot",
+      "Berline",
+      120,
+      8
+     ],
+     [
+      "Ines GHARSALLI",
+      "Sousse",
+      "V01",
+      "Kia",
+      "Citadine",
+      90,
+      5
+     ],
+     [
+      "Ines GHARSALLI",
+      "Sousse",
+      "V05",
+      "Kia",
+      "SUV",
+      160,
+      6
+     ],
+     [
+      "Walid JAZI",
+      "Sfax",
+      "V01",
+      "Kia",
+      "Citadine",
+      90,
+      3
+     ],
+     [
+      "Walid JAZI",
+      "Sfax",
+      "V04",
+      "Peugeot",
+      "Berline",
+      120,
+      2
+     ],
+     [
+      "Rania MEJRI",
+      "Tunis",
+      "V02",
+      "Toyota",
+      "SUV",
+      180,
+      4
+     ]
+    ],
+    "alt": [
+     [
+      "Aya MANSOURI",
+      "Sfax",
+      "V07",
+      "Fiat",
+      "SUV",
+      60,
+      2
+     ],
+     [
+      "Sami TRIKI",
+      "Tunis",
+      "V01",
+      "Kia",
+      "Citadine",
+      100,
+      1
+     ],
+     [
+      "Ines GHARSALLI",
+      "Sousse",
+      "V07",
+      "Fiat",
+      "SUV",
+      60,
+      9
+     ],
+     [
+      "Walid JAZI",
+      "Sfax",
+      "V08",
+      "Peugeot",
+      "Berline",
+      250,
+      5
+     ],
+     [
+      "Sami TRIKI",
+      "Tunis",
+      "V07",
+      "Fiat",
+      "SUV",
+      60,
+      6
+     ],
+     [
+      "Aya MANSOURI",
+      "Sfax",
+      "V01",
+      "Kia",
+      "Citadine",
+      100,
+      6
+     ],
+     [
+      "Ines GHARSALLI",
+      "Sousse",
+      "V01",
+      "Kia",
+      "Citadine",
+      100,
+      4
+     ],
+     [
+      "Walid JAZI",
+      "Sfax",
+      "V02",
+      "Toyota",
+      "SUV",
+      101,
+      8
+     ]
+    ]
+   },
+   "pd": [
+    {
+     "id": "a",
+     "pts": 1.25,
+     "txt": "Importer le contenu du fichier « Locations.csv » dans un DataFrame à nommer « locations ». Le séparateur est le point-virgule.",
+     "py": "import pandas as pd\nlocations = pd.read_csv(\"Locations.csv\", sep=\";\")",
+     "vars": [
+      "locations"
+     ],
+     "why": "read_csv lit le fichier. sep=\";\" dit que les colonnes sont séparées par un point-virgule, comme dans l'export d'Access.",
+     "indice": "Commence par importer la bibliothèque pandas. Ensuite, cherche « Importation » dans l'annexe : il faut le nom du fichier et le séparateur."
+    },
+    {
+     "id": "b",
+     "pts": 0.25,
+     "txt": "Afficher le DataFrame « locations ».",
+     "py": "print(locations)",
+     "out": 1,
+     "why": "print affiche tout le DataFrame, avec l'indice de chaque ligne à gauche.",
+     "indice": "Une seule instruction, avec print."
+    },
+    {
+     "id": "c",
+     "pts": 0.75,
+     "txt": "La location de la ligne d'indice 6 a duré 4 jours, pas 2 : corriger la valeur de « NbJours » dans cette ligne.",
+     "py": "locations.loc[6, \"NbJours\"] = 4",
+     "vars": [
+      "locations"
+     ],
+     "why": "loc[ligne, \"colonne\"] choisit une seule case. Le signe = y met la nouvelle valeur.",
+     "indice": "Dans l'annexe, cherche comment modifier une seule case : loc avec le numéro de la ligne et le nom de la colonne."
+    },
+    {
+     "id": "d",
+     "pts": 1.25,
+     "txt": "Calculer, dans une nouvelle colonne à nommer « Montant », le montant de chaque location (PrixJour * NbJours), puis afficher le DataFrame.",
+     "py": "locations[\"Montant\"] = locations[\"PrixJour\"] * locations[\"NbJours\"]\nprint(locations)",
+     "vars": [
+      "locations"
+     ],
+     "out": 1,
+     "why": "La colonne « Montant » n'existe pas : Pandas la crée. Le calcul se fait sur toutes les lignes en même temps.",
+     "indice": "Écris la nouvelle colonne à gauche du =, et la formule avec les deux autres colonnes à droite. N'oublie pas d'afficher."
+    },
+    {
+     "id": "e",
+     "pts": 1.25,
+     "txt": "Afficher le nom du client, la marque et le nombre de jours (NomCl, Marque, NbJours) des locations de plus de 5 jours.",
+     "py": "print(locations[locations[\"NbJours\"] > 5][[\"NomCl\", \"Marque\", \"NbJours\"]])",
+     "out": 1,
+     "why": "D'abord la condition : elle garde les lignes de plus de 5 jours. Ensuite les colonnes, avec un double crochet car il y en a plusieurs.",
+     "indice": "Deux étapes dans la même ligne : d'abord la condition entre crochets, puis les colonnes avec un double crochet [[ ]]."
+    },
+    {
+     "id": "f",
+     "pts": 1.25,
+     "txt": "Trier, dans un nouveau DataFrame à nommer « loc_tri », les locations par ordre croissant des villes puis par ordre décroissant des montants, et afficher « loc_tri ».",
+     "py": "loc_tri = locations.sort_values(by=[\"Ville\", \"Montant\"], ascending=[True, False])\nprint(loc_tri)",
+     "vars": [
+      "loc_tri"
+     ],
+     "out": 1,
+     "why": "by donne les colonnes dans l'ordre du tri. ascending donne le sens de chacune : True = croissant, False = décroissant.",
+     "indice": "sort_values a besoin de deux listes : les colonnes (by) et le sens de chacune (ascending), dans le même ordre."
+    },
+    {
+     "id": "g",
+     "pts": 1,
+     "txt": "Représenter les montants des locations (axe y) par client (axe x : NomCl) avec un diagramme en barres, de titre « Montant des locations » et de couleur « green ».",
+     "py": "import matplotlib.pyplot as plt\nlocations.plot.bar(x=\"NomCl\", y=\"Montant\", title=\"Montant des locations\", color=\"green\")\nplt.show()",
+     "plot": 1,
+     "why": "plot.bar dessine les barres : x pour l'axe horizontal, y pour les hauteurs. plt.show() ouvre la fenêtre du graphique.",
+     "indice": "Cherche « Création d'un graphique » dans l'annexe : plot.bar avec x, y, title et color. Puis affiche-le avec show()."
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "niveau": "Maîtrise",
+   "base": "GestionArtisanat",
+   "titre": "Une boutique d'artisanat",
+   "intro": "Une boutique vend les produits de plusieurs artisans et suit ses ventes avec la base de données « GestionArtisanat ».",
+   "tables": [
+    {
+     "n": "ARTISAN",
+     "champs": [
+      [
+       "IdArt",
+       "T"
+      ],
+      [
+       "NomArt",
+       "T"
+      ],
+      [
+       "Region",
+       "T"
+      ]
+     ],
+     "pk": [
+      "IdArt"
+     ],
+     "fk": [],
+     "desc": "les artisans et leur région"
+    },
+    {
+     "n": "PRODUIT",
+     "champs": [
+      [
+       "RefP",
+       "T"
+      ],
+      [
+       "LibP",
+       "T"
+      ],
+      [
+       "Categorie",
+       "T"
+      ],
+      [
+       "PrixU",
+       "N"
+      ],
+      [
+       "Stock",
+       "N"
+      ],
+      [
+       "IdArt",
+       "T"
+      ]
+     ],
+     "pk": [
+      "RefP"
+     ],
+     "fk": [
+      "IdArt"
+     ],
+     "desc": "les produits : libellé, catégorie, prix unitaire en dinars, quantité en stock et artisan qui les fabrique"
+    },
+    {
+     "n": "VENTE",
+     "champs": [
+      [
+       "RefP",
+       "T"
+      ],
+      [
+       "DateV",
+       "D"
+      ],
+      [
+       "Qte",
+       "N"
+      ]
+     ],
+     "pk": [
+      "RefP",
+      "DateV"
+     ],
+     "fk": [
+      "RefP"
+     ],
+     "desc": "les ventes : quel produit, à quelle date et en quelle quantité"
+    }
+   ],
+   "rel": [
+    [
+     "ARTISAN",
+     "PRODUIT",
+     "IdArt"
+    ],
+    [
+     "PRODUIT",
+     "VENTE",
+     "RefP"
+    ]
+   ],
+   "data": {
+    "ARTISAN": [
+     [
+      "A01",
+      "Salma HAJRI",
+      "Nabeul"
+     ],
+     [
+      "A02",
+      "Nizar BOUGHANMI",
+      "Gafsa"
+     ],
+     [
+      "A03",
+      "Mouna ZRELLI",
+      "Kairouan"
+     ],
+     [
+      "A04",
+      "Hedi MASMOUDI",
+      "Nabeul"
+     ]
+    ],
+    "PRODUIT": [
+     [
+      "P01",
+      "Vase bleu",
+      "Poterie",
+      45,
+      20,
+      "A01"
+     ],
+     [
+      "P02",
+      "Margoum",
+      "Tapis",
+      320,
+      6,
+      "A03"
+     ],
+     [
+      "P03",
+      "Plat décoré",
+      "Poterie",
+      35,
+      60,
+      "A04"
+     ],
+     [
+      "P04",
+      "Couffin",
+      "Vannerie",
+      25,
+      80,
+      "A01"
+     ],
+     [
+      "P05",
+      "Kilim",
+      "Tapis",
+      250,
+      8,
+      "A02"
+     ],
+     [
+      "P06",
+      "Bol",
+      "Poterie",
+      12.5,
+      50,
+      "A01"
+     ]
+    ],
+    "VENTE": [
+     [
+      "P01",
+      "05/04/2026",
+      4
+     ],
+     [
+      "P01",
+      "30/04/2026",
+      6
+     ],
+     [
+      "P02",
+      "11/04/2026",
+      1
+     ],
+     [
+      "P03",
+      "30/03/2026",
+      10
+     ],
+     [
+      "P03",
+      "22/04/2026",
+      5
+     ],
+     [
+      "P04",
+      "18/04/2026",
+      12
+     ],
+     [
+      "P05",
+      "02/05/2026",
+      2
+     ],
+     [
+      "P06",
+      "01/04/2026",
+      20
+     ],
+     [
+      "P06",
+      "09/05/2026",
+      15
+     ]
+    ]
+   },
+   "alt": {
+    "ARTISAN": [
+     [
+      "A01",
+      "Salma HAJRI",
+      "Nabeul"
+     ],
+     [
+      "A02",
+      "Nizar BOUGHANMI",
+      "Gafsa"
+     ],
+     [
+      "A05",
+      "Olfa DRIDI",
+      "Djerba"
+     ]
+    ],
+    "PRODUIT": [
+     [
+      "P01",
+      "Vase bleu",
+      "Poterie",
+      45,
+      51,
+      "A01"
+     ],
+     [
+      "P02",
+      "Margoum",
+      "Tapis",
+      320,
+      50,
+      "A02"
+     ],
+     [
+      "P07",
+      "Panier",
+      "Vannerie",
+      20,
+      49,
+      "A02"
+     ],
+     [
+      "P08",
+      "Jarre",
+      "Poterie",
+      70,
+      100,
+      "A01"
+     ],
+     [
+      "P09",
+      "Coussin",
+      "Tissage",
+      30,
+      70,
+      "A02"
+     ]
+    ],
+    "VENTE": [
+     [
+      "P01",
+      "30/04/2025",
+      7
+     ],
+     [
+      "P01",
+      "01/04/2026",
+      15
+     ],
+     [
+      "P02",
+      "30/04/2026",
+      16
+     ],
+     [
+      "P02",
+      "15/04/2026",
+      3
+     ],
+     [
+      "P07",
+      "31/03/2026",
+      5
+     ],
+     [
+      "P08",
+      "01/05/2026",
+      4
+     ],
+     [
+      "P08",
+      "20/04/2026",
+      9
+     ],
+     [
+      "P08",
+      "25/04/2026",
+      8
+     ]
+    ]
+   },
+   "req": [
+    {
+     "id": "R1",
+     "pts": 1,
+     "txt": "Afficher la référence, le libellé, la catégorie et le prix (RefP, LibP, Categorie, PrixU) des produits de la catégorie « Poterie » ou de la catégorie « Vannerie ».",
+     "tables": [
+      "PRODUIT"
+     ],
+     "cols": [
+      {
+       "f": "PRODUIT.RefP"
+      },
+      {
+       "f": "PRODUIT.LibP"
+      },
+      {
+       "f": "PRODUIT.Categorie",
+       "crit": "\"Poterie\" Ou \"Vannerie\""
+      },
+      {
+       "f": "PRODUIT.PrixU"
+      }
+     ],
+     "why": [
+      [
+       "RefP, LibP, Categorie, PrixU",
+       "les 4 champs à afficher, tous dans PRODUIT"
+      ],
+      [
+       "« Poterie » ou « Vannerie »",
+       "sous Categorie : \"Poterie\" Ou \"Vannerie\". Autre façon : \"Poterie\" dans Critères et \"Vannerie\" dans la ligne Ou"
+      ]
+     ],
+     "indice": "Un produit a une seule catégorie : c'est l'une OU l'autre. La grille a une ligne « Ou » pour ça."
+    },
+    {
+     "id": "R2",
+     "pts": 1.25,
+     "txt": "Afficher les ventes (LibP, DateV, Qte) dont la quantité est comprise entre 5 et 15 (bornes comprises), par ordre décroissant des quantités.",
+     "tables": [
+      "PRODUIT",
+      "VENTE"
+     ],
+     "cols": [
+      {
+       "f": "PRODUIT.LibP"
+      },
+      {
+       "f": "VENTE.DateV"
+      },
+      {
+       "f": "VENTE.Qte",
+       "tri": "D",
+       "crit": "Entre 5 Et 15"
+      }
+     ],
+     "why": [
+      [
+       "LibP, DateV, Qte",
+       "LibP est dans PRODUIT, DateV et Qte dans VENTE : 2 tables"
+      ],
+      [
+       "comprise entre 5 et 15",
+       "Critères sous Qte : Entre 5 Et 15 (5 et 15 sont compris)"
+      ],
+      [
+       "ordre décroissant des quantités",
+       "Tri Décroissant sous Qte"
+      ]
+     ],
+     "indice": "LibP n'est pas dans VENTE : quelle table faut-il ajouter ? Pour l'intervalle, Entre … Et … garde aussi les deux bornes."
+    },
+    {
+     "id": "R3",
+     "pts": 1.25,
+     "txt": "Afficher, pour chaque artisan (NomArt), le nombre de ses produits.",
+     "tables": [
+      "ARTISAN",
+      "PRODUIT"
+     ],
+     "tot": 1,
+     "cols": [
+      {
+       "f": "ARTISAN.NomArt",
+       "op": "G"
+      },
+      {
+       "f": "PRODUIT.RefP",
+       "op": "N"
+      }
+     ],
+     "why": [
+      [
+       "pour chaque artisan",
+       "clique sur Totaux, puis Regroupement sous NomArt"
+      ],
+      [
+       "le nombre de ses produits",
+       "on compte les produits : Compte sous RefP"
+      ]
+     ],
+     "indice": "« Pour chaque » : Totaux Σ. « Le nombre de produits » : on compte des lignes, on n'additionne pas de valeurs."
+    },
+    {
+     "id": "R4",
+     "pts": 1.5,
+     "txt": "Afficher, pour chaque produit (LibP), la quantité totale vendue pendant le mois d'avril 2026.",
+     "tables": [
+      "PRODUIT",
+      "VENTE"
+     ],
+     "tot": 1,
+     "cols": [
+      {
+       "f": "PRODUIT.LibP",
+       "op": "G"
+      },
+      {
+       "f": "VENTE.Qte",
+       "op": "S"
+      },
+      {
+       "f": "VENTE.DateV",
+       "show": 0,
+       "crit": "Entre #01/04/2026# Et #30/04/2026#",
+       "op": "W"
+      }
+     ],
+     "why": [
+      [
+       "pour chaque produit",
+       "Totaux, puis Regroupement sous LibP"
+      ],
+      [
+       "la quantité totale",
+       "Somme sous Qte"
+      ],
+      [
+       "pendant le mois d'avril 2026",
+       "la date sert seulement de condition : opération Où sous DateV, avec Entre … Et …, case Afficher décochée"
+      ]
+     ],
+     "indice": "La date n'est ni regroupée ni calculée : elle sert seulement de condition. Cherche l'opération « Où »."
+    },
+    {
+     "id": "R5",
+     "pts": 1,
+     "txt": "Diminuer de 20 % le prix unitaire des produits dont le stock dépasse 50.",
+     "type": "maj",
+     "tables": [
+      "PRODUIT"
+     ],
+     "cols": [
+      {
+       "f": "PRODUIT.PrixU",
+       "maj": "[PrixU]*0,8"
+      },
+      {
+       "f": "PRODUIT.Stock",
+       "crit": ">50"
+      }
+     ],
+     "why": [
+      [
+       "Diminuer",
+       "on change les données : requête Mise à jour"
+      ],
+      [
+       "de 20 %",
+       "il reste 80 % du prix : [PrixU]*0,8"
+      ],
+      [
+       "le stock dépasse 50",
+       "Critères sous Stock : >50. 50 n'est pas compris"
+      ]
+     ],
+     "indice": "Si on enlève 20 % du prix, combien pour cent reste-t-il ? Multiplie par ce nombre."
+    }
+   ],
+   "csv": {
+    "nom": "Ventes.csv",
+    "df": "ventes",
+    "src": "toutes les ventes, avec le produit et l'artisan (avant la baisse de R5)",
+    "cols": [
+     "RefP",
+     "LibP",
+     "Categorie",
+     "NomArt",
+     "PrixU",
+     "Qte"
+    ],
+    "rows": [
+     [
+      "P01",
+      "Vase bleu",
+      "Poterie",
+      "Salma HAJRI",
+      45,
+      4
+     ],
+     [
+      "P01",
+      "Vase bleu",
+      "Poterie",
+      "Salma HAJRI",
+      45,
+      6
+     ],
+     [
+      "P02",
+      "Margoum",
+      "Tapis",
+      "Mouna ZRELLI",
+      320,
+      1
+     ],
+     [
+      "P03",
+      "Plat décoré",
+      "Poterie",
+      "Hedi MASMOUDI",
+      35,
+      10
+     ],
+     [
+      "P03",
+      "Plat décoré",
+      "Poterie",
+      "Hedi MASMOUDI",
+      35,
+      5
+     ],
+     [
+      "P04",
+      "Couffin",
+      "Vannerie",
+      "Salma HAJRI",
+      25,
+      12
+     ],
+     [
+      "P05",
+      "Kilim",
+      "Tapis",
+      "Nizar BOUGHANMI",
+      250,
+      2
+     ],
+     [
+      "P06",
+      "Bol",
+      "Poterie",
+      "Salma HAJRI",
+      12.5,
+      20
+     ],
+     [
+      "P06",
+      "Bol",
+      "Poterie",
+      "Salma HAJRI",
+      12.5,
+      15
+     ]
+    ],
+    "alt": [
+     [
+      "P01",
+      "Vase bleu",
+      "Poterie",
+      "Salma HAJRI",
+      45,
+      7
+     ],
+     [
+      "P01",
+      "Vase bleu",
+      "Poterie",
+      "Salma HAJRI",
+      45,
+      15
+     ],
+     [
+      "P02",
+      "Margoum",
+      "Tapis",
+      "Nizar BOUGHANMI",
+      320,
+      16
+     ],
+     [
+      "P02",
+      "Margoum",
+      "Tapis",
+      "Nizar BOUGHANMI",
+      320,
+      3
+     ],
+     [
+      "P07",
+      "Panier",
+      "Vannerie",
+      "Nizar BOUGHANMI",
+      20.5,
+      5
+     ],
+     [
+      "P08",
+      "Jarre",
+      "Poterie",
+      "Salma HAJRI",
+      70,
+      4
+     ],
+     [
+      "P08",
+      "Jarre",
+      "Poterie",
+      "Salma HAJRI",
+      70,
+      9
+     ],
+     [
+      "P08",
+      "Jarre",
+      "Poterie",
+      "Salma HAJRI",
+      70,
+      8
+     ]
+    ]
+   },
+   "pd": [
+    {
+     "id": "a",
+     "pts": 1.25,
+     "txt": "Importer le contenu du fichier « Ventes.csv » dans un DataFrame à nommer « ventes ». Le séparateur est le point-virgule.",
+     "py": "import pandas as pd\nventes = pd.read_csv(\"Ventes.csv\", sep=\";\")",
+     "vars": [
+      "ventes"
+     ],
+     "why": "read_csv lit le fichier. sep=\";\" dit que les colonnes sont séparées par un point-virgule.",
+     "indice": "Commence par importer la bibliothèque pandas. Ensuite, cherche « Importation » dans l'annexe."
+    },
+    {
+     "id": "b",
+     "pts": 0.5,
+     "txt": "Afficher les dimensions du DataFrame « ventes ».",
+     "py": "print(ventes.shape)",
+     "out": 1,
+     "why": "shape donne (nombre de lignes, nombre de colonnes). C'est une propriété : pas de parenthèses après.",
+     "indice": "Dans l'annexe, cherche « Dimensions ». Attention : pas de parenthèses après cette propriété."
+    },
+    {
+     "id": "c",
+     "pts": 1,
+     "txt": "Renommer, dans le DataFrame « ventes », la colonne « Qte » en « Quantite ».",
+     "py": "ventes = ventes.rename(columns={\"Qte\": \"Quantite\"})",
+     "vars": [
+      "ventes"
+     ],
+     "why": "rename donne un nouveau DataFrame : il faut le remettre dans ventes, sinon rien ne change.",
+     "indice": "Entre accolades : l'ancien nom, deux-points, le nouveau nom. Et n'oublie pas de garder le résultat dans ventes."
+    },
+    {
+     "id": "d",
+     "pts": 1.25,
+     "txt": "Afficher la quantité totale vendue des produits de la catégorie « Poterie ».",
+     "py": "print(ventes[ventes[\"Categorie\"] == \"Poterie\"][\"Quantite\"].sum())",
+     "out": 1,
+     "why": "On garde les lignes « Poterie », puis la colonne « Quantite », puis on additionne avec sum().",
+     "indice": "Trois étapes dans la même ligne : la condition, puis la colonne, puis la fonction qui additionne. Pour comparer : ==."
+    },
+    {
+     "id": "e",
+     "pts": 1.25,
+     "txt": "Calculer, dans une nouvelle colonne à nommer « Recette », la recette de chaque vente (PrixU * Quantite), puis afficher le DataFrame.",
+     "py": "ventes[\"Recette\"] = ventes[\"PrixU\"] * ventes[\"Quantite\"]\nprint(ventes)",
+     "vars": [
+      "ventes"
+     ],
+     "out": 1,
+     "why": "La nouvelle colonne est à gauche du =. Le calcul se fait sur toutes les lignes en même temps.",
+     "indice": "La colonne « Qte » s'appelle maintenant « Quantite ». N'oublie pas d'afficher le DataFrame."
+    },
+    {
+     "id": "f",
+     "pts": 1.75,
+     "txt": "Trier, dans un nouveau DataFrame à nommer « ventes_tri », les ventes par ordre croissant des catégories puis par ordre décroissant des recettes, et afficher « ventes_tri ».",
+     "py": "ventes_tri = ventes.sort_values(by=[\"Categorie\", \"Recette\"], ascending=[True, False])\nprint(ventes_tri)",
+     "vars": [
+      "ventes_tri"
+     ],
+     "out": 1,
+     "why": "by donne les colonnes dans l'ordre du tri, ascending donne le sens de chacune : True = croissant, False = décroissant.",
+     "indice": "sort_values a besoin de deux listes : by et ascending, dans le même ordre."
+    }
+   ]
+  }
+ ]
+}

@@ -153,7 +153,7 @@ window.__late=function(){{if(window.__lateDone)return;window.__lateDone=1;if(loc
 def sans_algo(path):
     """Pages réservées au Bac Éco (Access et Pandas) : pas de lien vers le traducteur Algorithme <-> Python."""
     p = path.strip("/")
-    return any(c["slug"] == p for c in CLASSES if c["notif"] == "baceco") or any("chapitres/" + ch["slug"] == p for ch in CHAPS if ch.get("classes") == ["baceco"])
+    return p == ECO_PATH.strip("/") or any(c["slug"] == p for c in CLASSES if c["notif"] == "baceco") or any("chapitres/" + ch["slug"] == p for ch in CHAPS if ch.get("classes") == ["baceco"])
 def nav(active):
     cur = lambda p: " aria-current=page" if p == active else ""
     groups = {}
@@ -166,7 +166,7 @@ def nav(active):
         dds += (f'<div class="dd{" on" if on else ""}"><button class="dd-t" type="button" aria-expanded="false" aria-controls="dd{i}">{g}'
                 f'<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>'
                 f'<div class="dd-m" id="dd{i}">{subs}</div></div>')
-    links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' + ("" if active.startswith("offre") or sans_algo(active) else f'<a href="/traducteur-algorithme-python/"{cur("traducteur-algorithme-python/")}>Algo ⇄ Python</a>') if CHAPS else "")
+    links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' + ("" if active.startswith("offre") else f'<a href="/{ECO_PATH}"{cur(ECO_PATH)}>Sujet blanc</a>' if sans_algo(active) else f'<a href="/traducteur-algorithme-python/"{cur("traducteur-algorithme-python/")}>Algo ⇄ Python</a>') if CHAPS else "")
     return f"""<header class="nav" data-clarity-unmask="true"><div class="wrap">
 <a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
 <nav class="links" aria-label="Menu">{links}<a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="{SHOP}" target="_blank" rel="noopener">🛒 Boutique</a></nav>
@@ -573,7 +573,7 @@ def class_page(c):
 <div class="reveal in d2"><a href="#apercu" class="open-book" aria-label="Feuilleter le livre">{cov_hero}</a></div>
 </div></section>
 {parcours(c)}
-{trad_block(c)}
+{trad_block(c)}{eco_block(c)}
 
 <section id="fiches" style="background:var(--cream2)"><div class="wrap">
 <div class="reveal"><span class="eyebrow">Gratuit</span><h2>Fiches PDF – {c['short']}</h2><p class="sub">Clique pour ouvrir ou télécharger. Chaque fiche résume le cours avec les points « À retenir ».</p></div>
@@ -807,7 +807,7 @@ def chapter_page(ch):
 <div class="ch-tags">{tags}</div>
 {ch_bref(ch)}
 <p class="ch-intro">{esc(ch["intro"])}</p>
-{ch_toc(ch)}
+{ch_toc(ch)}{eco_try(ch)}
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
 {('<section class="ch-err" aria-labelledby="err-h"><h2 id="err-h">Erreurs fréquentes en Python</h2><p>Quand Python s’arrête, lis la <b>dernière ligne</b> du message : elle dit quelle erreur tu as faite. Voici celles de ce cours, avec le code faux et le code juste.</p><div class="er-list">' + "".join(f'<div class="er"><code class="er-m">{esc(m)}</code><p><b>Pourquoi :</b> {esc(c)}.</p><div class="er-ex"><figure class="ch-code"><figcaption>❌ Faux</figcaption><pre><code>{_code(w)}</code></pre></figure><figure class="ch-code"><figcaption>✅ Juste</figcaption><pre><code>{_code(r)}</code></pre></figure></div><p><b>Retiens :</b> {esc(f)}.</p></div>' for m, c, f, s, w, r in ERR_PY if s == ch["slug"]) + '</div></section>') if any(e[3] == ch["slug"] for e in ERR_PY) else ""}
 {('<section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>' + "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p>' + (f'<figure class="ch-code one"><figcaption>Exemple</figcaption><pre><code>{_code(e)}</code></pre></figure>' if e else "") + '</details>' for q, a, e in faq) + '</section>') if faq else ""}
@@ -1002,6 +1002,66 @@ def trad_page():
 </div></main>
 {pick_sbar()}"""
     return (head(title, desc, path, "traducteur algorithme python, convertisseur algorithme python, algorithme vers python, python vers algorithme, conventions algorithmiques python, convertir algorithme en python en ligne, tunisie", ld) + body + footer()).replace("</body>", f'<script src="/assets/trad.js?v={_V("trad.js")}" defer></script>\n</body>', 1)
+
+ECO_PATH = "sujet-blanc-bac-economie-gestion/"
+def eco_try(ch):
+    """Lien des cours du Bac Éco (requêtes Access, Pandas) vers le sujet blanc interactif."""
+    if ch.get("classes") != ["baceco"] or ch["slug"] in ("bases-de-donnees-access", "exporter-access-csv-excel"): return ""
+    return f'<p class="ch-try"><a href="/{ECO_PATH}">✓ Entraîne-toi : exercices {"Access" if "access" in ch["slug"] else "Pandas"} corrigés tout de suite</a></p>'
+def eco_block(c):
+    """Lien vers le sujet blanc interactif (Access + Pandas) sur la page du Bac Éco."""
+    if c["notif"] != "baceco": return ""
+    return f"""<section class="trs"><div class="wrap"><a class="hm-tr reveal" href="/{ECO_PATH}"><i aria-hidden="true">✓</i><span><b>Sujet blanc interactif : Access et Pandas</b><small>Remplis la grille Access, écris ton code Pandas, et l'outil corrige tes erreurs. Gratuit, sans compte.</small></span><em>S'entraîner →</em></a></div></section>"""
+def eco_page():
+    """Sujet blanc interactif du Bac Éco. Données : content/sujets-eco.json ; moteur : assets/eco.js + eco.css (chargés seulement ici)."""
+    path = ECO_PATH; url = f"{BASE}/{path}"
+    data = json.load(open(os.path.join(OUT, "content", "sujets-eco.json"), encoding="utf-8"))
+    pt = lambda x: f"{x:g}".replace(".", ",") + (" pts" if x >= 2 else " pt")
+    OPN = {"G": "Regroupement", "S": "Somme", "N": "Compte", "W": "Où", "M": "Moyenne"}; TRI = {"C": "Croissant", "D": "Décroissant"}
+    def grille(q):
+        cs = q["cols"]; maj = q.get("type") == "maj"
+        L = [["Champ"] + [x["f"].split(".")[1] for x in cs], ["Table"] + [x["f"].split(".")[0] for x in cs]]
+        if maj: L.append(["Mise à jour"] + [x.get("maj", "") for x in cs])
+        else:
+            if q.get("tot"): L.append(["Opération"] + [OPN[x["op"]] for x in cs])
+            L += [["Tri"] + [TRI.get(x.get("tri"), "") for x in cs], ["Afficher"] + ["☐" if x.get("show") == 0 else "☑" for x in cs]]
+        L.append(["Critères"] + [x.get("crit", "") for x in cs])
+        return _blocks([{"table": {"head": [""] + [f"Colonne {i + 1}" for i in range(len(cs))], "rows": L}}])
+    clean = lambda s: re.sub(r"[«»]", "", s).strip()
+    suj = ""
+    for i, s in enumerate(data["sujets"]):
+        sch = "".join("<li><b>" + t["n"] + "</b> (" + ", ".join((f"<u>{f[0]}</u>" if f[0] in t["pk"] else f[0]) + ("#" if f[0] in t["fk"] else "") for f in t["champs"]) + f") : {esc(t['desc'])}.</li>" for t in s["tables"])
+        rq = "".join(f'<details class="ecp-c"><summary>{q["id"]} ({pt(q["pts"])}) : {esc(q["txt"])}</summary>{grille(q)}<ul class="ch-list">' + "".join(f"<li>« {esc(clean(a))} » → {esc(b)}.</li>" for a, b in q["why"]) + "</ul></details>" for q in s["req"])
+        pq = "".join(f'<details class="ecp-c"><summary>{q["id"]}) ({pt(q["pts"])}) {esc(q["txt"])}</summary>' + _blocks([{"pre": q["py"], "lang": "Python"}]) + f'<p>{esc(q["why"])}</p></details>' for q in s["pd"])
+        suj += f'<h2>Sujet {i + 1} : {esc(s["titre"])}</h2><p>{esc(s["intro"])} Clé primaire soulignée, clé étrangère suivie de #.</p><ul class="ch-list">{sch}</ul><h3>Partie A : les requêtes Access (6 points)</h3>{rq}<h3>Partie B : Pandas (7 points)</h3><p>Le fichier « {esc(s["csv"]["nom"])} » contient {esc(s["csv"]["src"])}. Touche une question pour voir la correction.</p>{pq}'
+    faq = [("Comment s'entraîner aux requêtes Access sans installer Access ?", "Sur cette page : tu ajoutes les tables, tu remplis la grille (Champ, Tri, Afficher, Critères), puis tu touches Exécuter pour voir le résultat et Vérifier pour voir la case fausse. Ça marche aussi sur téléphone. Pour créer les tables et les relations, il faut quand même t'entraîner dans le vrai Access."),
+           ("Que contient l'épreuve pratique d'informatique du Bac Économie et Gestion ?", "Elle dure 1 heure et elle est notée sur 20, avec un coefficient de 0,5. La partie Access vaut 13 points : créer la base, les tables et les relations, saisir les données, créer les requêtes et exporter un résultat en CSV. La partie Pandas vaut 7 points."),
+           ("Ces sujets sont-ils de vrais sujets du Bac ?", "Non. Ce sont des sujets originaux, écrits par Sahalha dans le style de l'épreuve pratique : les mêmes types de questions et la même annexe Pandas."),
+           ("Est-ce que mes réponses sont envoyées quelque part ?", "Non. La correction se fait dans ton téléphone ou ton ordinateur. Tes réponses restent sur ton appareil, pour que tu puisses continuer plus tard.")]
+    les = "".join(f'<a class="chip-link" href="/chapitres/{x}/">{esc(CHAP_BY_SLUG[x]["name"])} <span>→</span></a>' for x in ("requetes-selection-access", "requetes-action-access", "pandas-premiers-pas", "manipuler-dataframe-pandas", "analyser-donnees-pandas") if x in CHAP_BY_SLUG)
+    c = next(c for c in CLASSES if c["notif"] == "baceco")
+    title = "Exercices Access et Pandas Bac Éco : sujet blanc corrigé"
+    desc = "Bac Éco : entraîne-toi aux requêtes Access et à Pandas en ligne. Remplis la grille, exécute, et vois ton erreur expliquée. 2 sujets corrigés, gratuits, sans compte."
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": ["WebApplication", "LearningResource"], "name": "Sujet blanc interactif Bac Économie et Gestion : Access et Pandas", "url": url, "description": desc, "inLanguage": "fr-TN", "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "browserRequirements": "JavaScript", "isAccessibleForFree": True,
+         "educationalLevel": "4ème Économie et Gestion", "learningResourceType": "Exercices corrigés", "teaches": ["Requêtes Access", "Pandas"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TND"}, "publisher": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": c["short"], "item": f"{BASE}/{c['slug']}/"}, {"@type": "ListItem", "position": 3, "name": "Sujet blanc Access et Pandas", "item": url}]}, faq_ld(faq)]}
+    dj = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    body = f"""{nav(path)}
+<main data-clarity-unmask="true" id="main" class="chap ecp">
+<div class="wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/{c['slug']}/">{esc(c['short'])}</a> › Sujet blanc</nav>
+<h1>Exercices Access et Pandas, Bac Éco <small>sujet blanc interactif, corrigé tout de suite</small></h1>
+<p class="ch-intro">Lis l'énoncé, remplis la grille comme dans Access, puis vérifie : tu vois la case fausse et pourquoi. Ensuite, passe à Pandas, comme dans la vraie épreuve pratique.</p>
+<div class="eco" id="eco"><noscript>Active JavaScript pour répondre en ligne. Les deux sujets et leurs corrections sont juste en dessous.</noscript></div>
+<script type="application/json" id="eco-data">{dj}</script>
+<div class="ecp-t"><h2>Ce que tu travailles ici</h2><p>L'épreuve pratique dure 1 heure et elle est notée sur 20 : 13 points pour Access et 7 points pour Pandas. Ici, tu travailles les requêtes (6 points) et Pandas (7 points), donc 13 points sur 20. La création des tables, les relations, la saisie et l'export se font dans le vrai Access.</p>
+{suj}
+<h2>Revoir les cours</h2><div class="chap-links">{les}</div>
+<section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>
+</div></main>
+{ch_sbar([c])}"""
+    return (head(title, desc, path, "exercice requête access bac éco, exercices access corrigés, exercices pandas bac éco, bac blanc informatique économie gestion, sujet bac pratique informatique économie gestion, grille requête access en ligne, tunisie", ld) + body + footer()).replace("</head>", f'<link rel="stylesheet" href="/assets/eco.css?v={_V("eco.css")}">\n</head>', 1).replace("</body>", f'<script src="/assets/eco.js?v={_V("eco.js")}" defer></script>\n</body>', 1)
 
 def guide_page():
     """Page pilier « Informatique au lycée en Tunisie » : qui on est, ce qu'on offre (gratuit / livres), le programme classe par classe."""
@@ -1609,7 +1669,8 @@ if CHAPS:
     for ch in CHAPS: write("chapitres/" + ch["slug"] + "/index.html", chapter_page(ch))
     write("informatique-lycee-tunisie/index.html", guide_page())
     write("traducteur-algorithme-python/index.html", trad_page())
-urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/", f"{BASE}/traducteur-algorithme-python/"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
+    write(ECO_PATH + "index.html", eco_page())
+urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/", f"{BASE}/traducteur-algorithme-python/", f"{BASE}/{ECO_PATH}"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
 # lastmod : la date ne change que si le contenu visible de la page (<main>) change, sinon Google ignore ces dates
 _LMP = os.path.join(OUT, "content", "lastmod.json")
 _LM = json.load(open(_LMP, encoding="utf-8")) if os.path.exists(_LMP) else {}
@@ -1629,7 +1690,7 @@ _ll = ["# Sahalha Teshel (تسهال مع أكرم)", "",
        "Chaque cours donne l'explication, l'algorithme et le programme Python côte à côte, un exemple déroulé pas à pas, les pièges fréquents et un exercice corrigé. Les fiches de révision PDF sont gratuites. Les livres Sahalha (imprimés, PDF inclus) contiennent les séries d'exercices et les sujets du Bac corrigés.", "",
        "## Par classe"] + [f"- [{c['short']}]({BASE}/{c['slug']}/): {c.get('meta') or c['desc']}" for c in CLASSES] + [
        "", "## Guide", f"- [Informatique au lycée en Tunisie]({BASE}/informatique-lycee-tunisie/): le programme classe par classe, les cours, les fiches et les livres",
-       f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", f"- [Traducteur Algorithme ⇄ Python]({BASE}/traducteur-algorithme-python/): convertit un algorithme en Python et un programme Python en algorithme (avec TDO), selon les conventions du lycée tunisien, et explique les erreurs", "", "## Cours"] + [
+       f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", f"- [Traducteur Algorithme ⇄ Python]({BASE}/traducteur-algorithme-python/): convertit un algorithme en Python et un programme Python en algorithme (avec TDO), selon les conventions du lycée tunisien, et explique les erreurs", f"- [Sujet blanc Bac Éco : Access et Pandas]({BASE}/{ECO_PATH}): exercices interactifs du Bac Économie et Gestion, l'élève remplit la grille d'une requête Access ou écrit du code Pandas et l'outil corrige ; 2 sujets avec corrections", "", "## Cours"] + [
        f"- [{ch['h1']}]({BASE}/chapitres/{ch['slug']}/): " + re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref") or ch["desc"]) for ch in CHAPS] + [
        "", "## Auteur", f"- [Akram Taktak]({BASE}/qui-est-akram/): créateur de Sahalha, senior data scientist, formateur Python, Excel et Access, plus de 1000 élèves formés", "", "## Liens", f"- [YouTube]({YT})", f"- [TikTok]({TIKTOK})", f"- [Facebook]({FB})", f"- [Instagram]({IG})"]
 write("llms.txt", "\n".join(_ll) + "\n")
