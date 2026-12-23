@@ -1027,7 +1027,7 @@ def eco_page():
             L += [["Tri"] + [TRI.get(x.get("tri"), "") for x in cs], ["Afficher"] + ["☐" if x.get("show") == 0 else "☑" for x in cs]]
         L.append(["Critères"] + [x.get("crit", "") for x in cs])
         return _blocks([{"table": {"head": [""] + [f"Colonne {i + 1}" for i in range(len(cs))], "rows": L}}])
-    clean = lambda s: re.sub(r"[«»]", "", s).strip()
+    clean = lambda s: re.sub(r"\s+", " ", re.sub(r"[«»]", "", s)).strip()
     TYP = {"T": "Texte court", "N": "Numérique", "D": "Date/Heure"}
     tab = lambda h, rows: _blocks([{"table": {"head": h, "rows": rows}}])
     cor = lambda lb, q, x: f'<details class="ecp-c"><summary>{lb} ({pt(q["pts"])}) : {esc(q["txt"])}</summary>{x}</details>'
@@ -1046,8 +1046,8 @@ def eco_page():
         suj += f'<h2>Sujet {i + 1} : {esc(s["titre"])}</h2><p>{esc(s["intro"])} Clé primaire soulignée, clé étrangère suivie de #.</p><ul class="ch-list">{sch}</ul><h3>Partie A : Access (13 points)</h3>{et}{rq}{ex}<h3>Partie B : Python et Pandas (7 points)</h3><p>Le fichier « {esc(s["csv"]["nom"])} » contient {esc(s["csv"]["src"])}. Touche une question pour voir la correction.</p>{fi}{pq}'
     faq = [("Comment s'entraîner aux requêtes Access sans installer Access ?", "Sur cette page : tu ajoutes les tables, tu remplis la grille (Champ, Tri, Afficher, Critères), puis tu touches Exécuter pour voir le résultat et Vérifier pour voir la case fausse. Tu peux aussi créer les tables, les relations et saisir les données. Ça marche sur téléphone. Avant l'épreuve, refais au moins un sujet dans le vrai Access, pour connaître ses menus."),
            ("Que contient l'épreuve pratique d'informatique du Bac Économie et Gestion ?", "Elle dure 1 heure et elle est notée sur 20, avec un coefficient de 0,5. La partie Access vaut 13 points : créer la base, les tables et les relations, saisir les données, créer les requêtes et exporter un résultat en CSV. La partie Python et Pandas vaut 7 points : créer le fichier, puis écrire les instructions."),
-           ("Comment la note sur 20 est-elle calculée ?", "Avec le barème de la grille d'évaluation 2026 : Access 0,5 + 3 + 2,25 + 6 + 1,25 et Pandas 0,5 + 6,5. À l'intérieur d'une question, l'outil donne une partie des points selon ce qui est juste. C'est une note indicative : le jour du Bac, c'est le correcteur qui décide."),
-           ("Ces sujets sont-ils de vrais sujets du Bac ?", "Non. Ce sont des sujets originaux, écrits par Sahalha dans le style de l'épreuve pratique : les mêmes types de questions et la même annexe Pandas."),
+           ("Comment la note sur 20 est-elle calculée ?", "Avec le barème de 4 des 5 sujets pratiques de 2026 : Access 0,5 + 3 + 2,25 + 6 + 1,25 et Python 0,5 + 6,5. Le cinquième sujet partage autrement les 13 points d'Access. À l'intérieur d'une question, l'outil donne une partie des points selon ce qui est juste. C'est une note indicative : le jour du Bac, c'est le correcteur qui décide."),
+           ("Ces sujets sont-ils de vrais sujets du Bac ?", "Non. Ce sont des sujets originaux, écrits par Sahalha dans le style de l'épreuve pratique : les mêmes types de questions et les méthodes Pandas de l'annexe officielle."),
            ("Est-ce que mes réponses sont envoyées quelque part ?", "Non. La correction se fait dans ton téléphone ou ton ordinateur. Tes réponses restent sur ton appareil, pour que tu puisses continuer plus tard.")]
     les = "".join(f'<a class="chip-link" href="/chapitres/{x}/">{esc(CHAP_BY_SLUG[x]["name"])} <span>→</span></a>' for x in ("requetes-selection-access", "requetes-action-access", "pandas-premiers-pas", "manipuler-dataframe-pandas", "analyser-donnees-pandas") if x in CHAP_BY_SLUG)
     c = next(c for c in CLASSES if c["notif"] == "baceco")

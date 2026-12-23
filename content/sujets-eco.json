@@ -805,7 +805,7 @@
      "py": "import matplotlib.pyplot as plt\nlocations.plot.bar(x=\"NomCl\", y=\"Montant\", title=\"Montant des locations\", color=\"green\")\nplt.show()",
      "plot": 1,
      "why": "plot.bar dessine les barres : x pour l'axe horizontal, y pour les hauteurs. plt.show() ouvre la fenêtre du graphique.",
-     "indice": "Cherche « Création d'un graphique » dans l'annexe : plot.bar avec x, y, title et color. Puis affiche-le avec show()."
+     "indice": "Importe d'abord matplotlib.pyplot. Ensuite, cherche « Création d'un graphique » dans l'annexe : plot.bar avec x, y, title et color. Puis affiche-le avec show()."
     }
    ],
    "miss": {
@@ -1617,7 +1617,7 @@
      "py": "print(ventes.shape)",
      "out": 1,
      "why": "shape donne (nombre de lignes, nombre de colonnes). C'est une propriété : pas de parenthèses après.",
-     "indice": "Dans l'annexe, cherche « Dimensions ». Attention : pas de parenthèses après cette propriété."
+     "indice": "Dans l'annexe, regarde la partie « Manipulation » : une propriété donne le nombre de lignes et de colonnes. Pas de parenthèses après."
     },
     {
      "id": "c",
