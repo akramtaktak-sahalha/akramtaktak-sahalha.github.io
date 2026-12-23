@@ -111,7 +111,7 @@ function prepare(S,q){if(!q.tables.length)fail("Ajoute d'abord une table : touch
  else if(!cols.some(function(c){return c.show}))fail("Aucun champ n'est affiché : coche au moins une case « Afficher ».");
  return {cols:cols,pars:pars}}
 function joint(S,D,tables){var R=[{}];S.tables.forEach(function(t){if(tables.indexOf(t.n)<0)return;var N=[];R.forEach(function(r){D[t.n].forEach(function(v,i){var o={};for(var k in r)o[k]=r[k];t.champs.forEach(function(c,j){o[t.n+"."+c[0]]=v[j]});o["#"+t.n]=i;
-   if(S.rel.every(function(l){return tables.indexOf(l[0])<0||tables.indexOf(l[1])<0||o[l[0]+"."+l[2]]===undefined||o[l[1]+"."+l[2]]===undefined||o[l[0]+"."+l[2]]===o[l[1]+"."+l[2]]}))N.push(o)})});R=N});return R}
+   if(S.rel.every(function(l){return tables.indexOf(l[0])<0||tables.indexOf(l[1])<0||o[l[0]+"."+l[2]]===undefined||o[l[1]+"."+l[2]]===undefined||o[l[0]+"."+l[2]]===o[l[1]+"."+l[2]]}))N.push(o)})});R=N});var z=S.tables.filter(function(t){return tables.indexOf(t.n)>=0}).pop();if(z)R.sort(function(a,b){return a["#"+z.n]-b["#"+z.n]});return R}
 function filtre(cols,get,P){var A=[0,1].map(function(l){return cols.filter(function(c){return c.c[l]})});if(!A[0].length&&!A[1].length)return function(){return true};
  return function(r){return A.some(function(cs,l){return cs.length&&cs.every(function(c){return c.c[l].f(get(c,r),P)})})}}
 function run(S,q,D,P){P=P||{};var p=prepare(S,q),C=p.cols,R=joint(S,D,q.tables);
@@ -209,7 +209,7 @@ function check(S,q,st,deep){var ref=refQ(q),R,P,marks=[],tot=0,bad=0;
  return {ok:false,marks:marks,frac:Math.max(0,(tot-bad)/tot)*.75}}
 function opMsg(r,s,n){var a={S:"« Total » veut dire additionner les valeurs : choisis Somme.",N:"« Le nombre de… » veut dire compter les lignes : choisis Compte.",G:"« Pour chaque » porte sur « "+n+" » : choisis Regroupement.",M:"« La moyenne » : choisis Moyenne.",X:"« Le plus grand » : choisis Max.",I:"« Le plus petit » : choisis Min."};return a[r]+(r=="S"&&s=="N"?" Compte donne seulement le nombre de lignes.":r=="N"&&s=="S"?" Somme additionne des valeurs.":"")}
 ECO.acc={parseCrit:parseCrit,parseExpr:parseExpr,prepare:prepare,run:run,check:check,db:db,refQ:refQ,champsDe:champsDe,parOf:parOf,OPN:OPN,show:show,E:E};
-ECO._={E:E,fail:fail,esc:esc,quotes:quotes,near:near,closest:closest,rnd:rnd,show:show,low:low};
+ECO._={E:E,iso:iso,fail:fail,esc:esc,quotes:quotes,near:near,closest:closest,rnd:rnd,show:show,low:low};
 })();
 /* ---------- Pandas : petit interprete, limite aux methodes de l'annexe officielle ---------- */
 (function(){"use strict";
@@ -485,61 +485,168 @@ function check(S,k,code){var p=S.pd[k];if(!code.replace(/#[^\n]*/g,"").trim())re
   return {ok:false,m:pre||msg,frac:alt?.25:Math.min(.75,good/parts)}}}
 ECO.py={run:run,check:check,Interp:Interp,txt:txt,cells:cells,eq:eq,files:files,PE:PE};
 })();
+/* ---------- Access : creer la base, les tables, les relations, saisir, exporter ; Python : creer le fichier ---------- */
+(function(){"use strict";
+var A=ECO.acc,U=ECO._,esc=U.esc,low=U.low,DOS="C:\\Bac2027\\123456",DS=["Documents","Bureau","Téléchargements",DOS],TY=["Texte court","Texte long","Numérique","Date/Heure","Monétaire","NuméroAuto","Oui/Non"],TN={T:"Texte court",N:"Numérique",D:"Date/Heure"},SZ=["Octet","Entier","Entier long","Réel simple","Réel double"],FM=["Date, général","Date, complet","Date, réduit","Date, abrégé","Heure, complet","Heure, réduit","Heure, abrégé"];
+function tb(S,n){return S.tables.filter(function(t){return t.n==n})[0]}
+function init(S,it){var k=it.k0;if(k=="base")return {n:"Database1",d:DS[0]};if(k=="fic")return {n:"sans titre",d:DS[0]};if(k=="exp")return {o:"",n:"",s:";",h:0,p:",",c:"win"};if(k=="rel")return {L:[],s:""};var o={t:S.tables[0].n};S.tables.forEach(function(t){o[t.n]=k=="sai"?S.miss[t.n].map(function(){return t.champs.map(function(){return ""})}):[]});return o}
+function filled(S,it,v){if(!v)return false;var k=it.k0,i=init(S,it);if(k=="rel")return v.L.length>0;if(k=="tab")return S.tables.some(function(t){return v[t.n].length});if(k=="sai")return S.tables.some(function(t){return v[t.n].some(function(r){return r.some(function(x){return x.trim()})})});return JSON.stringify(v)!=JSON.stringify(i)}
+/* ----- correction : m = message, w = case a colorer, t = table a ouvrir ----- */
+function out(tot,bad,M){return {ok:!M.length,frac:Math.max(0,(tot-bad)/tot),marks:M}}
+function fich(v,nom,ext){var M=[],n=v.n.trim(),b=0,r=new RegExp("\\.("+ext+")$","i"),x=n.replace(r,"");if(low(x)!=low(nom)){b++;M.push({w:"n",m:"Le nom demandé est « "+nom+" », écrit exactement comme dans l'énoncé."})}if(v.d!=DOS){b++;M.push({w:"d",m:"Le fichier doit être dans ton dossier de travail : "+DOS+"."})}return out(2,b,M)}
+function vs(e,r,t){var f=A.parseCrit(e,t,[]),g=A.parseCrit(r,t,[]),x;if(!f)return "vide";for(x=-5;x<=40;x+=.5)if(!!f.f(x,{})!=!!g.f(x,{}))return x;return null}
+function tables(S,v){var M=[],bad=0;S.tables.forEach(function(t){var R=v[t.n],F=R.filter(function(x){return x.n.trim()}),find=function(n){return F.filter(function(x){return low(x.n.trim())==low(n)})[0]};
+  function m(w,s){M.push({t:t.n,w:w,m:t.n+" : "+s})}
+  if(!F.length){bad+=4;m("add","la table est vide. Ajoute ses champs.");return}
+  var miss=t.champs.filter(function(c){return !find(c[0])}).map(function(c){return c[0]}),ex=[];R.forEach(function(x,i){var c=t.champs.some(function(c){return low(c[0])==low(x.n.trim())}),dup=R.some(function(y,j){return j<i&&low(y.n.trim())==low(x.n.trim())});if(!c||dup)ex.push([i,x.n.trim()])});
+  if(miss.length||ex.length){bad++;if(miss.length)m("add","il manque "+(miss.length>1?"les champs ":"le champ ")+miss.join(", ")+".");ex.forEach(function(e){m(e[0]+".n",e[1]?"« "+e[1]+" » n'est pas un champ de cette table, ou il est en double.":"un champ n'a pas de nom.")})}
+  var bt=0,bp=0;t.champs.forEach(function(c){var x=find(c[0]);if(!x){bp=bp||miss.length>t.champs.length/2;return}var i=R.indexOf(x);
+   if(x.t!=TN[c[1]]){bt=1;m(i+".t","« "+c[0]+" » est de type "+TN[c[1]]+" dans la description.");return}
+   if(c[1]!="D"&&String(x.s).trim()!=c[2]){bp=1;m(i+".s","la taille de « "+c[0]+" » est "+c[2]+".")}
+   if(c[3]&&x.f!=c[3]){bp=1;m(i+".f","le format de « "+c[0]+" » est « "+c[3]+" ».")}
+   if(c[5]){var z;try{z=vs(x.v,c[5],c[1])}catch(e){if(!(e instanceof U.E))throw e;bp=1;m(i+".v","« Valide si » de « "+c[0]+" » : "+e.m);return}
+     if(z=="vide"){bp=1;m(i+".v","« "+c[0]+" » a une contrainte ("+low(c[4])+") : écris-la dans « Valide si ».")}else if(z!=null){bp=1;m(i+".v","avec ton « Valide si », "+String(z).replace(".",",")+(A.parseCrit(x.v,c[1],[]).f(z,{})?" est accepté":" est refusé")+" pour « "+c[0]+" ». La contrainte dit : "+low(c[4])+".")}}
+   else if(x.v.trim()){bp=1;m(i+".v","la description ne donne pas de contrainte pour « "+c[0]+" » : vide « Valide si ».")}});
+  bad+=(bt?1:0)+(bp?1:0);
+  var pk=F.filter(function(x){return x.k}).map(function(x){return low(x.n.trim())}).sort().join(),rp=t.pk.map(low).sort().join();
+  if(pk!=rp){bad++;m("pk",!pk?"il manque la clé primaire. Dans l'énoncé, elle est soulignée.":t.pk.length>1?"la clé primaire est formée de "+t.pk.length+" champs ensemble : "+t.pk.join(", ")+".":"la clé primaire est seulement « "+t.pk[0]+" » (souligné dans l'énoncé).")}});
+ return out(S.tables.length*4,bad,M)}
+function same(l,r){var a=r[0]+"."+r[2],b=r[1]+"."+r[2];return l.a==a&&l.b==b||l.a==b&&l.b==a}
+function rels(S,v){var M=[],bad=0,all=true;S.rel.forEach(function(r){var l=v.L.filter(function(l){return same(l,r)})[0];if(!l){bad++;M.push({w:"add",m:"Il manque la relation entre "+r[0]+" et "+r[1]+". Cherche la clé étrangère (#) de "+r[1]+"."})}else if(!l.i)all=false});
+ v.L.forEach(function(l,i){if(!S.rel.some(function(r){return same(l,r)})){bad++;var a=l.a.split("."),b=l.b.split(".");M.push({w:"r"+i,m:a[1]!=b[1]?"« "+a[1]+" » et « "+b[1]+" » ne représentent pas la même chose : lie deux champs qui contiennent les mêmes codes.":"Il n'y a pas de relation directe entre "+a[0]+" et "+b[0]+"."})}});
+ if(!all||!v.L.length){bad++;v.L.forEach(function(l,i){if(!l.i&&S.rel.some(function(r){return same(l,r)}))M.push({w:"i"+i,m:"Relation "+l.a.split(".")[0]+" – "+l.b.split(".")[0]+" : coche « Appliquer l'intégrité référentielle »."})})}
+ return out(S.rel.length+1,bad,M)}
+function cell(x,c){x=U.quotes(x).trim();if(c[1]=="N"){if(!/^-?\d+([.,]\d+)?$/.test(x))return {e:"« "+x+" » n'est pas un nombre."};if(x.indexOf(".")>=0)return {e:"dans une table Access en français, la virgule sépare les décimales : écris "+x.replace(".",",")+"."};return {v:parseFloat(x.replace(",","."))}}
+ if(c[1]=="D"){var d=U.iso(x);return d?{v:d}:{e:"« "+x+" » n'est pas une date valide. Écris jour/mois/année."}}return {v:low(x.replace(/\s+/g," "))}}
+function ref(x,c){return c[1]=="D"?U.iso(x):c[1]=="T"?low(x):x}
+/* lignes rangees par leur meilleure ressemblance : l'eleve peut les saisir dans un autre ordre */
+function saisie(S,v){var M=[],bad=0,tot=0;S.tables.forEach(function(t){var W=S.miss[t.n].map(function(i){return S.data[t.n][i]}),R=v[t.n],pr=[],ur={},uw={};
+  R.forEach(function(r,i){W.forEach(function(w,j){var n=0;t.champs.forEach(function(c,k){var z=cell(r[k],c);if(z.v!=null&&z.v===ref(w[k],c))n+=t.pk.indexOf(c[0])>=0?1.5:1});pr.push([n,i==j?1:0,i,j])})});
+  pr.sort(function(a,b){return b[0]-a[0]||b[1]-a[1]||a[2]-b[2]||a[3]-b[3]});var P=[];pr.forEach(function(p){if(ur[p[2]]||uw[p[3]])return;ur[p[2]]=uw[p[3]]=1;P.push([p[2],p[3]])});P.sort(function(a,b){return a[0]-b[0]});
+  P.forEach(function(p){var r=R[p[0]],w=W[p[1]],vide=r.every(function(x){return !x.trim()});tot+=r.length;if(vide){bad+=r.length;M.push({t:t.n,w:p[0]+"",m:t.n+" : une ligne n'est pas saisie."});return}
+   t.champs.forEach(function(c,k){var z=r[k].trim()?cell(r[k],c):{e:"la case est vide."};if(z.e||z.v!==ref(w[k],c)){bad++;M.push({t:t.n,w:p[0]+"."+k,m:t.n+", « "+c[0]+" » : "+(z.e||"« "+r[k].trim()+" » n'est pas la valeur de l'énoncé.")})}})})});return out(tot,bad,M)}
+/* message d'Access quand la ligne liee n'existe pas encore */
+function orphan(S,v,n,i){var t=tb(S,n),r=v[n][i],m="";if(r.some(function(x){return !x.trim()}))return "";S.rel.forEach(function(l){if(l[1]!=n||m)return;var j=t.champs.map(function(c){return c[0]}).indexOf(l[2]),p=tb(S,l[0]),k=p.champs.map(function(c){return c[0]}).indexOf(l[2]),x=low(r[j].trim());
+  if(!S.data[l[0]].some(function(d,q){return S.miss[l[0]].indexOf(q)<0&&low(d[k])==x})&&!v[l[0]].some(function(d){return low(d[k].trim())==x}))m="Access refuse cette ligne : il n'y a pas encore de "+l[2]+" « "+r[j].trim()+" » dans la table "+l[0]+". Remplis d'abord "+l[0]+"."});return m}
+function exporte(S,v){var M=[];if(v.o!="R1")M.push({w:"o",m:"L'énoncé demande d'exporter le résultat de la requête R1."});var n=v.n.trim();if(low(n)!=low(S.csv.nom))M.push({w:"n",m:/\.txt$/i.test(n)?"Access propose .txt : change l'extension en .csv.":"Le nom demandé est « "+S.csv.nom+" », avec l'extension .csv."});
+ if(v.s!=";")M.push({w:"s",m:"Le séparateur de champs demandé est le point-virgule."});if(!v.h)M.push({w:"h",m:"Coche « Inclure les noms des champs sur la première ligne ». Sinon, Pandas prend la première ligne de données pour les titres."});
+ var a=v.p!=".",b=v.c!="utf";if(a)M.push({w:"p",m:"Dans Avancé, le symbole décimal demandé est le point."});if(b)M.push({w:"c",m:"Dans Avancé, la page de codes demandée est Unicode (UTF-8). Sinon, les accents sont mal lus."});return out(5,M.length-(a&&b?1:0),M)}
+function check(S,it,v){v=v||init(S,it);var k=it.k0;return k=="base"?fich(v,S.base,"accdb|mdb"):k=="fic"?fich(v,S.pyn,"py"):k=="tab"?tables(S,v):k=="rel"?rels(S,v):k=="sai"?saisie(S,v):exporte(S,v)}
+/* bonne reponse, sous la forme d'une reponse d'eleve */
+function good(S,it){var k=it.k0,o;if(k=="base")return {n:S.base,d:DOS};if(k=="fic")return {n:S.pyn,d:DOS};if(k=="exp")return {o:"R1",n:S.csv.nom,s:";",h:1,p:".",c:"utf"};if(k=="rel")return {s:"",L:S.rel.map(function(r){return {a:r[0]+"."+r[2],b:r[1]+"."+r[2],i:1}})};
+ o={t:S.tables[0].n};S.tables.forEach(function(t){o[t.n]=k=="tab"?t.champs.map(function(c){return {n:c[0],t:TN[c[1]],s:c[2],f:c[3],v:c[5],k:t.pk.indexOf(c[0])>=0?1:0}}):S.miss[t.n].map(function(i){return S.data[t.n][i].map(function(x){return String(x).replace(".",",")})})});return o}
+/* ----- ecran ----- */
+function opt(L,v){return L.map(function(x){var a=x.push?x:[x,x];return '<option value="'+esc(a[0])+'"'+(a[0]==v?" selected":"")+">"+esc(a[1])+"</option>"}).join("")}
+function lab(l,h,w,c){return '<label class="ec-ch'+(c?" "+c:"")+'" data-w="'+w+'"><span>'+l+"</span>"+h+"</label>"}
+function inp(p,v,x){return '<input data-e="'+p+'" value="'+esc(v)+'" autocomplete="off" autocapitalize="off" spellcheck="false" '+(x||"")+">"}
+function sel(p,L,v){return '<select data-e="'+p+'">'+opt(L,v)+"</select>"}
+function onglets(S,v,ok){return '<div class="ec-ong" role="group" aria-label="Table">'+S.tables.map(function(t){return '<button type="button" data-et="t:'+t.n+'" aria-pressed="'+(v.t==t.n)+'">'+t.n+" ("+ok(t)+")</button>"}).join("")+"</div>"}
+function noms(S){var o=[];S.tables.forEach(function(t){t.champs.forEach(function(c){if(o.indexOf(c[0])<0)o.push(c[0])})});return o.sort(function(a,b){return a.localeCompare(b)})}
+function html(S,it,v){var k=it.k0;
+ if(k=="base"||k=="fic")return '<div class="ec-win"><b class="ec-wt">'+(k=="base"?"Access · Base de données vide":"Python · Enregistrer sous")+'</b><div class="ec-fg">'+lab("Nom du fichier",inp("n",v.n),"n")+lab("Dossier",sel("d",DS,v.d),"d")+"</div></div>";
+ if(k=="exp"){var ob=[["","Choisir…"]].concat(S.tables.map(function(t){return [t.n,"Table "+t.n]}),S.req.filter(function(q){return q.type!="maj"}).map(function(q){return [q.id,"Requête "+q.id]}));
+  return '<div class="ec-win"><b class="ec-wt">Access · Exporter vers un fichier texte</b><div class="ec-fg">'+lab("Table ou requête à exporter",sel("o",ob,v.o),"o")+lab("Nom du fichier",inp("n",v.n,'placeholder="'+(v.o||"R1")+'.txt"'),"n")+lab("Séparateur de champs",sel("s",[["\t","Tabulation"],[";","Point-virgule ;"],[",","Virgule ,"],[" ","Espace"]],v.s),"s")+'<label class="ec-ck" data-w="h"><input type="checkbox" data-e="h"'+(v.h?" checked":"")+'> Inclure les noms des champs sur la première ligne</label></div><b class="ec-ws">Avancé…</b><div class="ec-fg">'+lab("Symbole décimal",sel("p",[[",","Virgule ,"],[".","Point ."]],v.p),"p")+lab("Page de codes",sel("c",[["win","Europe occidentale (Windows)"],["dos","OEM États-Unis"],["utf","Unicode (UTF-8)"]],v.c),"c")+"</div></div>"}
+ if(k=="tab"){var R=v[v.t];return onglets(S,v,function(t){return v[t.n].length})+'<p class="ec-step"><b>1</b> Ajoute les champs de '+v.t+'</p><div class="ec-fs" data-w="add"><div>'+noms(S).map(function(n){var on=R.some(function(x){return low(x.n)==low(n)});return '<button type="button" class="f'+(on?" on":"")+'" data-et="f:'+n+'">'+(on?"✓ ":"")+n+"</button>"}).join("")+"</div></div>"+
+   (R.length?'<p class="ec-step" data-w="pk"><b>2</b> Règle chaque champ. 🔑 = clé primaire</p>':"")+R.map(function(x,i){var p=i+".",z=x.t=="Texte court"?lab("Taille",inp(p+"s",x.s,'inputmode="numeric"'),p+"s"):x.t=="Numérique"?lab("Taille",sel(p+"s",SZ,x.s),p+"s"):x.t=="Date/Heure"?lab("Format",sel(p+"f",[["","(aucun)"]].concat(FM),x.f),p+"f"):"<i></i>";
+    return '<div class="ec-ligne"><button type="button" class="ec-key" data-et="k:'+i+'" aria-pressed="'+!!x.k+'" aria-label="Clé primaire">🔑</button><b data-w="'+p+'n">'+esc(x.n)+"</b>"+lab("Type",sel(p+"t",TY,x.t),p+"t")+z+lab("Valide si",inp(p+"v",x.v),p+"v")+'<button type="button" class="ec-del" data-et="x:'+i+'" aria-label="Enlever '+esc(x.n)+'">✕</button></div>'}).join("")}
+ if(k=="rel")return '<p class="ec-step"><b>1</b> Touche un champ, puis le champ lié dans l\'autre table</p><div class="ec-rl"><svg aria-hidden="true"></svg>'+S.tables.map(function(t){return '<div class="ec-rt"><b>'+t.n+"</b>"+t.champs.map(function(c){var f=t.n+"."+c[0];return '<button type="button" data-et="r:'+f+'" data-rf="'+f+'" aria-pressed="'+(v.s==f)+'">'+(t.pk.indexOf(c[0])>=0?"🔑 ":"")+c[0]+"</button>"}).join("")+"</div>"}).join("")+'</div><div data-w="add">'+(v.L.length?'<p class="ec-step"><b>2</b> Règle chaque relation</p>':"")+v.L.map(function(l,i){return '<div class="ec-lien" data-w="r'+i+'"><b>'+l.a+" <em>"+un(S,l.a)+" — "+un(S,l.b)+"</em> "+l.b+'</b><label data-w="i'+i+'"><input type="checkbox" data-e="i'+i+'"'+(l.i?" checked":"")+'> Appliquer l\'intégrité référentielle</label><button type="button" class="ec-del" data-et="d:'+i+'" aria-label="Supprimer la relation">✕</button></div>'}).join("")+"</div>";
+ if(k=="sai"){var t=tb(S,v.t),ms=S.miss[t.n],D=S.data[t.n];return onglets(S,v,function(t){return v[t.n].filter(function(r){return r.every(function(x){return x.trim()})}).length+"/"+v[t.n].length})+'<p class="ec-in">Les autres lignes sont déjà saisies. Il reste '+(ms.length>1?"ces "+ms.length+" lignes":"cette ligne")+" à saisir dans "+t.n+' :</p><div class="ec-sc"><table class="ec-t"><thead><tr>'+t.champs.map(function(c){return "<th>"+c[0]+"</th>"}).join("")+"</tr></thead><tbody>"+ms.map(function(i){return "<tr>"+D[i].map(function(x){return "<td>"+esc(String(x).replace(".",","))+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"+
+   v[t.n].map(function(r,i){var o=orphan(S,v,t.n,i);return '<fieldset class="ec-sa" data-w="'+i+'"><legend>Nouvelle ligne '+(i+1)+'</legend><div class="ec-fg">'+r.map(function(x,j){return lab((t.pk.indexOf(t.champs[j][0])>=0?"🔑 ":"")+t.champs[j][0],inp(i+"."+j,x,t.champs[j][1]=="N"?'inputmode="decimal"':""),i+"."+j)}).join("")+'</div><p class="ec-or2"'+(o?"":" hidden")+">"+esc(o)+"</p></fieldset>"}).join("")}
+}
+function un(S,f){var a=f.split("."),t=tb(S,a[0]);return t.pk.length==1&&t.pk[0]==a[1]?"1":"∞"}
+/* touche : renvoie 1 si la reponse change, 0 si seul l'ecran change */
+function act(S,it,v,c){var i=c.indexOf(":"),a=c.slice(0,i),x=c.slice(i+1),R=v[v.t];
+ if(a=="t"){v.t=x;return 0}if(a=="f"){var j=-1;R.forEach(function(r,k){if(low(r.n)==low(x))j=k});if(j<0)R.push({n:x,t:"Texte court",s:"255",f:"",v:"",k:0});else R.splice(j,1);return 1}
+ if(a=="k"){R[+x].k=R[+x].k?0:1;return 1}if(a=="x"){R.splice(+x,1);return 1}if(a=="d"){v.L.splice(+x,1);return 1}
+ if(a=="r"){if(!v.s||v.s.split(".")[0]==x.split(".")[0]){v.s=v.s==x?"":x;return 0}var l={a:v.s,b:x,i:0};if(un(S,x)=="1"&&un(S,v.s)!="1"){l.a=x;l.b=v.s}v.s="";if(!v.L.some(function(y){return y.a==l.a&&y.b==l.b||y.a==l.b&&y.b==l.a}))v.L.push(l);return 1}}
+/* saisie : renvoie 1 s'il faut redessiner */
+function chg(S,it,v,p,t){var k=it.k0,a=p.split(".");if(k=="tab"){var r=v[v.t][+a[0]];r[a[1]]=t.value;if(a[1]=="t"){r.s=t.value=="Texte court"?"255":t.value=="Numérique"?"Entier long":"";r.f="";return 1}return 0}
+ if(k=="rel"){v.L[+p.slice(1)].i=t.checked?1:0;return 0}if(k=="sai"){v[v.t][+a[0]][+a[1]]=t.value;return 0}v[p]=t.type=="checkbox"?(t.checked?1:0):t.value;return k=="exp"&&p=="o"?1:0}
+function csv(S,v){var q=function(x){return typeof x=="string"?'"'+x+'"':String(x).replace(".",v.p)};return (v.h?[S.csv.cols.map(q)]:[]).concat(S.csv.rows.map(function(r){return r.map(q)})).map(function(r){return r.join(v.s)}).join("\n")}
+function lines(el,v){var s=el.querySelector(".ec-rl svg");if(!s)return;var b=s.parentNode.getBoundingClientRect();s.innerHTML=v.L.map(function(l){var p=[l.a,l.b].map(function(f){return el.querySelector('[data-rf="'+f+'"]').getBoundingClientRect()}),a=p[0],c=p[1],x1,x2;if(a.right<=c.left){x1=a.right;x2=c.left}else if(c.right<=a.left){x1=a.left;x2=c.right}else{x1=a.right-6;x2=c.right-6}
+  var y1=a.top+a.height/2-b.top,y2=c.top+c.height/2-b.top,m=(x1+x2)/2;x1-=b.left;x2-=b.left;m-=b.left;if(Math.abs(x1-x2)<8)m=x1+14;return '<path d="M'+x1+" "+y1+"C"+m+" "+y1+" "+m+" "+y2+" "+x2+" "+y2+'"/><circle cx="'+x1+'" cy="'+y1+'" r="4"/><circle cx="'+x2+'" cy="'+y2+'" r="4"/>'}).join("")}
+ECO.et={DOS:DOS,TN:TN,init:init,filled:filled,check:check,good:good,html:html,act:act,chg:chg,csv:csv,orphan:orphan,lines:lines,tb:tb};
+})();
 /* ---------- Page ---------- */
 (function(){"use strict";
-var A=ECO.acc,P=ECO.py,U=ECO._,esc=U.esc,DUREE=40,root,DATA,S,st,tick,wait=null;
+var A=ECO.acc,P=ECO.py,X=ECO.et,U=ECO._,esc=U.esc,DUREE=60,root,DATA,S,st,tick,wait=null;
 function $(s,e){return (e||root).querySelector(s)}
 function pts(x){return String(x).replace(".",",")+(x>=2?" pts":" pt")}
 function T(n){return S.tables.filter(function(t){return t.n==n})[0]}
-function K(){return "sh-eco-"+S.id+"-"+st.mode}
+function K(){return "sh-eco20-"+S.id+"-"+st.mode}
 function save(){try{localStorage.setItem(K(),JSON.stringify(st))}catch(e){}}
-function load(id,mode){try{return JSON.parse(localStorage.getItem("sh-eco-"+id+"-"+mode))}catch(e){return null}}
-function drop(id,mode){try{localStorage.removeItem("sh-eco-"+id+"-"+mode)}catch(e){}}
+function load(id,mode){try{return JSON.parse(localStorage.getItem("sh-eco20-"+id+"-"+mode))}catch(e){return null}}
+function drop(id,mode){try{localStorage.removeItem("sh-eco20-"+id+"-"+mode)}catch(e){}}
 /* amene le resultat sous les yeux : en haut de l'ecran au telephone, sinon la barre du bas le cache */
 function see(e){e.scrollIntoView({block:wide()?"nearest":"start",behavior:"smooth"})}
 function big2(){return window.matchMedia("(min-width:1000px)").matches}
 function wide(){return window.matchMedia("(min-width:721px)").matches}
 function col(){return {f:"",x:"",show:1,tri:"",crit:"",ou:"",op:"",maj:""}}
-function fresh(mode){return {v:1,mode:mode,cur:0,acc:{},py:{},res:{},seen:{}}}
-function items(){return S.req.map(function(q){return {q:q,a:1,id:q.id}}).concat(S.pd.map(function(q,k){return {q:q,k:k,id:q.id}}))}
+function fresh(mode){return {v:1,mode:mode,cur:0,acc:{},py:{},et:{},res:{},seen:{}}}
+function all(s){var A={base:"A) 1)",tab:"A) 2)",rel:"A) 2)",sai:"A) 3)",exp:"A) 5)",fic:"B) 1)"},g={base:1,tab:2,rel:2,sai:3,exp:5,fic:1},e=function(q){return {q:q,k0:q.k,id:q.id,lb:A[q.k],p:q.k=="fic"?"B":"A",g:g[q.k]}};
+ return s.pre.map(e).concat(s.req.map(function(q){return {q:q,a:1,id:q.id,lb:"A) 4) "+q.id,p:"A",g:4}}),[e(s.exp),e(s.fic)],s.pd.map(function(q,k){return {q:q,k:k,id:q.id,lb:"B) 2) "+q.id+")",p:"B",g:"2."+q.id}}))}
+function items(){return all(S)}
+function et(it){return st.et[it.id]||(st.et[it.id]=X.init(S,it))}
 function cur(){return items()[st.cur]}
 function acc(id){return st.acc[id]||(st.acc[id]={type:"sel",tables:[],tot:0,cols:[]})}
 /* ----- accueil ----- */
 function focus(on){document.body.classList.toggle("ec-focus",on)}
 function quit(){if(history.state&&history.state.eco)history.back();else{home();top()}}
-function home(){clearInterval(tick);S=null;focus(false);root.innerHTML='<div class="ec-home"><h2>Choisis ton sujet</h2><div class="ec-cards">'+DATA.map(function(s,i){var e=load(s.id,"ex"),t=load(s.id,"tr"),n=t?Object.keys(t.res).filter(function(k){return t.res[k].ok}).length:0;
-  return '<article class="ec-card"><span class="ec-lv">'+esc(s.niveau)+'</span><h3>Sujet '+(i+1)+' : '+esc(s.titre)+'</h3><p>5 requêtes Access et '+s.pd.length+' questions Pandas.</p>'+(e&&e.done?'<p class="ec-last">Ta dernière note : <b>'+note(s,e)+' / 13</b></p>':"")+
-   '<button type="button" class="btn btn-main" data-go="tr" data-s="'+i+'">'+(n?"Continuer l'entraînement ("+n+" / "+(5+s.pd.length)+")":"✏️ S'entraîner")+'</button><button type="button" class="btn btn-light" data-go="ex" data-s="'+i+'">'+(e&&!e.done?"⏱ Reprendre l'examen":e&&e.done?"⏱ Refaire l'examen":"⏱ Passer l'examen")+'</button></article>'}).join("")+
-  '</div><ul class="ec-rules"><li><b>S\'entraîner :</b> tu vérifies chaque réponse, avec un indice et la correction.</li><li><b>Passer l\'examen :</b> '+DUREE+' minutes, sans aide. Tu as ta note sur 13 et la correction à la fin.</li></ul></div>'}
-function note(s,x){var t=0;s.req.concat(s.pd).forEach(function(q){var r=x.res[q.id];if(r)t+=mark(r,q.pts)});return String(t).replace(".",",")}
+function home(){clearInterval(tick);S=null;focus(false);root.innerHTML='<div class="ec-home"><h2>Choisis ton sujet</h2><div class="ec-cards">'+DATA.map(function(s,i){var e=load(s.id,"ex"),t=load(s.id,"tr"),n=t?Object.keys(t.best||{}).filter(function(k){return t.best[k].ok}).length:0;
+  return '<article class="ec-card"><span class="ec-lv">'+esc(s.niveau)+'</span><h3>Sujet '+(i+1)+' : '+esc(s.titre)+'</h3><p>Le sujet complet : '+all(s).length+' questions, 20 points, '+DUREE/60+' heure.</p>'+(e&&e.done?'<p class="ec-last">Ta dernière note : <b>'+note(s,e)+' / 20</b></p>':"")+
+   '<button type="button" class="btn btn-main" data-go="tr" data-s="'+i+'">'+(n?"Continuer l'entraînement ("+n+" / "+all(s).length+")":"✏️ S'entraîner")+'</button><button type="button" class="btn btn-light" data-go="ex" data-s="'+i+'">'+(e&&!e.done?"⏱ Reprendre l'examen":e&&e.done?"⏱ Refaire l'examen":"⏱ Passer l'examen")+'</button></article>'}).join("")+
+  '</div><ul class="ec-rules"><li><b>S\'entraîner :</b> tu vérifies chaque réponse, avec un indice et la correction.</li><li><b>Passer l\'examen :</b> 1 heure, sans aide, comme le jour du Bac. Tu as ta note sur 20 et la correction à la fin.</li></ul>'+livre()+'</div>'}
+/* livre du Bac Eco : meme lien et meme suivi que la barre « Commander » */
+function livre(){var b=document.querySelector(".ch-sb"),o=b&&b.querySelector("small");return b?'<div class="ec-lv2"><span><b>📘 Livre Informatique Bac Éco</b><small>Cours, séries d\'exercices et toutes les corrections. '+(o?o.innerHTML:"")+'</small></span><button type="button" class="btn btn-main btn-sm" data-cmd>🛒 Commander</button></div>':""}
+function note(s,x){var t=0;all(s).forEach(function(it){var r=x.res[it.id];if(r)t+=mark(r,it.q.pts)});return String(t).replace(".",",")}
 function mark(r,p){return r.ok?p:Math.min(p-.25,Math.max(0,Math.round(r.frac*p*4)/4))}
-function start(i,mode){S=DATA[i];var o=load(S.id,mode);if(mode=="ex"&&o&&o.done)o=null;st=o&&o.v==1?o:fresh(mode);if(mode=="ex"&&!st.end)st.end=Date.now()+DUREE*6e4;save();try{if(!(history.state&&history.state.eco))history.pushState({eco:1},"")}catch(e){}shell();top()}
+function start(i,mode){S=DATA[i];var o=load(S.id,mode);if(mode=="ex"&&o&&o.done)o=null;st=o&&o.v==1?o:fresh(mode);if(mode=="ex"&&!st.end)return garde();go()}
+function go(){save();hist();shell();top()}
+function hist(){try{if(!(history.state&&history.state.eco))history.pushState({eco:1},"")}catch(e){}}
 function top(){var y=root.getBoundingClientRect().top+window.pageYOffset-76;window.scrollTo({top:Math.max(0,y),behavior:"instant"})}
+/* ----- le sujet, comme sur la feuille ----- */
+function vir(x){return String(x).replace(".",",")}
+function grille(n){var g=[],L=items();L.forEach(function(it){var z=g[g.length-1];if(!z||z.g!=it.g||z.p!=it.p)g.push(z={p:it.p,g:it.g,b:0,n:0});z.b+=it.q.pts;if(n)z.n+=mark(best(it),it.q.pts)});var c=function(p){return g.filter(function(x){return x.p==p})},sum=function(p,k){return vir(c(p).reduce(function(a,x){return a+x[k]},0))};
+ return '<div class="ec-sc"><table class="ec-t ec-gr"><thead><tr><th>Partie</th><th colspan="'+c("A").length+'">A'+(n?" : "+sum("A","n"):"")+' / 13</th><th colspan="'+c("B").length+'">B'+(n?" : "+sum("B","n"):"")+' / 7</th></tr></thead><tbody><tr><th>Question</th>'+g.map(function(x){return "<td>"+x.g+"</td>"}).join("")+"</tr><tr><th>"+(n?"Barème":"Note")+"</th>"+g.map(function(x){return "<td>"+vir(x.b)+"</td>"}).join("")+"</tr>"+(n?"<tr><th>Ta note</th>"+g.map(function(x){return '<td class="'+(x.n>=x.b?"ok":x.n?"mi":"ko")+'">'+vir(x.n)+"</td>"}).join("")+"</tr>":"")+"</tbody></table></div>"}
+function entete(){return '<header class="ec-ent"><div><b>Sahalha Teshel</b><span>Sujet blanc n° '+(DATA.indexOf(S)+1)+'</span></div><div><b>Épreuve pratique d\'informatique</b><span>Section : Économie et Gestion</span></div><div><span>Coefficient : 0,5</span><span>Durée : 1 heure</span></div></header>'}
+function descr(c0){var V={};return '<div class="ec-sc"><table class="ec-t"><thead><tr><th>Nom</th>'+(c0?"":"<th>Description</th>")+'<th>Type</th><th>Taille</th><th>Format</th><th>Contrainte</th></tr></thead><tbody>'+S.tables.map(function(t){return t.champs.map(function(c){if(V[c[0]])return "";V[c[0]]=1;return "<tr><td><b>"+c[0]+"</b></td>"+(c0?"":"<td>"+esc(c[6])+"</td>")+"<td>"+X.TN[c[1]]+"</td><td>"+c[2]+"</td><td>"+c[3]+"</td><td>"+esc(c[4])+"</td></tr>"}).join("")}).join("")+"</tbody></table></div>"}
+function rep(){return '<ul class="ec-rt2">'+S.tables.map(function(t){return "<li>"+sch(t)+"</li>"}).join("")+"</ul>"}
+function sch(t){return "<b>"+t.n+"</b> ("+t.champs.map(function(c){var k=t.pk.indexOf(c[0])>=0,f=t.fk.indexOf(c[0])>=0;return (k?"<u>"+c[0]+"</u>":c[0])+(f?"#":"")}).join(", ")+")"}
+function donnees(){return S.tables.map(function(t){var ms=S.miss[t.n];return '<div class="ec-tb"><p>Table : <b>'+t.n+"</b></p>"+tbl(t.champs.map(function(c){return c[0]}),S.data[t.n].map(function(r){return r.map(function(v){return esc(vir(v))})}))+"</div>"}).join("")}
+function feuille(){var P=function(it){return "<li><b>"+it.lb+"</b> "+esc(it.q.txt)+" <i>("+pts(it.q.pts)+")</i></li>"},L=items(),F=function(p){return "<ul>"+L.filter(function(x){return x.p==p}).map(P).join("")+"</ul>"};
+ return entete()+"<p>"+esc(S.intro)+" Voici sa représentation textuelle (clé primaire soulignée, clé étrangère suivie de #) :</p>"+rep()+"<p>Description des colonnes :</p>"+descr()+"<h3>Partie A : Access (13 points)</h3>"+F("A")+"<h3>Données à saisir</h3>"+donnees()+"<h3>Partie B : Python et Pandas (7 points)</h3>"+F("B")+"<h3>Grille d'évaluation</h3>"+grille()}
+function garde(){hist();focus(true);clearInterval(tick);root.innerHTML='<div class="ec-top"><button type="button" class="ec-back" data-home>‹ Sujets</button><b class="ec-no">Sujet '+(DATA.indexOf(S)+1)+'</b></div><div class="ec-pap">'+entete()+'<h2>'+esc(S.titre)+'</h2><p><b>Important :</b> ton dossier de travail est '+esc(X.DOS)+'. Tous tes fichiers doivent y être.</p><ul><li>'+items().length+' questions : partie A avec Access, partie B avec Python et Pandas.</li><li>Pas d\'indice et pas de vérification. L\'annexe Pandas est autorisée.</li><li>Tu peux passer une question et y revenir. Le bouton « Sujet » ouvre l\'énoncé complet.</li><li>À la fin de l\'heure, ta copie est rendue toute seule.</li></ul><h3>Grille d\'évaluation</h3>'+grille()+'<button type="button" class="btn btn-main ec-go" data-ok>Commencer : le temps démarre</button><p class="ec-dim">Sujet original de Sahalha, sur le modèle de l\'épreuve pratique 2026. Ce n\'est pas un sujet officiel.</p></div>';top()}
+function sujet(o){var d=$(".ec-sh");if(!o){if(!d)return;d.remove();document.body.style.overflow="";var b=$("[data-suj]");if(b)b.focus({preventScroll:true});return}root.insertAdjacentHTML("beforeend",'<div class="ec-sh" role="dialog" aria-modal="true" aria-label="L\'énoncé complet"><div class="ec-shb"><button type="button" class="btn btn-dark btn-sm" data-fer>✕ Fermer</button><div class="ec-pap">'+feuille()+"</div></div></div>");document.body.style.overflow="hidden";$("[data-fer]").focus()}
 /* ----- cadre ----- */
-function shell(){var ex=st.mode=="ex"&&!st.done;clearInterval(tick);focus(true);
- root.innerHTML='<div class="ec-top"><button type="button" class="ec-back" data-home>‹ Sujets</button><b class="ec-no'+(ex?" ex":"")+'">Sujet '+(DATA.indexOf(S)+1)+'</b>'+(ex?'<span class="ec-time" role="timer"></span><button type="button" class="ec-send" data-send>Rendre ma copie</button>':'<span class="ec-md" aria-live="polite"></span>')+'</div><div class="ec-ask" hidden></div><nav class="ec-tabs" aria-label="Questions"></nav><div class="ec-body"></div><button type="button" class="ec-mini" data-mini hidden></button>';
+function shell(){document.body.style.overflow="";var ex=st.mode=="ex"&&!st.done;clearInterval(tick);focus(true);
+ root.innerHTML='<div class="ec-top"><button type="button" class="ec-back" data-home>‹ Sujets</button><b class="ec-no"><button type="button" class="ec-sj" data-suj>📄 Sujet '+(DATA.indexOf(S)+1)+'</button></b>'+(ex?'<span class="ec-time" role="timer"></span><button type="button" class="ec-send" data-send>Rendre ma copie</button>':'<span class="ec-md" aria-live="polite"></span>')+(document.querySelector(".ch-sb")?'<button type="button" class="ec-cmd" data-cmd>🛒 Livre Bac Éco</button>':"")+'</div><div class="ec-ask" hidden></div><nav class="ec-tabs" aria-label="Questions"></nav><div class="ec-body"></div><div class="ec-mini" hidden></div>';
  tabs();ques();
  if(ex){var f=function(){var s=Math.max(0,Math.round((st.end-Date.now())/1e3)),t=$(".ec-time");if(!t)return clearInterval(tick);t.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);t.classList.toggle("low",s<300);if(!s)finish()};tick=setInterval(f,1000);f()}}
 /* note cumulee : a l'entrainement on garde la meilleure reponse de chaque question */
 function best(it){return (st.mode=="tr"&&st.best&&st.best[it.id])||st.res[it.id]||{ok:false,frac:0}}
 function total(){var t=0;items().forEach(function(it){t+=mark(best(it),it.q.pts)});return String(t).replace(".",",")}
 function step(d){var n=st.cur+d,L=items().length,ex=st.mode=="ex"&&!st.done;return n<0?'<button type="button" class="ec-pn" disabled>‹ Précédente</button>':n<L?'<button type="button" class="ec-pn'+(d>0?" nx":"")+'" data-q="'+n+'">'+(d>0?"Suivante ›":"‹ Précédente")+"</button>":'<button type="button" class="ec-pn nx" '+(ex?"data-send>Rendre":"data-bil>Mon bilan")+" ›</button>"}
-function tabs(){var L=items().length,ex=st.mode=="ex"&&!st.done,m=$(".ec-md");if(m)m.innerHTML="Note : <b>"+total()+"</b> / 13";
- $(".ec-tabs").innerHTML=step(-1)+'<div class="ec-qn"><b><span>Question </span>'+(st.cur+1)+" / "+L+"</b><small>"+(cur().a?"Access":"Pandas")+(ex?"<span> · note à la fin</span>":"")+"</small></div>"+step(1)+'<i class="ec-pg"><i style="width:'+Math.round((st.cur+1)/L*100)+'%"></i></i>'}
-function filled(it){return it.a?!!(st.acc[it.id]&&st.acc[it.id].cols.some(function(c){return c.f||c.x})):!!(st.py[it.id]||"").trim()}
+function tabs(){var L=items().length,ex=st.mode=="ex"&&!st.done,m=$(".ec-md");if(m)m.innerHTML="Note : <b>"+total()+"</b> / 20";
+ $(".ec-tabs").innerHTML=step(-1)+'<div class="ec-qn"><b><span>Question </span>'+(st.cur+1)+" / "+L+"</b><small>"+(cur().p=="A"?"Partie A · Access":cur().k0?"Partie B · Python":"Partie B · Pandas")+(ex?"<span> · note à la fin</span>":"")+"</small></div>"+step(1)+'<i class="ec-pg"><i style="width:'+Math.round((st.cur+1)/L*100)+'%"></i></i>'}
+function filled(it){return it.k0?X.filled(S,it,st.et[it.id]):it.a?!!(st.acc[it.id]&&st.acc[it.id].cols.some(function(c){return c.f||c.x})):!!(st.py[it.id]||"").trim()}
 /* ----- question ----- */
 function ques(){var it=cur(),q=it.q,ex=st.mode=="ex"&&!st.done,n=items().length,open=big2();wait=null;
- $(".ec-body").innerHTML='<div class="ec-left"><div class="ec-q"><span class="ec-pt">'+'Question '+(st.cur+1)+' · '+pts(q.pts)+'</span><p>'+esc(q.txt)+'</p></div>'+
-  '<details class="ec-db"'+(open?" open":"")+'><summary>'+(it.a?"📋 Les tables et les données":"📋 Le fichier "+esc(S.csv.nom))+'</summary>'+(it.a?base():csv())+'</details></div><div class="ec-right">'+
-  (it.a?'<div class="ec-acc"></div>':pyBox(it))+
-  '<div class="ec-bar"><button type="button" class="btn btn-dark" data-run>▶ Exécuter</button>'+(ex?"":'<button type="button" class="btn btn-main" data-check>✓ Vérifier</button><button type="button" class="ec-lk" data-hint>💡 Indice</button><button type="button" class="ec-lk" data-sol>👁 Correction</button>')+'</div>'+
+ $(".ec-body").innerHTML='<div class="ec-left"><div class="ec-q"><span class="ec-pt">'+it.lb+' · '+pts(q.pts)+'</span><p>'+esc(q.txt)+'</p></div>'+
+  '<details class="ec-db"'+(open?" open":"")+'><summary>'+docT(it)+'</summary>'+doc(it)+'</details></div><div class="ec-right">'+
+  (it.k0?deja(it)+'<div class="ec-et"></div>':it.a?'<div class="ec-acc"></div>':pyBox(it))+
+  '<div class="ec-bar">'+(it.k0?it.k0=="exp"?'<button type="button" class="btn btn-dark" data-run>Voir l\'aperçu</button>':"":'<button type="button" class="btn btn-dark" data-run>▶ Exécuter</button>')+(ex?"":'<button type="button" class="btn btn-main" data-check>✓ Vérifier</button><button type="button" class="ec-lk" data-hint>💡 Indice</button><button type="button" class="ec-lk" data-sol>👁 Correction</button>')+'</div>'+
   '<div class="ec-fb" aria-live="polite"></div><div class="ec-out"></div><div class="ec-solu"></div>'+
   '<div class="ec-nav">'+step(-1)+step(1)+'</div></div>';
- mini(q.txt);if(it.a)grid();else area();
+ mini(q.txt);if(it.k0)etap();else if(it.a)grid();else area();
  if(st.done){verify();sol()}}
+function docT(it){return it.k0=="sai"?"📋 Les données à saisir":it.k0=="fic"||it.k0=="base"?"📋 Le contexte":it.k0=="tab"||it.k0=="rel"?"📋 La base et sa description":it.a||it.k0?"📋 Les tables et les données":"📋 Le fichier "+esc(S.csv.nom)}
+function doc(it){var k=it.k0;return k=="base"||k=="fic"?'<p class="ec-in">'+esc(S.intro)+"</p>":k=="tab"||k=="rel"?'<p class="ec-in"><span>Clé primaire soulignée, clé étrangère suivie de #.</span></p>'+rep()+(k=="tab"?descr(1):""):k=="sai"?donnees():it.a||k?base():csv()}
+function deja(it){var m={rel:"Les tables sont déjà créées pour toi, avec la bonne réponse.",sai:"Les tables et les relations sont déjà créées pour toi, avec la bonne réponse.",exp:"Les requêtes sont déjà enregistrées pour toi, avec la bonne réponse."}[it.k0];return m?'<p class="ec-dim ec-dj">'+m+"</p>":""}
+function etap(){var it=cur(),e=$(".ec-et");e.innerHTML=X.html(S,it,et(it));if(it.k0=="rel")X.lines(e,et(it))}
+function etapBad(M,go){var it=cur(),v=et(it),f=M.filter(function(m){return m.t})[0];if(f&&go&&!M.some(function(m){return m.t==v.t})){v.t=f.t;etap()}M.forEach(function(m){if(m.t&&m.t!=v.t)return;var e=$('.ec-et [data-w="'+m.w+'"]');if(e)e.classList.add("bad")})}
 var io;
 /* telephone : quand l'enonce sort de l'ecran, il reste resume en haut ; un tap l'ouvre en entier */
-function mini(t){var m=$(".ec-mini");m.hidden=true;m.classList.remove("open");m.innerHTML="<span>"+esc(t)+"</span>";if(io)io.disconnect();if(!window.IntersectionObserver)return;io=new IntersectionObserver(function(e){var x=e[e.length-1];m.hidden=big2()||x.isIntersecting||x.boundingClientRect.top>0;if(m.hidden)m.classList.remove("open")},{rootMargin:"-90px 0px 0px 0px"});io.observe($(".ec-q"))}
+function mini(t){var m=$(".ec-mini");m.hidden=true;m.classList.remove("open");m.innerHTML='<button type="button" data-mini>'+esc(t)+'</button><button type="button" class="ec-sj" data-suj>📄 Sujet</button>';if(io)io.disconnect();if(!window.IntersectionObserver)return;io=new IntersectionObserver(function(e){var x=e[e.length-1];m.hidden=big2()||x.isIntersecting||x.boundingClientRect.top>0||!$(".ec-q");if(m.hidden)m.classList.remove("open")},{rootMargin:"-90px 0px 0px 0px"});io.observe($(".ec-q"))}
 function tbl(heads,rows,cls,ix){return '<div class="ec-sc"><table class="ec-t '+(cls||"")+'"><thead><tr>'+(ix?"<th>"+(ix.h?esc(ix.h):"")+"</th>":"")+heads.map(function(h){return "<th>"+esc(h)+"</th>"}).join("")+"</tr></thead><tbody>"+rows.map(function(r,i){return "<tr>"+(ix?"<th>"+esc(ix[i])+"</th>":"")+r.map(function(c){return c&&c.h!=null?'<td class="ch">'+c.h+"</td>":"<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"}
 function base(){return '<p class="ec-in">'+esc(S.intro)+' <span>Clé primaire soulignée, clé étrangère suivie de #.</span></p>'+S.tables.map(function(t){return '<div class="ec-tb"><p><b>'+t.n+'</b> ('+t.champs.map(function(c){var k=t.pk.indexOf(c[0])>=0,f=t.fk.indexOf(c[0])>=0;return (k?"<u>"+c[0]+"</u>":c[0])+(f?"#":"")}).join(", ")+') <small>'+esc(t.desc)+'.</small></p>'+tbl(t.champs.map(function(c){return c[0]}),S.data[t.n].map(function(r){return r.map(function(v){return esc(typeof v=="number"?A.show(v):v)})}))+'</div>'}).join("")}
 function csv(){return '<p class="ec-in">Le fichier contient '+esc(S.csv.src)+'. Séparateur : point-virgule.</p><pre class="ec-csv">'+esc(['"'+S.csv.cols.join('";"')+'"'].concat(S.csv.rows.map(function(r){return r.map(function(v){return typeof v=="string"?'"'+v+'"':v}).join(";")})).join("\n"))+'</pre>'}
@@ -569,7 +676,7 @@ function pretty(el){var g=acc(cur().id),c=g.cols[+el.dataset.j],k=el.dataset.k,v
 var KEYS=['[',']','(',')','"','=','==','.','_',',','&','>','<',':','{','}'];
 function pyBox(it){
  return (it.k?'<p class="ec-step">'+(it.k>1?"Les questions Pandas d'avant sont déjà faites":"La question d'avant est déjà faite")+' pour toi, avec la bonne réponse : « '+S.csv.df+' » existe.</p>':"")+
-  '<div class="ec-py"><div class="ec-ph"><span>'+S.csv.nom.replace(".csv",".py")+'</span></div><textarea rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Ton code Pandas" placeholder="Écris ton code ici">'+esc(st.py[it.id]||"")+'</textarea><div class="ec-keys" aria-label="Touches rapides">'+KEYS.map(function(k){return '<button type="button" tabindex="-1" data-key="'+esc(k)+'">'+esc(k)+"</button>"}).join("")+'</div></div><details class="ec-an"><summary>📎 L\'annexe Pandas (comme le jour du Bac)</summary>'+annexe()+"</details>"}
+  '<div class="ec-py"><div class="ec-ph"><span>'+S.pyn+".py"+'</span></div><textarea rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Ton code Pandas" placeholder="Écris ton code ici">'+esc(st.py[it.id]||"")+'</textarea><div class="ec-keys" aria-label="Touches rapides">'+KEYS.map(function(k){return '<button type="button" tabindex="-1" data-key="'+esc(k)+'">'+esc(k)+"</button>"}).join("")+'</div></div><details class="ec-an"><summary>📎 L\'annexe Pandas (comme le jour du Bac)</summary>'+annexe()+"</details>"}
 function area(){var t=$("textarea");function fit(){t.style.height="auto";t.style.height=Math.max(120,t.scrollHeight+2)+"px"}t.addEventListener("input",function(){st.py[cur().id]=t.value;dirty();fit()});fit()}
 var AN=[["Importation",['import pandas as pd','import matplotlib.pyplot as plt','df = pd.read_csv("Fichier.csv", sep="séparateur")']],["Informations",["df.shape","df.size","df.info()","df.describe()","df.columns"]],["Afficher",["print(df)",'df["Col"]','df[["Col1", "Col2"]]','df["Col"][début:fin]',"df.loc[ligne]","df.loc[début:fin]","df.loc[[ligne1, ligne2]]",'df.loc[ligne, "Col"]',"df.head(n)","df.tail(n)"]],
  ["Modifier, ajouter",['df.loc[ligne, "Col"] = valeur','df.loc[ligne] = [liste de valeurs]','df["Col"] = valeur ou formule','res = df.rename(columns={"Ancien": "Nouveau"})']],["Supprimer, nettoyer",["res = df.drop([ligne1, ligne2])",'res = df.drop(columns=["Col1", "Col2"])',"df.drop_duplicates()","df.dropna()","df.dropna(axis=1)"]],["Filtrer",['df[df["Col"] opérateur valeur]','df[(condition 1) & (condition 2)]','df[(condition 1) | (condition 2)]']],
@@ -595,7 +702,12 @@ function runPy(){var it=cur(),c=st.py[it.id]||"";if(!c.trim()){say("info","Écri
  if(I.err){if(!I.my.length)$(".ec-out").innerHTML="";say("ko",I.err.m,"Ligne "+(I.err.l||1)+" :")}}
 function nxt(){return !st.done&&st.cur<items().length-1?'<button type="button" class="btn btn-main btn-sm" data-q="'+(st.cur+1)+'">Suivante ›</button>':""}
 function paint(M){M.forEach(function(m){if(m.j>=0){var c=$('[data-c="'+m.j+'"]'),r=c&&(m.l&&$('[data-l="'+m.l+'"]',c));(r||c)&&(r||c).classList.add("bad")}})}
-function verify(){var it=cur(),r;if(it.a){var g=acc(it.id);if(!filled(it)){if(st.done){say("ko","Tu n'as pas répondu à cette question.");return}}
+function verify(){var it=cur(),r;if(it.k0){if(!filled(it)&&!st.done){say("info","Réponds d'abord à la question.");return}if(!filled(it)){say("ko","Tu n'as pas répondu à cette question.");return}
+   r=X.check(S,it,et(it));st.res[it.id]={ok:r.ok,frac:r.frac};root.querySelectorAll(".bad").forEach(function(e){e.classList.remove("bad")});
+   if(r.ok)$(".ec-fb").innerHTML='<div class="ec-say ok"><b>Bravo, c\'est juste !</b>'+nxt()+"</div>";
+   else{var L=r.marks,Z=L.slice(0,6);$(".ec-fb").innerHTML='<div class="ec-say ko"><b>'+(L.length>1?"À corriger ("+L.length+") :":"Pas encore :")+"</b><ul>"+Z.map(function(m){return "<li>"+esc(m.m)+"</li>"}).join("")+(L.length>6?"<li>et "+(L.length-6)+" autre"+(L.length>7?"s":"")+" erreur"+(L.length>7?"s":"")+".</li>":"")+"</ul></div>";etapBad(L,1)}
+   if(it.k0=="exp"&&!st.done)apercu()}
+ else if(it.a){var g=acc(it.id);if(!filled(it)){if(st.done){say("ko","Tu n'as pas répondu à cette question.");return}}
    r=A.check(S,it.q,g);st.res[it.id]={ok:r.ok,frac:r.frac};
    if(!r.err&&!st.done){var p=A.prepare(S,g);if(!r.ok||!p.pars.length)$(".ec-out").innerHTML='<b class="ec-ot">Ton résultat</b>'+sheet(A.run(S,g,A.db(S,0),A.parOf(p,it.q.params||[""])));else $(".ec-out").innerHTML='<b class="ec-ot">Ton résultat avec '+esc(it.q.params[0])+'</b>'+sheet(A.run(S,g,A.db(S,0),A.parOf(p,it.q.params)))}
    root.querySelectorAll(".bad").forEach(function(e){e.classList.remove("bad")});
@@ -604,36 +716,45 @@ function verify(){var it=cur(),r;if(it.a){var g=acc(it.id);if(!filled(it)){if(st
  else{var c=st.py[it.id]||"";if(!c.trim()){if(st.done)say("ko","Tu n'as pas répondu à cette question.");else say("info","Écris d'abord ton code.");return}r=P.check(S,it.k,c);st.res[it.id]={ok:r.ok,frac:r.frac};runPy();if(r.ok)$(".ec-fb").innerHTML='<div class="ec-say ok"><b>Bravo, c\'est juste !</b>'+nxt()+'</div>';else say("ko",r.m,r.err?"Ligne "+(r.l||1)+" :":"Pas encore :")}
  if(st.mode=="tr"){var B=st.best||(st.best={}),o=B[it.id];if(!o||r.ok||mark(r,it.q.pts)>mark(o,it.q.pts))B[it.id]={ok:r.ok,frac:r.frac}}
  save();tabs()}
-function sol(){var it=cur(),q=it.q,h='<div class="ec-sl"><h3>Correction</h3>';if(it.a){var R=A.refQ(q),mj=R.type=="maj",L=["Champ","Table"].concat(mj?["Mise à jour"]:(R.tot?["Opération"]:[]).concat(["Tri","Afficher"]),["Critères"]);
+function apercu(){var v=et(cur());if(v.o!="R1"){$(".ec-out").innerHTML='<p class="ec-dim">Choisis d\'abord la requête demandée.</p>';return}$(".ec-out").innerHTML='<b class="ec-ot">Aperçu de « '+esc(v.n||"R1.txt")+' »</b><pre class="ec-csv">'+esc(X.csv(S,v))+"</pre>"}
+function solE(it){var g=X.good(S,it),k=it.k0;
+ if(k=="base"||k=="fic")return tbl(["Réglage","Réponse"],[["Nom du fichier",esc(g.n)+(k=="base"?".accdb":".py")],["Dossier",esc(g.d)]]);
+ if(k=="exp")return tbl(["Réglage","Réponse"],[["Objet à exporter","Requête R1"],["Nom du fichier",g.n],["Séparateur de champs","Point-virgule ;"],["Noms des champs sur la première ligne","☑"],["Symbole décimal (Avancé)","Point ."],["Page de codes (Avancé)","Unicode (UTF-8)"]])+'<p class="ec-dim">Dans le vrai Access : clic droit sur R1, Exporter, Fichier texte, Délimité.</p>';
+ if(k=="rel")return "<ul class=\"ec-why\">"+g.L.map(function(l){return "<li><b>"+l.a+" (1) — "+l.b+" (∞)</b>, intégrité référentielle cochée.</li>"}).join("")+"</ul>";
+ return S.tables.map(function(t){return '<div class="ec-tb"><p><b>'+t.n+"</b></p>"+(k=="tab"?tbl(["Champ","Type","Taille","Format","Valide si"],g[t.n].map(function(x){return [(x.k?"🔑 ":"")+x.n,x.t,x.s,x.f,esc(x.v)]})):tbl(t.champs.map(function(c){return c[0]}),g[t.n].map(function(r){return r.map(esc)})))+"</div>"}).join("")}
+function sol(){if(cur().k0){$(".ec-solu").innerHTML='<div class="ec-sl"><h3>Correction</h3>'+solE(cur())+"</div>";return}var it=cur(),q=it.q,h='<div class="ec-sl"><h3>Correction</h3>';if(it.a){var R=A.refQ(q),mj=R.type=="maj",L=["Champ","Table"].concat(mj?["Mise à jour"]:(R.tot?["Opération"]:[]).concat(["Tri","Afficher"]),["Critères"]);
    h+=tbl([""].concat(R.cols.map(function(_,i){return "Colonne "+(i+1)})),L.map(function(l){return ["<b>"+l+"</b>"].concat(R.cols.map(function(c){var a=c.f.split(".");return esc(l=="Champ"?a[1]:l=="Table"?a[0]:l=="Mise à jour"?c.maj:l=="Opération"?A.OPN[c.op]:l=="Tri"?{C:"Croissant",D:"Décroissant"}[c.tri]||"":l=="Afficher"?(c.show?"☑":"☐"):c.crit)}))}),"so")+
    '<ul class="ec-why">'+q.why.map(function(w){return "<li><b>« "+esc(w[0].replace(/[«»]\s?|\s?»/g,"").trim())+" »</b> → "+esc(w[1])+".</li>"}).join("")+"</ul>";var p=A.prepare(S,R);h+='<b class="ec-ot">Résultat attendu'+(q.params?" avec "+esc(q.params[0]):"")+"</b>"+sheet(A.run(S,R,A.db(S,0),A.parOf(p,q.params||[])))}
   else{h+='<pre class="ec-code">'+esc(q.py)+"</pre><p>"+esc(q.why)+"</p>";var I=P.run(S,it.k,q.py,0);if(I.my.length)h+='<b class="ec-ot">Résultat attendu</b>'+I.my.map(res).join("")}
   $(".ec-solu").innerHTML=h+"</div>"}
-function finish(){if(!st||st.done)return;clearInterval(tick);items().forEach(function(it){var r;if(!filled(it))r={ok:false,frac:0};else if(it.a)r=A.check(S,it.q,acc(it.id));else r=P.check(S,it.k,st.py[it.id]);st.res[it.id]={ok:r.ok,frac:r.frac}});st.done=1;st.cur=0;save();report()}
-function report(){clearInterval(tick);focus(true);var g=function(a,m){var t=0,h=items().map(function(it,i){if(!!it.a!=a)return "";var r=best(it),k=mark(r,it.q.pts);t+=k;return '<li><button type="button" data-rev="'+i+'"><b>'+(i+1)+'</b><span>'+esc(it.q.txt)+'</span><em class="'+(r.ok?"ok":k?"mi":"ko")+'">'+String(k).replace(".",",")+" / "+String(it.q.pts).replace(".",",")+"</em></button></li>"}).join("");return "<h3>"+m+" : "+String(t).replace(".",",")+" / "+(a?6:7)+"</h3><ul>"+h+"</ul>"};
- root.innerHTML='<div class="ec-rep"><p class="ec-note"><b>'+total()+'</b> / 13</p><p>Note calculée par l\'outil, à titre indicatif. '+(st.mode=="tr"?"Touche une question pour la reprendre.":"Touche une question pour voir ta réponse et la correction.")+'</p>'+g(true,"Requêtes Access")+g(false,"Pandas")+'<div class="ec-nav"><button type="button" class="btn btn-light" data-home>‹ Sujets</button>'+(st.mode=="tr"?'<button type="button" class="btn btn-light" data-re>Recommencer à zéro</button>':'<button type="button" class="btn btn-main" data-rev="0">Voir la correction</button>')+'</div></div>';top()}
+function finish(){if(!st||st.done)return;clearInterval(tick);items().forEach(function(it){var r;if(!filled(it))r={ok:false,frac:0};else if(it.k0)r=X.check(S,it,et(it));else if(it.a)r=A.check(S,it.q,acc(it.id));else r=P.check(S,it.k,st.py[it.id]);st.res[it.id]={ok:r.ok,frac:r.frac}});st.done=1;st.cur=0;sujet(0);save();report()}
+function report(){clearInterval(tick);focus(true);var g=function(p,m){var h=items().map(function(it,i){if(it.p!=p)return "";var r=best(it),k=mark(r,it.q.pts);return '<li><button type="button" data-rev="'+i+'"><b>'+it.lb+'</b><span>'+esc(it.q.txt)+'</span><em class="'+(r.ok?"ok":k?"mi":"ko")+'">'+vir(k)+" / "+vir(it.q.pts)+"</em></button></li>"}).join("");return "<h3>"+m+"</h3><ul>"+h+"</ul>"};
+ root.innerHTML='<div class="ec-rep"><p class="ec-note"><b>'+total()+'</b> / 20</p><p>Note calculée par l\'outil, à titre indicatif, avec le barème de l\'épreuve 2026. '+(st.mode=="tr"?"Touche une question pour la reprendre.":"Touche une question pour voir ta réponse et la correction.")+'</p>'+grille(1)+livre()+g("A","Partie A : Access")+g("B","Partie B : Python et Pandas")+'<div class="ec-nav"><button type="button" class="btn btn-light" data-home>‹ Sujets</button>'+(st.mode=="tr"?'<button type="button" class="btn btn-light" data-re>Recommencer à zéro</button>':'<button type="button" class="btn btn-main" data-rev="0">Voir la correction</button>')+'</div></div>';top()}
 function ask(){var V=items().map(function(x,i){return filled(x)?-1:i}).filter(function(i){return i>=0}),n=V.length,b=$(".ec-ask");b.hidden=false;b.innerHTML='<p>'+(n?"Il reste "+n+" question"+(n>1?"s":"")+" sans réponse. ":"")+'Rendre ta copie maintenant ?</p>'+(n?'<div class="ec-vd">'+V.map(function(i){return '<button type="button" data-q="'+i+'" aria-label="Aller à la question '+(i+1)+'">'+(i+1)+"</button>"}).join("")+"</div>":"")+'<button type="button" class="btn btn-main btn-sm" data-yes>Oui, rendre</button><button type="button" class="ec-lk" data-no>Continuer</button>';top()}
 function click(e){var b=e.target.closest("button");if(!b||!root.contains(b))return;var d=b.dataset,g;
  if("go" in d)return start(+d.s,d.go);if("home" in d)return quit();if("rev" in d){st.cur=+d.rev;save();shell();top();return}
  if("bil" in d)return report();if("re" in d){if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Tout effacer ? Touche encore";return}st=fresh("tr");save();shell();top();return}
+ if("cmd" in d){var ca=document.querySelector(".ch-sb a");if(ca)ca.click();return}if("ok" in d){st.end=Date.now()+DUREE*6e4;return go()}if("suj" in d)return sujet(1);if("fer" in d)return sujet(0);
+ if("et" in d){var it=cur(),w=X.act(S,it,et(it),d.et),y=d.et;if(w)dirty();else save();etap();var nb=$('.ec-et [data-et="'+y+'"]');if(nb)nb.focus({preventScroll:true});return}
  if("send" in d)return ask();if("yes" in d)return finish();if("no" in d){$(".ec-ask").hidden=true;return}
  if("q" in d){$(".ec-ask").hidden=true;st.cur=+d.q;save();tabs();ques();top();return}
- if("run" in d){cur().a?runAcc():runPy();see($(".ec-out"));return}if("check" in d){verify();see($(".ec-fb"));return}
+ if("run" in d){cur().k0?apercu():cur().a?runAcc():runPy();see($(".ec-out"));return}if("check" in d){verify();see($(".ec-fb"));return}
  if("hint" in d){say("info",cur().q.indice,"Indice :");see($(".ec-fb"));return}if("sol" in d){var s=$(".ec-solu");if(s.innerHTML)s.innerHTML="";else{sol();see(s)}return}
- if("mini" in d){b.classList.toggle("open");return}if("or" in d){var oc=b.closest(".ec-c");oc.classList.add("or");$('[data-k=ou]',oc).focus();return}
+ if("mini" in d){b.parentNode.classList.toggle("open");return}if("or" in d){var oc=b.closest(".ec-c");oc.classList.add("or");$('[data-k=ou]',oc).focus();return}
  if("key" in d){var t=$("textarea"),a=t.selectionStart,z=t.selectionEnd;t.value=t.value.slice(0,a)+d.key+t.value.slice(z);t.focus({preventScroll:true});t.selectionStart=t.selectionEnd=a+d.key.length;t.dispatchEvent(new Event("input"));return}
  if(!cur()||!cur().a)return;g=acc(cur().id);
  if("type" in d){g.type=d.type;dirty();grid()}else if("tot" in d){g.tot=g.tot?0:1;dirty();grid()}
  else if("tb" in d){var i=g.tables.indexOf(d.tb);if(i<0)g.tables.push(d.tb);else{g.tables.splice(i,1);g.cols=g.cols.filter(function(c){return c.f.split(".")[0]!=d.tb})}dirty();grid()}
  else if("f" in d)put(d.f);else if("add" in d){g.cols.push(col());save();grid()}
  else if("del" in d){g.cols.splice(+d.del,1);dirty();grid()}}
-function change(e){var t=e.target,k=t.dataset&&t.dataset.k;if(!k||!S)return;var g=acc(cur().id),c=g.cols[+t.dataset.j];
+function change(e){var t=e.target,k=t.dataset&&t.dataset.k;if(S&&t.dataset&&"e" in t.dataset){if(e.type=="input"&&(t.tagName=="SELECT"||t.type=="checkbox"))return;var it=cur(),v=et(it),re=X.chg(S,it,v,t.dataset.e,t);if(e.type=="input"||t.tagName=="SELECT"||t.type=="checkbox")dirty();else save();if(re)etap();
+  if(it.k0=="sai"&&e.type=="change")root.querySelectorAll(".ec-or2").forEach(function(p,i){var o=X.orphan(S,v,v.t,i);p.textContent=o;p.hidden=!o});return}if(!k||!S)return;var g=acc(cur().id),c=g.cols[+t.dataset.j];
  if(e.type=="input"){if(t.tagName=="INPUT"&&t.type!="checkbox"){c[k]=t.value;dirty()}return}
  if(t.type=="checkbox"){c.show=t.checked?1:0;dirty();return}
  if(t.tagName=="SELECT"){c[k]=t.value;if(k=="f"&&t.value!="*x")c.x="";if(k=="op"&&t.value=="W")c.show=0;if(k=="op"&&t.value!="W"&&!c.show)c.show=1;dirty();if(k=="f"||k=="op")grid();return}
  pretty(t)}
 ECO.mount=function(el,data){root=el;DATA=data;root.addEventListener("click",click);root.addEventListener("change",change);root.addEventListener("input",change);
  root.addEventListener("submit",function(e){e.preventDefault();if(!wait)return;var v={};wait.forEach(function(p,i){v[p]=e.target["p"+i].value});runAcc(v)});
- ["focusin","focusout"].forEach(function(n){root.addEventListener(n,function(e){if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName)&&e.target.type!="checkbox")document.body.classList.toggle("tr-typing",n=="focusin")})});window.addEventListener("popstate",function(){if(S){home();top()}});try{if(history.state&&history.state.eco)history.replaceState(null,"")}catch(e){}home()};
+ ["focusin","focusout"].forEach(function(n){root.addEventListener(n,function(e){if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName)&&e.target.type!="checkbox")document.body.classList.toggle("tr-typing",n=="focusin")})});window.addEventListener("popstate",function(){if(S){sujet(0);home();top()}});window.addEventListener("resize",function(){if(S&&st&&$(".ec-rl"))X.lines($(".ec-et"),et(cur()))});document.addEventListener("keydown",function(e){if(e.key=="Escape"&&S&&$(".ec-sh"))sujet(0)});try{if(history.state&&history.state.eco)history.replaceState(null,"")}catch(e){}home()};
 var el=document.getElementById("eco"),js=document.getElementById("eco-data");if(el&&js)ECO.mount(el,JSON.parse(js.textContent).sujets);
 })();

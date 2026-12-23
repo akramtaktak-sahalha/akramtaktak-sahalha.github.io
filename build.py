@@ -1011,7 +1011,7 @@ def eco_try(ch):
 def eco_block(c):
     """Lien vers le sujet blanc interactif (Access + Pandas) sur la page du Bac Éco."""
     if c["notif"] != "baceco": return ""
-    return f"""<section class="trs"><div class="wrap"><a class="hm-tr reveal" href="/{ECO_PATH}"><i aria-hidden="true">✓</i><span><b>Sujet blanc interactif : Access et Pandas</b><small>Remplis la grille Access, écris ton code Pandas, et l'outil corrige tes erreurs. Gratuit, sans compte.</small></span><em>S'entraîner →</em></a></div></section>"""
+    return f"""<section class="trs"><div class="wrap"><a class="hm-tr reveal" href="/{ECO_PATH}"><i aria-hidden="true">✓</i><span><b>Sujet blanc interactif : Access et Pandas</b><small>L'épreuve pratique complète, notée sur 20. L'outil t'explique tes erreurs. Gratuit, sans compte.</small></span><em>S'entraîner →</em></a></div></section>"""
 def eco_page():
     """Sujet blanc interactif du Bac Éco. Données : content/sujets-eco.json ; moteur : assets/eco.js + eco.css (chargés seulement ici)."""
     path = ECO_PATH; url = f"{BASE}/{path}"
@@ -1028,23 +1028,34 @@ def eco_page():
         L.append(["Critères"] + [x.get("crit", "") for x in cs])
         return _blocks([{"table": {"head": [""] + [f"Colonne {i + 1}" for i in range(len(cs))], "rows": L}}])
     clean = lambda s: re.sub(r"[«»]", "", s).strip()
+    TYP = {"T": "Texte court", "N": "Numérique", "D": "Date/Heure"}
+    tab = lambda h, rows: _blocks([{"table": {"head": h, "rows": rows}}])
+    cor = lambda lb, q, x: f'<details class="ecp-c"><summary>{lb} ({pt(q["pts"])}) : {esc(q["txt"])}</summary>{x}</details>'
     suj = ""
     for i, s in enumerate(data["sujets"]):
+        P = {q["id"]: q for q in s["pre"]}; D = "C:\\Bac2027\\123456"
+        et = (cor("1)", P["base"], tab(["Réglage", "Réponse"], [["Nom du fichier", s["base"] + ".accdb"], ["Dossier", D]]))
+              + cor("2) Tables", P["tab"], "".join(f'<p><b>{t["n"]}</b></p>' + tab(["Champ", "Type", "Taille", "Format", "Valide si"], [[f[0] + (" (clé primaire)" if f[0] in t["pk"] else ""), TYP[f[1]], f[2], f[3], f[5]] for f in t["champs"]]) for t in s["tables"]))
+              + cor("2) Relations", P["rel"], '<ul class="ch-list">' + "".join(f"<li>{a}.{k} (1) → {b}.{k} (∞), avec l'intégrité référentielle.</li>" for a, b, k in s["rel"]) + "</ul>")
+              + cor("3)", P["sai"], "".join(f'<p><b>{t["n"]}</b></p>' + tab([f[0] for f in t["champs"]], [[str(v).replace(".", ",") for v in r] for r in s["data"][t["n"]]]) for t in s["tables"])))
+        ex = cor("5)", s["exp"], tab(["Réglage", "Réponse"], [["Objet à exporter", "Requête R1"], ["Nom du fichier", s["csv"]["nom"]], ["Séparateur de champs", "Point-virgule"], ["Noms des champs sur la première ligne", "Oui"], ["Symbole décimal", "Point"], ["Page de codes", "Unicode (UTF-8)"]]))
+        fi = cor("1)", s["fic"], f'<p>Nouveau fichier, puis Enregistrer sous : « {s["pyn"]}.py » dans {D}.</p>')
         sch = "".join("<li><b>" + t["n"] + "</b> (" + ", ".join((f"<u>{f[0]}</u>" if f[0] in t["pk"] else f[0]) + ("#" if f[0] in t["fk"] else "") for f in t["champs"]) + f") : {esc(t['desc'])}.</li>" for t in s["tables"])
-        rq = "".join(f'<details class="ecp-c"><summary>{q["id"]} ({pt(q["pts"])}) : {esc(q["txt"])}</summary>{grille(q)}<ul class="ch-list">' + "".join(f"<li>« {esc(clean(a))} » → {esc(b)}.</li>" for a, b in q["why"]) + "</ul></details>" for q in s["req"])
-        pq = "".join(f'<details class="ecp-c"><summary>{q["id"]}) ({pt(q["pts"])}) {esc(q["txt"])}</summary>' + _blocks([{"pre": q["py"], "lang": "Python"}]) + f'<p>{esc(q["why"])}</p></details>' for q in s["pd"])
-        suj += f'<h2>Sujet {i + 1} : {esc(s["titre"])}</h2><p>{esc(s["intro"])} Clé primaire soulignée, clé étrangère suivie de #.</p><ul class="ch-list">{sch}</ul><h3>Partie A : les requêtes Access (6 points)</h3>{rq}<h3>Partie B : Pandas (7 points)</h3><p>Le fichier « {esc(s["csv"]["nom"])} » contient {esc(s["csv"]["src"])}. Touche une question pour voir la correction.</p>{pq}'
-    faq = [("Comment s'entraîner aux requêtes Access sans installer Access ?", "Sur cette page : tu ajoutes les tables, tu remplis la grille (Champ, Tri, Afficher, Critères), puis tu touches Exécuter pour voir le résultat et Vérifier pour voir la case fausse. Ça marche aussi sur téléphone. Pour créer les tables et les relations, il faut quand même t'entraîner dans le vrai Access."),
-           ("Que contient l'épreuve pratique d'informatique du Bac Économie et Gestion ?", "Elle dure 1 heure et elle est notée sur 20, avec un coefficient de 0,5. La partie Access vaut 13 points : créer la base, les tables et les relations, saisir les données, créer les requêtes et exporter un résultat en CSV. La partie Pandas vaut 7 points."),
+        rq = "".join(f'<details class="ecp-c"><summary>4) {q["id"]} ({pt(q["pts"])}) : {esc(q["txt"])}</summary>{grille(q)}<ul class="ch-list">' + "".join(f"<li>« {esc(clean(a))} » → {esc(b)}.</li>" for a, b in q["why"]) + "</ul></details>" for q in s["req"])
+        pq = "".join(f'<details class="ecp-c"><summary>2) {q["id"]}) ({pt(q["pts"])}) {esc(q["txt"])}</summary>' + _blocks([{"pre": q["py"], "lang": "Python"}]) + f'<p>{esc(q["why"])}</p></details>' for q in s["pd"])
+        suj += f'<h2>Sujet {i + 1} : {esc(s["titre"])}</h2><p>{esc(s["intro"])} Clé primaire soulignée, clé étrangère suivie de #.</p><ul class="ch-list">{sch}</ul><h3>Partie A : Access (13 points)</h3>{et}{rq}{ex}<h3>Partie B : Python et Pandas (7 points)</h3><p>Le fichier « {esc(s["csv"]["nom"])} » contient {esc(s["csv"]["src"])}. Touche une question pour voir la correction.</p>{fi}{pq}'
+    faq = [("Comment s'entraîner aux requêtes Access sans installer Access ?", "Sur cette page : tu ajoutes les tables, tu remplis la grille (Champ, Tri, Afficher, Critères), puis tu touches Exécuter pour voir le résultat et Vérifier pour voir la case fausse. Tu peux aussi créer les tables, les relations et saisir les données. Ça marche sur téléphone. Avant l'épreuve, refais au moins un sujet dans le vrai Access, pour connaître ses menus."),
+           ("Que contient l'épreuve pratique d'informatique du Bac Économie et Gestion ?", "Elle dure 1 heure et elle est notée sur 20, avec un coefficient de 0,5. La partie Access vaut 13 points : créer la base, les tables et les relations, saisir les données, créer les requêtes et exporter un résultat en CSV. La partie Python et Pandas vaut 7 points : créer le fichier, puis écrire les instructions."),
+           ("Comment la note sur 20 est-elle calculée ?", "Avec le barème de la grille d'évaluation 2026 : Access 0,5 + 3 + 2,25 + 6 + 1,25 et Pandas 0,5 + 6,5. À l'intérieur d'une question, l'outil donne une partie des points selon ce qui est juste. C'est une note indicative : le jour du Bac, c'est le correcteur qui décide."),
            ("Ces sujets sont-ils de vrais sujets du Bac ?", "Non. Ce sont des sujets originaux, écrits par Sahalha dans le style de l'épreuve pratique : les mêmes types de questions et la même annexe Pandas."),
            ("Est-ce que mes réponses sont envoyées quelque part ?", "Non. La correction se fait dans ton téléphone ou ton ordinateur. Tes réponses restent sur ton appareil, pour que tu puisses continuer plus tard.")]
     les = "".join(f'<a class="chip-link" href="/chapitres/{x}/">{esc(CHAP_BY_SLUG[x]["name"])} <span>→</span></a>' for x in ("requetes-selection-access", "requetes-action-access", "pandas-premiers-pas", "manipuler-dataframe-pandas", "analyser-donnees-pandas") if x in CHAP_BY_SLUG)
     c = next(c for c in CLASSES if c["notif"] == "baceco")
     title = "Exercices Access et Pandas Bac Éco : sujet blanc corrigé"
-    desc = "Bac Éco : entraîne-toi aux requêtes Access et à Pandas en ligne. Remplis la grille, exécute, et vois ton erreur expliquée. 2 sujets corrigés, gratuits, sans compte."
+    desc = "Bac pratique Éco : 2 sujets blancs complets sur 20, à faire en ligne. Tables, relations, requêtes Access et Pandas, corrigés avec ton erreur expliquée. Gratuit."
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": ["WebApplication", "LearningResource"], "name": "Sujet blanc interactif Bac Économie et Gestion : Access et Pandas", "url": url, "description": desc, "inLanguage": "fr-TN", "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "browserRequirements": "JavaScript", "isAccessibleForFree": True,
-         "educationalLevel": "4ème Économie et Gestion", "learningResourceType": "Exercices corrigés", "teaches": ["Requêtes Access", "Pandas"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TND"}, "publisher": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"}},
+         "educationalLevel": "4ème Économie et Gestion", "learningResourceType": "Exercices corrigés", "teaches": ["Tables et relations Access", "Requêtes Access", "Pandas"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TND"}, "publisher": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"}},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": c["short"], "item": f"{BASE}/{c['slug']}/"}, {"@type": "ListItem", "position": 3, "name": "Sujet blanc Access et Pandas", "item": url}]}, faq_ld(faq)]}
     dj = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     body = f"""{nav(path)}
@@ -1052,10 +1063,10 @@ def eco_page():
 <div class="wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/{c['slug']}/">{esc(c['short'])}</a> › Sujet blanc</nav>
 <h1>Exercices Access et Pandas, Bac Éco <small>sujet blanc interactif, corrigé tout de suite</small></h1>
-<p class="ch-intro">Lis l'énoncé, remplis la grille comme dans Access, puis vérifie : tu vois la case fausse et pourquoi. Ensuite, passe à Pandas, comme dans la vraie épreuve pratique.</p>
+<p class="ch-intro">L'épreuve pratique complète, sur 20 : crée la base, remplis les requêtes comme dans Access, puis passe à Pandas. Vérifie quand tu veux : tu vois la case fausse et pourquoi.</p>
 <div class="eco" id="eco"><noscript>Active JavaScript pour répondre en ligne. Les deux sujets et leurs corrections sont juste en dessous.</noscript></div>
 <script type="application/json" id="eco-data">{dj}</script>
-<div class="ecp-t"><h2>Ce que tu travailles ici</h2><p>L'épreuve pratique dure 1 heure et elle est notée sur 20 : 13 points pour Access et 7 points pour Pandas. Ici, tu travailles les requêtes (6 points) et Pandas (7 points), donc 13 points sur 20. La création des tables, les relations, la saisie et l'export se font dans le vrai Access.</p>
+<div class="ecp-t"><h2>Ce que tu travailles ici</h2><p>L'épreuve pratique dure 1 heure et elle est notée sur 20 : 13 points pour Access et 7 points pour Pandas. Chaque sujet suit la même grille : créer la base, les tables et les relations, saisir les données, écrire les requêtes, régler l'export en CSV, puis Python et Pandas. Pour aller plus vite, une partie des données est déjà saisie, et aucun vrai fichier n'est créé.</p>
 {suj}
 <h2>Revoir les cours</h2><div class="chap-links">{les}</div>
 <section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>

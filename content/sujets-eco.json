@@ -12,19 +12,39 @@
      "champs": [
       [
        "CodeV",
-       "T"
+       "T",
+       "3",
+       "",
+       "",
+       "",
+       "Code d'une voiture"
       ],
       [
        "Marque",
-       "T"
+       "T",
+       "20",
+       "",
+       "",
+       "",
+       "Marque d'une voiture"
       ],
       [
        "Categorie",
-       "T"
+       "T",
+       "20",
+       "",
+       "",
+       "",
+       "Catégorie d'une voiture"
       ],
       [
        "PrixJour",
-       "N"
+       "N",
+       "Réel simple",
+       "",
+       "Supérieur à 0",
+       ">0",
+       "Prix de location par jour, en dinars"
       ]
      ],
      "pk": [
@@ -38,15 +58,30 @@
      "champs": [
       [
        "NumCl",
-       "T"
+       "T",
+       "3",
+       "",
+       "",
+       "",
+       "Numéro d'un client"
       ],
       [
        "NomCl",
-       "T"
+       "T",
+       "30",
+       "",
+       "",
+       "",
+       "Prénom et nom d'un client"
       ],
       [
        "Ville",
-       "T"
+       "T",
+       "20",
+       "",
+       "",
+       "",
+       "Ville d'un client"
       ]
      ],
      "pk": [
@@ -60,19 +95,39 @@
      "champs": [
       [
        "NumCl",
-       "T"
+       "T",
+       "3",
+       "",
+       "",
+       "",
+       "Numéro du client"
       ],
       [
        "CodeV",
-       "T"
+       "T",
+       "3",
+       "",
+       "",
+       "",
+       "Code de la voiture louée"
       ],
       [
        "DateLoc",
-       "D"
+       "D",
+       "",
+       "Date, abrégé",
+       "",
+       "",
+       "Date de début de la location"
       ],
       [
        "NbJours",
-       "N"
+       "N",
+       "Entier",
+       "",
+       "Compris entre 1 et 30",
+       "Entre 1 Et 30",
+       "Durée de la location, en jours"
       ]
      ],
      "pk": [
@@ -315,11 +370,22 @@
     {
      "id": "R1",
      "pts": 1,
-     "txt": "Afficher la marque, la catégorie et le prix par jour (Marque, Categorie, PrixJour) des voitures dont le prix dépasse 100 dinars par jour, de la plus chère à la moins chère.",
+     "txt": "Afficher toutes les locations (NomCl, Ville, CodeV, Marque, Categorie, PrixJour, NbJours).",
      "tables": [
+      "CLIENT",
+      "LOCATION",
       "VOITURE"
      ],
      "cols": [
+      {
+       "f": "CLIENT.NomCl"
+      },
+      {
+       "f": "CLIENT.Ville"
+      },
+      {
+       "f": "VOITURE.CodeV"
+      },
       {
        "f": "VOITURE.Marque"
       },
@@ -327,26 +393,27 @@
        "f": "VOITURE.Categorie"
       },
       {
-       "f": "VOITURE.PrixJour",
-       "tri": "D",
-       "crit": ">100"
+       "f": "VOITURE.PrixJour"
+      },
+      {
+       "f": "LOCATION.NbJours"
       }
      ],
      "why": [
       [
-       "la marque, la catégorie et le prix",
-       "les 3 champs à afficher, tous dans VOITURE"
+       "NomCl, Ville",
+       "ces champs sont dans CLIENT"
       ],
       [
-       "dépasse 100",
-       "Critères sous PrixJour : >100. 100 n'est pas compris"
+       "CodeV, Marque, Categorie, PrixJour",
+       "ces champs sont dans VOITURE"
       ],
       [
-       "de la plus chère à la moins chère",
-       "Tri Décroissant sous PrixJour"
+       "toutes les locations, avec NbJours",
+       "NbJours est dans LOCATION, et il n'y a aucune condition : la ligne Critères reste vide"
       ]
      ],
-     "indice": "Tous les champs sont dans une seule table. « Dépasse 100 » : est-ce que 100 doit passer ?"
+     "indice": "Cherche dans quelle table est chaque champ : il faut les 3 tables. « Toutes » : est-ce qu'il y a une condition ?"
     },
     {
      "id": "R2",
@@ -507,7 +574,7 @@
    "csv": {
     "nom": "Locations.csv",
     "df": "locations",
-    "src": "toutes les locations, avec le client et la voiture (avant l'augmentation des prix)",
+    "src": "le résultat de R1 (exporté avant d'exécuter R5)",
     "cols": [
      "NomCl",
      "Ville",
@@ -700,7 +767,7 @@
     },
     {
      "id": "d",
-     "pts": 1.25,
+     "pts": 1,
      "txt": "Calculer, dans une nouvelle colonne à nommer « Montant », le montant de chaque location (PrixJour * NbJours), puis afficher le DataFrame.",
      "py": "locations[\"Montant\"] = locations[\"PrixJour\"] * locations[\"NbJours\"]\nprint(locations)",
      "vars": [
@@ -712,7 +779,7 @@
     },
     {
      "id": "e",
-     "pts": 1.25,
+     "pts": 1,
      "txt": "Afficher le nom du client, la marque et le nombre de jours (NomCl, Marque, NbJours) des locations de plus de 5 jours.",
      "py": "print(locations[locations[\"NbJours\"] > 5][[\"NomCl\", \"Marque\", \"NbJours\"]])",
      "out": 1,
@@ -740,7 +807,66 @@
      "why": "plot.bar dessine les barres : x pour l'axe horizontal, y pour les hauteurs. plt.show() ouvre la fenêtre du graphique.",
      "indice": "Cherche « Création d'un graphique » dans l'annexe : plot.bar avec x, y, title et color. Puis affiche-le avec show()."
     }
-   ]
+   ],
+   "miss": {
+    "VOITURE": [
+     5
+    ],
+    "CLIENT": [
+     2,
+     3
+    ],
+    "LOCATION": [
+     5,
+     6,
+     7
+    ]
+   },
+   "pyn": "AnalyseLocations",
+   "pre": [
+    {
+     "id": "base",
+     "k": "base",
+     "pts": 0.5,
+     "txt": "Créer, dans ton dossier de travail C:\\Bac2027\\123456, la base de données à nommer « GestionLocation ».",
+     "indice": "Deux choses à régler : le nom du fichier et le dossier. Access propose un autre nom et un autre dossier : change-les."
+    },
+    {
+     "id": "tab",
+     "k": "tab",
+     "pts": 2.25,
+     "txt": "Créer les tables de cette base de données, en respectant les clés primaires, les types, les tailles, les formats et les contraintes de la description.",
+     "indice": "Prends les tables une par une. La représentation textuelle donne les champs et la clé primaire (soulignée). La description donne le type, la taille, le format et la contrainte, à écrire dans « Valide si »."
+    },
+    {
+     "id": "rel",
+     "k": "rel",
+     "pts": 0.75,
+     "txt": "Créer les relations entre les tables, en appliquant l'intégrité référentielle.",
+     "indice": "Chaque clé étrangère (suivie de #) est liée à la clé primaire de même nom, dans une autre table."
+    },
+    {
+     "id": "sai",
+     "k": "sai",
+     "pts": 2.25,
+     "txt": "Remplir les tables par les données de l'énoncé.",
+     "indice": "Commence par les tables qui n'ont pas de clé étrangère. Access refuse une ligne si le code lié n'existe pas encore dans l'autre table."
+    }
+   ],
+   "exp": {
+    "id": "exp",
+    "k": "exp",
+    "pts": 1.25,
+    "txt": "Exporter, dans ton dossier de travail et sous le nom « Locations.csv », le résultat de la requête R1 au format csv (point-virgule comme séparateur de champs, point comme séparateur décimal, page de codes Unicode « UTF-8 », noms des champs sur la première ligne).",
+    "indice": "Lis la parenthèse de l'énoncé : chaque morceau correspond à un réglage de l'assistant d'exportation."
+   },
+   "fic": {
+    "id": "fic",
+    "k": "fic",
+    "pts": 0.5,
+    "txt": "Créer un fichier Python et l'enregistrer sous le nom « AnalyseLocations » dans ton dossier de travail C:\\Bac2027\\123456.",
+    "indice": "Même chose que pour la base : le nom et le dossier demandés dans l'énoncé."
+   }
   },
   {
    "id": "s2",
@@ -754,15 +880,30 @@
      "champs": [
       [
        "IdArt",
-       "T"
+       "T",
+       "3",
+       "",
+       "",
+       "",
+       "Identifiant d'un artisan"
       ],
       [
        "NomArt",
-       "T"
+       "T",
+       "30",
+       "",
+       "",
+       "",
+       "Prénom et nom d'un artisan"
       ],
       [
        "Region",
-       "T"
+       "T",
+       "20",
+       "",
+       "",
+       "",
+       "Région d'un artisan"
       ]
      ],
      "pk": [
@@ -776,27 +917,57 @@
      "champs": [
       [
        "RefP",
-       "T"
+       "T",
+       "3",
+       "",
+       "",
+       "",
+       "Référence d'un produit"
       ],
       [
        "LibP",
-       "T"
+       "T",
+       "30",
+       "",
+       "",
+       "",
+       "Libellé d'un produit"
       ],
       [
        "Categorie",
-       "T"
+       "T",
+       "20",
+       "",
+       "",
+       "",
+       "Catégorie d'un produit"
       ],
       [
        "PrixU",
-       "N"
+       "N",
+       "Réel simple",
+       "",
+       "Supérieur à 0",
+       ">0",
+       "Prix unitaire, en dinars"
       ],
       [
        "Stock",
-       "N"
+       "N",
+       "Entier",
+       "",
+       "Supérieur ou égal à 0",
+       ">=0",
+       "Quantité en stock"
       ],
       [
        "IdArt",
-       "T"
+       "T",
+       "3",
+       "",
+       "",
+       "",
+       "Identifiant de l'artisan qui le fabrique"
       ]
      ],
      "pk": [
@@ -812,15 +983,30 @@
      "champs": [
       [
        "RefP",
-       "T"
+       "T",
+       "3",
+       "",
+       "",
+       "",
+       "Référence du produit vendu"
       ],
       [
        "DateV",
-       "D"
+       "D",
+       "",
+       "Date, abrégé",
+       "",
+       "",
+       "Date d'une vente"
       ],
       [
        "Qte",
-       "N"
+       "N",
+       "Entier",
+       "",
+       "Supérieur à 0",
+       ">0",
+       "Quantité vendue"
       ]
      ],
      "pk": [
@@ -1073,9 +1259,11 @@
     {
      "id": "R1",
      "pts": 1,
-     "txt": "Afficher la référence, le libellé, la catégorie et le prix (RefP, LibP, Categorie, PrixU) des produits de la catégorie « Poterie » ou de la catégorie « Vannerie ».",
+     "txt": "Afficher toutes les ventes (RefP, LibP, Categorie, NomArt, PrixU, Qte).",
      "tables": [
-      "PRODUIT"
+      "ARTISAN",
+      "PRODUIT",
+      "VENTE"
      ],
      "cols": [
       {
@@ -1085,24 +1273,33 @@
        "f": "PRODUIT.LibP"
       },
       {
-       "f": "PRODUIT.Categorie",
-       "crit": "\"Poterie\" Ou \"Vannerie\""
+       "f": "PRODUIT.Categorie"
+      },
+      {
+       "f": "ARTISAN.NomArt"
       },
       {
        "f": "PRODUIT.PrixU"
+      },
+      {
+       "f": "VENTE.Qte"
       }
      ],
      "why": [
       [
        "RefP, LibP, Categorie, PrixU",
-       "les 4 champs à afficher, tous dans PRODUIT"
+       "ces champs sont dans PRODUIT"
       ],
       [
-       "« Poterie » ou « Vannerie »",
-       "sous Categorie : \"Poterie\" Ou \"Vannerie\". Autre façon : \"Poterie\" dans Critères et \"Vannerie\" dans la ligne Ou"
+       "NomArt",
+       "le nom de l'artisan est dans ARTISAN"
+      ],
+      [
+       "toutes les ventes, avec Qte",
+       "Qte est dans VENTE, et il n'y a aucune condition : la ligne Critères reste vide"
       ]
      ],
-     "indice": "Un produit a une seule catégorie : c'est l'une OU l'autre. La grille a une ligne « Ou » pour ça."
+     "indice": "Cherche dans quelle table est chaque champ : il faut les 3 tables. « Toutes » : est-ce qu'il y a une condition ?"
     },
     {
      "id": "R2",
@@ -1251,7 +1448,7 @@
    "csv": {
     "nom": "Ventes.csv",
     "df": "ventes",
-    "src": "toutes les ventes, avec le produit et l'artisan (avant la baisse des prix)",
+    "src": "le résultat de R1 (exporté avant d'exécuter R5)",
     "cols": [
      "RefP",
      "LibP",
@@ -1415,7 +1612,7 @@
     },
     {
      "id": "b",
-     "pts": 0.5,
+     "pts": 0.25,
      "txt": "Afficher les dimensions du DataFrame « ventes ».",
      "py": "print(ventes.shape)",
      "out": 1,
@@ -1435,7 +1632,7 @@
     },
     {
      "id": "d",
-     "pts": 1.25,
+     "pts": 1,
      "txt": "Afficher la quantité totale vendue des produits de la catégorie « Poterie ».",
      "py": "print(ventes[ventes[\"Categorie\"] == \"Poterie\"][\"Quantite\"].sum())",
      "out": 1,
@@ -1466,7 +1663,67 @@
      "why": "by donne les colonnes dans l'ordre du tri, ascending donne le sens de chacune : True = croissant, False = décroissant.",
      "indice": "sort_values a besoin de deux listes : by et ascending, dans le même ordre."
     }
-   ]
+   ],
+   "miss": {
+    "ARTISAN": [
+     3
+    ],
+    "PRODUIT": [
+     2,
+     5
+    ],
+    "VENTE": [
+     3,
+     4,
+     7,
+     8
+    ]
+   },
+   "pyn": "AnalyseVentes",
+   "pre": [
+    {
+     "id": "base",
+     "k": "base",
+     "pts": 0.5,
+     "txt": "Créer, dans ton dossier de travail C:\\Bac2027\\123456, la base de données à nommer « GestionArtisanat ».",
+     "indice": "Deux choses à régler : le nom du fichier et le dossier. Access propose un autre nom et un autre dossier : change-les."
+    },
+    {
+     "id": "tab",
+     "k": "tab",
+     "pts": 2.25,
+     "txt": "Créer les tables de cette base de données, en respectant les clés primaires, les types, les tailles, les formats et les contraintes de la description.",
+     "indice": "Prends les tables une par une. La représentation textuelle donne les champs et la clé primaire (soulignée). La description donne le type, la taille, le format et la contrainte, à écrire dans « Valide si »."
+    },
+    {
+     "id": "rel",
+     "k": "rel",
+     "pts": 0.75,
+     "txt": "Créer les relations entre les tables, en appliquant l'intégrité référentielle.",
+     "indice": "Chaque clé étrangère (suivie de #) est liée à la clé primaire de même nom, dans une autre table."
+    },
+    {
+     "id": "sai",
+     "k": "sai",
+     "pts": 2.25,
+     "txt": "Remplir les tables par les données de l'énoncé.",
+     "indice": "Commence par les tables qui n'ont pas de clé étrangère. Access refuse une ligne si le code lié n'existe pas encore dans l'autre table."
+    }
+   ],
+   "exp": {
+    "id": "exp",
+    "k": "exp",
+    "pts": 1.25,
+    "txt": "Exporter, dans ton dossier de travail et sous le nom « Ventes.csv », le résultat de la requête R1 au format csv (point-virgule comme séparateur de champs, point comme séparateur décimal, page de codes Unicode « UTF-8 », noms des champs sur la première ligne).",
+    "indice": "Lis la parenthèse de l'énoncé : chaque morceau correspond à un réglage de l'assistant d'exportation."
+   },
+   "fic": {
+    "id": "fic",
+    "k": "fic",
+    "pts": 0.5,
+    "txt": "Créer un fichier Python et l'enregistrer sous le nom « AnalyseVentes » dans ton dossier de travail C:\\Bac2027\\123456.",
+    "indice": "Même chose que pour la base : le nom et le dossier demandés dans l'énoncé."
+   }
   }
  ]
 }
