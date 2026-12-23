@@ -589,12 +589,30 @@ function genAlgo(A,cx){
   if(pin&&!VM.pi&&!A.mods.some(function(m){return m.V.pi!==undefined})){var tt=tdo.filter(function(t){return/^TDO( global)?$/.test(t.t)})[0];if(!tt)tdo.push(tt={t:"TDO",r:[]});tt.r.push(["pi","Constante = 3.14159"])}
   cx.tdo=tdo;return out.join("\n")}
 
+/* ---------- décalages d'un algorithme : d'après les mots (Si, Pour, Fin Si…), jamais obligatoires ---------- */
+function tidy(src){var st=[],w=[],cont=false,TOP=function(){return st[st.length-1]},
+  dep=function(){return st.reduce(function(a,x){return a+(x.k=="selon"&&x.lab?2:1)},0)};
+  src.split("\n").forEach(function(L){var n=nz(L.replace(/"[^"]*("|$)/g,'""').replace(/\/\/.*$/,"")).replace(/[’‘´`]/g,"'").trim(),m,d,var_=/^[a-z_0-9]+\s*(←|<-|:=|=|\[)/.test(n);
+    if(!n){w.push(0);return}
+    var pop=function(k){for(var i=st.length-1;i>=0;i--)if(st[i].k==k){st.length=i;return}if(TOP()&&TOP().k!="debut")st.pop()};
+    if(!var_&&/^(fonction|procedure|algorithme|tdnt|t\.?d\.?o)\b/.test(n)){st=[];w.push(0);cont=false;return}
+    if(!var_&&/^debut\b/.test(n)){st=[{k:"debut"}];w.push(0);cont=false;return}
+    if(!var_&&(m=/^fin[ _]*(si|pour|tant[ _]*que|tq|selon)\b/.exec(n))){pop({si:"si",pour:"pour",selon:"selon"}[m[1]]||"tq");w.push(dep());cont=false;return}
+    if(!var_&&/^jusqu\s*'?\s*a\b/.test(n)){pop("rep");d=dep()}
+    else if(!var_&&/^fin\b\s*[.;]?$/.test(n)){st=[];w.push(0);cont=false;return}
+    else if(!var_&&/^sinon\b/.test(n)){while(st.length>1&&!/^(si|selon)$/.test(TOP().k))st.pop();if(TOP()&&TOP().k=="selon")TOP().lab=false;d=TOP()&&TOP().k=="selon"?dep():Math.max(0,dep()-1);if(TOP()&&TOP().k=="selon")TOP().lab=true}
+    else if(TOP()&&TOP().k=="selon"&&!cont&&/^[^:]*:(?!=)/.test(n)&&!/^(ecrire|lire|si|pour|tant|selon)\b/.test(n)){TOP().lab=false;d=dep();TOP().lab=true}
+    else{d=dep();if(cont)d++;
+      if(!var_&&!cont&&(m=/^(si|pour|tant[ _]*que|repeter|selon)\b/.exec(n))&&!/\bfin[ _]*(si|pour|tant|tq|selon)|\bjusqu/.test(n.slice(m[0].length)))st.push({k:/^tant/.test(m[1])?"tq":m[1]=="repeter"?"rep":m[1]})}
+    w.push(d);cont=/\b(et|ou)$/.test(n)});
+  return{w:w,next:dep()+(cont?1:0),out:src.split("\n").map(function(L,i){return L.trim()?"  ".repeat(w[i])+L.trim():""}).join("\n")}}
+
 /* ---------- entrée ---------- */
 function cx0(){return{err:[],tip:[],used:{},tdo:[]}}
 function done(cx,out){var s={},u=function(a){return a.filter(function(x){var k=(x.l||"")+x.m;if(s[k])return false;s[k]=1;return true}).sort(function(a,b){return(a.l||999)-(b.l||999)})};return{out:out,err:u(cx.err),tip:u(cx.tip),used:cx.used,tdo:cx.tdo}}
 function run(src,p,g){var cx=cx0(),out="";cx.flag=function(){return false};if(!src.trim())return done(cx,"");
   try{out=g(p(src,cx),cx)}catch(e){if(e instanceof Err)cx.err.push({l:e.l,m:e.m});else{cx.err.push({m:"je n'arrive pas à traduire ce texte. Vérifie les lignes une par une."});cx.bug=String(e&&e.stack||e)}}var r=done(cx,out);r.bug=cx.bug;return r}
-var TRAD={algo2py:function(s){return run(s,parseAlgo,genPy)},
+var TRAD={tidy:tidy,algo2py:function(s){return run(s,parseAlgo,genPy)},
   py2algo:function(s){var QT=/\b(PyQt\d?|loadUi|QApplication|QMessageBox|QTableWidgetItem)\b|\.(show|exec_?|connect|text|setText|clear|setPlainText|addItem|currentText|isChecked|setRowCount|setColumnCount|insertRow|setItem|toPlainText)\b/,tx=s.split("\n");return run(s,parsePy,function(A,cx){
     var q=0;if(QT.test(s))cx.err=cx.err.filter(function(e){if(!e.l||!QT.test(tx[e.l-1]||""))return true;if(q++)return false;e.m="c'est la partie Qt (la fenêtre) : elle ne se traduit pas en algorithme. Garde seulement tes modules (def …).";return true});
     cx.flag=function(n,b){if(!/^fin\d*$/i.test(n))return false;var r=false;walk(b,function(s){if(s.k=="while"&&s.c.k=="un"&&s.c.a.k=="id"&&s.c.a.n==n){var o=0;walk(b,function(q){exprs(q).forEach(function(x){walkE(x,function(e){if(e.k=="id"&&e.n==n)o++})})});if(o==3)r=true}});return r};
@@ -639,7 +657,7 @@ function pick(box){var c=box.querySelector(".trc");if(!c)return mount(box);var b
   try{k=localStorage.getItem(KEY)}catch(e){}var b=bs.filter(function(x){return x.dataset.k==k})[0];if(b)open(b)}
 function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   if(!document.getElementById("tr-css")){var st=el("style");st.id="tr-css";st.textContent=CSS;document.head.appendChild(st)}
-  var no=(box.dataset.no||"").split(",").filter(Boolean),cn=box.dataset.cname||"",a2p=true,last=null,tm,R=TRAD,key=0;
+  var no=(box.dataset.no||"").split(",").filter(Boolean),cn=box.dataset.cname||"",a2p=true,last=null,tm,R=TRAD,busy=0,esc=0,nLines=1;
   var w=el("div","tr");w.setAttribute("data-clarity-mask","true");
   var top=el("div","tr-top"),l1=el("div","tr-l"),sw=el("button","tr-sw","⇄\u00a0 Inverser"),l2=el("div","tr-l");sw.type="button";top.append(l1,sw,l2);
   var g=el("div","tr-g"),b1=el("div","tr-b"),nb=el("div","tr-n"),ta=el("textarea"),b2=el("div","tr-b"),o=el("pre","tr-o");
@@ -653,9 +671,29 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   function ins(s){var i=ta.selectionStart,j=ta.selectionEnd;ta.focus();if(!document.execCommand||!document.execCommand("insertText",false,s)){ta.value=ta.value.slice(0,i)+s+ta.value.slice(j);ta.selectionStart=ta.selectionEnd=i+s.length}go()}
   function side(){l1.textContent=a2p?"Algorithme":"Python";l2.textContent=a2p?"Python":"Algorithme";ta.setAttribute("aria-label","Ton "+(a2p?"algorithme":"programme Python"));o.setAttribute("aria-label","Traduction en "+(a2p?"Python":"algorithme"));
     ta.placeholder=a2p?"Écris ou colle ton algorithme ici…":"Écris ou colle ton programme Python ici…";keys.textContent="";
-    (a2p?["←","≠","≤","≥","∈"].concat(no.indexOf("sp")<0?["@","[","]"]:[]):["    ",":","==","!=","(",")","[","]","\"","//","%"]).forEach(function(k){var b=el("button","",k=="    "?"⇥":k);b.type="button";b.setAttribute("aria-label",k=="    "?"Décaler de 4 espaces":"Insérer "+k);b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){ins(k)};keys.append(b)})}
+    (a2p?["←","≠","≤","≥","∈"].concat(no.indexOf("sp")<0?["@","[","]"]:[]):["⇥","⇤",":","==","!=","(",")","[","]","\"","//","%"]).concat(a2p?["✨ Ranger les lignes"]:[]).forEach(function(k){var b=el("button","",k),sh=k=="⇥"?1:k=="⇤"?-1:0;b.type="button";b.setAttribute("aria-label",sh>0?"Décaler la ligne à droite":sh?"Ramener la ligne à gauche":k[0]=="✨"?"Ranger les lignes : décalages automatiques":"Insérer "+k);b.onmousedown=function(e){e.preventDefault()};b.onclick=function(){sh?shift(sh):k[0]=="✨"?range():ins(k)};keys.append(b)})}
+  /* remplace un morceau en gardant « annuler » (Ctrl + Z) */
+  function put(i,j,s,a,b){if(ta.value.slice(i,j)!==s){ta.focus({preventScroll:true});ta.setSelectionRange(i,j);busy=1;var ok=false;try{ok=document.execCommand(s?"insertText":"delete",false,s)}catch(e){}if(!ok)ta.setRangeText(s,i,j,"end");busy=0}ta.setSelectionRange(a,b==null?a:b)}
+  function bol(p){return ta.value.lastIndexOf("\n",p-1)+1}
+  function lead(i){return/^ */.exec(ta.value.slice(i))[0].length}
+  /* met la ligne qui commence en i à n espaces, le curseur suit */
+  function setInd(i,n){var k=lead(i),p=ta.selectionStart;if(k==n)return;put(i,i+k," ".repeat(n),p<i?p:Math.max(i+n,p+n-k))}
+  function range(){var v=ta.value.replace(/\t/g,"  "),p=ta.selectionStart,b=bol(p),ln=ta.value.slice(0,b).split("\n").length-1,col=Math.max(0,p-b-lead(b)),t=R.tidy(v).out,ls=t.split("\n"),q=0;for(var i=0;i<ln;i++)q+=ls[i].length+1;put(0,ta.value.length,t,Math.min(t.length,q+/^ */.exec(ls[ln]||"")[0].length+col));go()}
+  function shift(s){var N=a2p?2:4,i=bol(ta.selectionStart),e=ta.selectionEnd,A=ta.selectionStart,B=e,t=ta.value.slice(i,e),many=t.indexOf("\n")>=0;
+    if(!many){var k=lead(i);setInd(i,Math.max(0,s>0?(Math.floor(k/N)+1)*N:(Math.ceil(k/N)-1)*N));go();return}
+    var o=t.split("\n").map(function(L){return s>0?(L?" ".repeat(N)+L:L):L.replace(new RegExp("^ {1,"+N+"}"),"")}).join("\n");put(i,e,o,i,i+o.length);go()}
+  /* après Entrée : la ligne finie se place, la nouvelle commence au bon endroit */
+  function nl(){var p=ta.selectionStart,i=bol(p),v=ta.value;if(p!=ta.selectionEnd||!i)return;var pi=bol(i-1),pl=v.slice(pi,i-1),n;
+    if(a2p){var t=R.tidy(v.slice(0,i-1));if(pl.trim())setInd(pi,2*t.w[t.w.length-1]);n=2*t.next}
+    else{var k=/^ */.exec(pl)[0].length,c=pl.replace(/#.*$/,"").trim();
+      if(/^(else|elif\b.*)\s*:$/.test(c)){var U=v.slice(0,pi).split("\n").reverse(),z=null;U.some(function(x){if(!x.trim())return false;var q=/^ */.exec(x)[0].length;if(q<=k&&/^\s*(if|elif)\b/.test(x)){z=q;return true}if(q<k&&!/^\s*(if|elif|else|for|while)\b/.test(x))return true;return false});if(z!==null&&z<k){setInd(pi,z);k=z}}
+      n=/:$/.test(c)?k+4:/^(return|pass|break)\b/.test(c)?Math.max(0,k-4):k}
+    i=bol(ta.selectionStart);setInd(i,n)}
+  /* « Fin Si », « Sinon », « Jusqu'à » se placent dès qu'ils sont écrits */
+  function closeLine(){var p=ta.selectionStart,i=bol(p),e=ta.value.indexOf("\n",p);if(e<0)e=ta.value.length;if(e!=p||!a2p)return;
+    if(/^ *(fin[ _]*(si|pour|tant[ _]*que|selon)|sinon|jusqu['’]?[àa])$/i.test(ta.value.slice(i,p))){var t=R.tidy(ta.value.slice(0,p));setInd(i,2*t.w[t.w.length-1])}}
   function decl(r){var d=[],t=[],seen={};r.tdo.forEach(function(x){x.r.forEach(function(z){if(/^(Fonction|Procédure)$/.test(z[1])||/\?/.test(z[1])||seen[z[0]])return;if(x.t=="TDNT"){t.push(z[0]+" = "+z[1])}else{seen[z[0]]=1;d.push(z[0]+" : "+z[1])}})});return t.concat(d).join("\n")}
-  function go(){var r=last=a2p?R.algo2py(ta.value):R.py2algo(ta.value),bad={};r.err.forEach(function(e){if(e.l)bad[e.l]=1});
+  function go(){nLines=ta.value.split("\n").length;var r=last=a2p?R.algo2py(ta.value):R.py2algo(ta.value),bad={};r.err.forEach(function(e){if(e.l)bad[e.l]=1});
     var n=Math.max(1,ta.value.split("\n").length);nb.textContent="";for(var i=1;i<=n;i++)nb.append(el("i",bad[i]?"bad":"",i));b1.style.minHeight=b2.style.minHeight=Math.min(480,Math.max(innerWidth>760?270:210,n*(innerWidth>760?22.5:25.7)+30))+"px";nb.scrollTop=ta.scrollTop;
     o.textContent="";if(!r.out)o.append(el("span","c",ta.value.trim()?"La traduction arrive dès que la première erreur est corrigée.":"La traduction apparaît ici."));
     else r.out.split("\n").forEach(function(z){o.append(/^\s*[#{]/.test(z)?el("span","c",z+"\n"):document.createTextNode(z+"\n"))});
@@ -669,8 +707,16 @@ function mount(box,change){if(box.dataset.on)return;box.dataset.on=1;
   sw.onclick=function(){if(last&&last.out&&!last.err.length){var d=a2p?"":decl(last);ta.value=(d?d+"\n\n":"")+last.out}a2p=!a2p;side();go()};
   cl.onclick=function(){ta.value="";go();ta.focus()};
   cp.onclick=function(){if(!last||!last.out)return;var ok=function(){cp.textContent="✅ Copié";setTimeout(function(){cp.textContent="📋 Copier le résultat"},1500)};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(last.out).then(ok,function(){});else{var t=el("textarea");t.value=last.out;document.body.append(t);t.select();document.execCommand("copy");t.remove();ok()}};
-  ["focus","blur"].forEach(function(n){ta.addEventListener(n,function(){document.body.classList.toggle("tr-typing",n=="focus")})});ta.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(go,150)});ta.addEventListener("scroll",function(){nb.scrollTop=ta.scrollTop});
-  ta.addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.isComposing){var s=ta.value.slice(0,ta.selectionStart).split("\n").pop(),m=/^ */.exec(s)[0];if(!a2p&&/:\s*$/.test(s))m+="    ";if(a2p&&/(alors|faire|répéter|repeter|début|debut|sinon)\s*$/i.test(s))m+="  ";if(m){e.preventDefault();ins("\n"+m)}}});
+  ["focus","blur"].forEach(function(n){ta.addEventListener(n,function(){document.body.classList.toggle("tr-typing",n=="focus")})});ta.addEventListener("scroll",function(){nb.scrollTop=ta.scrollTop});
+  ta.addEventListener("input",function(e){if(!busy){var y=e.inputType||"";
+      var ln=ta.value.split("\n").length,more=ln-nLines>1&&!/^history|^delete/.test(y);nLines=ln;
+      if(more){if(a2p)range()}
+      else if(y=="insertLineBreak"||y=="insertParagraph"||y=="insertText"&&(e.data==="\n"||e.data===null&&ta.value[ta.selectionStart-1]=="\n"))nl();
+      else if(y=="insertText"&&!e.isComposing)closeLine();
+      nLines=ta.value.split("\n").length}
+    clearTimeout(tm);tm=setTimeout(go,150)});
+  /* Tab décale, Maj + Tab ramène ; Échap puis Tab pour sortir de la case au clavier */
+  ta.addEventListener("keydown",function(e){if(e.key=="Escape"){esc=1;return}if(e.key=="Tab"&&!esc&&!e.ctrlKey&&!e.altKey){e.preventDefault();shift(e.shiftKey?-1:1)}if(e.key!="Shift")esc=0});
   var st0=null,ex=null;try{st0=JSON.parse(box.dataset.st||"null")}catch(e){}
   if(change)try{ex=sessionStorage.getItem(EXK);sessionStorage.removeItem(EXK)}catch(e){}
   if(st0&&!ex)a2p=st0.a;side();ta.value=ex||(st0?st0.v:EX.base[0][1]);go();return ta}
