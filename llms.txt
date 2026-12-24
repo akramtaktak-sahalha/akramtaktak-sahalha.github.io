@@ -17,6 +17,7 @@ Chaque cours donne l'explication, l'algorithme et le programme Python côte à c
 - [Tous les cours](https://sahalha.tn/chapitres/): les 26 cours, avec recherche et filtre par classe
 - [Traducteur Algorithme ⇄ Python](https://sahalha.tn/traducteur-algorithme-python/): convertit un algorithme en Python et un programme Python en algorithme (avec TDO), selon les conventions du lycée tunisien, et explique les erreurs
 - [Sujet blanc Bac Éco : Access et Pandas](https://sahalha.tn/sujet-blanc-bac-economie-gestion/): exercices interactifs du Bac Économie et Gestion, l'élève remplit la grille d'une requête Access ou écrit du code Pandas et l'outil corrige ; 2 sujets avec corrections
+- [Bac pratique : Qt Designer et Python](https://sahalha.tn/bac-pratique-python-qt-designer/): sujet blanc interactif du Bac Math, Sciences expérimentales et Technique, l'élève crée l'interface, écrit le programme Python et lance son application dans le navigateur ; note sur 20 et correction
 
 ## Cours
 - [Opérations élémentaires et structures de données simples](https://sahalha.tn/chapitres/operations-elementaires/): Un algorithme s'écrit entre Début et Fin, et ses objets se déclarent dans le TDO. En Python, Lire(x) devient x = int(input()), Écrire devient print et ← devient =. Pour le quotient et le reste d'une division entière : div s'écrit // et mod s'écrit %. Étape suivante : les structures conditionnelles Si / Sinon.
