@@ -573,7 +573,7 @@ def class_page(c):
 <div class="reveal in d2"><a href="#apercu" class="open-book" aria-label="Feuilleter le livre">{cov_hero}</a></div>
 </div></section>
 {parcours(c)}
-{trad_block(c)}{eco_block(c)}
+{trad_block(c)}{eco_block(c)}{qt_block(c)}
 
 <section id="fiches" style="background:var(--cream2)"><div class="wrap">
 <div class="reveal"><span class="eyebrow">Gratuit</span><h2>Fiches PDF – {c['short']}</h2><p class="sub">Clique pour ouvrir ou télécharger. Chaque fiche résume le cours avec les points « À retenir ».</p></div>
@@ -807,7 +807,7 @@ def chapter_page(ch):
 <div class="ch-tags">{tags}</div>
 {ch_bref(ch)}
 <p class="ch-intro">{esc(ch["intro"])}</p>
-{ch_toc(ch)}{eco_try(ch)}
+{ch_toc(ch)}{eco_try(ch)}{qt_try(ch)}
 <article class="ch-body">{_blocks(ch["blocks"])}</article>
 {('<section class="ch-err" aria-labelledby="err-h"><h2 id="err-h">Erreurs fréquentes en Python</h2><p>Quand Python s’arrête, lis la <b>dernière ligne</b> du message : elle dit quelle erreur tu as faite. Voici celles de ce cours, avec le code faux et le code juste.</p><div class="er-list">' + "".join(f'<div class="er"><code class="er-m">{esc(m)}</code><p><b>Pourquoi :</b> {esc(c)}.</p><div class="er-ex"><figure class="ch-code"><figcaption>❌ Faux</figcaption><pre><code>{_code(w)}</code></pre></figure><figure class="ch-code"><figcaption>✅ Juste</figcaption><pre><code>{_code(r)}</code></pre></figure></div><p><b>Retiens :</b> {esc(f)}.</p></div>' for m, c, f, s, w, r in ERR_PY if s == ch["slug"]) + '</div></section>') if any(e[3] == ch["slug"] for e in ERR_PY) else ""}
 {('<section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>' + "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p>' + (f'<figure class="ch-code one"><figcaption>Exemple</figcaption><pre><code>{_code(e)}</code></pre></figure>' if e else "") + '</details>' for q, a, e in faq) + '</section>') if faq else ""}
@@ -1003,6 +1003,65 @@ def trad_page():
 {pick_sbar()}"""
     return (head(title, desc, path, "traducteur algorithme python, convertisseur algorithme python, algorithme vers python, python vers algorithme, conventions algorithmiques python, convertir algorithme en python en ligne, tunisie", ld) + body + footer()).replace("</body>", f'<script src="/assets/trad.js?v={_V("trad.js")}" defer></script>\n</body>', 1)
 
+QT_PATH = "bac-pratique-python-qt-designer/"
+QT_CLS = "bac"
+def qt_try(ch):
+    """Lien du cours Qt Designer vers le sujet blanc interactif du Bac Sciences."""
+    return f'<p class="ch-try"><a href="/{QT_PATH}">✓ Entraîne-toi : un sujet pratique complet, corrigé tout de suite</a></p>' if ch["slug"] == "qt-designer-bac-pratique" else ""
+def qt_block(c):
+    """Lien vers le sujet blanc interactif (Qt Designer + Python) sur la page du Bac Sciences."""
+    if c["notif"] != QT_CLS: return ""
+    return f"""<section class="trs"><div class="wrap"><a class="hm-tr reveal" href="/{QT_PATH}"><i aria-hidden="true">✓</i><span><b>Bac pratique interactif : Qt Designer et Python</b><small>Crée l'interface, écris le programme, puis touche ton bouton. Note sur 20, sans rien installer. Gratuit.</small></span><em>S'entraîner →</em></a></div></section>"""
+def qt_page():
+    """Sujet blanc interactif du Bac Sciences. Données : content/sujets-qt.json ; moteur : assets/qt.js + qt.css (chargés seulement ici) ; Python : assets/py.js (chargé quand l'élève commence)."""
+    path = QT_PATH; url = f"{BASE}/{path}"
+    data = json.load(open(os.path.join(OUT, "content", "sujets-qt.json"), encoding="utf-8"))
+    c = next(c for c in CLASSES if c["notif"] == QT_CLS)
+    pt = lambda x: f"{x:g}".replace(".", ",") + (" pts" if x >= 2 else " pt")
+    tab = lambda h, rows: _blocks([{"table": {"head": h, "rows": rows}}])
+    suj = ""
+    for i, s in enumerate(data["sujets"]):
+        N = {w["r"]: w["name"] for w in s["ui"]}
+        fill = lambda x: re.sub(r"\{(\w+)\}", lambda m: N[m.group(1)], x)
+        x = ""
+        for q in s["q"]:
+            h = tab(["Objet", "Object Name", "Text"], [[{"L": "Label", "E": "Line Edit", "B": "Push Button"}[w["t"]], w["name"], w["text"] or "(vide)"] for w in s["ui"]]) if q["k"] == "ui" else _blocks([{"pre": fill(q["py"]), "lang": "Python"}])
+            if q.get("algo"): h = _blocks([{"pre": q["algo"], "lang": "Algorithme"}]) + h
+            if q.get("figs"): h = tab(["n", "h", "Message affiché"], [[f["v"][0] or "(vide)", f["v"][1] or "(vide)", f["m"]] for f in q["figs"]]) + h
+            x += f'<details class="ecp-c"><summary>{q["id"]}) ({pt(q["pts"])}) {esc(q["txt"])}</summary>{h}<ul class="ch-list">' + "".join(f"<li>{esc(w)}</li>" for w in q["why"]) + "</ul></details>"
+        suj += f'<h2>Sujet {i + 1} corrigé : {esc(s["titre"])}</h2><p>{esc(s["intro"])} {esc(s["def"])}</p><p>{esc(s["ex"]["txt"])} {" ".join(map(str, s["ex"]["T"]))}. {esc(s["ex"]["fin"])}</p><p>Touche une question pour voir la correction.</p>{x}'
+    faq = [("Comment s'entraîner au Bac pratique sans installer Qt Designer ni Python ?", "Sur cette page : tu ajoutes les objets dans la fenêtre, tu écris les modules, puis tu lances ton application et tu touches ton bouton. Tout se passe dans le navigateur, sur téléphone ou sur ordinateur. Avant l'épreuve, refais au moins un sujet avec le vrai Qt Designer et Thonny, pour connaître leurs menus."),
+           ("Que contient l'épreuve pratique d'informatique du Bac Math, Sciences expérimentales et Technique ?", "Elle dure 1 heure et elle est notée sur 20, avec un coefficient de 0,5. Dans les sujets de 2025 et 2026, l'interface dans Qt Designer vaut 3 points et le programme Python vaut 17 points : les modules demandés, le module Play qui s'exécute au clic, et l'exploitation de l'annexe."),
+           ("Quel barème est utilisé pour la note ?", "Celui d'un sujet pratique de 2026 : interface 3, premier module 3, deuxième module 5, troisième module 3,5, module Play 4,5 et annexe 1. À l'intérieur d'une question, l'outil donne une partie des points selon ce qui marche. C'est une note indicative : le jour du Bac, c'est le correcteur qui décide."),
+           ("Mon programme est différent de la correction. Est-il accepté ?", "Oui, s'il donne les bons résultats. L'outil exécute ton module avec plusieurs valeurs et compare les résultats. Il ne compare pas ton texte avec la correction."),
+           ("Est-ce un vrai sujet du Bac ?", "Non. C'est un sujet original, écrit par Sahalha sur le modèle de l'épreuve pratique de 2026."),
+           ("Est-ce que mes réponses sont envoyées quelque part ?", "Non. Ton programme s'exécute dans ton téléphone ou ton ordinateur. Tes réponses restent sur ton appareil, pour que tu puisses continuer plus tard.")]
+    les = "".join(f'<a class="chip-link" href="/chapitres/{x}/">{esc(CHAP_BY_SLUG[x]["name"])} <span>→</span></a>' for x in QT_LES if x in CHAP_BY_SLUG)
+    title = "Bac pratique Python et Qt Designer : sujet blanc corrigé"
+    desc = "Bac pratique informatique Math, Sciences, Technique : crée l'interface Qt, écris le programme Python et teste ton application en ligne. Note sur 20. Gratuit."
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": ["WebApplication", "LearningResource"], "name": "Sujet blanc interactif du Bac pratique : Qt Designer et Python", "url": url, "description": desc, "inLanguage": "fr-TN", "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "browserRequirements": "JavaScript", "isAccessibleForFree": True,
+         "educationalLevel": "4ème Mathématiques, Sciences expérimentales, Sciences techniques", "learningResourceType": "Exercices corrigés", "teaches": ["Qt Designer", "PyQt5", "Modules en Python", "Tableaux"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TND"}, "publisher": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": c["short"], "item": f"{BASE}/{c['slug']}/"}, {"@type": "ListItem", "position": 3, "name": "Bac pratique Qt Designer et Python", "item": url}]}, faq_ld(faq)]}
+    data["livre"] = "Livre " + (c.get("nav") or c["short"])
+    dj = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    body = f"""{nav(path)}
+<main data-clarity-unmask="true" id="main" class="chap ecp">
+<div class="wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/{c['slug']}/">{esc(c['short'])}</a> › Bac pratique</nav>
+<h1>Bac pratique Python et Qt Designer <small>sujet blanc interactif, corrigé tout de suite</small></h1>
+<p class="ch-intro">Pour le Bac Math, Sciences expérimentales et Technique. Crée l'interface, écris les modules, puis lance ton application : rien à installer. Tu vois la ligne fausse et pourquoi.</p>
+<div class="eco" id="qtx" data-py="/assets/py.js?v={_V("py.js")}"><noscript>Active JavaScript pour répondre en ligne. Le sujet et sa correction sont juste en dessous.</noscript></div>
+<script type="application/json" id="qt-data">{dj}</script>
+<div class="ecp-t"><h2>Ce que tu travailles ici</h2><p>L'épreuve pratique dure 1 heure et elle est notée sur 20 : 3 points pour l'interface dans Qt Designer et 17 points pour le programme Python. Le sujet suit la même grille qu'en 2026 : créer l'interface, traduire un algorithme en Python, écrire deux fonctions, écrire le module Play, puis exploiter l'annexe.</p>
+{suj}
+<h2>Revoir les cours</h2><div class="chap-links">{les}</div>
+<section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>
+</div></main>
+{ch_sbar([c])}"""
+    css = "".join(f'<link rel="stylesheet" href="/assets/{f}?v={_V(f)}">\n' for f in ("eco.css", "qt.css"))
+    return (head(title, desc, path, "bac pratique informatique, sujet bac pratique informatique corrigé, qt designer bac, exercice qt designer python corrigé, bac pratique python pyqt5, bac blanc informatique section scientifique, bac math informatique pratique, tunisie", ld) + body + footer()).replace("</head>", css + "</head>", 1).replace("</body>", f'<script src="/assets/qt.js?v={_V("qt.js")}" defer></script>\n</body>', 1)
+QT_LES = ("qt-designer-bac-pratique", "sous-programmes", "tableaux", "sous-programmes-et-tableaux")
 ECO_PATH = "sujet-blanc-bac-economie-gestion/"
 def eco_try(ch):
     """Lien des cours du Bac Éco (requêtes Access, Pandas) vers le sujet blanc interactif."""
@@ -1681,7 +1740,8 @@ if CHAPS:
     write("informatique-lycee-tunisie/index.html", guide_page())
     write("traducteur-algorithme-python/index.html", trad_page())
     write(ECO_PATH + "index.html", eco_page())
-urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/", f"{BASE}/traducteur-algorithme-python/", f"{BASE}/{ECO_PATH}"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
+    write(QT_PATH + "index.html", qt_page())
+urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/", f"{BASE}/traducteur-algorithme-python/", f"{BASE}/{ECO_PATH}", f"{BASE}/{QT_PATH}"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
 # lastmod : la date ne change que si le contenu visible de la page (<main>) change, sinon Google ignore ces dates
 _LMP = os.path.join(OUT, "content", "lastmod.json")
 _LM = json.load(open(_LMP, encoding="utf-8")) if os.path.exists(_LMP) else {}
@@ -1701,7 +1761,7 @@ _ll = ["# Sahalha Teshel (تسهال مع أكرم)", "",
        "Chaque cours donne l'explication, l'algorithme et le programme Python côte à côte, un exemple déroulé pas à pas, les pièges fréquents et un exercice corrigé. Les fiches de révision PDF sont gratuites. Les livres Sahalha (imprimés, PDF inclus) contiennent les séries d'exercices et les sujets du Bac corrigés.", "",
        "## Par classe"] + [f"- [{c['short']}]({BASE}/{c['slug']}/): {c.get('meta') or c['desc']}" for c in CLASSES] + [
        "", "## Guide", f"- [Informatique au lycée en Tunisie]({BASE}/informatique-lycee-tunisie/): le programme classe par classe, les cours, les fiches et les livres",
-       f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", f"- [Traducteur Algorithme ⇄ Python]({BASE}/traducteur-algorithme-python/): convertit un algorithme en Python et un programme Python en algorithme (avec TDO), selon les conventions du lycée tunisien, et explique les erreurs", f"- [Sujet blanc Bac Éco : Access et Pandas]({BASE}/{ECO_PATH}): exercices interactifs du Bac Économie et Gestion, l'élève remplit la grille d'une requête Access ou écrit du code Pandas et l'outil corrige ; 2 sujets avec corrections", "", "## Cours"] + [
+       f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", f"- [Traducteur Algorithme ⇄ Python]({BASE}/traducteur-algorithme-python/): convertit un algorithme en Python et un programme Python en algorithme (avec TDO), selon les conventions du lycée tunisien, et explique les erreurs", f"- [Sujet blanc Bac Éco : Access et Pandas]({BASE}/{ECO_PATH}): exercices interactifs du Bac Économie et Gestion, l'élève remplit la grille d'une requête Access ou écrit du code Pandas et l'outil corrige ; 2 sujets avec corrections", f"- [Bac pratique : Qt Designer et Python]({BASE}/{QT_PATH}): sujet blanc interactif du Bac Math, Sciences expérimentales et Technique, l'élève crée l'interface, écrit le programme Python et lance son application dans le navigateur ; note sur 20 et correction", "", "## Cours"] + [
        f"- [{ch['h1']}]({BASE}/chapitres/{ch['slug']}/): " + re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref") or ch["desc"]) for ch in CHAPS] + [
        "", "## Auteur", f"- [Akram Taktak]({BASE}/qui-est-akram/): créateur de Sahalha, senior data scientist, formateur Python, Excel et Access, plus de 1000 élèves formés", "", "## Liens", f"- [YouTube]({YT})", f"- [TikTok]({TIKTOK})", f"- [Facebook]({FB})", f"- [Instagram]({IG})"]
 write("llms.txt", "\n".join(_ll) + "\n")
