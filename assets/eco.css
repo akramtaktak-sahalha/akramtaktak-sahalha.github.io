@@ -70,3 +70,5 @@
 @media(max-width:480px){.ec-qn i,.ec-send i{display:none}}
 @media(max-width:345px){.ec-top{gap:5px}.ec-sj{padding:0 6px;font-size:12.5px}.ec-top .ec-send{padding:6px 8px}.ec-time{font-size:16px;padding:4px 7px}.ec-pn{padding:0 8px;font-size:13px}}
 @media(max-height:480px) and (max-width:960px){.ec-focus .nav{position:static}.ec-mini{top:0}}
+/* barre « Commander » fixée en bas de l'écran, aussi sur ordinateur et tablette (même style que le traducteur) */
+@media(min-width:720.02px){.sbar.ch-sb{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:26px;padding:10px 10px 10px 20px;background:#2b1206;color:#fff;border:1px solid rgba(255,178,122,.45);border-radius:16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.55);white-space:nowrap}.ch-sb b{display:block;font-size:15px}.ch-sb small{font-size:13px;opacity:.9}.ec-top .ec-cmd{display:none}.ecp{padding-bottom:100px}}
