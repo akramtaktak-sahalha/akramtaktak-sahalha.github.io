@@ -3,7 +3,7 @@
   {
    "id": "drone",
    "titre": "Les altitudes d'un drone",
-   "niveau": "Modèle du Bac 2026",
+   "niveau": "Modèle du Bac 2026 : nombres",
    "file": "InterfaceDrone",
    "prog": "Drone",
    "size": 15,
@@ -567,6 +567,589 @@
      ],
      "why": [
       "Nom_Interface devient InterfaceDrone.",
+      "Nom_Bouton devient le Object Name de ton bouton.",
+      "Nom_Module devient Play, sans parenthèses : le module s'exécute seulement au clic."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "code",
+   "titre": "Le code de l'armoire",
+   "niveau": "Modèle du Bac 2026 : lettres",
+   "file": "InterfaceCode",
+   "prog": "Code",
+   "size": 20,
+   "el": "str",
+   "intro": "Un club de robotique ferme son armoire avec un code de lettres. On veut une application, avec une interface graphique, qui tire n lettres au hasard, puis les décale pour former le code.",
+   "but": [
+    "saisir n, le nombre de lettres (5 ≤ n ≤ 20),",
+    "saisir d, le décalage (1 ≤ d ≤ 9),",
+    "remplir un tableau T par n lettres majuscules différentes, tirées au hasard,",
+    "remplacer chaque lettre par celle qui se trouve d places plus loin dans l'alphabet, puis afficher le code."
+   ],
+   "def": "Après Z, on revient à A. Pour une lettre c, la nouvelle lettre est : Chr(65 + (Ord(c) - 65 + d) Mod 26).",
+   "ex": {
+    "txt": "Pour n = 6 et d = 3, supposons que le tableau T contient :",
+    "T": [
+     "M",
+     "C",
+     "Z",
+     "A",
+     "H",
+     "X"
+    ],
+    "fin": "M devient P, C devient F, Z devient C, A devient D, H devient K et X devient A. Le programme affiche : Le code est : PFCDKA"
+   },
+   "ui": [
+    {
+     "t": "L",
+     "name": "titre",
+     "text": "Le code de l'armoire",
+     "x": 27,
+     "y": 8,
+     "r": "fix"
+    },
+    {
+     "t": "L",
+     "name": "label_n",
+     "text": "n =",
+     "x": 12,
+     "y": 28,
+     "r": "fix"
+    },
+    {
+     "t": "E",
+     "name": "n",
+     "text": "",
+     "x": 23,
+     "y": 26,
+     "r": "n"
+    },
+    {
+     "t": "L",
+     "name": "label_d",
+     "text": "d =",
+     "x": 54,
+     "y": 28,
+     "r": "fix"
+    },
+    {
+     "t": "E",
+     "name": "d",
+     "text": "",
+     "x": 65,
+     "y": 26,
+     "r": "d"
+    },
+    {
+     "t": "B",
+     "name": "b1",
+     "text": "Générer",
+     "x": 36,
+     "y": 46,
+     "r": "b"
+    },
+    {
+     "t": "L",
+     "name": "res",
+     "text": "",
+     "x": 5,
+     "y": 70,
+     "r": "res"
+    }
+   ],
+   "fields": [
+    "n",
+    "d"
+   ],
+   "pre": "from numpy import *\nimport random\nT = array([str] * 20)\n",
+   "annexe": "from PyQt5.uic import loadUi\nfrom PyQt5.QtWidgets import QApplication\nfrom numpy import *\nimport random\nT = array([str] * 20)\n# ... tes modules sont ici ...\napp = QApplication([])\nwindows = loadUi(\"Nom_Interface.ui\")\nwindows.show()\nwindows.Nom_Bouton.clicked.connect(Nom_Module)\napp.exec_()",
+   "rnd": {
+    "fn": "Remplir",
+    "ref": "Crypter",
+    "txt": "Le code est : "
+   },
+   "q": [
+    {
+     "id": "1",
+     "k": "ui",
+     "pts": 3,
+     "txt": "Crée l'interface de la figure Fig-1. Elle s'appelle InterfaceCode.",
+     "ind": [
+      "Il faut 7 objets : 4 labels, 2 zones de saisie (Line Edit) et 1 bouton (Push Button).",
+      "Donne un nom court aux objets que ton programme va utiliser : les deux zones, le bouton et le label d'affichage."
+     ],
+     "why": [
+      "Le Object Name est le nom que tu écris dans le programme : windows.n, windows.res…",
+      "Le label d'affichage est vide au début : c'est le programme qui le remplit avec setText( )."
+     ]
+    },
+    {
+     "id": "2.a",
+     "k": "mod",
+     "pts": 3,
+     "fn": "Remplir",
+     "args": [
+      "T",
+      "n"
+     ],
+     "out": "T",
+     "rnd": 1,
+     "use": [
+      "Existe"
+     ],
+     "txt": "Implémente en Python l'algorithme de la procédure Remplir(T, n). Elle remplit T par n lettres majuscules différentes, tirées au hasard.",
+     "algo": "Procédure Remplir (@ T : TAB, n : Entier)\nDEBUT\n    T[0] ← Chr(65 + Aléa(0, 25))\n    Pour i de 1 à n-1 Faire\n        Répéter\n            T[i] ← Chr(65 + Aléa(0, 25))\n        Jusqu'à Existe(T, i, T[i]) = Faux\n    Fin Pour\nFIN",
+     "tdo": [
+      [
+       "i",
+       "Entier"
+      ],
+      [
+       "Existe",
+       "Fonction"
+      ]
+     ],
+     "type": "TAB = Tableau de 20 Caractère",
+     "py": "def Remplir(T, n):\n    T[0] = chr(65 + random.randint(0, 25))\n    for i in range(1, n):\n        T[i] = chr(65 + random.randint(0, 25))\n        while Existe(T, i, T[i]) == True:\n            T[i] = chr(65 + random.randint(0, 25))",
+     "try": {
+      "n": 8
+     },
+     "tests": [
+      {
+       "n": 20
+      }
+     ],
+     "ind": [
+      "Aléa(0, 25) s'écrit random.randint(0, 25), et Chr s'écrit chr en Python.",
+      "Python n'a pas de Répéter… Jusqu'à. Tire une lettre, puis tant qu'elle existe déjà, tire-la encore : while Existe(T, i, T[i]) == True:"
+     ],
+     "why": [
+      "random.randint(0, 25) donne un entier de 0 à 25. chr(65) est « A » et chr(90) est « Z ».",
+      "« Jusqu'à Existe = Faux » devient « while Existe = True » : on recommence tant que la lettre est déjà dans T.",
+      "Existe(T, i, T[i]) cherche la lettre dans les i cases d'avant : 0, 1, …, i-1."
+     ]
+    },
+    {
+     "id": "2.b",
+     "k": "mod",
+     "pts": 3,
+     "fn": "Existe",
+     "args": [
+      "T",
+      "k",
+      "c"
+     ],
+     "out": "ret",
+     "txt": "Écris une fonction booléenne Existe(T, k, c) qui vérifie si la lettre c existe dans les k premières cases du tableau T.",
+     "exs": "Pour T = M C Z A H X et k = 4, on cherche dans M, C, Z et A. Existe(T, 4, \"Z\") retourne True. Existe(T, 4, \"H\") retourne False.",
+     "py": "def Existe(T, k, c):\n    trouve = False\n    for i in range(k):\n        if T[i] == c:\n            trouve = True\n    return trouve",
+     "try": {
+      "T": [
+       "M",
+       "C",
+       "Z",
+       "A",
+       "H",
+       "X"
+      ],
+      "k": 4,
+      "c": "Z"
+     },
+     "tests": [
+      {
+       "T": [
+        "M",
+        "C",
+        "Z",
+        "A",
+        "H",
+        "X"
+       ],
+       "k": 4,
+       "c": "Z"
+      },
+      {
+       "T": [
+        "M",
+        "C",
+        "Z",
+        "A",
+        "H",
+        "X"
+       ],
+       "k": 4,
+       "c": "H"
+      },
+      {
+       "T": [
+        "M",
+        "C",
+        "Z",
+        "A",
+        "H",
+        "X"
+       ],
+       "k": 1,
+       "c": "M"
+      },
+      {
+       "T": [
+        "M",
+        "C",
+        "Z",
+        "A",
+        "H",
+        "X"
+       ],
+       "k": 6,
+       "c": "X"
+      },
+      {
+       "T": [
+        "M",
+        "C",
+        "Z",
+        "A",
+        "H",
+        "X"
+       ],
+       "k": 5,
+       "c": "X"
+      },
+      {
+       "T": [
+        "M",
+        "C",
+        "Z",
+        "A",
+        "H",
+        "X"
+       ],
+       "k": 2,
+       "c": "C"
+      },
+      {
+       "T": [
+        "M",
+        "C",
+        "Z",
+        "A",
+        "H",
+        "X"
+       ],
+       "k": 6,
+       "c": "B"
+      },
+      {
+       "T": [
+        "M",
+        "C",
+        "Z",
+        "A",
+        "H",
+        "X"
+       ],
+       "k": 1,
+       "c": "C"
+      },
+      {
+       "T": [
+        "Q",
+        "W",
+        "E",
+        "R",
+        "T"
+       ],
+       "k": 3,
+       "c": "Q"
+      }
+     ],
+     "ind": [
+      "Les k premières cases sont T[0], T[1], …, T[k-1] : for i in range(k):",
+      "Commence par trouve = False. Si une case est égale à c, mets trouve = True. Le return est après la boucle."
+     ],
+     "why": [
+      "range(k) donne 0, 1, …, k-1 : les k premières cases.",
+      "On compare avec ==, et on retourne un booléen : True ou False, sans guillemets.",
+      "return est après la boucle. Avec un else: return False dans la boucle, on ne regarde que la première case."
+     ]
+    },
+    {
+     "id": "2.c",
+     "k": "mod",
+     "pts": 4,
+     "fn": "Crypter",
+     "args": [
+      "T",
+      "n",
+      "d"
+     ],
+     "out": "ret",
+     "txt": "Écris une fonction Crypter(T, n, d) qui retourne le code : une chaîne formée par les n lettres de T, chacune décalée de d places.",
+     "exs": "Pour T = M C Z A H X et d = 3, la fonction retourne \"PFCDKA\". Rappel : la nouvelle lettre est Chr(65 + (Ord(c) - 65 + d) Mod 26).",
+     "py": "def Crypter(T, n, d):\n    ch = \"\"\n    for i in range(n):\n        ch = ch + chr(65 + (ord(T[i]) - 65 + d) % 26)\n    return ch",
+     "try": {
+      "T": [
+       "M",
+       "C",
+       "Z",
+       "A",
+       "H",
+       "X"
+      ],
+      "d": 3
+     },
+     "tests": [
+      {
+       "T": [
+        "M",
+        "C",
+        "Z",
+        "A",
+        "H",
+        "X"
+       ],
+       "d": 3
+      },
+      {
+       "T": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+       ],
+       "d": 1
+      },
+      {
+       "T": [
+        "Z",
+        "Y",
+        "X",
+        "W",
+        "V"
+       ],
+       "d": 1
+      },
+      {
+       "T": [
+        "R",
+        "Q",
+        "S",
+        "Z",
+        "A",
+        "I"
+       ],
+       "d": 9
+      },
+      {
+       "T": [
+        "Q",
+        "W",
+        "E",
+        "R",
+        "T",
+        "Y",
+        "U",
+        "I",
+        "O",
+        "P",
+        "A",
+        "S",
+        "D",
+        "F",
+        "G",
+        "H",
+        "J",
+        "K",
+        "L",
+        "Z"
+       ],
+       "d": 5
+      },
+      {
+       "T": [
+        "N",
+        "M",
+        "Z",
+        "V",
+        "U"
+       ],
+       "d": 4
+      }
+     ],
+     "ind": [
+      "Pars d'une chaîne vide : ch = \"\". À chaque tour, colle la nouvelle lettre : ch = ch + …",
+      "La formule en Python : chr(65 + (ord(T[i]) - 65 + d) % 26). Attention aux parenthèses : le % s'applique à toute la somme."
+     ],
+     "why": [
+      "ord( ) donne le code d'une lettre et chr( ) fait l'inverse.",
+      "ord(T[i]) - 65 donne la place de la lettre, de 0 à 25. Avec % 26, après Z on revient à A.",
+      "ch reçoit les lettres une par une. Le return est après la boucle."
+     ]
+    },
+    {
+     "id": "2.d",
+     "k": "play",
+     "pts": 6,
+     "fn": "Play",
+     "txt": "Écris le module Play, qui s'exécute au clic sur « Générer ». Il récupère n et d, vérifie qu'ils sont valides, puis affiche le bon message dans le label d'affichage, comme dans les figures Fig-2 à Fig-6. Il utilise les modules Remplir et Crypter.",
+     "note": "Dans Fig-6, les lettres sont tirées au hasard : ton code sera différent.",
+     "py": "def Play():\n    n = windows.{n}.text()\n    d = windows.{d}.text()\n    if n == \"\":\n        windows.{res}.setText(\"Veuillez saisir n\")\n    elif int(n) < 5 or int(n) > 20:\n        windows.{res}.setText(\"n doit être : 5 ≤ n ≤ 20\")\n    elif d == \"\":\n        windows.{res}.setText(\"Veuillez saisir d\")\n    elif int(d) < 1 or int(d) > 9:\n        windows.{res}.setText(\"d doit être : 1 ≤ d ≤ 9\")\n    else:\n        n = int(n)\n        d = int(d)\n        Remplir(T, n)\n        windows.{res}.setText(\"Le code est : \" + Crypter(T, n, d))",
+     "figs": [
+      {
+       "v": [
+        "",
+        ""
+       ],
+       "m": "Veuillez saisir n"
+      },
+      {
+       "v": [
+        "4",
+        ""
+       ],
+       "m": "n doit être : 5 ≤ n ≤ 20"
+      },
+      {
+       "v": [
+        "6",
+        ""
+       ],
+       "m": "Veuillez saisir d"
+      },
+      {
+       "v": [
+        "6",
+        "12"
+       ],
+       "m": "d doit être : 1 ≤ d ≤ 9"
+      },
+      {
+       "v": [
+        "6",
+        "3"
+       ],
+       "m": "Le code est : PFCDKA"
+      }
+     ],
+     "cases": [
+      {
+       "v": [
+        "",
+        ""
+       ],
+       "exp": "Veuillez saisir n"
+      },
+      {
+       "v": [
+        "4",
+        ""
+       ],
+       "exp": "n doit être : 5 ≤ n ≤ 20"
+      },
+      {
+       "v": [
+        "6",
+        ""
+       ],
+       "exp": "Veuillez saisir d"
+      },
+      {
+       "v": [
+        "6",
+        "12"
+       ],
+       "exp": "d doit être : 1 ≤ d ≤ 9"
+      },
+      {
+       "v": [
+        "6",
+        "3"
+       ],
+       "exp": "Le code est : …",
+       "rnd": 1
+      },
+      {
+       "v": [
+        "21",
+        "3"
+       ],
+       "exp": "n doit être : 5 ≤ n ≤ 20"
+      },
+      {
+       "v": [
+        "",
+        "3"
+       ],
+       "exp": "Veuillez saisir n"
+      },
+      {
+       "v": [
+        "5",
+        "1"
+       ],
+       "exp": "Le code est : …",
+       "rnd": 1
+      },
+      {
+       "v": [
+        "20",
+        "9"
+       ],
+       "exp": "Le code est : …",
+       "rnd": 1
+      },
+      {
+       "v": [
+        "20",
+        "0"
+       ],
+       "exp": "d doit être : 1 ≤ d ≤ 9"
+      },
+      {
+       "v": [
+        "20",
+        "10"
+       ],
+       "exp": "d doit être : 1 ≤ d ≤ 9"
+      },
+      {
+       "v": [
+        "12",
+        "5"
+       ],
+       "exp": "Le code est : …",
+       "rnd": 1
+      }
+     ],
+     "ind": [
+      "Lis d'abord les zones : n = windows.nom_de_ta_zone.text( ). C'est un texte.",
+      "Teste si la zone est vide avant int( ), sinon Python s'arrête. L'ordre : n vide, n hors de 5 à 20, d vide, d hors de 1 à 9, sinon le code.",
+      "Pour le code : change n et d avec int( ), appelle Remplir(T, n), puis colle \"Le code est : \" et Crypter(T, n, d)."
+     ],
+     "why": [
+      "text( ) donne toujours un texte : on teste \"\" avant d'utiliser int( ).",
+      "if / elif / else : un seul message s'affiche.",
+      "Remplir est une procédure : on l'appelle sur une ligne, sans = . Crypter est une fonction : on utilise ce qu'elle retourne.",
+      "Il faut remplir T avant d'appeler Crypter."
+     ]
+    },
+    {
+     "id": "2.e",
+     "k": "an",
+     "pts": 1,
+     "fn": "Play",
+     "txt": "Exploite l'annexe : fais les modifications nécessaires pour ouvrir l'interface InterfaceCode et relier le bouton au module Play.",
+     "py": "from PyQt5.uic import loadUi\nfrom PyQt5.QtWidgets import QApplication\nfrom numpy import *\nimport random\nT = array([str] * 20)\n# ... tes modules sont ici ...\napp = QApplication([])\nwindows = loadUi(\"InterfaceCode.ui\")\nwindows.show()\nwindows.{b}.clicked.connect(Play)\napp.exec_()",
+     "ind": [
+      "Trois noms sont à remplacer : Nom_Interface, Nom_Bouton et Nom_Module.",
+      "Dans connect( ), on écrit Play sans parenthèses."
+     ],
+     "why": [
+      "Nom_Interface devient InterfaceCode.",
       "Nom_Bouton devient le Object Name de ton bouton.",
       "Nom_Module devient Play, sans parenthèses : le module s'exécute seulement au clic."
      ]

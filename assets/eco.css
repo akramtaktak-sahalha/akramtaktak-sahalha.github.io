@@ -6,7 +6,7 @@
 .eco h2,.eco h3{margin:0 0 10px}.eco button{font-family:var(--font);cursor:pointer}.eco .btn{justify-content:center}
 .ec-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ec-card{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--cream);display:flex;flex-direction:column;gap:10px}.ec-card h3{margin:0;font-size:19px;line-height:1.35}.ec-card p{margin:0;color:var(--muted)}.ec-card .btn{width:100%}.ec-card p+.btn{margin-top:auto}
 .ec-lv{align-self:flex-start;font-weight:700;font-size:13px;background:var(--cream2);color:#8a3512;border-radius:99px;padding:3px 12px}
-.ec-rules{margin:18px 0 0;padding-left:20px;color:var(--ink2);font-size:15.5px}.ec-rules li{margin:4px 0}.eco .ec-last{color:var(--ink)}
+.ec-ml{display:block;margin:-3px 0 4px;text-align:center;font-size:14.5px;line-height:1.4;color:var(--ink2)}.eco .ec-last{color:var(--ink)}
 .ec-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}.ec-top>b{flex:1;overflow-wrap:anywhere}
 .ec-back,.ec-lk{border:0;background:none;color:#a3401a;font-weight:700;font-size:15px;min-height:44px;padding:8px 6px}
 .ec-md{font-size:13px;font-weight:700;background:var(--cream2);color:#8a3512;border-radius:99px;padding:4px 12px}
