@@ -70,6 +70,8 @@ let cbLast='';const cbClass=k=>{try{window.shPx&&shPx('trackCustom','ClickBoutiq
 document.addEventListener('click',e=>{const b=e.target.closest('button.pt[data-k],.fchip[data-f]');if(!b)return;const k=b.dataset.k||b.dataset.f;
   if(!k||k==='all'||!b.classList.contains('on')||k===cbLast)return;cbLast=k;if(!window.fbq&&window.__late)__late();cbClass(k)});
 const CLS={'/algorithme-python-2eme-sciences/':'2sc','/algorithme-python-2eme-informatique/':'2info','/algorithme-python-3eme-sciences/':'3sc','/algorithme-python-3eme-informatique/':'3info','/bac-algorithme-python-tunisie/':'bac','/informatique-bac-economie-gestion/':'baceco'};
+// Page de classe : intérêt pour le livre (« Voir / Découvrir le livre », feuilleter) = ClickBoutique avec la classe, une fois par page vue ; en capture, car le livre à feuilleter bloque ses propres clics
+let cbVu=0;document.addEventListener('click',e=>{const k=CLS[location.pathname];if(cbVu||!k||!e.target.closest('a[href="#livre"],a[href="#apercu"],.fb'))return;cbVu=1;if(!window.fbq&&window.__late)__late();cbClass(k)},true);
 // « Commander » vers la carte des formules (/offre/?formule) : même onglet, c'est une page du site
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="/offre/?formule"]');if(a&&a.target==='_blank'){a.target='_self';setTimeout(()=>{a.target='_blank'},0)}},true);
 // Classe du livre cliqué (même code que le choix de classe), envoyée avec ClickBoutique pour le reciblage par classe
