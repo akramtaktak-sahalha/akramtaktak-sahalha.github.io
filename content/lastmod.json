@@ -1,7 +1,11 @@
 {
  "/": [
-  "2957a6d2f36d",
-  "2026-12-22"
+  "639f4e3a0057",
+  "2026-12-26"
+ ],
+ "/algorithme-programmation-tunisie/": [
+  "66d424f3dfb5",
+  "2026-12-26"
  ],
  "/algorithme-python-2eme-informatique/": [
   "b811764cbc79",
@@ -28,8 +32,8 @@
   "2026-12-25"
  ],
  "/chapitres/": [
-  "5dd2b78b4b4f",
-  "2026-12-22"
+  "73680aba8fa2",
+  "2026-12-26"
  ],
  "/chapitres/algorithmes-arithmetiques/": [
   "7dde1a535240",
@@ -144,8 +148,8 @@
   "2026-12-23"
  ],
  "/informatique-lycee-tunisie/": [
-  "9fa4883e4ccc",
-  "2026-12-19"
+  "ff14c3841c13",
+  "2026-12-26"
  ],
  "/qui-est-akram/": [
   "a5877c64f680",
@@ -156,7 +160,7 @@
   "2026-12-23"
  ],
  "/traducteur-algorithme-python/": [
-  "21a1b65a2de1",
-  "2026-12-23"
+  "f28705672e2d",
+  "2026-12-26"
  ]
 }
