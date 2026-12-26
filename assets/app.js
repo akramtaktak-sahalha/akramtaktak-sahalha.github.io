@@ -83,7 +83,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return
     cbClass(CLS[a.pathname])
     if(a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();const to=a.href;setTimeout(()=>{location.href=to},300)}}
   // « Commander » d'une classe à plusieurs formules (→ /offre/?formule=1#classe) : la classe est connue, ClickBoutique tout de suite (même format), pour le reciblage Meta.
-  else if(a.origin===location.origin&&/[?&]formule=/.test(a.search)&&a.hash){if(!window.fbq&&window.__late)__late()
+  // « Voir le livre » (→ /offre/#classe) : pareil.
+  else if(a.origin===location.origin&&a.hash&&(/[?&]formule=/.test(a.search)||a.pathname==='/offre/'&&location.pathname!=='/offre/')){if(!window.fbq&&window.__late)__late()
     cbClass(a.hash.slice(1))
     if(a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();const to=a.href;setTimeout(()=>{location.href=to},300)}}
   else if(/converty\.shop/.test(h)){const n=cname(a),p={currency:'TND'},kc=clsOf(a);if(n)p.content_name=n;if(kc)p.classe=kc;if(a.dataset.value){p.value=+a.dataset.value;p.formule=a.dataset.fm}
@@ -317,7 +318,7 @@ document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('
       const v=vs.find(x=>!x.hidden)||vs[0];if(!v)return;
       const p=document.createElement('p'),a=document.createElement('a');p.className='ch-upsell';
       p.textContent="💪 D'autres exercices comme celui-ci, avec leur correction : ";
-      a.href=v.dataset.shop;a.target='_blank';a.rel='noopener';a.textContent=v.dataset.book+' →';p.append(a);dt.after(p);
+      a.href=v.dataset.voir;a.textContent=v.dataset.book+' →';p.append(a);dt.after(p);
     }));
   }
 })();
@@ -330,7 +331,9 @@ document.querySelectorAll('.open-book').forEach(function(a){a.addEventListener('
 /* Barre d'achat téléphone : après le haut de page, sauf quand le livre est déjà à l'écran */
 (function(){var b=document.querySelector('.sbar');if(b&&b.dataset.cls){try{localStorage.setItem('sh-last',b.dataset.cls)}catch(e){}}if(!b||b.classList.contains('ch-sb')||!document.querySelector('.phero')||!('IntersectionObserver'in window))return;
  var hero=document.querySelector('.phero'),zones=[...document.querySelectorAll('#livre,#apercu')],past=false,near=new Set();
- function upd(){b.classList.toggle('on',past&&!near.size)}
+ /* « Voir le livre » descend au livre ; une fois le livre vu, la barre devient « Commander » */
+ var va=b.querySelector('a[data-voir]');
+ function upd(){if(near.size&&va){va.href=va.dataset.voir;va.removeAttribute('data-voir');va.textContent='🛒 Commander';va=null}b.classList.toggle('on',past&&!near.size)}
  new IntersectionObserver(function(es){past=!es[0].isIntersecting;upd()}).observe(hero);
  var io=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?near.add(e.target):near.delete(e.target)});upd()},{threshold:.15});
  zones.forEach(function(z){io.observe(z)});})();

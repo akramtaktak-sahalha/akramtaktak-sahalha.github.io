@@ -1312,3 +1312,8 @@ html.in-tt .lp-alt,html.in-tt .lp-pa{display:none!important}
 .vd-end .vd-cmd{width:100%;box-sizing:border-box;justify-content:center;margin:0}
 .vd-end .vd-re[hidden]{display:none}.vd-end .vd-re{padding:4px 0}
 .vd-end .vd-cpn{border:2px dashed #dc2626;border-radius:12px;background:#fef2f2;padding:7px 10px;font-size:14px;color:#3b2417}.vd-end .vd-cpn[hidden]{display:none}
+/* Menu ouvert (téléphone) : la barre « Commander » et la bulle de chat s'effacent, sinon elles cachent « Boutique » */
+@media(max-width:900px){.nav.open~main .sbar,.nav.open~.sbar,.nav.open~main .lp-sbar,.nav.open~.lp-sbar,.nav.open~.chat-fab{visibility:hidden}
+@supports(height:100dvh){.links{max-height:calc(100dvh - 68px)}}}
+/* Très petits téléphones : le nom du livre reste entier dans la barre */
+@media(max-width:359px){.sbar{gap:6px;padding-left:10px}.sbar .btn{padding:9px 9px;font-size:11.5px}.sbar b{font-size:12px}}

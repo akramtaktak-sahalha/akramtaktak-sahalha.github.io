@@ -640,7 +640,7 @@ function home(){clearInterval(tick);S=null;focus(false);root.innerHTML='<div cla
    '<button type="button" class="btn btn-main" data-go="tr" data-s="'+i+'">'+(n?"Continuer l'entraînement ("+n+" / "+all(s).length+")":"✏️ S'entraîner")+'</button><small class="ec-ml">Avec aide et correction, sans limite de temps</small><button type="button" class="btn btn-light" data-go="ex" data-s="'+i+'">'+(e&&!e.done?"⏱ Reprendre l'examen":e&&e.done?"⏱ Refaire l'examen":"⏱ Passer l'examen")+'</button><small class="ec-ml">1 heure, sans aide, note à la fin</small></article>'}).join("")+
   '</div>'+livre()+'</div>'}
 /* livre du Bac Eco : meme lien et meme suivi que la barre « Commander » */
-function livre(){var b=document.querySelector(".ch-sb"),o=b&&b.querySelector("small");return b?'<div class="ec-lv2"><span><b>📘 Livre Informatique Bac Éco</b><small>Cours, séries d\'exercices et toutes les corrections. '+(o?o.innerHTML:"")+'</small></span><button type="button" class="btn btn-main btn-sm" data-cmd>🛒 Commander</button></div>':""}
+function livre(){var b=document.querySelector(".ch-sb"),o=b&&b.querySelector("small");return b?'<div class="ec-lv2"><span><b>📘 Livre Informatique Bac Éco</b><small>Cours, séries d\'exercices et toutes les corrections. '+(o?o.innerHTML:"")+'</small></span><button type="button" class="btn btn-main btn-sm" data-cmd>📖 Voir le livre</button></div>':""}
 function note(s,x){var t=0;all(s).forEach(function(it){var r=x.res[it.id];if(r)t+=mark(r,it.q.pts)});return String(t).replace(".",",")}
 function mark(r,p){return r.ok?p:Math.min(p-.25,Math.max(0,Math.round(r.frac*p*4)/4))}
 function start(i,mode){S=DATA[i];var o=load(S.id,mode);if(mode=="ex"&&o&&o.done)o=null;st=o&&o.v==1?o:fresh(mode);if(mode=="ex"&&!st.end)return garde();go()}

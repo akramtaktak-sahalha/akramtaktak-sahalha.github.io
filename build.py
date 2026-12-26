@@ -84,6 +84,8 @@ for _c in CLASSES:
         _c["choix"] = sum("|imp" in _o for _o in _f["opts"]) > 1
         if _c["choix"]:
             _c["shop"] = f'/offre/?formule=1#{_c["notif"]}'
+# Avant l'achat, l'élève découvre le livre : « Voir le livre » mène à sa classe sur /offre/ (démo, contenu, feuilleter, formules, Commander).
+def voir(k): return f"/offre/#{k}"
 _CP = os.path.join(OUT, "content", "chapitres.json")
 CHAPS = json.load(open(_CP, encoding="utf-8")) if os.path.exists(_CP) else []
 
@@ -169,7 +171,7 @@ def nav(active):
     links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' + ("" if active.startswith("offre") else f'<a href="/{ECO_PATH}"{cur(ECO_PATH)}>Bac pratique</a>' if sans_algo(active) else f'<a href="/traducteur-algorithme-python/"{cur("traducteur-algorithme-python/")}>Algo ⇄ Python</a>') if CHAPS else "")
     return f"""<header class="nav" data-clarity-unmask="true"><div class="wrap">
 <a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
-<nav class="links" aria-label="Menu">{links}<a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="{SHOP}" target="_blank" rel="noopener">🛒 Boutique</a></nav>
+<nav class="links" aria-label="Menu">{links}<a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="/offre/">🛒 Boutique</a></nav>
 <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span></button>
 </div></header>"""
 
@@ -604,13 +606,13 @@ def class_page(c):
 {NOTIF(c['notif'])}
 </div></div></section>
 <section class="faq" style="padding-top:0"><div class="wrap" style="max-width:820px"><div class="reveal"><h2>Questions fréquentes</h2></div>{faq_block(faq)}</div></section>
-<div class="sbar" data-cls="{c["notif"]}" data-cname="{esc(c["short"])}" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="{c["shop"]}" data-f="f-{c['notif']}"{' data-choix="1"' if c.get("choix") else ""} data-ev="shop">Commander</a></div>
+<div class="sbar" data-cls="{c["notif"]}" data-cname="{esc(c["short"])}" hidden><span><b>Livre {esc(c.get("nav") or c["short"])}</b><small>{offer(True)}{'<span class="sb-liv">' + (" · " if offer(True) else "") + "Livraison gratuite</span>"}</small></span><a class="btn btn-main btn-sm" href="#livre" data-voir="{c["shop"]}" data-f="f-{c['notif']}"{' data-choix="1"' if c.get("choix") else ""}>📖 Voir le livre</a></div>
 </main>
 <script>(function(){{var fmT=function(n,p){{shAfter(function(){{window.shPx&&shPx('trackCustom',n,p);try{{window.ttq&&ttq.track(n,p)}}catch(e){{}}}})}};
 {FM_JS}document.querySelectorAll('.fm[data-until]').forEach(function(f){{if(new Date()>new Date(f.dataset.until+'T23:59:59')){{f.classList.add('fm-end');f.querySelector('.lp-go').textContent='🛒 Commander';fmSet(f)}}}});
 /* Barre « Commander » : la formule choisie sur cette page ; sinon le lien de la classe (Converty, ou la carte de /offre/ s'il y a un choix) */
 var sb=document.querySelector('.sbar a[data-f]'),f=sb&&document.getElementById(sb.dataset.f);if(f){{f.addEventListener('click',function(e){{if(e.target.closest('.fm-seg button'))f.dataset.pick=1}});
-sb.addEventListener('click',function(){{if(sb.dataset.choix&&!f.dataset.pick)return;var g=f.querySelector('.lp-go');sb.href=g.href;sb.target='_blank';sb.rel='noopener';sb.dataset.value=g.dataset.value;sb.dataset.fm=g.dataset.fm}},true)}}}})()</script>"""
+sb.addEventListener('click',function(){{if(sb.dataset.voir||sb.dataset.choix&&!f.dataset.pick)return;var g=f.querySelector('.lp-go');sb.href=g.href;sb.target='_blank';sb.rel='noopener';sb.dataset.value=g.dataset.value;sb.dataset.fm=g.dataset.fm}},true)}}}})()</script>"""
     return head(c["title"], c.get("meta") or c["desc"], c["slug"] + "/", c["kw"] + (", python, pandas, access, informatique tunisie, bac tunisie" if c["slug"] == "informatique-bac-economie-gestion" else ", algorithme, python, programmation, informatique tunisie, bac tunisie"), ld) + body + footer(c["notif"] != "baceco")
 
 def write(path, s):
@@ -765,25 +767,26 @@ def ch_next_block(ch, cls):
             nxt = f'<a class="nx-card" href="/{c["slug"]}/#parcours"><span class="nx-n">2</span><span><b>🏁 Dernier cours de {esc(c["short"])} !</b><small>Revois ton parcours et les cours à reprendre</small></span></a>'
         pts = "".join(f"<li>{esc(x)}</li>" for x in c["bookpts"][:3])
         cov_small = duo(c, f'''<img src="{c['cover'].replace('.webp','-600.webp')}" alt="Couverture – {esc(c['book'])}" width="900" height="1200" loading="lazy" decoding="async">''')
-        book = f'''<div class="nx-book"><span class="nx-n">3</span>{cov_small}<div><b>📘 Passe aux séries d'exercices</b><p>{esc(c['book'])} :</p><ul>{pts}</ul><div class="nx-btns"><a class="btn btn-main btn-sm" href="{c['shop']}" target="_blank" rel="noopener" data-ev="shop">🛒 Commander le livre</a>{f'<a class="btn btn-light btn-sm" href="/{c["slug"]}/#apercu">📖 Feuilleter</a>' if c.get("apercu") else ""}</div>{offer()}</div></div>'''
-        vs.append(f'<div class="nx-v" data-cls="{c["notif"]}" data-shop="{c["shop"]}" data-book="{esc(c["book"])}"{"" if k == 0 else " hidden"}>{fiche}{nxt}{book}</div>')
+        book = f'''<div class="nx-book"><span class="nx-n">3</span>{cov_small}<div><b>📘 Passe aux séries d'exercices</b><p>{esc(c['book'])} :</p><ul>{pts}</ul><div class="nx-btns"><a class="btn btn-main btn-sm" href="{voir(c['notif'])}">📖 Voir le livre</a><a class="btn btn-light btn-sm" href="{c['shop']}" target="_blank" rel="noopener">🛒 Commander</a></div>{offer()}</div></div>'''
+        vs.append(f'<div class="nx-v" data-cls="{c["notif"]}" data-voir="{voir(c["notif"])}" data-book="{esc(c["book"])}"{"" if k == 0 else " hidden"}>{fiche}{nxt}{book}</div>')
     chooser = "" if len(cls) == 1 else '<div class="nx-pick" role="group" aria-label="Ta classe"><span>Ta classe :</span>' + "".join(f'<button type="button" class="fchip{" on" if k == 0 else ""}" data-f="{c["notif"]}" aria-pressed="{"true" if k == 0 else "false"}">{esc(c["short"])}</button>' for k, c in enumerate(cls)) + "</div>"
     return f'<section class="ch-next" aria-labelledby="nx-h"><h2 id="nx-h">🎉 Cours terminé ! Et maintenant ?</h2>{chooser}{"".join(vs)}</section>'
 
-def ch_sbar(cls):
-    """Barre « Commander » fixe sur les cours : le livre de la classe de l'élève (dernière page de classe visitée, sinon la classe choisie)."""
+def ch_sbar(cls, tab=False):
+    """Barre « Voir le livre » fixe sur les cours et les sujets blancs (tab : nouvel onglet, pour ne pas quitter un exercice en cours) : le livre de la classe de l'élève (dernière page de classe visitée, sinon la classe choisie)."""
     if not cls: return ""
-    data = {c["notif"]: {"n": c.get("nav") or c["short"], "s": c["shop"]} for c in cls}
+    data = {c["notif"]: {"n": c.get("nav") or c["short"], "s": voir(c["notif"])} for c in cls}
     c = cls[0]
     return (f'<div class="sbar ch-sb" hidden data-c="{esc(json.dumps(data, ensure_ascii=False))}"><span><b>Livre {esc(c.get("nav") or c["short"])}</b>'
             f'<small>{offer(True)}<span class="sb-liv">{" · " if offer(True) else ""}Livraison gratuite</span></small></span>'
-            f'<a class="btn btn-main btn-sm" href="{c["shop"]}" target="_blank" rel="noopener" data-ev="shop">🛒 Commander</a></div>')
+            f'<a class="btn btn-main btn-sm" href="{voir(c["notif"])}"{TAB if tab else ""}>📖 Voir le livre</a></div>')
 
-def pick_sbar(var="shBar"):
-    """Barre « Commander » des pages où l'élève choisit sa classe (traducteur, liste des cours) : cachée avant le choix, puis le livre de sa classe."""
-    data = {c["notif"]: [c.get("nav") or c["short"], c["shop"]] for c in CLASSES}
+TAB = ' target="_blank" rel="noopener"'
+def pick_sbar(var="shBar", tab=False):
+    """Barre « Voir le livre » des pages où l'élève choisit sa classe (traducteur, liste des cours) : cachée avant le choix, puis le livre de sa classe."""
+    data = {c["notif"]: [c.get("nav") or c["short"], voir(c["notif"])] for c in CLASSES}
     return (f'<div class="sbar sb-pick" id="sb-pick" hidden data-cname=""><span><b></b><small>{offer(True)}<span class="sb-liv">{" · " if offer(True) else ""}Livraison gratuite</span></small></span>'
-            f'<a class="btn btn-main btn-sm" href="/offre/" target="_blank" rel="noopener" data-ev="shop">🛒 Commander</a></div>'
+            f'<a class="btn btn-main btn-sm" href="/offre/"{TAB if tab else ""}>📖 Voir le livre</a></div>'
             f'<script>window.{var}=function(k){{var D={json.dumps(data, ensure_ascii=False, separators=(",", ":"))},b=document.getElementById("sb-pick"),d=D[k];b.hidden=!d;b.classList.toggle("on",!!d);if(!d)return;b.dataset.cname=d[0];b.querySelector("b").textContent="Livre "+d[0];b.querySelector("a").href=d[1];try{{localStorage.setItem("sh-last",k)}}catch(e){{}}}}</script>')
 
 def ch_toc(ch):
@@ -1027,7 +1030,7 @@ def trad_page():
 <h2>S'entraîner avec les livres</h2><p>Chaque livre contient des séries d'exercices avec les corrections en algorithme et en Python. Choisis ta classe :</p><div class="chap-links">{cls}</div>
 <section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>
 </div></main>
-{pick_sbar()}"""
+{pick_sbar(tab=True)}"""
     return (head(title, desc, path, "traducteur algorithme python, convertisseur algorithme python, algorithme vers python, python vers algorithme, conventions algorithmiques python, convertir algorithme en python en ligne, tunisie", ld) + body + footer(True)).replace("</body>", f'<script src="/assets/trad.js?v={_V("trad.js")}" defer></script>\n</body>', 1)
 
 BAC_AN = 2027  # session préparée : à changer chaque année en septembre
@@ -1087,7 +1090,7 @@ def qt_page():
 <h2>Revoir les cours</h2><div class="chap-links">{les}</div>
 <section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>
 </div></main>
-{ch_sbar([c])}"""
+{ch_sbar([c], True)}"""
     css = "".join(f'<link rel="stylesheet" href="/assets/{f}?v={_V(f)}">\n' for f in ("eco.css", "qt.css"))
     return (head(title, desc, path, "bac pratique informatique 2027, bac pratique informatique 2026, sujet bac pratique informatique corrigé, qt designer bac, exercice qt designer python corrigé, bac pratique python pyqt5, bac blanc informatique section scientifique, bac math informatique pratique, tunisie", ld) + body + footer(True)).replace("</head>", css + "</head>", 1).replace("</body>", f'<script src="/assets/qt.js?v={_V("qt.js")}" defer></script>\n</body>', 1)
 QT_LES = ("qt-designer-bac-pratique", "sous-programmes", "tableaux", "sous-programmes-et-tableaux")
@@ -1160,7 +1163,7 @@ def eco_page():
 <h2>Revoir les cours</h2><div class="chap-links">{les}</div>
 <section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>
 </div></main>
-{ch_sbar([c])}"""
+{ch_sbar([c], True)}"""
     return (head(title, desc, path, "bac pratique informatique éco 2027, bac pratique économie gestion 2026, exercice requête access bac éco, exercices access corrigés, exercices pandas bac éco, bac blanc informatique économie gestion, sujet bac pratique informatique économie gestion, grille requête access en ligne, tunisie", ld) + body + footer()).replace("</head>", f'<link rel="stylesheet" href="/assets/eco.css?v={_V("eco.css")}">\n</head>', 1).replace("</body>", f'<script src="/assets/eco.js?v={_V("eco.js")}" defer></script>\n</body>', 1)
 
 ALGO_PATH = "algorithme-programmation-tunisie/"
@@ -1204,7 +1207,7 @@ def algo_page():
             cards = "".join(f'<a class="pc" href="/chapitres/{ch["slug"]}/"><span class="pc-n">{i:02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t">{esc(ALGO_1[ch["slug"]])}</span></span><span class="pc-go">→</span></a>' for i, ch in enumerate(new, 1))
             rev = f'<p class="ap-rev">🔁 Tu révises aussi les {len(old)} cours {"de la 2ème" if k != "bac" else "des années précédentes"}.</p>' if old else ""
             blocks += (f'<section class="ap-c" id="c-{k}"><h3>{esc(c["short"])}</h3><div class="path-grid">{cards}</div>{rev}'
-                       f'<p class="ap-l"><a href="/{c["slug"]}/#fiches">📄 Résumés PDF gratuits</a><a href="{c["shop"]}" target="_blank" rel="noopener" data-ev="shop">📘 Le livre {esc(lab(k))}</a></p></section>')
+                       f'<p class="ap-l"><a href="/{c["slug"]}/#fiches">📄 Résumés PDF gratuits</a><a href="{voir(k)}">📘 Le livre {esc(lab(k))}</a></p></section>')
         chips = "".join(f'<button type="button" class="pt" data-k="{k}" aria-pressed="false">{esc(lab(k))}</button>' for k in ks)
         ex = _blocks([{"code": code}, {"table": {"caption": "Les objets à déclarer", "head": ["Objet / Type", "Type / Nature"], "rows": tdo}}])
         parts.append(f'''<section class="ap-s" id="{sid}" data-s="{sid}"><h2>{name} <small>{sub}</small></h2><p>{esc(lead)}</p>
