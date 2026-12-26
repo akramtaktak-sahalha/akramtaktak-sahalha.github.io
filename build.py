@@ -166,7 +166,7 @@ def nav(active):
         dds += (f'<div class="dd{" on" if on else ""}"><button class="dd-t" type="button" aria-expanded="false" aria-controls="dd{i}">{g}'
                 f'<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>'
                 f'<div class="dd-m" id="dd{i}">{subs}</div></div>')
-    links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' + ("" if active.startswith("offre") else f'<a href="/{ECO_PATH}"{cur(ECO_PATH)}>Sujet blanc</a>' if sans_algo(active) else f'<a href="/traducteur-algorithme-python/"{cur("traducteur-algorithme-python/")}>Algo ⇄ Python</a>') if CHAPS else "")
+    links = f'<a href="/"{cur("")}>Accueil</a>' + dds + (f'<a href="/chapitres/"{cur("chapitres/")}>Cours</a>' + ("" if active.startswith("offre") else f'<a href="/{ECO_PATH}"{cur(ECO_PATH)}>Bac pratique</a>' if sans_algo(active) else f'<a href="/traducteur-algorithme-python/"{cur("traducteur-algorithme-python/")}>Algo ⇄ Python</a>') if CHAPS else "")
     return f"""<header class="nav" data-clarity-unmask="true"><div class="wrap">
 <a class="brand" href="/" aria-label="Sahalha – accueil"><span class="logo"><svg viewBox="0 0 64 44" width="24" height="17" aria-hidden="true" fill="#fff"><path d="M2 15 33 3l29 10-31 12z"/><path d="M14 20v10c0 7 34 7 34 0V20l-17 7z"/><path d="M8 17.5 6.5 33" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="3.5" y="32" width="6" height="7" rx="2"/></svg></span><span>Sahalha<small class="ar">تسهال مع أكرم</small></span></a>
 <nav class="links" aria-label="Menu">{links}<a class="install" href="#" hidden>📲 Installer l'app</a><a class="cta" href="{SHOP}" target="_blank" rel="noopener">🛒 Boutique</a></nav>
@@ -398,7 +398,7 @@ def home():
 <div class="center reveal"><span class="eyebrow">Ce que Sahalha t'offre</span><h2>Gratuit pour comprendre, le livre pour t'entraîner</h2></div>
 <div class="gp-tiles">
 <a class="gp-tile" href="/chapitres/"><span class="gp-badge free">Gratuit</span><i>📚</i><b>Cours en ligne</b><p>{n_chap} chapitres : explications, animations, algorithme + Python et un exercice corrigé.</p><span class="gp-go">Voir les cours →</span></a>
-<a class="gp-tile" href="#fiches"><span class="gp-badge free">Gratuit</span><i>📄</i><b>Fiches PDF</b><p>L'essentiel de chaque cours sur 2 à 4 pages, avec les points « À retenir ».</p><span class="gp-go">Télécharger →</span></a>
+<a class="gp-tile" href="#fiches"><span class="gp-badge free">Gratuit</span><i>📄</i><b>Résumés PDF</b><p>L'essentiel de chaque cours sur 2 à 4 pages, avec les points « À retenir ».</p><span class="gp-go">Télécharger →</span></a>
 <a class="gp-tile" href="#videos"><span class="gp-badge free">Gratuit</span><i>🎥</i><b>Vidéos et lives</b><p>Les notions et les pièges du Bac en vidéo, en tunisien, sur YouTube.</p><span class="gp-go">Regarder →</span></a>
 <a class="gp-tile hot" href="/offre/"><span class="gp-badge">Livre</span><i>📘</i><b>Livres corrigés</b><p>Toutes les séries d'exercices et leurs corrections, des devoirs et des sujets Bac corrigés.</p><span class="gp-go">Voir les livres →</span></a>
 </div>
@@ -406,8 +406,8 @@ def home():
 </div></section>
 
 <section id="fiches"><div class="wrap">
-<div class="reveal"><span class="eyebrow">Gratuit</span><h2>Fiches de révision PDF</h2><p class="sub">L'essentiel de chaque cours sur 2 à 4 pages, en algorithme et en Python (ou Access et Pandas pour le Bac Éco). Choisis ta classe pour télécharger ses fiches gratuites.</p></div>
-<div class="ft-cls reveal">{"".join(f'<a href="/{c["slug"]}/#fiches"><b>{esc(c.get("nav") or c["short"])}</b><span>{len(fiches_for(c["notif"]))} fiches PDF →</span></a>' for c in CLASSES)}</div>
+<div class="reveal"><span class="eyebrow">Gratuit</span><h2>Résumés de cours en PDF</h2><p class="sub">L'essentiel de chaque cours sur 2 à 4 pages, en algorithme et en Python (ou Access et Pandas pour le Bac Éco). Choisis ta classe pour télécharger ses fiches gratuites.</p></div>
+<div class="ft-cls reveal">{"".join(f'<a href="/{c["slug"]}/#fiches"><b>{esc(c.get("nav") or c["short"])}</b><span>{len(fiches_for(c["notif"]))} résumés PDF →</span></a>' for c in CLASSES)}</div>
 </div></section>
 
 <section id="videos" style="background:var(--cream2)"><div class="wrap split">
@@ -545,7 +545,8 @@ def class_page(c):
     cov_hero = duo(c, f'''<img class="cover" src="{c['cover']}" srcset="{c['cover'].replace('.webp','-600.webp')} 600w, {c['cover']} 900w" sizes="(max-width:700px) 82vw, 440px" fetchpriority="high" alt="{esc(c['book'])} – Sahalha, Tunisie" width="900" height="1200">''', small=False)
     cov_small = duo(c, f'''<img src="{c['cover'].replace('.webp','-600.webp')}" alt="Couverture – {esc(c['book'])}" width="900" height="1200" loading="lazy" decoding="async">''')
     faq = [
-     (f"Les fiches PDF {c['short']} sont-elles gratuites ?", "Oui, toutes les fiches de cette page se téléchargent gratuitement en PDF."),
+     (f"Où télécharger un résumé d'informatique {c['short']} en PDF ?", f"Sur cette page : {len(fiches_for(c['notif']))} fiches de résumé gratuites, à ouvrir ou à télécharger en PDF, sans compte."),
+     (f"Où trouver des exercices d'informatique {c['short']} avec correction ?", f"Sur cette page aussi : {sum(bool(exo_h(ch)) for ch in class_chaps(c['notif']))} exercices corrigés gratuits, un par cours. Les séries complètes et leurs corrections sont dans le livre."),
      (f"Le livre {c['short']} suit-il le programme officiel ?", c.get("faq_prog") or "Oui : il suit le programme tunisien d'Algorithmique et Programmation, avec le cours, les séries d'exercices et les corrections en algorithme et en Python."),
      (f"Qu'est-ce qu'on étudie en informatique en {c['short']} ?", "Au programme : " + ", ".join(ch["name"] for ch in class_chaps(c["notif"])[:12]) + ". Chaque chapitre a un cours gratuit en ligne avec un exercice corrigé sur cette page."),
      ("Comment être prévenu(e) des lives et des nouvelles fiches ?", "Active les alertes Sahalha sur cette page (bloc « Reçois une alerte avant chaque live ») : les lives se font sur YouTube et le replay reste disponible. Pour une question, écris sur WhatsApp au 23 235 642."),
@@ -578,9 +579,10 @@ def class_page(c):
 {trad_block(c)}{eco_block(c)}{qt_block(c)}
 
 <section id="fiches" style="background:var(--cream2)"><div class="wrap">
-<div class="reveal"><span class="eyebrow">Gratuit</span><h2>Fiches PDF – {c['short']}</h2><p class="sub">Clique pour ouvrir ou télécharger. Chaque fiche résume le cours avec les points « À retenir ».</p></div>
+<div class="reveal"><span class="eyebrow">Gratuit</span><h2>Résumés de cours PDF – {c['short']}</h2><p class="sub">{len(fiches_for(c['notif']))} fiches gratuites qui résument tes cours, avec les points « À retenir ». Clique pour ouvrir ou télécharger le PDF.</p></div>
 <div class="fiches">{fiche_cards(fiches_for(c['notif']), cls=c['notif'])}</div>
 </div></section>
+{exo_class(c)}
 {exo_section([f for f in EXOS if c['notif'] in (f.get('classes') or [])], "Exercices gratuits – " + c['short'])}
 
 
@@ -681,6 +683,26 @@ def parcours(c):
 <p class="cp-book reveal">📘 Pour t'entraîner sur <b>tout</b> le programme : <a href="#livre">{esc(c['book'])}</a>, avec les séries d'exercices et toutes les corrections.</p>
 </div></section>"""
 
+def exo_h(ch):
+    """Titre de l'exercice corrigé d'un cours (« Exercice corrigé : … »)."""
+    return next((b["h2"] for b in ch["blocks"] if b.get("h2", "").lower().startswith("exercice")), None)
+def exo_class(c):
+    """Page de classe : les exercices corrigés des cours, avec un lien direct vers chaque énoncé."""
+    lst = [ch for ch in class_chaps(c["notif"]) if exo_h(ch)]
+    if not lst: return ""
+    def card(i, ch):
+        h = exo_h(ch); t = h.split(":", 1)[-1].strip(); t = t[:1].upper() + t[1:]
+        return f'<a class="pc" href="/chapitres/{ch["slug"]}/#{_hid(h)}"><span class="pc-n">{i:02d}</span><span class="pc-b"><b>{esc(t)}</b><span class="pc-t">{esc(ch["name"])}</span></span><span class="pc-go">→</span></a>'
+    prevs = {"3sc": ["2sc"], "bac": ["2sc", "3sc"], "3info": ["2info"]}.get(c["notif"], [])
+    vus = {ch["slug"] for p in prevs for ch in class_chaps(p)}
+    new = [ch for ch in lst if ch["slug"] not in vus]; old = [ch for ch in lst if ch["slug"] in vus]
+    rev = (f'<details class="cp-rev"><summary>🔁 Révision : {len(old)} exercices sur les cours des années d\'avant</summary><div class="cp-list">' + "".join(card(i, ch) for i, ch in enumerate(old, len(new) + 1)) + '</div></details>') if old else ""
+    how = "Access et Pandas" if c["notif"] == "baceco" else "algorithme et Python"
+    return (f'<section id="exercices-corriges"><div class="wrap"><div class="reveal"><span class="eyebrow">Gratuit</span><h2>Exercices corrigés – {esc(c["short"])}</h2>'
+            f'<p class="sub">{len(lst)} exercices d\'informatique avec correction ({how}), un par cours. Cherche d\'abord, puis ouvre la correction.</p></div>'
+            f'<div class="cp-list">{"".join(card(i, ch) for i, ch in enumerate(new, 1))}</div>{rev}'
+            f'<p class="cp-book">📘 Les séries complètes avec toutes les corrections sont dans <a href="#livre">{esc(c["book"][0].lower() + c["book"][1:])}</a>.</p></div></section>')
+
 def chap_links(c):
     lst = [ch for ch in CHAPS if c["notif"] in ch.get("classes", [])]
     if not lst: return ""
@@ -734,9 +756,9 @@ def ch_next_block(ch, cls):
     for k, c in enumerate(cls):
         f, rap = chap_fiche(ch, c["notif"]); nx = chap_next(ch, c["notif"])
         if f:
-            fiche = f'<a class="nx-card" href="{f["pdf"]}" target="_blank" rel="noopener" data-ev="fiche"><span class="nx-n">1</span><span><b>📄 {esc(ftitle(f, c["notif"]))}</b><small>{"Ce chapitre est résumé dans ta fiche de rappel" if rap else "Révise ce chapitre en quelques minutes"} · PDF gratuit</small></span></a>'
+            fiche = f'<a class="nx-card" href="{f["pdf"]}" target="_blank" rel="noopener" data-ev="fiche"><span class="nx-n">1</span><span><b>📄 {esc(ftitle(f, c["notif"]))}</b><small>{"Ce chapitre est résumé dans ta fiche de rappel" if rap else "Le résumé du cours"} · PDF gratuit</small></span></a>'
         else:
-            fiche = f'<a class="nx-card" href="/{c["slug"]}/#fiches"><span class="nx-n">1</span><span><b>📄 Les fiches PDF de {esc(c["short"])}</b><small>Toutes gratuites, à télécharger</small></span></a>'
+            fiche = f'<a class="nx-card" href="/{c["slug"]}/#fiches"><span class="nx-n">1</span><span><b>📄 Les résumés PDF de {esc(c["short"])}</b><small>Toutes gratuites, à télécharger</small></span></a>'
         if nx:
             nxt = f'<a class="nx-card" href="/chapitres/{nx["slug"]}/"><span class="nx-n">2</span><span><b>➡️ Cours suivant : {esc(nx["name"])}</b><small>{esc(nx.get("sub") or "Cours + exercice corrigé")}</small></span></a>'
         else:
@@ -771,6 +793,7 @@ def ch_toc(ch):
     ex = next((h for h in hs if h.lower().startswith("exercice")), None)
     li = "".join(f'<li><a href="#{_hid(h)}">{esc(h)}</a></li>' for h in hs)
     go = f'<a class="ch-toex" href="#{_hid(ex)}">✏️ Aller à l\'exercice corrigé</a>' if ex else ""
+    if ch.get("pdf"): go += f'<a class="ch-toex ch-topdf" href="{ch["pdf"]}" target="_blank" rel="noopener" data-ev="fiche">📄 Résumé PDF</a>'
     return f'<nav class="ch-toc" aria-label="Sommaire du cours"><details><summary>📑 Sommaire · {len(hs)} parties</summary><ol>{li}</ol></details>{go}</nav>'
 
 def ch_bref(ch):
@@ -818,7 +841,9 @@ def chapter_page(ch):
 {ch_sbar(cls)}
 </div>
 </main>"""
-    page = head(ch["title"], ch.get("meta") or ch["desc"], path, ch["kw"], ld, og_type="article") + body + footer(ch.get("classes") != ["baceco"])
+    md = ch.get("meta") or ch["desc"]
+    if ch.get("pdf"): md += next((s for s in (" Résumé PDF gratuit.", " Résumé PDF.") if len(md + s) <= 160), "")
+    page = head(ch["title"], md, path, ch["kw"], ld, og_type="article") + body + footer(ch.get("classes") != ["baceco"])
     if "data-try" in body:  # l'exemple du cours part avec l'élève vers le traducteur
         page = page.replace("</body>", """<script>document.addEventListener("click",function(e){var a=e.target.closest("[data-try]");if(!a)return;var c=a.parentNode.previousElementSibling.querySelector("code");try{sessionStorage.setItem("sh-tr-ex",[].map.call(c.querySelectorAll(".ln"),function(l){return l.textContent.replace(/\\u200b/g,"")}).join("\\n"))}catch(x){}})</script>\n</body>""", 1)
     if 'class="viz"' in body:
@@ -1005,6 +1030,7 @@ def trad_page():
 {pick_sbar()}"""
     return (head(title, desc, path, "traducteur algorithme python, convertisseur algorithme python, algorithme vers python, python vers algorithme, conventions algorithmiques python, convertir algorithme en python en ligne, tunisie", ld) + body + footer(True)).replace("</body>", f'<script src="/assets/trad.js?v={_V("trad.js")}" defer></script>\n</body>', 1)
 
+BAC_AN = 2027  # session préparée : à changer chaque année en septembre
 QT_PATH = "bac-pratique-python-qt-designer/"
 QT_CLS = "bac"
 def qt_try(ch):
@@ -1013,7 +1039,7 @@ def qt_try(ch):
 def qt_block(c):
     """Lien vers le sujet blanc interactif (Qt Designer + Python) sur la page du Bac Sciences."""
     if c["notif"] != QT_CLS: return ""
-    return f"""<section class="trs"><div class="wrap"><a class="hm-tr reveal" href="/{QT_PATH}"><i aria-hidden="true">✓</i><span><b>Bac pratique interactif : Qt Designer et Python</b><small>Crée l'interface, écris le programme, puis touche ton bouton. Note sur 20, sans rien installer. Gratuit.</small></span><em>S'entraîner →</em></a></div></section>"""
+    return f"""<section class="trs"><div class="wrap"><a class="hm-tr reveal" href="/{QT_PATH}"><i aria-hidden="true">✓</i><span><b>Bac pratique informatique {BAC_AN} : 2 sujets corrigés</b><small>Crée l'interface, écris le programme, puis touche ton bouton. Note sur 20, sans rien installer. Gratuit.</small></span><em>S'entraîner →</em></a></div></section>"""
 def qt_page():
     """Sujet blanc interactif du Bac Sciences. Données : content/sujets-qt.json ; moteur : assets/qt.js + qt.css (chargés seulement ici) ; Python : assets/py.js (chargé quand l'élève commence)."""
     path = QT_PATH; url = f"{BASE}/{path}"
@@ -1036,11 +1062,12 @@ def qt_page():
            ("Que contient l'épreuve pratique d'informatique du Bac Math, Sciences expérimentales et Technique ?", "Elle dure 1 heure et elle est notée sur 20, avec un coefficient de 0,5. Dans les sujets de 2025 et 2026, l'interface dans Qt Designer vaut 3 points et le programme Python vaut 17 points : les modules demandés, le module Play qui s'exécute au clic, et l'exploitation de l'annexe."),
            ("Quel barème est utilisé pour la note ?", "Chaque sujet suit la grille d'un sujet pratique de 2026. Dans les deux, l'interface vaut 3 points et l'annexe 1 point. Les trois premiers modules et le module Play valent 11,5 et 4,5 points dans le sujet 1, 10 et 6 points dans le sujet 2. À l'intérieur d'une question, l'outil donne une partie des points selon ce qui marche. C'est une note indicative : le jour du Bac, c'est le correcteur qui décide."),
            ("Mon programme est différent de la correction. Est-il accepté ?", "Oui, s'il donne les bons résultats. L'outil exécute ton module avec plusieurs valeurs et compare les résultats. Il ne compare pas ton texte avec la correction."),
+           ("Où trouver la correction du Bac pratique informatique 2026 et des années d'avant ?", "Ici, tu as 2 sujets blancs gratuits sur le modèle de 2026, avec leur correction. Les vrais sujets corrigés sont dans le livre Sahalha du Bac scientifique : plus de 30 exercices de Bac de 2009 à 2026, dont 12 de Bac pratique en Python et Qt Designer."),
            ("Est-ce de vrais sujets du Bac ?", "Non. Ce sont des sujets originaux, écrits par Sahalha sur le modèle de l'épreuve pratique de 2026."),
            ("Est-ce que mes réponses sont envoyées quelque part ?", "Non. Ton programme s'exécute dans ton téléphone ou ton ordinateur. Tes réponses restent sur ton appareil, pour que tu puisses continuer plus tard.")]
     les = "".join(f'<a class="chip-link" href="/chapitres/{x}/">{esc(CHAP_BY_SLUG[x]["name"])} <span>→</span></a>' for x in QT_LES if x in CHAP_BY_SLUG)
-    title = "Bac pratique Python et Qt Designer : sujet blanc corrigé"
-    desc = "Bac pratique informatique Math, Sciences, Technique : crée l'interface Qt, écris le programme Python et teste ton application en ligne. Note sur 20. Gratuit."
+    title = f"Bac pratique informatique {BAC_AN} : sujets Python, Qt corrigés"
+    desc = "Bac pratique informatique Math, Sciences, Technique : 2 sujets blancs corrigés sur le modèle de 2026, Python et Qt Designer, à faire en ligne. Gratuit."
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": ["WebApplication", "LearningResource"], "name": "Sujet blanc interactif du Bac pratique : Qt Designer et Python", "url": url, "description": desc, "inLanguage": "fr-TN", "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "browserRequirements": "JavaScript", "isAccessibleForFree": True,
          "educationalLevel": "4ème Mathématiques, Sciences expérimentales, Sciences techniques", "learningResourceType": "Exercices corrigés", "teaches": ["Qt Designer", "PyQt5", "Modules en Python", "Tableaux"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TND"}, "publisher": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"}},
@@ -1051,7 +1078,7 @@ def qt_page():
 <main data-clarity-unmask="true" id="main" class="chap ecp">
 <div class="wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/{c['slug']}/">{esc(c['short'])}</a> › Bac pratique</nav>
-<h1>Bac pratique Python et Qt Designer <small>sujet blanc interactif, corrigé tout de suite</small></h1>
+<h1>Bac pratique informatique {BAC_AN} <small>Python et Qt Designer : 2 sujets blancs corrigés, à faire en ligne</small></h1>
 <p class="ch-intro">Pour le Bac Math, Sciences expérimentales et Technique. Crée l'interface, écris les modules, puis lance ton application : rien à installer. Tu vois la ligne fausse et pourquoi.</p>
 <div class="eco" id="qtx" data-py="/assets/py.js?v={_V("py.js")}"><noscript>Active JavaScript pour répondre en ligne. Les sujets et leur correction sont juste en dessous.</noscript></div>
 <script type="application/json" id="qt-data">{dj}</script>
@@ -1062,7 +1089,7 @@ def qt_page():
 </div></main>
 {ch_sbar([c])}"""
     css = "".join(f'<link rel="stylesheet" href="/assets/{f}?v={_V(f)}">\n' for f in ("eco.css", "qt.css"))
-    return (head(title, desc, path, "bac pratique informatique, sujet bac pratique informatique corrigé, qt designer bac, exercice qt designer python corrigé, bac pratique python pyqt5, bac blanc informatique section scientifique, bac math informatique pratique, tunisie", ld) + body + footer(True)).replace("</head>", css + "</head>", 1).replace("</body>", f'<script src="/assets/qt.js?v={_V("qt.js")}" defer></script>\n</body>', 1)
+    return (head(title, desc, path, "bac pratique informatique 2027, bac pratique informatique 2026, sujet bac pratique informatique corrigé, qt designer bac, exercice qt designer python corrigé, bac pratique python pyqt5, bac blanc informatique section scientifique, bac math informatique pratique, tunisie", ld) + body + footer(True)).replace("</head>", css + "</head>", 1).replace("</body>", f'<script src="/assets/qt.js?v={_V("qt.js")}" defer></script>\n</body>', 1)
 QT_LES = ("qt-designer-bac-pratique", "sous-programmes", "tableaux", "sous-programmes-et-tableaux")
 ECO_PATH = "sujet-blanc-bac-economie-gestion/"
 def eco_try(ch):
@@ -1072,7 +1099,7 @@ def eco_try(ch):
 def eco_block(c):
     """Lien vers le sujet blanc interactif (Access + Pandas) sur la page du Bac Éco."""
     if c["notif"] != "baceco": return ""
-    return f"""<section class="trs"><div class="wrap"><a class="hm-tr reveal" href="/{ECO_PATH}"><i aria-hidden="true">✓</i><span><b>Sujet blanc interactif : Access et Pandas</b><small>L'épreuve pratique complète, notée sur 20. L'outil t'explique tes erreurs. Gratuit, sans compte.</small></span><em>S'entraîner →</em></a></div></section>"""
+    return f"""<section class="trs"><div class="wrap"><a class="hm-tr reveal" href="/{ECO_PATH}"><i aria-hidden="true">✓</i><span><b>Bac pratique informatique Éco {BAC_AN} : 2 sujets corrigés</b><small>L'épreuve pratique complète, notée sur 20. L'outil t'explique tes erreurs. Gratuit, sans compte.</small></span><em>S'entraîner →</em></a></div></section>"""
 def eco_page():
     """Sujet blanc interactif du Bac Éco. Données : content/sujets-eco.json ; moteur : assets/eco.js + eco.css (chargés seulement ici)."""
     path = ECO_PATH; url = f"{BASE}/{path}"
@@ -1108,12 +1135,13 @@ def eco_page():
     faq = [("Comment s'entraîner aux requêtes Access sans installer Access ?", "Sur cette page : tu ajoutes les tables, tu remplis la grille (Champ, Tri, Afficher, Critères), puis tu touches Exécuter pour voir le résultat et Vérifier pour voir la case fausse. Tu peux aussi créer les tables, les relations et saisir les données. Ça marche sur téléphone. Avant l'épreuve, refais au moins un sujet dans le vrai Access, pour connaître ses menus."),
            ("Que contient l'épreuve pratique d'informatique du Bac Économie et Gestion ?", "Elle dure 1 heure et elle est notée sur 20, avec un coefficient de 0,5. La partie Access vaut 13 points : créer la base, les tables et les relations, saisir les données, créer les requêtes et exporter un résultat en CSV. La partie Python et Pandas vaut 7 points : créer le fichier, puis écrire les instructions."),
            ("Comment la note sur 20 est-elle calculée ?", "Avec le barème de 4 des 5 sujets pratiques de 2026 : Access 0,5 + 3 + 2,25 + 6 + 1,25 et Python 0,5 + 6,5. Le cinquième sujet partage autrement les 13 points d'Access. À l'intérieur d'une question, l'outil donne une partie des points selon ce qui est juste. C'est une note indicative : le jour du Bac, c'est le correcteur qui décide."),
+           ("Où trouver la correction du Bac pratique informatique Éco 2026 et des années d'avant ?", "Ici, tu as 2 sujets blancs gratuits sur le modèle de 2026, avec leur correction. Les vrais sujets corrigés sont dans le livre Sahalha du Bac Éco : 7 sujets pratiques et 5 sujets théoriques complets, de 2022 à 2026."),
            ("Ces sujets sont-ils de vrais sujets du Bac ?", "Non. Ce sont des sujets originaux, écrits par Sahalha dans le style de l'épreuve pratique : les mêmes types de questions et les méthodes Pandas de l'annexe officielle."),
            ("Est-ce que mes réponses sont envoyées quelque part ?", "Non. La correction se fait dans ton téléphone ou ton ordinateur. Tes réponses restent sur ton appareil, pour que tu puisses continuer plus tard.")]
     les = "".join(f'<a class="chip-link" href="/chapitres/{x}/">{esc(CHAP_BY_SLUG[x]["name"])} <span>→</span></a>' for x in ("requetes-selection-access", "requetes-action-access", "pandas-premiers-pas", "manipuler-dataframe-pandas", "analyser-donnees-pandas") if x in CHAP_BY_SLUG)
     c = next(c for c in CLASSES if c["notif"] == "baceco")
-    title = "Exercices Access et Pandas Bac Éco : sujet blanc corrigé"
-    desc = "Bac pratique Éco : 2 sujets blancs complets sur 20, à faire en ligne. Tables, relations, requêtes Access et Pandas, corrigés avec ton erreur expliquée. Gratuit."
+    title = f"Bac pratique informatique Éco {BAC_AN} : Access et Pandas"
+    desc = "Bac pratique informatique Économie et Gestion : 2 sujets blancs corrigés sur le modèle de 2026, exercices Access et Pandas à faire en ligne. Gratuit."
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": ["WebApplication", "LearningResource"], "name": "Sujet blanc interactif Bac Économie et Gestion : Access et Pandas", "url": url, "description": desc, "inLanguage": "fr-TN", "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "browserRequirements": "JavaScript", "isAccessibleForFree": True,
          "educationalLevel": "4ème Économie et Gestion", "learningResourceType": "Exercices corrigés", "teaches": ["Tables et relations Access", "Requêtes Access", "Pandas"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TND"}, "publisher": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"}},
@@ -1122,8 +1150,8 @@ def eco_page():
     body = f"""{nav(path)}
 <main data-clarity-unmask="true" id="main" class="chap ecp">
 <div class="wrap">
-<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/{c['slug']}/">{esc(c['short'])}</a> › Sujet blanc</nav>
-<h1>Exercices Access et Pandas, Bac Éco <small>sujet blanc interactif, corrigé tout de suite</small></h1>
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/{c['slug']}/">{esc(c['short'])}</a> › Bac pratique</nav>
+<h1>Bac pratique informatique Éco {BAC_AN} <small>exercices Access et Pandas : 2 sujets blancs corrigés, à faire en ligne</small></h1>
 <p class="ch-intro">L'épreuve pratique complète, sur 20 : crée la base, remplis les requêtes comme dans Access, puis passe à Pandas. Vérifie quand tu veux : tu vois la case fausse et pourquoi.</p>
 <div class="eco" id="eco"><noscript>Active JavaScript pour répondre en ligne. Les deux sujets et leurs corrections sont juste en dessous.</noscript></div>
 <script type="application/json" id="eco-data">{dj}</script>
@@ -1133,7 +1161,7 @@ def eco_page():
 <section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>
 </div></main>
 {ch_sbar([c])}"""
-    return (head(title, desc, path, "exercice requête access bac éco, exercices access corrigés, exercices pandas bac éco, bac blanc informatique économie gestion, sujet bac pratique informatique économie gestion, grille requête access en ligne, tunisie", ld) + body + footer()).replace("</head>", f'<link rel="stylesheet" href="/assets/eco.css?v={_V("eco.css")}">\n</head>', 1).replace("</body>", f'<script src="/assets/eco.js?v={_V("eco.js")}" defer></script>\n</body>', 1)
+    return (head(title, desc, path, "bac pratique informatique éco 2027, bac pratique économie gestion 2026, exercice requête access bac éco, exercices access corrigés, exercices pandas bac éco, bac blanc informatique économie gestion, sujet bac pratique informatique économie gestion, grille requête access en ligne, tunisie", ld) + body + footer()).replace("</head>", f'<link rel="stylesheet" href="/assets/eco.css?v={_V("eco.css")}">\n</head>', 1).replace("</body>", f'<script src="/assets/eco.js?v={_V("eco.js")}" defer></script>\n</body>', 1)
 
 ALGO_PATH = "algorithme-programmation-tunisie/"
 ALGO_1 = {"operations-elementaires": "Lire, écrire, affecter et calculer avec div et mod.", "si-sinon": "Choisir un traitement selon une condition.",
@@ -1176,7 +1204,7 @@ def algo_page():
             cards = "".join(f'<a class="pc" href="/chapitres/{ch["slug"]}/"><span class="pc-n">{i:02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t">{esc(ALGO_1[ch["slug"]])}</span></span><span class="pc-go">→</span></a>' for i, ch in enumerate(new, 1))
             rev = f'<p class="ap-rev">🔁 Tu révises aussi les {len(old)} cours {"de la 2ème" if k != "bac" else "des années précédentes"}.</p>' if old else ""
             blocks += (f'<section class="ap-c" id="c-{k}"><h3>{esc(c["short"])}</h3><div class="path-grid">{cards}</div>{rev}'
-                       f'<p class="ap-l"><a href="/{c["slug"]}/#fiches">📄 Fiches PDF gratuites</a><a href="{c["shop"]}" target="_blank" rel="noopener" data-ev="shop">📘 Le livre {esc(lab(k))}</a></p></section>')
+                       f'<p class="ap-l"><a href="/{c["slug"]}/#fiches">📄 Résumés PDF gratuits</a><a href="{c["shop"]}" target="_blank" rel="noopener" data-ev="shop">📘 Le livre {esc(lab(k))}</a></p></section>')
         chips = "".join(f'<button type="button" class="pt" data-k="{k}" aria-pressed="false">{esc(lab(k))}</button>' for k in ks)
         ex = _blocks([{"code": code}, {"table": {"caption": "Les objets à déclarer", "head": ["Objet / Type", "Type / Nature"], "rows": tdo}}])
         parts.append(f'''<section class="ap-s" id="{sid}" data-s="{sid}"><h2>{name} <small>{sub}</small></h2><p>{esc(lead)}</p>
@@ -1281,7 +1309,7 @@ def guide_page():
 <p class="gp-meta"><span>🧩 {esc(tool[k])}</span><span>📚 {len(chs)} cours en ligne</span><span>📄 {len(fiches_for(k))} fiches PDF</span></p>
 <p class="gp-lead">{esc(c["lead"])}</p>
 <p class="gp-l">{"Les nouveautés de l'année" if old else "Le programme de l'année"}</p>{prog}
-<div class="gp-btns"><a class="btn btn-main btn-sm" href="/{c["slug"]}/#parcours">▶ Commencer les cours</a><a class="btn btn-sm btn-fiches" href="/{c["slug"]}/#fiches">📄 Fiches PDF gratuites</a></div></div>
+<div class="gp-btns"><a class="btn btn-main btn-sm" href="/{c["slug"]}/#parcours">▶ Commencer les cours</a><a class="btn btn-sm btn-fiches" href="/{c["slug"]}/#fiches">📄 Résumés PDF gratuits</a></div></div>
 <div class="gp-book"><img src="{cover}" alt="Livre Sahalha {esc(c["short"])} – algorithme et programmation" width="900" height="1200" loading="lazy" decoding="async">
 <div><span class="gp-tag">📘 Le livre {esc(lab(k))}</span><ul class="checks">{pts}</ul>
 {f'<p class="gp-price">à partir de <b>{dt(pf)}</b></p>' if pf else ""}<p class="gp-liv">🚚 Livraison gratuite · 💵 Paiement à la livraison</p>
@@ -1326,7 +1354,7 @@ def guide_page():
 <div class="center"><span class="eyebrow">Ce que Sahalha t'offre</span><h2>Tout pour réussir l'informatique au lycée</h2><p class="sub">Sahalha (<span lang="ar" dir="rtl">تسهال مع أكرم</span>), c'est Akram Taktak : l'informatique du lycée tunisien expliquée simplement, de la 2ème au Bac.</p></div>
 <div class="gp-tiles">
 <a class="gp-tile" href="/chapitres/"><span class="gp-badge free">Gratuit</span><i>📚</i><b>Cours en ligne</b><p>{n_chap} chapitres : explications, animations, algorithme + Python côte à côte et un exercice corrigé.</p><span class="gp-go">Voir les cours →</span></a>
-<a class="gp-tile" href="#classes"><span class="gp-badge free">Gratuit</span><i>📄</i><b>Fiches PDF</b><p>L'essentiel de chaque cours sur 2 à 4 pages, avec les points « À retenir », à télécharger.</p><span class="gp-go">Choisir ma classe →</span></a>
+<a class="gp-tile" href="#classes"><span class="gp-badge free">Gratuit</span><i>📄</i><b>Résumés PDF</b><p>L'essentiel de chaque cours sur 2 à 4 pages, avec les points « À retenir », à télécharger.</p><span class="gp-go">Choisir ma classe →</span></a>
 <a class="gp-tile" href="{YT}" target="_blank" rel="noopener"><span class="gp-badge free">Gratuit</span><i>🎥</i><b>Vidéos et lives</b><p>Les notions du programme et les pièges du Bac en vidéo, en tunisien, sur YouTube.</p><span class="gp-go">La chaîne YouTube →</span></a>
 <a class="gp-tile hot" href="/offre/"><span class="gp-badge">Livre</span><i>📘</i><b>Livres corrigés</b><p>Toutes les séries d'exercices et leurs corrections, des devoirs et des sujets Bac corrigés, pour ta classe.</p><span class="gp-go">Voir les livres →</span></a>
 </div></div></section>
