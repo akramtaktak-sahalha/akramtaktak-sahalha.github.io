@@ -173,11 +173,12 @@ def nav(active):
 <button class="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span></button>
 </div></header>"""
 
-def footer():
+def footer(algo=False):
+    al = f'<a href="/{ALGO_PATH}">Algorithme et programmation</a>' if algo else ""  # pas sur /offre/ ni en Bac Éco
     cls = "".join(f'<a href="/{c["slug"]}/">{esc(c.get("foot") or "Algorithme & Python " + (c.get("sub") or c["short"]))}</a>' for c in CLASSES)
     return f"""<footer><div class="wrap"><div class="cols">
 <div><h3>Sahalha <span class="ar" lang="ar" dir="rtl">تسهال مع أكرم</span></h3><p>L'informatique au lycée expliquée en tunisien, de la 2ème année secondaire jusqu'au Bac : algorithme et Python, Access et Pandas en Bac Éco. Cours, fiches PDF gratuites, exercices et sujets Bac corrigés.</p></div>
-<div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Le programme de la 2ème au Bac</a><a href="/chapitres/">Tous les cours</a></div>
+<div><h3>Les classes</h3>{cls}<a href="/informatique-lycee-tunisie/">Le programme de la 2ème au Bac</a><a href="/chapitres/">Tous les cours</a>{al}</div>
 <div><h3>Suivre Sahalha</h3><a href="{YT}" target="_blank" rel="noopener">YouTube</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a><a href="{IG}" target="_blank" rel="noopener">Instagram</a><a href="{WA_DIRECT}" target="_blank" rel="noopener">WhatsApp : 23 235 642</a><a href="{SHOP}" target="_blank" rel="noopener">Boutique (livres)</a><a href="/qui-est-akram/">Qui est Akram ?</a></div>
 </div><div class="copy">© {datetime.date.today().year} Sahalha Teshel (تسهال مع أكرم) · <a href="/qui-est-akram/">Akram Taktak</a> · Informatique au lycée – Tunisie · <a href="/confidentialite/">Confidentialité et mentions légales</a></div></div></footer>
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><button class="x" aria-label="Fermer">×</button><div class="logo big">{HAT}</div><b>Installe l'app Sahalha</b><p id="sheet-txt"></p><button class="btn btn-main" id="sheet-go">📲 Installer</button></div></div>
@@ -377,6 +378,7 @@ def home():
 <p class="hm-pl" id="classes">Ta classe 👇</p>
 <div class="hm-picks">{picks}</div>
 <a class="hm-guide" href="/informatique-lycee-tunisie/">Qu'est-ce qu'on étudie dans chaque classe ? Le programme →</a>
+<a class="hm-guide" href="/{ALGO_PATH}">Algorithme et programmation : les cours par section →</a>
 <p class="hm-facts"><a href="/chapitres/">📚 {n_chap} cours gratuits</a><a href="#fiches">📄 {n_fiche} fiches PDF</a><a href="{YT}" target="_blank" rel="noopener">🎥 Vidéos YouTube</a></p>
 </div>
 <div class="reveal in d2 hm-code"><div class="code" aria-hidden="true"><div class="bar"><span></span><span></span><span></span><div class="tabs"><b class="on">ALGO</b><b>PYTHON</b><b>ACCESS</b><b>PANDAS</b></div></div><pre id="code"></pre><div class="out" id="out"></div></div></div>
@@ -462,7 +464,7 @@ var u="{BASE}/",t={json.dumps(share_txt.rsplit(" 👉", 1)[0], ensure_ascii=Fals
 cp&&cp.addEventListener("click",function(){{var ok=function(){{cp.textContent="✅ Lien copié"}};try{{navigator.clipboard.writeText(u).then(ok,function(){{prompt("Copie ce lien :",u)}})}}catch(e){{prompt("Copie ce lien :",u)}}}});
 if(nt&&navigator.share){{nt.hidden=false;nt.addEventListener("click",function(){{navigator.share({{title:"Sahalha",text:t,url:u}}).catch(function(){{}})}})}}
 }})()</script>"""
-    return head(title, desc, "", kw, ld) + body + footer()
+    return head(title, desc, "", kw, ld) + body + footer(True)
 
 # « Les cours » d'une page classe : chaque pastille ouvre son cours (sinon le parcours de la classe).
 CHIP_LINK = {k: "/chapitres/" + v + "/" for k, v in {
@@ -607,7 +609,7 @@ def class_page(c):
 /* Barre « Commander » : la formule choisie sur cette page ; sinon le lien de la classe (Converty, ou la carte de /offre/ s'il y a un choix) */
 var sb=document.querySelector('.sbar a[data-f]'),f=sb&&document.getElementById(sb.dataset.f);if(f){{f.addEventListener('click',function(e){{if(e.target.closest('.fm-seg button'))f.dataset.pick=1}});
 sb.addEventListener('click',function(){{if(sb.dataset.choix&&!f.dataset.pick)return;var g=f.querySelector('.lp-go');sb.href=g.href;sb.target='_blank';sb.rel='noopener';sb.dataset.value=g.dataset.value;sb.dataset.fm=g.dataset.fm}},true)}}}})()</script>"""
-    return head(c["title"], c.get("meta") or c["desc"], c["slug"] + "/", c["kw"] + (", python, pandas, access, informatique tunisie, bac tunisie" if c["slug"] == "informatique-bac-economie-gestion" else ", algorithme, python, programmation, informatique tunisie, bac tunisie"), ld) + body + footer()
+    return head(c["title"], c.get("meta") or c["desc"], c["slug"] + "/", c["kw"] + (", python, pandas, access, informatique tunisie, bac tunisie" if c["slug"] == "informatique-bac-economie-gestion" else ", algorithme, python, programmation, informatique tunisie, bac tunisie"), ld) + body + footer(c["notif"] != "baceco")
 
 def write(path, s):
     p = os.path.join(OUT, path); os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -816,7 +818,7 @@ def chapter_page(ch):
 {ch_sbar(cls)}
 </div>
 </main>"""
-    page = head(ch["title"], ch.get("meta") or ch["desc"], path, ch["kw"], ld, og_type="article") + body + footer()
+    page = head(ch["title"], ch.get("meta") or ch["desc"], path, ch["kw"], ld, og_type="article") + body + footer(ch.get("classes") != ["baceco"])
     if "data-try" in body:  # l'exemple du cours part avec l'élève vers le traducteur
         page = page.replace("</body>", """<script>document.addEventListener("click",function(e){var a=e.target.closest("[data-try]");if(!a)return;var c=a.parentNode.previousElementSibling.querySelector("code");try{sessionStorage.setItem("sh-tr-ex",[].map.call(c.querySelectorAll(".ln"),function(l){return l.textContent.replace(/\\u200b/g,"")}).join("\\n"))}catch(x){}})</script>\n</body>""", 1)
     if 'class="viz"' in body:
@@ -849,7 +851,7 @@ def chapters_index():
 <main data-clarity-unmask="true" id="main" class="chap"><div class="wrap ch-wrap">
 <nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Cours</span></nav>
 <h1>Cours d'informatique <small>algorithme, Python, Access et Pandas : {len(CHAPS)} cours gratuits avec exercice corrigé</small></h1>
-<p class="ch-intro">{len(CHAPS)} cours gratuits d'informatique du lycée en Tunisie, de la 2ème au Bac, sans compte. Chaque cours : l'explication, l'algorithme et le Python côte à côte (Access et Pandas en Bac Éco), un exemple déroulé, les pièges fréquents et un exercice corrigé. Choisis ta classe pour voir tes cours dans l'ordre du programme, ou cherche une notion. <a href="/informatique-lycee-tunisie/">Le programme classe par classe →</a></p>
+<p class="ch-intro">{len(CHAPS)} cours gratuits d'informatique du lycée en Tunisie, de la 2ème au Bac, sans compte. Chaque cours : l'explication, l'algorithme et le Python côte à côte (Access et Pandas en Bac Éco), un exemple déroulé, les pièges fréquents et un exercice corrigé. Choisis ta classe pour voir tes cours dans l'ordre du programme, ou cherche une notion. <a href="/informatique-lycee-tunisie/">Le programme classe par classe →</a> <a href="/{ALGO_PATH}">Algorithme et programmation, par section →</a></p>
 <p class="ch-try" id="ci-tr"><a href="/traducteur-algorithme-python/">⇄ Nouveau : traduis ton algorithme en Python</a></p>
 <div class="ci" id="parcours">
 <div class="hm-search ci-search" role="search"><label for="ci-q" class="sr-only">Chercher un cours</label><span aria-hidden="true">🔍</span><input id="ci-q" type="search" placeholder="Cherche : tri, tant que, if elif, pandas…" autocomplete="off" enterkeyhint="search"></div>
@@ -887,7 +889,7 @@ none.hidden=!!shown}}
 r.querySelectorAll(".ci-tabs .pt").forEach(function(b){{b.addEventListener("click",function(){{cur=b.dataset.k;draw();try{{history.replaceState(null,"",cur==="all"?location.pathname:"#"+cur)}}catch(e){{}}}})}});
 var tm;q.addEventListener("input",function(){{if(q.value.trim()&&cur!=="all")cur="all";draw();clearTimeout(tm);tm=setTimeout(function(){{try{{window.clarity&&clarity("event","recherche_cours")}}catch(e){{}}}},1500)}});
 var h=location.hash.slice(1),m=get("sh-fcls");cur=P[h]?h:(P[m]?m:"all");draw()}})()</script>"""
-    return head(f"Cours algorithme et Python lycée : {len(CHAPS)} leçons gratuites", "Tous les cours d'informatique du lycée en Tunisie, de la 2ème au Bac : algorithme, Python, Access et Pandas, avec animations et exercices corrigés.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, 3ème info, bac éco informatique, access pandas bac, python lycée tunisie, exercices corrigés", ld) + body + footer()
+    return head(f"Cours d'informatique lycée : {len(CHAPS)} leçons gratuites", "Tous les cours d'informatique du lycée en Tunisie, de la 2ème au Bac : algorithme, Python, Access et Pandas, avec animations et exercices corrigés.", path, "cours informatique lycée tunisie, chapitres informatique, algorithme lycée tunisie, cours algorithme et programmation, informatique 2ème 3ème bac, section scientifique, section informatique, 3ème info, bac éco informatique, access pandas bac, python lycée tunisie, exercices corrigés", ld) + body + footer(True)
 
 SECTIONS = [
     {"id": "scientifique", "name": "Section scientifique", "sub": "Math · Sciences exp · Technique",
@@ -996,12 +998,12 @@ def trad_page():
 <div class="trp-t"><h2>Le tableau de conversion Algorithme → Python</h2><p>Les principales conventions utilisées par le traducteur, à garder sous la main pour réviser.</p>{tbl}
 <h2>Exemple : afficher les nombres pairs de 1 à n</h2>{_blocks([{"code": {"algo": TRAD_EX[0], "py": TRAD_EX[1]}}])}
 <ul class="ch-list"><li>« Pour i de 1 à n » devient range(1, n + 1), car range s'arrête juste avant la dernière valeur.</li><li>« mod » devient %, et le = de la comparaison devient ==.</li><li>« Fin Si » et « Fin Pour » disparaissent : en Python, c'est le décalage vers la droite qui les remplace.</li></ul>
-<h2>Revoir les cours</h2><div class="chap-links">{les}</div>
+<h2>Revoir les cours</h2><p>Tous les cours <a href="/{ALGO_PATH}">d'algorithme et de programmation</a>, par section.</p><div class="chap-links">{les}</div>
 <h2>S'entraîner avec les livres</h2><p>Chaque livre contient des séries d'exercices avec les corrections en algorithme et en Python. Choisis ta classe :</p><div class="chap-links">{cls}</div>
 <section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section></div>
 </div></main>
 {pick_sbar()}"""
-    return (head(title, desc, path, "traducteur algorithme python, convertisseur algorithme python, algorithme vers python, python vers algorithme, conventions algorithmiques python, convertir algorithme en python en ligne, tunisie", ld) + body + footer()).replace("</body>", f'<script src="/assets/trad.js?v={_V("trad.js")}" defer></script>\n</body>', 1)
+    return (head(title, desc, path, "traducteur algorithme python, convertisseur algorithme python, algorithme vers python, python vers algorithme, conventions algorithmiques python, convertir algorithme en python en ligne, tunisie", ld) + body + footer(True)).replace("</body>", f'<script src="/assets/trad.js?v={_V("trad.js")}" defer></script>\n</body>', 1)
 
 QT_PATH = "bac-pratique-python-qt-designer/"
 QT_CLS = "bac"
@@ -1060,7 +1062,7 @@ def qt_page():
 </div></main>
 {ch_sbar([c])}"""
     css = "".join(f'<link rel="stylesheet" href="/assets/{f}?v={_V(f)}">\n' for f in ("eco.css", "qt.css"))
-    return (head(title, desc, path, "bac pratique informatique, sujet bac pratique informatique corrigé, qt designer bac, exercice qt designer python corrigé, bac pratique python pyqt5, bac blanc informatique section scientifique, bac math informatique pratique, tunisie", ld) + body + footer()).replace("</head>", css + "</head>", 1).replace("</body>", f'<script src="/assets/qt.js?v={_V("qt.js")}" defer></script>\n</body>', 1)
+    return (head(title, desc, path, "bac pratique informatique, sujet bac pratique informatique corrigé, qt designer bac, exercice qt designer python corrigé, bac pratique python pyqt5, bac blanc informatique section scientifique, bac math informatique pratique, tunisie", ld) + body + footer(True)).replace("</head>", css + "</head>", 1).replace("</body>", f'<script src="/assets/qt.js?v={_V("qt.js")}" defer></script>\n</body>', 1)
 QT_LES = ("qt-designer-bac-pratique", "sous-programmes", "tableaux", "sous-programmes-et-tableaux")
 ECO_PATH = "sujet-blanc-bac-economie-gestion/"
 def eco_try(ch):
@@ -1132,6 +1134,101 @@ def eco_page():
 </div></main>
 {ch_sbar([c])}"""
     return (head(title, desc, path, "exercice requête access bac éco, exercices access corrigés, exercices pandas bac éco, bac blanc informatique économie gestion, sujet bac pratique informatique économie gestion, grille requête access en ligne, tunisie", ld) + body + footer()).replace("</head>", f'<link rel="stylesheet" href="/assets/eco.css?v={_V("eco.css")}">\n</head>', 1).replace("</body>", f'<script src="/assets/eco.js?v={_V("eco.js")}" defer></script>\n</body>', 1)
+
+ALGO_PATH = "algorithme-programmation-tunisie/"
+ALGO_1 = {"operations-elementaires": "Lire, écrire, affecter et calculer avec div et mod.", "si-sinon": "Choisir un traitement selon une condition.",
+          "boucle-pour": "Répéter un traitement un nombre de fois connu.", "tableaux": "Ranger plusieurs valeurs sous un seul nom.",
+          "repeter-tant-que": "Répéter quand le nombre de tours n'est pas connu.", "sous-programmes": "Découper un problème en fonctions et procédures.",
+          "sous-programmes-et-tableaux": "Remplir, afficher, chercher le maximum avec des modules.", "algorithmes-arithmetiques": "Nombre premier, PGCD, PPCM, factorielle.",
+          "algorithmes-de-recherche": "Trouver une valeur dans un tableau : séquentielle et dichotomique.", "tri-a-bulles": "Comparer deux cases voisines et les permuter.",
+          "tri-par-selection": "Placer le plus petit élément en tête, puis recommencer.", "tri-par-insertion": "Décaler chaque élément jusqu'à sa place.",
+          "qt-designer-bac-pratique": "Dessiner une fenêtre et la relier à un programme Python.", "matrices": "Ranger des valeurs en lignes et en colonnes.",
+          "conversions-de-bases": "Passer de la base 10 à la base 2, 8 ou 16, et revenir.", "enregistrements": "Regrouper des champs de types différents.",
+          "algorithmes-recurrents": "Calculer un terme à partir des précédents, comme Fibonacci.", "approximation-optimisation": "Calculer une valeur approchée de π, e ou √2.",
+          "fichiers": "Garder les données après la fin du programme."}
+def algo_page():
+    """Algorithme et programmation : une page, deux parties (section scientifique / section informatique). Pas de Bac Éco ici."""
+    path = ALGO_PATH; url = f"{BASE}/{path}"; cmap = {c["notif"]: c for c in CLASSES}
+    lab = lambda k: {"bac": "Bac Sc"}.get(k, cmap[k].get("nav") or cmap[k]["short"])
+    prevs = {"3sc": ["2sc"], "bac": ["2sc", "3sc"], "3info": ["2info"]}
+    secs = [
+        ("scientifique", "Section scientifique", "Math · Sciences exp · Technique", ["2sc", "3sc", "bac"],
+         "Tu commences par les bases en 2ème. En 3ème, tu passes aux tableaux et aux sous-programmes. Au Bac, tu ajoutes les tris et l'épreuve pratique avec Qt Designer.",
+         "Exemple : combien d'élèves ont la moyenne ?", "La fonction nb_admis compte les moyennes supérieures ou égales à 10 dans un tableau T de n réels. C'est un exercice du niveau 3ème.",
+         {"algo": "Fonction nb_admis (T : Tab ; n : entier) : entier\nDébut\n  nb ← 0\n  Pour i de 0 à n - 1 Faire\n    Si T[i] ≥ 10 Alors\n      nb ← nb + 1\n    Fin Si\n  Fin Pour\n  Retourner nb\nFin",
+          "py": "def nb_admis (T, n) :\n    nb = 0\n    for i in range(n) :\n        if T[i] >= 10 :\n            nb = nb + 1\n    return nb"},
+         [["Tab (type)", "tableau de 40 réels"], ["nb, i", "entier"]], "Pour T = 12, 8.5, 15, 9, 10 et n = 5, la fonction retourne 3 : les moyennes 12, 15 et 10.",
+         f'<a class="btn btn-main btn-sm" href="/{QT_PATH}">⏱ Sujets blancs du Bac pratique</a>'),
+        ("informatique", "Section informatique", "Sciences de l'informatique", ["2info", "3info"],
+         "Tu vois les tableaux et les sous-programmes dès la 2ème. En 3ème, tu vas plus loin : tris, matrices, enregistrements, fichiers et interfaces avec Qt Designer.",
+         "Exemple : la somme de la diagonale d'une matrice", "La fonction somme_diag calcule la somme des éléments de la diagonale principale d'une matrice carrée M de n lignes et n colonnes. C'est un exercice du niveau 3ème.",
+         {"algo": "Fonction somme_diag (n : entier ; M : Mat) : entier\nDébut\n  s ← 0\n  Pour i de 0 à n - 1 Faire\n    s ← s + M[i, i]\n  Fin Pour\n  Retourner s\nFin",
+          "py": "def somme_diag (n, M) :\n    s = 0\n    for i in range(n) :\n        s = s + M[i][i]\n    return s"},
+         [["Mat (type)", "tableau de 10 lignes * 10 colonnes d'entiers"], ["s, i", "entier"]], "Pour n = 3 et les lignes 3 5 1, puis 2 4 6, puis 7 0 8, la fonction retourne 3 + 4 + 8 = 15.", ""),
+    ]
+    slugs, parts = [], []
+    for sid, name, sub, ks, lead, exh, exp, code, tdo, res, more in secs:
+        blocks = ""
+        for k in ks:
+            c = cmap[k]; seen = {ch["slug"] for p in prevs.get(k, []) for ch in class_chaps(p)}; chs = class_chaps(k)
+            new = [ch for ch in chs if ch["slug"] not in seen]; old = [ch for ch in chs if ch["slug"] in seen]
+            slugs += [ch["slug"] for ch in chs if ch["slug"] not in slugs]
+            cards = "".join(f'<a class="pc" href="/chapitres/{ch["slug"]}/"><span class="pc-n">{i:02d}</span><span class="pc-b"><b>{esc(ch["name"])}</b><span class="pc-t">{esc(ALGO_1[ch["slug"]])}</span></span><span class="pc-go">→</span></a>' for i, ch in enumerate(new, 1))
+            rev = f'<p class="ap-rev">🔁 Tu révises aussi les {len(old)} cours {"de la 2ème" if k != "bac" else "des années précédentes"}.</p>' if old else ""
+            blocks += (f'<section class="ap-c" id="c-{k}"><h3>{esc(c["short"])}</h3><div class="path-grid">{cards}</div>{rev}'
+                       f'<p class="ap-l"><a href="/{c["slug"]}/#fiches">📄 Fiches PDF gratuites</a><a href="{c["shop"]}" target="_blank" rel="noopener" data-ev="shop">📘 Le livre {esc(lab(k))}</a></p></section>')
+        chips = "".join(f'<button type="button" class="pt" data-k="{k}" aria-pressed="false">{esc(lab(k))}</button>' for k in ks)
+        ex = _blocks([{"code": code}, {"table": {"caption": "Les objets à déclarer", "head": ["Objet / Type", "Type / Nature"], "rows": tdo}}])
+        parts.append(f'''<section class="ap-s" id="{sid}" data-s="{sid}"><h2>{name} <small>{sub}</small></h2><p>{esc(lead)}</p>
+<p class="path-q ap-q">Ta classe 👇</p><div class="path-tabs ap-k" role="group" aria-label="Ta classe">{chips}</div>
+{blocks}
+<h3>{esc(exh)}</h3><p>{esc(exp)}</p>{ex}<p class="ch-note">{esc(res)}</p>
+<p class="ap-go"><a class="btn btn-light btn-sm" href="/traducteur-algorithme-python/">⇄ Traduire mon algorithme en Python</a>{more}</p></section>''')
+    n = len(slugs); by = {ch["slug"]: ch for ch in CHAPS}
+    faq = [
+        ("Quelle est la différence entre un algorithme et un programme ?", "Un algorithme est la suite des étapes qui résolvent un problème, écrite avec des mots comme Lire, Si ou Pour. Un programme est la traduction de cet algorithme dans un langage que l'ordinateur exécute. Au lycée, ce langage est Python."),
+        ("Est-ce que les deux sections étudient la même chose ?", "Les bases sont les mêmes : opérations, Si … Sinon, boucles, tableaux et sous-programmes. La section informatique voit les tableaux et les sous-programmes un an plus tôt, dès la 2ème, puis elle ajoute les matrices, les enregistrements et les fichiers en 3ème."),
+        ("Je débute : par quel cours commencer ?", "Par les opérations élémentaires, puis Si … Sinon et la boucle Pour. Ce sont les trois premiers cours de la 2ème, dans les deux sections. Tous les autres cours s'appuient dessus."),
+        ("Où trouver des exercices corrigés d'algorithme gratuits ?", "Chaque cours de cette page se termine par un exercice corrigé, en algorithme et en Python. Pour le Bac pratique scientifique, tu as aussi des sujets blancs à faire en ligne, avec la correction."),
+        ("Je suis en Bac Sciences de l'informatique : ces cours sont pour moi ?", "Oui, pour réviser les cours de 2ème et de 3ème Info. Le Bac Sciences de l'informatique n'a pas encore sa page sur Sahalha."),
+    ]
+    title = "Algorithme et programmation en Tunisie : cours et exercices"
+    desc = f"Algorithme et programmation au lycée en Tunisie : {n} cours gratuits avec exercices corrigés et Python, section scientifique et section informatique."
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "name": "Algorithme et programmation au lycée en Tunisie", "url": url, "inLanguage": "fr-TN", "description": desc, "isPartOf": {"@type": "WebSite", "name": "Sahalha Teshel", "url": BASE + "/"},
+         "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i, "name": by[x]["name"], "url": f"{BASE}/chapitres/{x}/"} for i, x in enumerate(slugs, 1)]}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"}, {"@type": "ListItem", "position": 2, "name": "Algorithme et programmation", "item": url}]}, faq_ld(faq)]}
+    pick = "".join(f'<a class="ap-p" href="#{x[0]}" data-s="{x[0]}"><b>{x[1]}</b><small>{" · ".join(esc(lab(k)) for k in x[3])}</small></a>' for x in secs)
+    cmp_ = _blocks([{"table": {"head": ["", "Section scientifique", "Section informatique"], "rows": [
+        ["2ème", "Opérations, Si … Sinon, boucle Pour", "Les mêmes bases, puis tableaux, Répéter / Tant que et sous-programmes"],
+        ["3ème", "Tableaux, Répéter / Tant que, sous-programmes, arithmétique, recherches", "Arithmétique, recherches, tris, matrices, enregistrements, fichiers, Qt Designer"],
+        ["Bac", "Tris et Bac pratique avec Qt Designer", "Pas encore sur Sahalha"]]}}])
+    body = f"""{nav(path)}
+<main data-clarity-unmask="true" id="main" class="chap"><style>.ap-pk{{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 26px}}.ap-p{{display:block;padding:16px;border:2px solid var(--line);border-radius:16px;background:#fff;color:inherit;text-decoration:none;text-align:center}}.ap-p b{{display:block;font-size:17px;line-height:1.3}}.ap-p small{{display:block;margin-top:4px;font-size:14px;color:var(--muted)}}.ap-p.on{{border-color:var(--orange);background:#fff1e8}}.ap-s,.ap-c{{scroll-margin-top:84px}}.ap-s{{padding:0}}.ap-s>h2 small{{display:block;font-size:15px;font-weight:600;color:var(--muted)}}.ap-c{{margin:22px 0 0;padding:0}}.ap-q{{margin:14px 0 8px}}.ap-rev{{margin:10px 0 0;font-size:15px}}.ap-l,.ap-go{{display:flex;flex-wrap:wrap;gap:8px 20px;margin:10px 0 0}}.ap-l a{{display:inline-block;padding:8px 0;color:#a3401a;font-weight:700;font-size:15px}}.ap-go{{gap:10px;margin:14px 0 30px}}.ap-s .path-grid{{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}}</style>
+<div class="wrap ch-wrap">
+<nav class="ch-bc" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <span>Algorithme et programmation</span></nav>
+<h1>Algorithme et programmation en Tunisie <small>{n} cours gratuits avec exercice corrigé, de la 2ème au Bac</small></h1>
+<p class="ch-intro">Tu apprends à résoudre un problème étape par étape, puis à le programmer en Python, avec les conventions du lycée tunisien. Choisis ta section : tu vois seulement tes cours, dans l'ordre.</p>
+<div class="ap-pk">{pick}</div>
+{"".join(parts)}
+<h2>C'est quoi un algorithme ?</h2>
+<p>Un algorithme est une suite d'étapes qui résout un problème. Au lycée, tu l'écris d'abord sur papier, puis tu le traduis en Python pour l'exécuter. Voici le même exemple des deux côtés : il lit une moyenne et affiche le résultat.</p>
+{_blocks([{"code": {"algo": 'Algorithme Resultat\nDébut\n  Écrire("Ta moyenne : ")\n  Lire(moy)\n  Si moy ≥ 10 Alors\n    Écrire("Admis")\n  Sinon\n    Écrire("Non admis")\n  Fin Si\nFin', "py": 'moy = float(input("Ta moyenne : "))\nif moy >= 10 :\n    print("Admis")\nelse :\n    print("Non admis")'}}, {"table": {"caption": "TDO (tableau de déclaration des objets)", "head": ["Objet", "Type / Nature"], "rows": [["moy", "réel"]]}}])}
+<p class="ch-note">Si tu tapes 12.5, le programme affiche Admis. Si tu tapes 8, il affiche Non admis.</p>
+<h2>Quelle différence entre les deux sections ?</h2>{cmp_}
+<p>Tu es en Bac Économie et Gestion ? Ton programme, c'est Access et Pandas : <a href="/informatique-bac-economie-gestion/">va sur la page de ta classe</a>.</p>
+<section class="ch-faq faq" aria-labelledby="faq-h"><h2 id="faq-h">Questions fréquentes</h2>{faq_block(faq)}</section>
+</div></main>
+{pick_sbar()}
+<script>(function(){{var P=document.querySelectorAll(".ap-p"),S=document.querySelectorAll(".ap-s"),K=document.querySelectorAll(".ap-k .pt"),G={{}};K.forEach(function(b){{G[b.dataset.k]=b.closest(".ap-s").id}});
+function sec(s){{P.forEach(function(a){{var o=a.dataset.s===s;a.classList.toggle("on",o);a.setAttribute("aria-current",o)}});S.forEach(function(x){{x.hidden=x.id!==s}})}}
+function cls(k){{sec(G[k]);K.forEach(function(b){{var o=b.dataset.k===k;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)}});shBar(k)}}
+function none(){{K.forEach(function(b){{b.classList.remove("on");b.setAttribute("aria-pressed",false)}});shBar("")}}
+P.forEach(function(a){{a.addEventListener("click",function(e){{e.preventDefault();var on=document.querySelector(".ap-k .pt.on");sec(a.dataset.s);if(on&&G[on.dataset.k]!==a.dataset.s)none();try{{history.replaceState(null,"","#"+a.dataset.s)}}catch(x){{}}}})}});
+K.forEach(function(b){{b.addEventListener("click",function(){{cls(b.dataset.k);try{{localStorage.setItem("sh-fcls",b.dataset.k);history.replaceState(null,"","#c-"+b.dataset.k)}}catch(x){{}}document.getElementById("c-"+b.dataset.k).scrollIntoView({{behavior:"smooth",block:"start"}})}})}});
+var h=location.hash.slice(1),c=h.replace(/^c-/,""),m="";try{{m=localStorage.getItem("sh-fcls")||""}}catch(e){{}}
+if(G[c]){{cls(c);var t=document.getElementById("c-"+c);setTimeout(function(){{t.scrollIntoView()}},60)}}else if(h==="scientifique"||h==="informatique"){{if(G[m]===h)cls(m);else sec(h)}}else if(G[m])cls(m);else sec("scientifique")}})()</script>"""
+    return head(title, desc, path, "algorithme et programmation, algorithme programmation tunisie, algorithmique et programmation, cours algorithme tunisie, exercices algorithme corrigés, python lycée tunisie, section scientifique, section informatique", ld) + body + footer(True)
 
 def guide_page():
     """Page pilier « Informatique au lycée en Tunisie » : qui on est, ce qu'on offre (gratuit / livres), le programme classe par classe."""
@@ -1250,6 +1347,7 @@ def guide_page():
 <div class="gp-table"><table><thead><tr><th scope="col">Classe</th><th scope="col">Ce qu'on étudie</th><th scope="col">Outils</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="gp-note">Bac scientifique = 4ème Mathématiques, Sciences expérimentales et Sciences techniques. Bac Éco = 4ème Économie et Gestion. Le Bac Sciences de l'informatique aura bientôt sa page.</p>
 <h2>Comment bien réviser l'informatique</h2>
+<p>Pour les sections scientifique et informatique, tous les cours sont sur la page <a href="/{ALGO_PATH}">Algorithme et programmation en Tunisie</a>.</p>
 <ul class="checks"><li>Comprendre le principe de chaque notion avant d'écrire le code.</li><li>Écrire l'algorithme et son équivalent Python côte à côte (en Bac Éco : la requête Access et le script Pandas).</li><li>Faire des exécutions à la main (tableaux de déroulement) : c'est demandé dans les devoirs.</li><li>S'entraîner sur des exercices corrigés, du plus simple aux sujets Bac.</li><li>Au Bac, préparer aussi la partie pratique sur machine (Python et Qt Designer).</li></ul>
 </div></section>
 
@@ -1272,7 +1370,7 @@ show(h&&document.getElementById("c-"+h)?h:(m&&document.getElementById("c-"+m)?m:
     title = "Informatique lycée Tunisie : cours gratuits, exercices, Bac"
     desc = "Informatique au lycée en Tunisie, de la 2ème au Bac Sc et Bac Éco : choisis ta classe, suis les cours gratuits d'algorithme, Python, Access et Pandas."
     kw = "informatique lycée tunisie, cours informatique lycée tunisie, programme informatique lycée tunisie, algorithme lycée tunisie, algorithme et programmation, python lycée tunisie, exercices corrigés informatique, informatique 2ème 3ème bac, bac informatique tunisie, bac éco informatique"
-    return head(title, desc, path, kw, ld) + body + footer()
+    return head(title, desc, path, kw, ld) + body + footer(True)
 
 def legal_page():
     path = "confidentialite/"
@@ -1741,7 +1839,8 @@ if CHAPS:
     write("traducteur-algorithme-python/index.html", trad_page())
     write(ECO_PATH + "index.html", eco_page())
     write(QT_PATH + "index.html", qt_page())
-urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/", f"{BASE}/traducteur-algorithme-python/", f"{BASE}/{ECO_PATH}", f"{BASE}/{QT_PATH}"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
+    write(ALGO_PATH + "index.html", algo_page())
+urls = [BASE + "/"] + [f"{BASE}/{c['slug']}/" for c in CLASSES] + [f"{BASE}/qui-est-akram/", f"{BASE}/confidentialite/"] + ([f"{BASE}/informatique-lycee-tunisie/", f"{BASE}/chapitres/", f"{BASE}/traducteur-algorithme-python/", f"{BASE}/{ECO_PATH}", f"{BASE}/{QT_PATH}", f"{BASE}/{ALGO_PATH}"] + [f"{BASE}/chapitres/{ch['slug']}/" for ch in CHAPS] if CHAPS else [])
 # lastmod : la date ne change que si le contenu visible de la page (<main>) change, sinon Google ignore ces dates
 _LMP = os.path.join(OUT, "content", "lastmod.json")
 _LM = json.load(open(_LMP, encoding="utf-8")) if os.path.exists(_LMP) else {}
@@ -1761,6 +1860,7 @@ _ll = ["# Sahalha Teshel (تسهال مع أكرم)", "",
        "Chaque cours donne l'explication, l'algorithme et le programme Python côte à côte, un exemple déroulé pas à pas, les pièges fréquents et un exercice corrigé. Les fiches de révision PDF sont gratuites. Les livres Sahalha (imprimés, PDF inclus) contiennent les séries d'exercices et les sujets du Bac corrigés.", "",
        "## Par classe"] + [f"- [{c['short']}]({BASE}/{c['slug']}/): {c.get('meta') or c['desc']}" for c in CLASSES] + [
        "", "## Guide", f"- [Informatique au lycée en Tunisie]({BASE}/informatique-lycee-tunisie/): le programme classe par classe, les cours, les fiches et les livres",
+       f"- [Algorithme et programmation au lycée en Tunisie]({BASE}/{ALGO_PATH}): les cours d'algorithme et de Python, section scientifique et section informatique, avec exemples et exercices corrigés",
        f"- [Tous les cours]({BASE}/chapitres/): les {len(CHAPS)} cours, avec recherche et filtre par classe", f"- [Traducteur Algorithme ⇄ Python]({BASE}/traducteur-algorithme-python/): convertit un algorithme en Python et un programme Python en algorithme (avec TDO), selon les conventions du lycée tunisien, et explique les erreurs", f"- [Sujet blanc Bac Éco : Access et Pandas]({BASE}/{ECO_PATH}): exercices interactifs du Bac Économie et Gestion, l'élève remplit la grille d'une requête Access ou écrit du code Pandas et l'outil corrige ; 2 sujets avec corrections", f"- [Bac pratique : Qt Designer et Python]({BASE}/{QT_PATH}): sujet blanc interactif du Bac Math, Sciences expérimentales et Technique, l'élève crée l'interface, écrit le programme Python et lance son application dans le navigateur ; note sur 20 et correction", "", "## Cours"] + [
        f"- [{ch['h1']}]({BASE}/chapitres/{ch['slug']}/): " + re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref") or ch["desc"]) for ch in CHAPS] + [
        "", "## Auteur", f"- [Akram Taktak]({BASE}/qui-est-akram/): créateur de Sahalha, senior data scientist, formateur Python, Excel et Access, plus de 1000 élèves formés", "", "## Liens", f"- [YouTube]({YT})", f"- [TikTok]({TIKTOK})", f"- [Facebook]({FB})", f"- [Instagram]({IG})"]
