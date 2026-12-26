@@ -5,12 +5,12 @@
 Chaque cours donne l'explication, l'algorithme et le programme Python côte à côte, un exemple déroulé pas à pas, les pièges fréquents et un exercice corrigé. Les fiches de révision PDF sont gratuites. Les livres Sahalha (imprimés, PDF inclus) contiennent les séries d'exercices et les sujets du Bac corrigés.
 
 ## Par classe
-- [2ème Sciences](https://sahalha.tn/algorithme-python-2eme-sciences/): Informatique 2ème Sciences : cours animés d'algorithme et Python expliqués en tunisien, fiches PDF gratuites, séries corrigées et le livre Sahalha.
-- [2ème Informatique](https://sahalha.tn/algorithme-python-2eme-informatique/): Informatique 2ème Info : cours animés d'algorithme et Python en tunisien, fiches PDF gratuites, séries corrigées et le livre Sahalha.
-- [3ème Sciences](https://sahalha.tn/algorithme-python-3eme-sciences/): Informatique 3ème Math, Sc exp et Technique : cours animés algo et Python, fiches PDF gratuites, séries et exercices de devoirs corrigés, livre Sahalha.
-- [3ème Informatique](https://sahalha.tn/algorithme-python-3eme-informatique/): Informatique 3ème Info (3ème SI) : 18 cours gratuits animés pas à pas (matrices, tris, fichiers), Qt Designer, fiches PDF et le livre en 2 tomes.
-- [Bac Scientifique](https://sahalha.tn/bac-algorithme-python-tunisie/): Bac informatique Math, Sc exp, Technique : cours animés (tris, recherche), Bac pratique Qt Designer, fiches gratuites et sujets Bac corrigés.
-- [Bac Éco](https://sahalha.tn/informatique-bac-economie-gestion/): Informatique Bac Éco : cours Access et Pandas pas à pas avec captures, fiches PDF gratuites, sujets Bac corrigés et le livre Sahalha.
+- [2ème Sciences](https://sahalha.tn/algorithme-python-2eme-sciences/): Informatique 2ème Sciences : cours d'algorithme et Python en tunisien, résumés PDF gratuits, exercices corrigés et le livre avec ses séries.
+- [2ème Informatique](https://sahalha.tn/algorithme-python-2eme-informatique/): Informatique 2ème Info : cours d'algorithme et Python en tunisien, résumés PDF gratuits, exercices corrigés et le livre avec ses séries.
+- [3ème Sciences](https://sahalha.tn/algorithme-python-3eme-sciences/): Informatique 3ème Math, Sc exp et Technique : cours d'algorithme et Python, résumés PDF gratuits, exercices corrigés et le livre avec ses séries.
+- [3ème Informatique](https://sahalha.tn/algorithme-python-3eme-informatique/): Informatique 3ème Info (3ème SI) : 18 cours d'algorithme et Python (matrices, tris, fichiers), résumés PDF gratuits, exercices corrigés et le livre.
+- [Bac Scientifique](https://sahalha.tn/bac-algorithme-python-tunisie/): Informatique Bac Math, Sc exp, Technique : cours d'algorithme et Python, résumés PDF gratuits, exercices corrigés et sujets de Bac pratique.
+- [Bac Éco](https://sahalha.tn/informatique-bac-economie-gestion/): Informatique Bac Éco : cours Access et Pandas avec captures, résumés PDF gratuits, exercices corrigés et sujets de Bac pratique en ligne.
 
 ## Guide
 - [Informatique au lycée en Tunisie](https://sahalha.tn/informatique-lycee-tunisie/): le programme classe par classe, les cours, les fiches et les livres
