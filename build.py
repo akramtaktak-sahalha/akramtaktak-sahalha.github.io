@@ -729,6 +729,7 @@ def _blocks(bl):
         if "h2" in b: out.append(f'<h2 id="{_hid(b["h2"])}">{esc(b["h2"])}</h2>')
         elif "h3" in b: out.append(f'<h3>{esc(b["h3"])}</h3>')
         elif "p" in b: out.append(f'<p>{esc(b["p"])}</p>')
+        elif "lien" in b: out.append(f'<p class="ch-lien">👉 {_liens(b["lien"])}</p>')
         elif "note" in b: out.append(f'<p class="ch-note">{esc(b["note"])}</p>')
         elif "viz" in b:
             g = b["viz"]; out.append(f'<div class="viz" data-viz="{esc(g["kind"])}"' + "".join(f' data-{k}="{esc(",".join(map(str, v)) if isinstance(v, list) else str(v))}"' for k, v in g.items() if k != "kind") + '></div>')
@@ -796,14 +797,27 @@ def ch_toc(ch):
     ex = next((h for h in hs if h.lower().startswith("exercice")), None)
     li = "".join(f'<li><a href="#{_hid(h)}">{esc(h)}</a></li>' for h in hs)
     go = f'<a class="ch-toex" href="#{_hid(ex)}">✏️ Aller à l\'exercice corrigé</a>' if ex else ""
+    # accès direct au code quand il arrive après la 2e partie
+    h = None
+    for b in ch["blocks"]:
+        if "h2" in b:
+            h = b["h2"]
+            if h == ex: break
+        elif "code" in b or b.get("lang") == "Python":
+            if h and hs.index(h) >= 2: go = f'<a class="ch-toex ch-topdf" href="#{_hid(h)}">💻 Aller au code</a>' + go
+            break
     if ch.get("pdf"): go += f'<a class="ch-toex ch-topdf" href="{ch["pdf"]}" target="_blank" rel="noopener" data-ev="fiche">📄 Résumé PDF</a>'
     return f'<nav class="ch-toc" aria-label="Sommaire du cours"><details><summary>📑 Sommaire · {len(hs)} parties</summary><ol>{li}</ol></details>{go}</nav>'
+
+def _liens(t):
+    """[[slug|texte]] devient un lien vers le cours."""
+    return re.sub(r"\[\[([a-z0-9-]+)\|([^\]]+)\]\]", lambda m: f'<a href="/chapitres/{m.group(1)}/">{m.group(2)}</a>' if m.group(1) in CHAP_BY_SLUG else m.group(2), esc(t))
 
 def ch_bref(ch):
     """Encadré « En bref » : la réponse directe en 2-3 phrases (extraits Google / réponses IA), liens [[slug|texte]] vers d'autres cours."""
     t = ch.get("bref")
     if not t: return ""
-    h = re.sub(r"\[\[([a-z0-9-]+)\|([^\]]+)\]\]", lambda m: f'<a href="/chapitres/{m.group(1)}/">{m.group(2)}</a>' if m.group(1) in CHAP_BY_SLUG else m.group(2), esc(t))
+    h = _liens(t)
     return f'<div class="ch-bref"><b>En bref</b><p>{h}</p></div>'
 
 def chapter_page(ch):
@@ -815,7 +829,7 @@ def chapter_page(ch):
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "LearningResource", "name": ch["h1"], "description": ch["desc"], "abstract": re.sub(r"\[\[[a-z0-9-]+\|([^\]]+)\]\]", r"\1", ch.get("bref", "")), "inLanguage": "fr-TN", "url": f"{BASE}/{path}",
          "educationalLevel": ch.get("levels", ""), "learningResourceType": "Cours et exercice corrigé", "teaches": ch["name"],
-         "isAccessibleForFree": True, "provider": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"},
+         "isAccessibleForFree": True, **({"image": [BASE + b["img"]["src"] for b in ch["blocks"] if "img" in b]} if any("img" in b for b in ch["blocks"]) else {}), "provider": {"@type": "EducationalOrganization", "@id": BASE + "/#org", "name": "Sahalha Teshel", "url": BASE + "/"},
          "author": {"@type": "Person", "@id": BASE + "/#akram", "name": "Akram Taktak", "url": BASE + "/qui-est-akram/"}, **({"dateModified": _LM0["/" + path][1]} if "/" + path in _LM0 else {})},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + u} for i, (n, u) in enumerate(crumbs)]}]}
     faq = [(x[0], x[1], x[2] if len(x) > 2 else "") for x in ch.get("faq", [])]

@@ -61,7 +61,7 @@
     "note": "Nommer un objet : il commence par une lettre ou « _ », puis lettres, chiffres, « _ ». Jamais d'espace ni de caractère spécial. Valides : nom_etudiant, _salaire · Invalides : 2prix, note finale, age!"
    },
    {
-    "h2": "3. Les opérations élémentaires"
+    "h2": "3. Les opérations élémentaires : lire, écrire, affecter"
    },
    {
     "table": {
@@ -107,7 +107,7 @@
     "note": "input() renvoie toujours une chaîne : int() ou float() pour un nombre. « A ← 5 » se lit « A reçoit 5 »."
    },
    {
-    "h2": "4. Les types de données simples"
+    "h2": "4. Les types de données simples : entier, réel, booléen, chaîne"
    },
    {
     "table": {
@@ -149,7 +149,7 @@
     }
    },
    {
-    "h2": "5. Les opérateurs arithmétiques"
+    "h2": "5. Les opérateurs arithmétiques : div et mod en Python"
    },
    {
     "table": {
@@ -208,7 +208,7 @@
     "note": "Priorité : 1) ( ) 2) * / div mod 3) + -. Sur des chaînes, « + » concatène : \"1\" + \"2\" → \"12\"."
    },
    {
-    "h2": "6. Comparaison et opérateurs logiques"
+    "h2": "6. Les opérateurs de comparaison et les opérateurs logiques"
    },
    {
     "table": {
@@ -338,7 +338,7 @@
     "note": "Cas particulier du .5 : pile au milieu, round() va vers l'entier pair : round(2.5) → 2 · round(3.5) → 4. À importer d'abord : from math import sqrt · from random import randint."
    },
    {
-    "h2": "8. Les fonctions prédéfinies sur les chaînes"
+    "h2": "8. Les fonctions prédéfinies sur les chaînes : long, pos, efface"
    },
    {
     "p": "Les indices commencent à 0 : avec ch = \"tester\", le dernier caractère est à l'indice long(ch) - 1."
@@ -403,7 +403,7 @@
     }
    },
    {
-    "h2": "9. Caractères et conversions entre types"
+    "h2": "9. Ord, Chr, valeur, convch : caractères et conversions"
    },
    {
     "table": {
@@ -455,7 +455,19 @@
     "note": "Ord donne le code ASCII d'un caractère, Chr fait l'inverse. ord(\"a\") → 97 : une minuscule = sa majuscule + 32. bool(ch) : False si ch est vide, True sinon · bool(0) → False."
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/operations-elementaires-algorithme-python.webp",
+     "w": 900,
+     "h": 1014,
+     "alt": "Algorithme → Python : les écritures à connaître",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "lien": "En 3ème Info, Ord et Chr servent à écrire un nombre en hexadécimal : [[conversions-de-bases|les conversions de bases]]."
+   },
+   {
+    "h2": "Les pièges les plus fréquents des opérations élémentaires"
    },
    {
     "list": [
@@ -681,7 +693,7 @@
   "intro": "Une structure conditionnelle exécute un traitement seulement si une condition est vérifiée. Une condition retourne toujours un booléen : Vrai ou Faux. Voici les quatre formes, chacune en algorithme et en Python avec un exemple, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. La forme simple (réduite)"
+    "h2": "1. Si … Alors : la forme simple (if)"
    },
    {
     "code": {
@@ -693,7 +705,10 @@
     "p": "Si la condition est fausse, rien n'est exécuté."
    },
    {
-    "h2": "2. La forme alternative"
+    "lien": "Tu ne sais plus lire n mod 2 ? Revois [[operations-elementaires|les opérateurs div et mod]]."
+   },
+   {
+    "h2": "2. Si … Sinon : la forme alternative (if / else)"
    },
    {
     "code": {
@@ -706,7 +721,7 @@
     "p": "Deux traitements qui s'excluent : un seul des deux est exécuté."
    },
    {
-    "h2": "3. La forme généralisée (Sinon Si / elif)"
+    "h2": "3. Sinon Si : la forme généralisée (elif)"
    },
    {
     "code": {
@@ -724,7 +739,7 @@
     "p": "Plus de deux cas, testés dans l'ordre : le premier cas vrai est exécuté, les suivants sont ignorés."
    },
    {
-    "h2": "4. La structure à choix multiple (Selon / match)"
+    "h2": "4. Selon : la structure à choix multiple (match en Python)"
    },
    {
     "code": {
@@ -737,7 +752,7 @@
     "note": "Le sélecteur doit être de type scalaire (entier, caractère, booléen). Le Sinon du Selon s'écrit case _ en Python. Pour un intervalle : case Sélecteur if Vi <= Sélecteur <= Vf. L'instruction match existe à partir de Python 3.10."
    },
    {
-    "h2": "5. Quelle forme choisir ?"
+    "h2": "5. Si, Sinon Si ou Selon : quelle forme choisir ?"
    },
    {
     "table": {
@@ -779,7 +794,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/si-sinon-sinon-si-if-elif-else-python.webp",
+     "w": 900,
+     "h": 909,
+     "alt": "Si, Sinon Si, Sinon : if, elif, else en Python",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents de Si, Sinon et Sinon Si"
    },
    {
     "list": [
@@ -886,7 +910,7 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Sc, 2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Si, Sinon, Sinon Si et Selon : les structures conditionnelles en algorithme et en Python (if, elif, else, match), avec un exercice corrigé. Gratuit.",
+  "meta": "Si, Sinon, Sinon Si et Selon en algorithme et en Python (if, elif, else, match) : cours animé pas à pas et exercice corrigé.",
   "bref": "Une structure conditionnelle exécute un traitement seulement si une condition est Vraie. En Python, Si devient if, Sinon devient else et Sinon Si devient elif. Quatre formes à connaître : simple, alternative (Si … Sinon), généralisée (Sinon Si) et choix multiple (Selon, match en Python). Pour répéter un traitement : la [[boucle-pour|boucle Pour (for i in range)]].",
   "faq": [
    [
@@ -942,7 +966,7 @@
   "intro": "La boucle Pour répète un traitement un nombre de fois connu à l'avance, grâce à un compteur qui évolue automatiquement d'une valeur de début vers une valeur de fin. Voici la syntaxe en algorithme et en Python, range() en un coup d'œil, une application déroulée, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. La syntaxe"
+    "h2": "1. La syntaxe de la boucle Pour (for en Python)"
    },
    {
     "code": {
@@ -951,7 +975,7 @@
     }
    },
    {
-    "h2": "2. Les remarques"
+    "h2": "2. Le pas et la valeur finale : les remarques à connaître"
    },
    {
     "list": [
@@ -962,7 +986,7 @@
     ]
    },
    {
-    "h2": "3. range() en un coup d'œil"
+    "h2": "3. range() en Python : les valeurs prises par i"
    },
    {
     "table": {
@@ -1008,7 +1032,7 @@
     "note": "range(n) est la forme courte de range(0, n) : elle commence à 0 et donne n valeurs."
    },
    {
-    "h2": "4. Application : la somme 1 + 2 + … + n"
+    "h2": "4. Exemple : la somme 1 + 2 + … + n avec une boucle Pour"
    },
    {
     "code": {
@@ -1058,7 +1082,10 @@
     }
    },
    {
-    "h2": "5. Exemples d'exécution"
+    "lien": "Même calcul sur les cases d'un tableau : [[sous-programmes-et-tableaux|la somme et la moyenne d'un tableau]]."
+   },
+   {
+    "h2": "5. Exemples de boucles for et ce qui s'affiche"
    },
    {
     "table": {
@@ -1113,7 +1140,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/boucle-pour-python-range.webp",
+     "w": 900,
+     "h": 787,
+     "alt": "La boucle Pour : les valeurs de i avec range()",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents de la boucle Pour"
    },
    {
     "list": [
@@ -1254,7 +1290,7 @@
   "intro": "Un tableau à une dimension regroupe sous un seul nom N éléments de même type. Chaque élément est repéré par son indice, de 0 à N-1. Voici comment le déclarer en algorithme et en Python (numpy), le remplir, l'afficher, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. Déclarer un tableau en algorithme"
+    "h2": "1. Déclarer un tableau en algorithme (TDO)"
    },
    {
     "table": {
@@ -1278,7 +1314,7 @@
     }
    },
    {
-    "h2": "2. Déclarer un tableau en Python (bibliothèque numpy)"
+    "h2": "2. Déclarer un tableau en Python avec numpy (array)"
    },
    {
     "p": "On utilise la bibliothèque numpy. Un tableau numpy est homogène (tous ses éléments ont le même type) et statique (sa taille est fixée à la création). La déclaration se fait en deux étapes :"
@@ -1308,7 +1344,10 @@
     "note": "On peut préciser le type des éléments : Nom_tableau = array([valeur_initiale] * N, dtype=Type_élément). Pour accéder à un élément d'un tableau T de n éléments, on utilise la notation T[i]."
    },
    {
-    "h2": "3. Exemples de déclarations en Python"
+    "lien": "Entier, réel, chaîne : revois [[operations-elementaires|les types de données simples]]."
+   },
+   {
+    "h2": "3. Exemples de tableaux en Python : entiers, réels, chaînes"
    },
    {
     "table": {
@@ -1348,7 +1387,7 @@
     }
    },
    {
-    "h2": "4. Accéder aux éléments"
+    "h2": "4. Accéder aux éléments d'un tableau : l'indice T[i]"
    },
    {
     "table": {
@@ -1374,7 +1413,7 @@
     "p": "T[0] → \"Ali\" · T[3] → \"Alya\" (le dernier : indice N-1 = 3)."
    },
    {
-    "h2": "5. Remplir un tableau (saisie)"
+    "h2": "5. Remplir un tableau en algorithme et en Python"
    },
    {
     "code": {
@@ -1387,7 +1426,10 @@
     "p": "Ici, T est un tableau d'entiers : chaque saisie est convertie avec int()."
    },
    {
-    "h2": "6. Afficher les éléments d'un tableau"
+    "lien": "Pour refuser une mauvaise valeur pendant la saisie : [[repeter-tant-que|le contrôle de saisie avec Répéter … Jusqu'à]]."
+   },
+   {
+    "h2": "6. Afficher un tableau en Python"
    },
    {
     "p": "On n'utilise pas print(T) : on parcourt le tableau avec une boucle for. Avec T = Ali, Samir, Sirine, Alya et N = 4 :"
@@ -1409,6 +1451,9 @@
     }
    },
    {
+    "lien": "Un tableau disparaît à la fin du programme. En 3ème Info, on garde les données dans [[fichiers|un fichier]]."
+   },
+   {
     "h2": "7. À retenir"
    },
    {
@@ -1421,7 +1466,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/tableau-une-dimension-indices-python.webp",
+     "w": 900,
+     "h": 775,
+     "alt": "Tableau à une dimension : les indices et l'accès à une case",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents des tableaux"
    },
    {
     "list": [
@@ -1512,7 +1566,7 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Les tableaux à une dimension : déclaration (TDO et numpy), remplir, afficher, parcourir, en algorithme et en Python, avec un exercice corrigé.",
+  "meta": "Tableau à une dimension : déclarer (TDO, numpy), remplir et afficher, en algorithme et Python. Cours animé et exercice corrigé.",
   "bref": "Un tableau à une dimension range N éléments de même type sous un seul nom. Chaque case a un indice, de 0 à N-1. En Python, on le crée avec numpy, par exemple T = array([0] * 20), puis on le remplit et on l'affiche avec une [[boucle-pour|boucle for]]. Pour y chercher une valeur : la [[algorithmes-de-recherche|recherche séquentielle ou dichotomique]].",
   "faq": [
    [
@@ -1546,7 +1600,7 @@
   "slug": "repeter-tant-que",
   "num": 5,
   "name": "Les boucles Répéter et Tant que",
-  "title": "Répéter jusqu'à et Tant que en Python (while) : cours",
+  "title": "Répéter jusqu'à en Python (while) et Tant que : cours",
   "h1": "Les boucles Répéter … Jusqu'à et Tant que : algorithme et Python",
   "sub": "Structures itératives à condition d'arrêt – cours + exercice corrigé",
   "desc": "Les boucles Répéter … Jusqu'à et Tant que … Fin Tant que expliquées simplement : syntaxe, traduction en Python avec while, différence entre les deux, contrôle de saisie, déroulement et un exercice corrigé. 3ème et Bac Tunisie.",
@@ -1567,7 +1621,7 @@
   "intro": "Une structure itérative à condition d'arrêt répète un traitement un nombre de fois qui n'est pas connu à l'avance : c'est une condition, évaluée à chaque tour, qui décide de continuer ou d'arrêter. Deux structures : Répéter … Jusqu'à et Tant que … Fin Tant que. Voici leur syntaxe en algorithme et en Python, leur différence, deux applications, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. La syntaxe des deux structures"
+    "h2": "1. La syntaxe de Répéter … Jusqu'à et de Tant que"
    },
    {
     "code": {
@@ -1579,7 +1633,7 @@
     "note": "Python n'a pas de Répéter : on écrit un while avec la négation de la condition d'arrêt, et on prépare les variables pour que le traitement s'exécute au moins une fois."
    },
    {
-    "h2": "2. Exemple : afficher les entiers de 1 à 5"
+    "h2": "2. Répéter jusqu'à en Python : exemple de 1 à 5"
    },
    {
     "code": {
@@ -1592,7 +1646,7 @@
     "p": "Les trois programmes affichent 1 2 3 4 5 (un nombre par ligne). La condition d'arrêt i > 5 est la négation de la condition de continuation i ≤ 5."
    },
    {
-    "h2": "3. Répéter ou Tant que : la différence"
+    "h2": "3. Répéter ou Tant que : quelle différence ?"
    },
    {
     "table": {
@@ -1632,7 +1686,10 @@
     }
    },
    {
-    "h2": "4. Application : le contrôle de saisie"
+    "lien": "En 3ème Info, Tant que sert aussi à calculer π avec une précision donnée : [[approximation-optimisation|les valeurs approchées]]."
+   },
+   {
+    "h2": "4. Le contrôle de saisie avec Répéter … Jusqu'à"
    },
    {
     "code": {
@@ -1645,7 +1702,7 @@
     "p": "On redemande n tant que la saisie n'est pas valide. En Python, la première lecture se fait avant le while : c'est ce qui garantit au moins une saisie, comme le Répéter."
    },
    {
-    "h2": "5. Application : le nombre de tours n'est pas connu"
+    "h2": "5. Tant que : quand le nombre de tours n'est pas connu"
    },
    {
     "code": {
@@ -1701,6 +1758,9 @@
     }
    },
    {
+    "lien": "div est la division entière : revois [[operations-elementaires|les opérations élémentaires (div, mod)]]. Des algorithmes qui l'utilisent : [[algorithmes-arithmetiques|nombre premier, PGCD et somme des chiffres]]."
+   },
+   {
     "h2": "6. À retenir"
    },
    {
@@ -1715,7 +1775,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/repeter-jusqua-tant-que-python-while.webp",
+     "w": 900,
+     "h": 1016,
+     "alt": "Répéter jusqu'à ou Tant que ? : les deux s'écrivent avec while en Python",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents de Répéter et de Tant que"
    },
    {
     "list": [
@@ -1797,7 +1866,7 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Répéter jusqu'à et Tant que en algorithme et en Python : comment écrire « répéter » avec while, la différence animée pas à pas et un exercice corrigé.",
+  "meta": "Répéter jusqu'à n'existe pas en Python : voici comment l'écrire avec while, la différence avec Tant que, une animation et un corrigé.",
   "bref": "Répéter … Jusqu'à et Tant que répètent un traitement quand le nombre de tours n'est pas connu à l'avance : une condition décide à chaque tour. Python n'a pas d'instruction « répéter » : les deux s'écrivent avec while. Répéter … Jusqu'à condition devient while not (condition), et Tant que condition devient while condition. Nombre de tours connu ? Prends la [[boucle-pour|boucle Pour]].",
   "faq": [
    [
@@ -1852,7 +1921,7 @@
   "intro": "Un sous-programme est un bloc d'instructions nommé, écrit une seule fois et appelé chaque fois qu'on en a besoin. Il en existe deux sortes : la fonction et la procédure. Voici comment les déclarer et les appeler en algorithme et en Python, les paramètres, le passage par adresse, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. Les fonctions"
+    "h2": "1. Les fonctions : définition, syntaxe et appel (def, return)"
    },
    {
     "p": "Une fonction est un sous-programme qui retourne une valeur d'un type donné."
@@ -1876,7 +1945,10 @@
     }
    },
    {
-    "h2": "2. Les procédures"
+    "lien": "Des fonctions à connaître par cœur : [[algorithmes-arithmetiques|nombre premier, PGCD, factorielle]]."
+   },
+   {
+    "h2": "2. Les procédures : définition, syntaxe et appel"
    },
    {
     "p": "Une procédure est un sous-programme qui renvoie zéro, un ou plusieurs résultats de types simples ou composés."
@@ -1890,6 +1962,9 @@
    },
    {
     "note": "Si le mode de passage est par adresse, on ajoute le symbole @ avant le nom du paramètre. En Python, les paramètres de type tableau sont, par défaut, passés par référence."
+   },
+   {
+    "lien": "D'autres procédures toutes prêtes : [[sous-programmes-et-tableaux|remplir, afficher et inverser un tableau]]."
    },
    {
     "h2": "3. Paramètres formels et paramètres effectifs"
@@ -1921,7 +1996,7 @@
     }
    },
    {
-    "h2": "4. Fonction ou procédure ?"
+    "h2": "4. Fonction ou procédure : quelle différence ?"
    },
    {
     "table": {
@@ -1943,6 +2018,9 @@
       ]
      ]
     }
+   },
+   {
+    "lien": "Au Bac pratique, c'est un bouton qui lance ton module : [[qt-designer-bac-pratique|Qt Designer et PyQt5]]."
    },
    {
     "h2": "5. Le passage par adresse d'un paramètre simple en Python"
@@ -1971,7 +2049,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/fonction-procedure-difference-python.webp",
+     "w": 900,
+     "h": 848,
+     "alt": "Fonction ou procédure ? : la différence en algorithme et en Python",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents des fonctions et des procédures"
    },
    {
     "list": [
@@ -2128,7 +2215,7 @@
    }
   ],
   "more": "Les livres Sahalha (2ème Info, 3ème Sc, 3ème Info, Bac) : séries Débutant et Maîtrise corrigées pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Fonctions et procédures en algorithme et en Python (def, return) : paramètres, appel, passage par référence, avec un exercice corrigé.",
+  "meta": "Fonction ou procédure ? Différence, paramètres, appel, def et return en Python. Cours animé pas à pas avec un exercice corrigé.",
   "bref": "Un sous-programme est un bloc d'instructions nommé, écrit une fois et appelé chaque fois qu'on en a besoin. La fonction retourne un résultat (return en Python) ; la procédure fait un traitement sans retourner de valeur. En Python, les deux se déclarent avec def. Au Bac, on les utilise surtout dans les [[sous-programmes-et-tableaux|modules sur les tableaux]].",
   "faq": [
    [
@@ -2241,7 +2328,7 @@
     "p": "La condition du Jusqu'à change selon l'énoncé : T[i] > 0, une note entre 0 et 20, un nombre de 3 chiffres… La structure, elle, reste toujours la même."
    },
    {
-    "h2": "3. Afficher le tableau"
+    "h2": "3. Afficher les éléments d'un tableau"
    },
    {
     "code": {
@@ -2251,7 +2338,7 @@
     }
    },
    {
-    "h2": "4. La somme et la moyenne"
+    "h2": "4. La somme et la moyenne d'un tableau"
    },
    {
     "code": {
@@ -2261,7 +2348,7 @@
     }
    },
    {
-    "h2": "5. Le maximum (la valeur)"
+    "h2": "5. Le maximum d'un tableau (la valeur)"
    },
    {
     "code": {
@@ -2274,7 +2361,7 @@
     "note": "On part de T[0], jamais de 0 : si toutes les valeurs sont négatives, un maximum initialisé à 0 serait faux."
    },
    {
-    "h2": "6. L'indice du minimum (la position)"
+    "h2": "6. L'indice du minimum d'un tableau (la position)"
    },
    {
     "code": {
@@ -2285,6 +2372,9 @@
    },
    {
     "p": "Retourner la position plutôt que la valeur est plus utile : avec p, on a aussi la valeur (T[p]). C'est ce module qu'utilise le tri par sélection."
+   },
+   {
+    "lien": "Le cours complet de ce tri : [[tri-par-selection|le tri par sélection]]."
    },
    {
     "h2": "7. Compter les occurrences d'une valeur x"
@@ -2310,7 +2400,10 @@
     "p": "C'est la recherche séquentielle : pas de boucle Pour ici, car on veut s'arrêter dès que x est trouvé."
    },
    {
-    "h2": "9. Inverser le tableau"
+    "lien": "Pour un tableau déjà trié, il existe une méthode plus rapide : [[algorithmes-de-recherche|la recherche dichotomique]]."
+   },
+   {
+    "h2": "9. Inverser un tableau"
    },
    {
     "code": {
@@ -2323,7 +2416,7 @@
     "note": "On s'arrête à la moitié : en allant jusqu'à n-1, chaque paire serait échangée deux fois et le tableau reviendrait à son état de départ."
    },
    {
-    "h2": "10. Le tableau est-il trié (croissant) ?"
+    "h2": "10. Vérifier si un tableau est trié (croissant)"
    },
    {
     "code": {
@@ -2331,6 +2424,9 @@
      "py": "def est_croissant (T, n) :\n    i = 0\n    while (i < n - 1) and (T[i] <= T[i + 1]) :\n        i = i + 1\n    return i == n - 1",
      "tr": 1
     }
+   },
+   {
+    "lien": "Et s'il n'est pas trié ? Trie-le, par exemple avec [[tri-a-bulles|le tri à bulles]]."
    },
    {
     "h2": "Exemple : T = 7 3 9 3 5 (n = 5)"
@@ -2404,7 +2500,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/modules-tableaux-algorithme-python.webp",
+     "w": 900,
+     "h": 994,
+     "alt": "Les modules sur les tableaux : exemple avec n = 5",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents des modules sur les tableaux"
    },
    {
     "list": [
@@ -2507,7 +2612,7 @@
    }
   ],
   "more": "Dans le livre Sahalha, ce chapitre contient la Série N°12 [Débutant] (6 exercices) et la Série N°13 [Maîtrise] (5 exercices), corrigées pas à pas : idée clé, piège, algorithme + TDO et script Python. En 3ème Info, ces modules sont repris dans les séries du Tome 1 (recherche, matrices, tris).",
-  "meta": "Les modules sur les tableaux : remplir avec contrôle, afficher, somme, moyenne, maximum, recherche, en algorithme et en Python, corrigés.",
+  "meta": "Remplir, afficher, somme, moyenne, maximum, recherche : les modules sur les tableaux en algorithme et Python, animés, avec un exercice corrigé.",
   "bref": "Au Bac, presque chaque problème sur les tableaux se découpe en petits modules : saisir n avec un contrôle, remplir T, afficher T, puis calculer la somme, la moyenne, le maximum ou le nombre d'occurrences. Chaque module est une [[sous-programmes|fonction ou une procédure]] à connaître par cœur, en algorithme et en Python.",
   "faq": [
    [
@@ -2601,7 +2706,7 @@
     "p": "Presque toutes les fonctions ci-dessous combinent ces trois idées : extraire les chiffres avec mod 10 et div 10, ou tester des diviseurs avec mod."
    },
    {
-    "h2": "1. La somme des chiffres"
+    "h2": "1. La somme des chiffres d'un nombre"
    },
    {
     "code": {
@@ -2627,7 +2732,7 @@
     "p": "inverse(1230) = 321 (le zéro de tête disparaît) ; 121 est un palindrome."
    },
    {
-    "h2": "3. Le nombre premier"
+    "h2": "3. Le nombre premier : algorithme et Python"
    },
    {
     "p": "n est premier s'il a exactement deux diviseurs : 1 et lui-même. On cherche un diviseur entre 2 et n div 2, et on s'arrête dès qu'on en trouve un."
@@ -2643,7 +2748,7 @@
     "p": "Les nombres premiers inférieurs à 30 : 2 3 5 7 11 13 17 19 23 29. test ← n > 1 écarte 0 et 1, qui ne sont pas premiers."
    },
    {
-    "h2": "4. Le PGCD"
+    "h2": "4. Le PGCD de deux nombres : algorithme et Python"
    },
    {
     "code": {
@@ -2672,7 +2777,7 @@
     "p": "Méthode des différences : on retranche le plus petit du plus grand jusqu'à l'égalité. Elle donne aussi 12 pour (84, 36), mais avec plus de tours. Elle suppose a et b ≥ 1."
    },
    {
-    "h2": "5. Le PPCM"
+    "h2": "5. Le PPCM de deux nombres"
    },
    {
     "code": {
@@ -2685,7 +2790,7 @@
     "p": "ppcm(12, 18) = 216 div 6 = 36. Autre méthode : partir du plus grand des deux et ajouter ce nombre jusqu'à obtenir un multiple de l'autre."
    },
    {
-    "h2": "6. La factorielle"
+    "h2": "6. La factorielle d'un nombre"
    },
    {
     "code": {
@@ -2696,6 +2801,9 @@
    },
    {
     "p": "5! = 1 × 2 × 3 × 4 × 5 = 120, et 0! = 1 (la boucle ne fait aucun tour)."
+   },
+   {
+    "lien": "En 3ème Info, la factorielle est aussi une suite : [[algorithmes-recurrents|les algorithmes récurrents]]."
    },
    {
     "h2": "7. Le nombre parfait"
@@ -2725,6 +2833,9 @@
    },
    {
     "p": "binaire(13) = \"1101\" : on divise par 2 et on écrit les restes de droite à gauche. Le Répéter garantit que binaire(0) donne \"0\"."
+   },
+   {
+    "lien": "En 3ème Info, on fait la même chose dans toutes les bases : [[conversions-de-bases|convertir en binaire, octal et hexadécimal]]."
    },
    {
     "h2": "9. Le nombre d'Armstrong"
@@ -2757,7 +2868,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/nombre-premier-pgcd-algorithme-python.webp",
+     "w": 900,
+     "h": 1195,
+     "alt": "Nombre premier et PGCD : les deux fonctions en Python",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents des algorithmes arithmétiques"
    },
    {
     "list": [
@@ -2870,7 +2990,7 @@
    }
   ],
   "more": "Dans le livre Sahalha, le chapitre des algorithmes arithmétiques contient la Série N°14 : 13 exercices corrigés pas à pas, avec idée clé, piège, algorithme + TDO et script Python. En 3ème Info : Séries N°9 [Débutant] et N°10 [Maîtrise] du Tome 2.",
-  "meta": "PGCD, nombre premier, parfait, palindrome, somme des chiffres : les algorithmes arithmétiques en algorithme et Python, avec un exercice corrigé.",
+  "meta": "PGCD, nombre premier, parfait, palindrome, somme des chiffres, en algorithme et Python. Cours animé pas à pas et exercice corrigé.",
   "bref": "Les algorithmes arithmétiques sont les fonctions sur les entiers qui reviennent dans les devoirs et au Bac : nombre premier (exactement deux diviseurs, 1 et lui-même), PGCD, PPCM, nombre parfait, factorielle, somme des chiffres avec mod 10 et div 10. Quand on doit s'arrêter dès qu'on trouve, on utilise [[repeter-tant-que|Tant que (while)]] avec un booléen.",
   "faq": [
    [
@@ -2924,7 +3044,7 @@
   "intro": "Chercher si une valeur x existe dans un tableau T de n éléments. Les deux fonctions retournent un booléen : Vrai si x est trouvé, Faux sinon. Voici la recherche séquentielle, la recherche dichotomique, comment choisir entre les deux, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. La recherche séquentielle"
+    "h2": "1. La recherche séquentielle : algorithme et Python"
    },
    {
     "p": "On parcourt le tableau élément par élément, du premier au dernier, jusqu'à trouver x ou arriver à la fin. Elle s'applique à un tableau trié ou non trié."
@@ -2957,7 +3077,7 @@
     "p": "Exemple avec T = 5 9 8 2 1 (n = 5). Pour x = 8 : T[0] = 5 ≠ 8, T[1] = 9 ≠ 8, T[2] = 8 → test ← Vrai, la fonction retourne Vrai (3 comparaisons). Pour x = 7 : aucun élément n'est égal à 7, elle retourne Faux (5 comparaisons)."
    },
    {
-    "h2": "2. Séquentielle ou dichotomique ?"
+    "h2": "2. Recherche séquentielle ou dichotomique : quelle différence ?"
    },
    {
     "table": {
@@ -2991,7 +3111,7 @@
     }
    },
    {
-    "h2": "3. La recherche dichotomique"
+    "h2": "3. La recherche dichotomique : algorithme et Python"
    },
    {
     "p": "Elle s'applique seulement si le tableau T est déjà trié (ordre croissant). On compare x à l'élément du milieu : s'il est égal, on a trouvé ; sinon on continue dans la moitié gauche ou dans la moitié droite. À chaque tour, la zone de recherche est coupée en deux."
@@ -3019,7 +3139,10 @@
     }
    },
    {
-    "h2": "4. Exemple : chercher x = 16 dans T = 2 5 8 12 16 23 38"
+    "lien": "Le tableau n'est pas trié ? Trie-le d'abord : [[tri-par-insertion|tri par insertion]], [[tri-par-selection|tri par sélection]] ou [[tri-a-bulles|tri à bulles]]."
+   },
+   {
+    "h2": "4. Exemple de recherche dichotomique : x = 16 dans T = 2 5 8 12 16 23 38"
    },
    {
     "table": {
@@ -3075,7 +3198,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/recherche-dichotomique-exemple-etapes.webp",
+     "w": 900,
+     "h": 877,
+     "alt": "Recherche dichotomique : chercher x = 16 dans un tableau trié",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents de la recherche dans un tableau"
    },
    {
     "list": [
@@ -3212,7 +3344,7 @@
   "slug": "tri-a-bulles",
   "num": 10,
   "name": "Le tri à bulles",
-  "title": "Tri à bulle en algorithme et Python : cours Bac Tunisie",
+  "title": "Tri à bulle : algorithme, Python et animation (Bac Tunisie)",
   "h1": "Tri à bulles : algorithme et Python",
   "sub": "Cours + exercice corrigé",
   "desc": "Le tri à bulles expliqué simplement : principe, déroulement pas à pas, algorithme, TDOL et programme Python, puis un exercice corrigé type Bac. Algorithme et programmation, Bac informatique Tunisie.",
@@ -3231,7 +3363,7 @@
   "intro": "Le tri à bulles range un tableau en comparant les cases voisines deux à deux et en les permutant si elles ne sont pas dans le bon ordre. Le plus grand élément « remonte » vers la fin du tableau, comme une bulle. Voici le principe, le déroulement, l'algorithme avec son équivalent Python, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. Le principe"
+    "h2": "1. Le principe du tri à bulles"
    },
    {
     "p": "Faire remonter le plus grand élément du tableau vers la fin, en comparant les éléments voisins deux à deux, comme une bulle qui monte."
@@ -3249,7 +3381,7 @@
     }
    },
    {
-    "h2": "2. Le déroulement de l'algorithme"
+    "h2": "2. Le déroulement du tri à bulles"
    },
    {
     "list": [
@@ -3260,7 +3392,7 @@
     ]
    },
    {
-    "h2": "3. L'algorithme et le programme Python"
+    "h2": "3. Tri à bulle : l'algorithme et le programme Python"
    },
    {
     "code": {
@@ -3292,7 +3424,10 @@
     "note": "n ← n - 1 est une optimisation qui peut être éliminée : après chaque parcours, le dernier élément est déjà à sa place, on ne le compare plus. Python n'a pas de Répéter : echange commence à True pour entrer dans le while, et redevient False au début de chaque parcours."
    },
    {
-    "h2": "4. Exemple : le premier parcours de T = 5 9 8 2 1"
+    "lien": "Tu ne sais plus passer de Répéter à while ? Revois [[repeter-tant-que|Répéter jusqu'à en Python]]."
+   },
+   {
+    "h2": "4. Exemple de tri à bulles : le premier parcours de T = 5 9 8 2 1"
    },
    {
     "table": {
@@ -3334,7 +3469,7 @@
     }
    },
    {
-    "h2": "5. Le tri complet, parcours par parcours"
+    "h2": "5. Le tri à bulles complet, parcours par parcours"
    },
    {
     "table": {
@@ -3391,6 +3526,15 @@
     "cls": "retenir"
    },
    {
+    "img": {
+     "src": "/img/chapitres/tri-a-bulles-exemple-etapes.webp",
+     "w": 900,
+     "h": 927,
+     "alt": "Tri à bulles : T = 5 9 8 2 1, parcours par parcours",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
     "h2": "Tri à bulles, par sélection ou par insertion : quelle différence ?"
    },
    {
@@ -3428,7 +3572,7 @@
     "note": "Les trois tris donnent le même tableau trié ; ce qui change, c'est la façon d'y arriver. Si l'énoncé impose une méthode de tri, utilise celle-là."
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "h2": "Les pièges les plus fréquents du tri à bulles"
    },
    {
     "list": [
@@ -3614,7 +3758,7 @@
    }
   ],
   "more": "Dans le livre Sahalha Bac, le chapitre « Tri à bulles d'un tableau à une dimension » contient la Série N°17 : 7 exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python. En 3ème Info : Série N°7 du Tome 1.",
-  "meta": "Le tri à bulle animé pas à pas : principe, algorithme, TDOL et programme Python, puis un exercice corrigé type Bac. Cours gratuit, 3ème Info et Bac Tunisie.",
+  "meta": "Tri à bulle animé pas à pas : principe, algorithme, programme Python et exercice corrigé. Cours gratuit 3ème Info et Bac Tunisie.",
   "bref": "Le tri à bulle compare chaque case avec sa voisine et les permute si elles ne sont pas dans le bon ordre. À chaque parcours, le plus grand élément remonte à la fin du tableau, comme une bulle. On s'arrête quand un parcours ne fait aucune permutation (c'est le rôle du booléen Echange). Les deux autres tris du programme : le [[tri-par-selection|tri par sélection]] et le [[tri-par-insertion|tri par insertion]].",
   "faq": [
    [
@@ -3667,7 +3811,7 @@
   "intro": "Le tri par sélection cherche le plus petit élément du tableau et le place à la première case, puis cherche le second plus petit et le place à la deuxième case, et ainsi de suite. Voici le principe, les deux méthodes en algorithme et en Python, un exemple déroulé, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. Le principe"
+    "h2": "1. Le principe du tri par sélection"
    },
    {
     "list": [
@@ -3689,7 +3833,7 @@
     }
    },
    {
-    "h2": "2. 1re méthode : avec une fonction recherche_indice_min"
+    "h2": "2. Tri par sélection en algorithme et Python : avec recherche_indice_min"
    },
    {
     "code": {
@@ -3729,7 +3873,10 @@
     "note": "La fonction retourne l'indice du plus petit élément entre start et N-1. En Python, elle est écrite avant la procédure qui l'appelle."
    },
    {
-    "h2": "3. Exemple : T = 5 9 8 2 1 (N = 5 → 4 parcours)"
+    "lien": "La recherche de l'indice du minimum est expliquée seule ici : [[sous-programmes-et-tableaux|les modules sur les tableaux]]."
+   },
+   {
+    "h2": "3. Exemple de tri par sélection : T = 5 9 8 2 1 (N = 5 → 4 parcours)"
    },
    {
     "table": {
@@ -3780,7 +3927,7 @@
     "p": "Le tableau est trié : T = 1 2 5 8 9. La partie déjà triée grandit d'une case à chaque parcours."
    },
    {
-    "h2": "4. 2e méthode : avec deux boucles Pour imbriquées"
+    "h2": "4. Tri par sélection, 2e méthode : deux boucles Pour imbriquées"
    },
    {
     "code": {
@@ -3803,6 +3950,15 @@
      "L'échange passe par aux ; avec Si i ≠ min, on évite d'échanger une case avec elle-même."
     ],
     "cls": "retenir"
+   },
+   {
+    "img": {
+     "src": "/img/chapitres/tri-par-selection-exemple-etapes.webp",
+     "w": 900,
+     "h": 885,
+     "alt": "Tri par sélection : T = 5 9 8 2 1, parcours par parcours",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
    },
    {
     "h2": "Tri à bulles, par sélection ou par insertion : quelle différence ?"
@@ -3842,7 +3998,7 @@
     "note": "Les trois tris donnent le même tableau trié ; ce qui change, c'est la façon d'y arriver. Si l'énoncé impose une méthode de tri, utilise celle-là."
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "h2": "Les pièges les plus fréquents du tri par sélection"
    },
    {
     "list": [
@@ -4020,7 +4176,7 @@
   "intro": "Le tri par insertion prend chaque élément et l'insère à sa place dans la partie gauche du tableau, déjà triée, comme on range une carte dans sa main. Voici le principe, le déroulement, l'algorithme et le programme Python, un exemple tour par tour, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. Le principe"
+    "h2": "1. Le principe du tri par insertion"
    },
    {
     "p": "On prend le ie élément et on cherche sa place dans la partie qui le précède (de 0 à i-1), en considérant que cette partie est déjà triée et en la gardant triée. Si cet élément doit aller à la position j, on décale à droite tous les éléments de j à i-1, puis on insère l'élément dans la case j."
@@ -4038,7 +4194,7 @@
     }
    },
    {
-    "h2": "2. Le déroulement de l'algorithme"
+    "h2": "2. Le déroulement du tri par insertion"
    },
    {
     "p": "Pour T[i], on suppose que les éléments T[0] à T[i-1] sont triés :"
@@ -4055,7 +4211,7 @@
     "note": "En pratique, les étapes 2 et 3 se font en même temps : on décale les éléments jusqu'à rencontrer un élément plus petit (ou égal)."
    },
    {
-    "h2": "3. L'algorithme et le programme Python"
+    "h2": "3. Tri par insertion : l'algorithme et le programme Python"
    },
    {
     "code": {
@@ -4068,7 +4224,10 @@
     "note": "TDOL : i, j, Tmp → Entier. La boucle Pour commence à i = 1 : un tableau d'un seul élément (T[0]) est déjà trié. Le test j > 0 est écrit en premier : il empêche de lire T[-1]."
    },
    {
-    "h2": "4. Exemple : T = 5 9 8 2 3 (n = 5)"
+    "lien": "Le décalage utilise une boucle [[repeter-tant-que|Tant que (while en Python)]]."
+   },
+   {
+    "h2": "4. Exemple de tri par insertion : T = 5 9 8 2 3 (n = 5)"
    },
    {
     "table": {
@@ -4170,6 +4329,15 @@
     "cls": "retenir"
    },
    {
+    "img": {
+     "src": "/img/chapitres/tri-par-insertion-exemple-etapes.webp",
+     "w": 900,
+     "h": 927,
+     "alt": "Tri par insertion : T = 5 9 8 2 3, tour par tour",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
     "h2": "Tri à bulles, par sélection ou par insertion : quelle différence ?"
    },
    {
@@ -4207,7 +4375,7 @@
     "note": "Les trois tris donnent le même tableau trié ; ce qui change, c'est la façon d'y arriver. Si l'énoncé impose une méthode de tri, utilise celle-là."
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "h2": "Les pièges les plus fréquents du tri par insertion"
    },
    {
     "list": [
@@ -4325,7 +4493,7 @@
    }
   ],
   "more": "Dans le livre Sahalha Bac, le chapitre du tri par insertion contient une série complète d'exercices corrigés, avec pour chacun l'idée clé, le piège à éviter, l'algorithme + TDO et le script Python.",
-  "meta": "Algorithme du tri par insertion animé pas à pas : décalages, Tmp, programme Python, exemple tour par tour, comparaison avec les autres tris et exercice corrigé type Bac.",
+  "meta": "Tri par insertion animé pas à pas : décalages, Tmp, algorithme et Python, exemple tour par tour et exercice corrigé type Bac.",
   "bref": "Le tri par insertion prend chaque élément à partir de la deuxième case et le décale vers la gauche jusqu'à sa place dans la partie déjà triée, comme on range une carte dans sa main. En Python : une boucle for i in range(1, n) et, à l'intérieur, un while qui décale les éléments plus grands. Les autres tris : [[tri-par-selection|tri par sélection]] et [[tri-a-bulles|tri à bulle]].",
   "faq": [
    [
@@ -4454,7 +4622,7 @@
     "note": "L'Object Name se fixe dans l'éditeur de propriétés. C'est ce nom qu'utilise le programme Python : fenetreNom.ObjectName."
    },
    {
-    "h2": "3. Les trois widgets de base"
+    "h2": "3. Les trois widgets de base : Label, Line Edit, Push Button"
    },
    {
     "table": {
@@ -4523,7 +4691,10 @@
     }
    },
    {
-    "h2": "5. Le programme Python : la syntaxe générale"
+    "lien": "Le module appelé par le bouton est une procédure : revois [[sous-programmes|les fonctions et les procédures]]."
+   },
+   {
+    "h2": "5. Le programme Python avec PyQt5 : la syntaxe générale"
    },
    {
     "pre": "from PyQt5.QtWidgets import QApplication\nfrom PyQt5.uic import loadUi\n\nappNom = QApplication([])\nfenetreNom = loadUi(\"NomFichierInterface.ui\")\nfenetreNom.show()\nfenetreNom.buttonObjectName.clicked.connect(moduleNom)\nappNom.exec()",
@@ -4570,7 +4741,10 @@
     "cls": "retenir"
    },
    {
-    "h2": "6. Application directe : « Bonjour »"
+    "lien": "Lire une donnée puis la convertir avec int() ou float() : revois [[operations-elementaires|les conversions entre types]]."
+   },
+   {
+    "h2": "6. Premier exemple avec Qt Designer : « Bonjour »"
    },
    {
     "p": "L'utilisateur saisit son nom (Line Edit c1), clique sur « Appuyer » (bouton b), et le label res affiche « Bonjour » suivi de ce nom. On vérifie que le nom est formé uniquement de lettres alphabétiques."
@@ -4580,7 +4754,7 @@
     "lang": "Python"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "h2": "Les pièges les plus fréquents de Qt Designer"
    },
    {
     "list": [
@@ -4792,7 +4966,7 @@
     "p": "On donne toujours la ligne d'abord, puis la colonne : M[2, 1] vaut 6, alors que M[1, 2] vaut 7."
    },
    {
-    "h2": "2. Déclarer une matrice"
+    "h2": "2. Déclarer une matrice en algorithme et en Python"
    },
    {
     "p": "En algorithmique, on déclare d'abord un nouveau type dans le TDNT, puis la matrice dans le TDO. En Python, on utilise array de la bibliothèque numpy : une liste de C éléments, répétée L fois."
@@ -4856,7 +5030,10 @@
     "p": "Dans afficher, le retour à la ligne (Écrire_nl(\"\"), print()) se place après la boucle des colonnes : on change de ligne quand une ligne entière est écrite."
    },
    {
-    "h2": "4. Les parcours d'une matrice carrée"
+    "lien": "Avec une seule dimension, une seule boucle suffit : revois [[tableaux|remplir et afficher un tableau]]."
+   },
+   {
+    "h2": "4. Diagonales, lignes et colonnes : parcourir une matrice carrée"
    },
    {
     "p": "Dans une matrice carrée de n lignes et n colonnes, chaque partie remarquable se reconnaît à une condition simple sur i et j."
@@ -4911,7 +5088,7 @@
     }
    },
    {
-    "h2": "5. La somme de chaque ligne et les sommes des diagonales"
+    "h2": "5. La somme des lignes et des diagonales d'une matrice"
    },
    {
     "code": {
@@ -4924,7 +5101,10 @@
     "note": "Pour une diagonale, une seule boucle suffit : sur la ligne i, la case de la diagonale principale est M[i, i] et celle de la diagonale secondaire est M[i, n - 1 - i]. En Python, un entier ne passe pas par référence : la procédure diagonales(@sp, @ss) devient une fonction qui retourne les deux sommes."
    },
    {
-    "h2": "6. Le maximum et sa position"
+    "lien": "La même idée sur une seule ligne : [[sous-programmes-et-tableaux|la somme d'un tableau]]."
+   },
+   {
+    "h2": "6. Le maximum d'une matrice et sa position"
    },
    {
     "code": {
@@ -4953,7 +5133,7 @@
     "note": "Si j partait de 0, chaque paire serait échangée deux fois (une fois pour (i, j), une fois pour (j, i)) et la matrice reviendrait à son état de départ."
    },
    {
-    "h2": "8. Le programme principal et un exemple complet"
+    "h2": "8. Exemple complet : le programme principal avec une matrice"
    },
    {
     "code": {
@@ -5110,7 +5290,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/matrice-carree-diagonales-python.webp",
+     "w": 900,
+     "h": 958,
+     "alt": "Matrice carrée : les deux diagonales, pour n = 3",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents des matrices"
    },
    {
     "list": [
@@ -5433,7 +5622,7 @@
     "p": "Dans un programme, un nombre écrit en base b est rangé dans une chaîne (\"1F\", \"1101\") : c'est la seule façon de garder les lettres A à F et les zéros de gauche."
    },
    {
-    "h2": "2. Base 10 → base b : les divisions successives"
+    "h2": "2. Convertir de la base 10 vers une base b : les divisions successives"
    },
    {
     "p": "On divise n par b, puis le quotient par b, et ainsi de suite jusqu'à obtenir 0. Les restes, lus du dernier au premier, donnent l'écriture en base b. Un reste de 10 à 15 s'écrit avec une lettre : Chr(r + 55) donne \"A\" pour r = 10 (Ord(\"A\") = 65), …, \"F\" pour r = 15."
@@ -5508,7 +5697,10 @@
     "note": "Le nouveau chiffre s'ajoute à gauche (convch(r) + ch), car le premier reste trouvé est le chiffre des unités. Attention : pour n = 0, la boucle ne fait aucun tour et la fonction retourne la chaîne vide."
    },
    {
-    "h2": "3. Base b → base 10 : n ← n × b + chiffre"
+    "lien": "n mod b et n div b : c'est la même idée que [[algorithmes-arithmetiques|la somme des chiffres d'un nombre]]."
+   },
+   {
+    "h2": "3. Convertir d'une base b vers la base 10 : n ← n × b + chiffre"
    },
    {
     "p": "On lit les chiffres de gauche à droite. À chaque chiffre, on multiplie ce qu'on a déjà par b et on ajoute la valeur du chiffre. C'est plus rapide que de calculer les puissances de b une par une, et on obtient le même résultat."
@@ -5575,7 +5767,10 @@
     }
    },
    {
-    "h2": "4. D'une base b1 à une base b2"
+    "lien": "Ord et Chr sont expliquées dans [[operations-elementaires|les fonctions prédéfinies]]."
+   },
+   {
+    "h2": "4. Passer d'une base b1 à une base b2"
    },
    {
     "p": "On passe par la base 10 : on convertit d'abord de b1 vers 10, puis de 10 vers b2. Une seule ligne suffit, car on réutilise les deux fonctions."
@@ -5591,7 +5786,7 @@
     "p": "conv_b1_b2(\"17\", 8, 2) : \"17\" en base 8 vaut 15, et 15 s'écrit \"1111\" en base 2."
    },
    {
-    "h2": "5. Les raccourcis : binaire ↔ octal ↔ hexadécimal"
+    "h2": "5. Binaire, octal, hexadécimal : les raccourcis"
    },
    {
     "p": "Comme 8 = 2³ et 16 = 2⁴, un chiffre octal correspond toujours à exactement 3 chiffres binaires, et un chiffre hexadécimal à exactement 4. On remplace chaque chiffre par son bloc, complété par des 0 à gauche. Dans l'autre sens, on découpe le binaire en blocs de 3 (ou de 4) à partir de la droite."
@@ -5682,7 +5877,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/conversion-base-10-binaire-hexadecimal.webp",
+     "w": 900,
+     "h": 1083,
+     "alt": "Conversions de bases : de la base 10 vers une base b, et retour",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents des conversions de bases"
    },
    {
     "list": [
@@ -5840,7 +6044,7 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), les conversions de bases ont leur propre série, la Série N°11 : 7 exercices corrigés pas à pas, avec idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Convertir de la base 10 vers la base 2, 8 ou 16 et inversement, en algorithme et en Python, avec un exercice corrigé. Cours 3ème Info.",
+  "meta": "Convertir de la base 10 vers la base 2, 8 ou 16 et inversement, en algorithme et Python. Cours 3ème Info animé, exercice corrigé.",
   "bref": "Pour passer de la base 10 à la base 2, 8 ou 16, on fait des divisions successives par la base et on lit les restes de bas en haut. Pour revenir en base 10, on applique n ← n × b + chiffre pour chaque chiffre, de gauche à droite. En hexadécimal, A vaut 10 et F vaut 15. Les deux méthodes s'écrivent avec [[repeter-tant-que|Tant que (while)]].",
   "faq": [
    [
@@ -5898,7 +6102,7 @@
     "p": "Un enregistrement regroupe, sous un même nom, plusieurs informations de types différents appelées champs. Par exemple, un élève est décrit par son nom (chaîne), son âge (entier) et sa moyenne (réel). En algorithmique, on déclare le type dans le TDNT, puis l'objet dans le TDO ; en Python, un enregistrement est un dictionnaire (dict) dont les clés sont les noms des champs."
    },
    {
-    "h2": "2. Déclarer et utiliser un enregistrement"
+    "h2": "2. Déclarer et utiliser un enregistrement en algorithme et en Python"
    },
    {
     "pre": "Eleve = Enregistrement\n  nom : chaîne\n  age : entier\n  moy : réel\nFin",
@@ -5952,7 +6156,7 @@
     ]
    },
    {
-    "h2": "3. Exemple : le point symétrique"
+    "h2": "3. Exemple d'enregistrement : le point symétrique"
    },
    {
     "p": "Un point P du plan est un enregistrement de deux champs réels x et y. Son symétrique par rapport à l'origine est S(-x, -y). Une fonction peut retourner un enregistrement."
@@ -5971,7 +6175,7 @@
     "p": "Pour x = 3 et y = -2.5, le programme affiche : S( -3.0 , 2.5 )."
    },
    {
-    "h2": "4. Un enregistrement dans un enregistrement"
+    "h2": "4. Un enregistrement dans un enregistrement : la date"
    },
    {
     "p": "Un champ peut lui-même être un enregistrement : une personne a une date de naissance formée d'un jour, d'un mois et d'une année. On accède au jour par p.dn.j en algorithmique et par p[\"dn\"][\"j\"] en Python."
@@ -6038,6 +6242,9 @@
     "note": "En Python, on crée un nouveau dictionnaire e à chaque tour de boucle, puis on écrit T[i] = e. Si on réutilisait le même dictionnaire pour toutes les cases, elles désigneraient toutes le même élève : le dernier saisi."
    },
    {
+    "lien": "Pour garder ces enregistrements après la fin du programme : [[fichiers|les fichiers d'enregistrements]]."
+   },
+   {
     "h2": "6. Trier un tableau d'enregistrements"
    },
    {
@@ -6071,6 +6278,9 @@
       ]
      ]
     }
+   },
+   {
+    "lien": "Le tri de départ, sur des entiers : [[tri-a-bulles|le tri à bulles expliqué pas à pas]]."
    },
    {
     "h2": "7. Exemple : trier 4 élèves par moyenne décroissante"
@@ -6144,7 +6354,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/enregistrement-algorithme-python-dictionnaire.webp",
+     "w": 900,
+     "h": 993,
+     "alt": "Les enregistrements : un élève : plusieurs champs, un seul nom",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents des enregistrements"
    },
    {
     "list": [
@@ -6356,7 +6575,7 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre des enregistrements contient la Série N°12 [Débutant] (7 exercices) et la Série N°13 [Maîtrise] (7 exercices), corrigées pas à pas : idée clé, piège, algorithme + TDO et script Python.",
-  "meta": "Les enregistrements en 3ème Info : déclaration, champs, tableau d'enregistrements et tri, en algorithme et en Python, avec un exercice corrigé.",
+  "meta": "Enregistrements en 3ème Info : champs, tableau d'enregistrements et tri, en algorithme et Python. Cours animé et exercice corrigé.",
   "bref": "Un enregistrement regroupe sous un seul nom des champs de types différents, par exemple le nom, l'âge et la moyenne d'un élève. On accède à un champ avec e.nom en algorithme et e[\"nom\"] en Python, où l'enregistrement est un dictionnaire. Un tableau d'enregistrements range toute une classe, et on peut le trier, par exemple avec le [[tri-a-bulles|tri à bulle]].",
   "faq": [
    [
@@ -6448,7 +6667,7 @@
     "note": "Différence avec un calcul arithmétique : pour savoir si n est premier, chaque test est indépendant des autres. Dans une suite récurrente, on ne peut pas calculer Uₙ sans avoir calculé tous les termes avant lui."
    },
    {
-    "h2": "2. Récurrence d'ordre 1 : une seule variable"
+    "h2": "2. Récurrence d'ordre 1 : la somme des carrés"
    },
    {
     "p": "Il suffit d'une variable qui contient le dernier terme calculé : à chaque tour, on la remplace par le terme suivant. Exemple : la somme des carrés Sₙ = 1² + 2² + … + n²."
@@ -6464,7 +6683,7 @@
     "p": "somme_carres(4) retourne 0 + 1 + 4 + 9 + 16 = 30."
    },
    {
-    "h2": "3. Récurrence d'ordre 2 : deux variables qui avancent"
+    "h2": "3. Récurrence d'ordre 2 : la suite de Fibonacci"
    },
    {
     "p": "On garde les deux derniers termes a et b. On calcule le nouveau terme c, puis on décale : a prend la valeur de b, et b celle de c."
@@ -6564,6 +6783,9 @@
     "p": "Résultat : 16 heures. La boucle Tant que remplace la boucle Pour quand le nombre de termes est inconnu."
    },
    {
+    "lien": "C'est aussi la méthode pour calculer π ou e : [[approximation-optimisation|les valeurs approchées]]."
+   },
+   {
     "h2": "6. Récurrence d'ordre k : un tableau des k derniers termes"
    },
    {
@@ -6580,7 +6802,7 @@
     "p": "Pour n de 0 à 9, on obtient : 0 0 1 1 2 4 7 13 24 44."
    },
    {
-    "h2": "7. Récurrence sur des chaînes"
+    "h2": "7. Récurrence sur des chaînes : la suite de Conway"
    },
    {
     "p": "Le terme peut être une chaîne. Dans la suite de Conway, chaque terme « lit à voix haute » le précédent : \"1\" se lit « un 1 » → \"11\", qui se lit « deux 1 » → \"21\", puis \"1211\", \"111221\", \"312211\"…"
@@ -6610,7 +6832,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/suite-fibonacci-algorithme-python.webp",
+     "w": 900,
+     "h": 1107,
+     "alt": "La suite de Fibonacci : fibonacci(6) pas à pas",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents des algorithmes récurrents"
    },
    {
     "list": [
@@ -6786,7 +7017,7 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre « Les algorithmes récurrents » contient la Série N°14 : 8 exercices corrigés (Syracuse, Fibonacci, Keith, triangle de Pascal…), avec pour chacun l'idée clé, l'algorithme + TDO et le script Python.",
-  "meta": "Les algorithmes récurrents en 3ème Info : suites d'ordre 1, 2 et k, Fibonacci, condition d'arrêt, en algorithme et Python, exercice corrigé.",
+  "meta": "Algorithmes récurrents en 3ème Info : Fibonacci, suites d'ordre 1, 2 et k, en algorithme et Python. Cours animé, exercice corrigé.",
   "bref": "Un algorithme est récurrent quand chaque terme se calcule à partir des précédents, comme une suite : à l'ordre 1, U(n) dépend de U(n-1) ; à l'ordre 2, de U(n-1) et U(n-2), comme Fibonacci. En Python, on garde les derniers termes dans des variables et on avance avec une boucle. Suite logique : l'[[approximation-optimisation|approximation de π ou de e]].",
   "faq": [
    [
@@ -6838,7 +7069,7 @@
   "intro": "Un algorithme d'approximation calcule une valeur approchée d'un nombre comme π, e ou √2 en s'arrêtant à la précision voulue. Un algorithme d'optimisation cherche la valeur de x qui rend une grandeur maximale ou minimale. Voici les deux méthodes, en algorithme et en Python, puis un exercice corrigé.",
   "blocks": [
    {
-    "h2": "1. Approcher une valeur : l'idée"
+    "h2": "1. Valeur approchée : l'idée de l'approximation"
    },
    {
     "p": "Des nombres comme π, e ou √2 n'ont pas d'écriture décimale finie. Les mathématiciens les ont écrits comme une somme infinie, un produit infini ou la limite d'une suite. L'ordinateur ne peut pas faire une infinité de calculs : il calcule les premiers termes et s'arrête quand le résultat est assez précis. Le résultat est une valeur approchée."
@@ -6913,7 +7144,10 @@
     "note": "Avec la deuxième condition, il faut garder deux variables : l'ancienne valeur (sp, « précédente ») et la nouvelle (sa, « actuelle »). Comme il faut au moins une étape, on calcule la première valeur avant la boucle."
    },
    {
-    "h2": "3. Exemple : π par la formule de Leibniz"
+    "lien": "On ne connaît pas le nombre de tours à l'avance : revois [[repeter-tant-que|Tant que (while)]]."
+   },
+   {
+    "h2": "3. Exemple : calculer π avec la formule de Leibniz"
    },
    {
     "p": "π / 4 = 1 - 1/3 + 1/5 - 1/7 + … On ajoute les termes 1 / (2k + 1), une fois avec +, une fois avec -, tant qu'ils sont supérieurs ou égaux à ε."
@@ -7059,6 +7293,9 @@
     }
    },
    {
+    "lien": "Un terme calculé à partir du précédent, c'est une récurrence : [[algorithmes-recurrents|les algorithmes récurrents]]."
+   },
+   {
     "h2": "5. Problème d'optimisation : la méthode"
    },
    {
@@ -7098,7 +7335,7 @@
     "p": "Plus le pas est petit, plus le résultat est précis, mais plus le calcul est long : avec un pas de 0,01 sur [0, 5], on calcule 500 valeurs ; avec 0,0001, on en calcule 50 000. Si l'intervalle est ouvert (0 < x < b), on part de x ← a + pas et on continue tant que x + pas < b : c'est ce que font les exemples ci-dessous."
    },
    {
-    "h2": "6. Exemple : la boîte en carton"
+    "h2": "6. Exemple d'optimisation : la boîte en carton"
    },
    {
     "p": "Dans une feuille carrée de 10 cm de côté, on découpe aux quatre coins des carrés de côté x, puis on relève les bords pour obtenir une boîte. Son volume est V(x) = x × (10 - 2x)², avec 0 < x < 5. On cherche x pour que V soit maximal."
@@ -7188,7 +7425,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/approximation-pi-leibniz-python.webp",
+     "w": 900,
+     "h": 860,
+     "alt": "Valeur approchée de π : formule de Leibniz avec ε = 0,15",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents de l'approximation et de l'optimisation"
    },
    {
     "list": [
@@ -7400,7 +7646,7 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre « Les algorithmes d'approximation et d'optimisation » contient les Séries N°15, 16 et 17 : 17 exercices corrigés (π, e, cos et sin, boîte de conserve, stade…), avec pour chacun l'idée clé, l'algorithme + TDO et le script Python.",
-  "meta": "Approximation et optimisation en 3ème Info : calculer π ou e à ε près, chercher un maximum avec un pas, en algorithme et Python, corrigé.",
+  "meta": "Calculer π ou e à ε près et chercher un maximum avec un pas, en algorithme et Python. Cours 3ème Info animé, exercice corrigé.",
   "bref": "Un algorithme d'approximation calcule une valeur approchée de π, e ou √2 en ajoutant des termes jusqu'à ce que l'écart devienne plus petit que ε : on utilise [[repeter-tant-que|Tant que (while)]]. Un algorithme d'optimisation cherche, avec un pas, la valeur de x qui rend une grandeur maximale ou minimale.",
   "faq": [
    [
@@ -7489,7 +7735,7 @@
     }
    },
    {
-    "h2": "2. Nom physique, nom logique et mode d'ouverture"
+    "h2": "2. Ouvrir un fichier : nom physique, nom logique et mode"
    },
    {
     "p": "Le nom physique est le nom du fichier sur le disque (\"C:\\3SI\\eleve.txt\") ; le nom logique est la variable qui le représente dans le programme (f). L'instruction Ouvrir relie les deux et choisit le mode d'ouverture :"
@@ -7532,7 +7778,7 @@
     "note": "Déclaration dans le TDO : f : Fichier texte. Pour un fichier d'enregistrements, on déclare d'abord le type dans le TDNT, par exemple Fich = Fichier de Eleve, puis f : Fich."
    },
    {
-    "h2": "3. Les fichiers texte"
+    "h2": "3. Les fichiers texte : ouvrir, lire, écrire, fermer"
    },
    {
     "table": {
@@ -7593,7 +7839,7 @@
     ]
    },
    {
-    "h2": "4. Exemple : des entiers dans un fichier texte"
+    "h2": "4. Exemple de fichier texte : écrire des entiers et calculer leur somme"
    },
    {
     "p": "Remplir le fichier nombres.txt par des entiers positifs (un par ligne ; la saisie s'arrête avec un entier négatif), puis calculer leur somme en relisant le fichier."
@@ -7655,7 +7901,7 @@
     }
    },
    {
-    "h2": "5. Les fichiers d'enregistrements"
+    "h2": "5. Les fichiers d'enregistrements avec pickle"
    },
    {
     "p": "Un fichier typé contient des éléments de même type, souvent des enregistrements. On déclare son type dans le TDNT. En Python, on importe le module pickle (import pickle as pic) ; on écrit un élément avec pic.dump et on le relit avec pic.load. Quand il n'y a plus rien à lire, pic.load provoque une erreur (EOFError), qu'on attrape avec try … except : c'est le test de fin de fichier."
@@ -7706,7 +7952,10 @@
     }
    },
    {
-    "h2": "6. Exemple : le fichier des élèves"
+    "lien": "Le type Eleve et ses champs : revois [[enregistrements|les enregistrements]]."
+   },
+   {
+    "h2": "6. Exemple de fichier d'enregistrements : les élèves"
    },
    {
     "p": "Remplir eleves.dat par des élèves (nom, moyenne) tant que l'utilisateur répond « O », puis afficher le contenu du fichier."
@@ -7770,6 +8019,9 @@
     }
    },
    {
+    "lien": "Charger le fichier dans un tableau, puis le trier : [[tri-a-bulles|le tri à bulles]]."
+   },
+   {
     "h2": "8. À retenir"
    },
    {
@@ -7783,7 +8035,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/fichier-texte-modes-ouverture-python.webp",
+     "w": 900,
+     "h": 956,
+     "alt": "Les fichiers en Python : modes d'ouverture et instructions",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents des fichiers"
    },
    {
     "list": [
@@ -7965,7 +8226,7 @@
    }
   ],
   "more": "Dans le livre Sahalha 3ème Info (Tome 2), le chapitre « Les fichiers » contient la Série N°18 (fichiers texte) et la Série N°19 (fichiers d'enregistrements) : 14 exercices corrigés, avec pour chacun l'idée clé, l'algorithme + TDO et le script Python.",
-  "meta": "Les fichiers en 3ème Info : fichier texte et d'enregistrements, modes r, w, a, pickle, fin de fichier, en algorithme et Python, avec un corrigé.",
+  "meta": "Fichiers texte et d'enregistrements en 3ème Info : modes r, w, a, pickle, algorithme et Python. Cours animé et exercice corrigé.",
   "bref": "Un fichier garde les données sur le disque après la fin du programme. Le fichier texte s'ouvre avec open en mode \"r\", \"w\" ou \"a\" et se lit ligne par ligne. Le fichier d'enregistrements s'ouvre en \"rb\" ou \"wb\" et se lit et s'écrit avec pickle (load et dump). On lit jusqu'à la fin du fichier. Il contient souvent des [[enregistrements|enregistrements]].",
   "faq": [
    [
@@ -8019,7 +8280,7 @@
   "more": "Dans le livre Sahalha Bac Éco, le chapitre 1 « Concepts et création d'une base de données » contient la Série 1 : 4 exercices corrigés (QCM, schéma et clés, création d'une base, propriétés et messages d'Access), avec la base corrigée dans les fichiers élèves.",
   "blocks": [
    {
-    "h2": "1. Base de données et SGBD"
+    "h2": "1. Base de données et SGBD : définitions"
    },
    {
     "p": "Une base de données (BD) regroupe des données organisées, enregistrées pour être retrouvées et mises à jour facilement. Un SGBD (Système de Gestion de Bases de Données) est le logiciel qui crée et gère la base : en 4ème Éco, c'est Access. Il permet d'ajouter, de modifier, de supprimer et de rechercher des données, à plusieurs utilisateurs, en sécurité."
@@ -8031,7 +8292,7 @@
     "note": "Le Bac pratique : la partie A porte sur Access (environ 13 points) et se termine par l'export du fichier (A-5) ; la partie B (environ 7 points) lit ce fichier avec Python et Pandas. Les chapitres Access et Export de ce cours préparent la partie A, les chapitres Pandas la partie B."
    },
    {
-    "h2": "2. Table, champ, enregistrement"
+    "h2": "2. Table, champ, enregistrement : définitions"
    },
    {
     "p": "Une table regroupe les données d'un même sujet (les élèves, les matières…). Chaque colonne est un champ (au Bac, on dit aussi attribut) ; chaque ligne est un enregistrement. L'exemple suivi dans tout le cours est la base « Gestion des notes » d'un lycée."
@@ -8179,7 +8440,7 @@
     "note": "Ordre de saisie : les tables mères d'abord (ELEVE, MATIERE), la table fille ensuite (NOTE). Ordre de suppression : l'inverse. Les cases « Effacer en cascade » et « Mettre à jour en cascade » ne se cochent que si l'énoncé le demande."
    },
    {
-    "h2": "6. Les types de données"
+    "h2": "6. Les types de données dans Access"
    },
    {
     "table": {
@@ -8228,7 +8489,7 @@
     }
    },
    {
-    "h2": "7. Les propriétés des champs"
+    "h2": "7. Les propriétés des champs dans Access"
    },
    {
     "table": {
@@ -8320,7 +8581,7 @@
     "p": "Format d'un champ Date/Heure : une date seule (naissance, inscription) → Date, abrégé (15/03/2025) ; une heure seule → Heure, abrégé (14:30) ; la date et l'heure ensemble → Date, général (15/03/2025 14:30:00)."
    },
    {
-    "h2": "8. Créer la base dans Access : 5 étapes"
+    "h2": "8. Créer une base de données dans Access : 5 étapes"
    },
    {
     "steps": [
@@ -8354,6 +8615,9 @@
       "t": "Saisir les données : double-clic sur la table (mode Feuille de données). Les tables mères d'abord, la table fille ensuite."
      }
     ]
+   },
+   {
+    "lien": "La base est prête ? Interroge-la avec [[requetes-selection-access|les requêtes de sélection]] ou modifie-la avec [[requetes-action-access|les requêtes action]]."
    },
    {
     "h2": "9. Les messages d'erreur d'Access"
@@ -8446,7 +8710,7 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "h2": "Les pièges les plus fréquents des bases de données Access"
    },
    {
     "list": [
@@ -8720,7 +8984,7 @@
   "more": "Dans le livre Sahalha Bac Éco, le chapitre 2 « Requêtes de sélection » contient la Série 2 : 4 exercices corrigés (18 requêtes à créer ou à lire), chacune avec sa grille et son résultat, et la base corrigée dans les fichiers élèves.",
   "blocks": [
    {
-    "h2": "1. La grille de création"
+    "h2": "1. La grille de création d'une requête Access"
    },
    {
     "p": "Une requête de sélection interroge la base : elle affiche les enregistrements qui respectent des conditions, sans rien modifier. Créer → Création de requête : on ajoute les tables utiles, puis on remplit la grille. Chaque colonne contient un champ ; chaque ligne a un rôle précis. Les exemples portent sur la base « Gestion des notes » : ELEVE (NumEl, Nom, Prenom, DateNais, Genre, Classe), MATIERE (CodeMat, LibMat, Coef) et NOTE (NumEl#, CodeMat#, Note), avec 6 élèves (la classe de E0006 n'est pas saisie), 4 matières et 22 notes."
@@ -9018,7 +9282,7 @@
     ]
    },
    {
-    "h2": "2. Critère sur un nombre, plusieurs tables, tri"
+    "h2": "2. Requête avec un critère sur un nombre, plusieurs tables et un tri"
    },
    {
     "p": "Énoncé : afficher le nom, la matière et la note pour les notes ≥ 15, de la plus grande à la plus petite. Nom est dans ELEVE, LibMat dans MATIERE, Note dans NOTE : on ajoute les trois tables, elles sont liées par leurs relations."
@@ -9124,7 +9388,10 @@
     }
    },
    {
-    "h2": "3. Écrire un critère"
+    "lien": "Relier deux tables : revois [[bases-de-donnees-access|la clé primaire et la clé étrangère]]."
+   },
+   {
+    "h2": "3. Écrire un critère dans une requête Access"
    },
    {
     "table": {
@@ -9197,7 +9464,7 @@
     }
    },
    {
-    "h2": "4. Et / Ou"
+    "h2": "4. Les critères Et / Ou dans une requête"
    },
    {
     "p": "Énoncé : afficher les filles de la classe 4Eco1 ou de la classe 4Eco2."
@@ -9261,7 +9528,7 @@
     "p": "Résultat : BEN SALAH Amira (4Eco1), BOUAZIZ Nour (4Eco2), BELHAJ Mariem (4Eco1). Même ligne = ET ; deux lignes (Critères puis Ou) = OU. \"F\" est répété sur la ligne Ou : sinon, les garçons de 4Eco2 seraient aussi affichés. Équivalent sur une seule ligne : \"4Eco1\" Ou \"4Eco2\" sous Classe."
    },
    {
-    "h2": "5. La requête paramétrée"
+    "h2": "5. La requête paramétrée dans Access"
    },
    {
     "p": "Énoncé : afficher les élèves d'une classe donnée (saisie à l'exécution). « donné », « saisi », « choisi par l'utilisateur » → un paramètre entre crochets dans Critères."
@@ -9318,7 +9585,7 @@
     "p": "À l'exécution, Access demande « Donner la classe : ». Avec 4Eco2 : BOUAZIZ Nour et GHARBI Aziz. Le texte entre crochets ne doit pas être un nom de champ. On peut mettre un opérateur devant : >=[Note minimale :]."
    },
    {
-    "h2": "6. Le champ calculé"
+    "h2": "6. Le champ calculé dans une requête"
    },
    {
     "p": "Énoncé : pour l'élève E0001, afficher la matière, la note, le coefficient et la note pondérée (Note × Coef). Syntaxe : NomNouveau: [Champ1]*[Champ2], les noms de champs entre crochets."
@@ -9423,7 +9690,7 @@
     }
    },
    {
-    "h2": "7. Le regroupement : Moyenne, Somme, Compte…"
+    "h2": "7. La requête de regroupement : Moyenne, Somme, Compte…"
    },
    {
     "p": "Énoncé : afficher la moyenne des notes de chaque élève. « de chaque élève » → Regroupement sur Nom ; « la moyenne des notes » → Moyenne sur Note. Bouton Totaux (Σ) : la ligne Opération apparaît. Pour donner un autre nom à la colonne, on écrirait Moyenne: Note dans la ligne Champ."
@@ -9517,6 +9784,9 @@
       ]
      ]
     }
+   },
+   {
+    "lien": "Le même calcul en Python : [[analyser-donnees-pandas|regrouper avec groupby]]."
    },
    {
     "h2": "8. Regroupement avec condition : Où"
@@ -9670,7 +9940,7 @@
     }
    },
    {
-    "h2": "Ma requête ne marche pas"
+    "h2": "Ma requête Access ne marche pas : que faire ?"
    },
    {
     "table": {
@@ -9713,7 +9983,7 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "h2": "Les pièges les plus fréquents des requêtes de sélection"
    },
    {
     "list": [
@@ -10493,7 +10763,7 @@
     "p": "Les exemples portent sur la base « Gestion des notes » : ELEVE (NumEl, Nom, Prenom, DateNais, Genre, Classe), MATIERE (CodeMat, LibMat, Coef) et NOTE (NumEl#, CodeMat#, Note)."
    },
    {
-    "h2": "2. La requête Mise à jour"
+    "h2": "2. La requête Mise à jour dans Access"
    },
    {
     "p": "Énoncé : ajouter 1 point à toutes les notes d'Informatique. Type Mise à jour : la ligne « Mise à jour » remplace les lignes Tri et Afficher. La nouvelle valeur s'écrit dans « Mise à jour » ; le critère choisit les enregistrements modifiés."
@@ -10612,7 +10882,10 @@
     "note": "Exécutée une deuxième fois, la requête ajoute encore 1 point : E0001 passe à 19. Augmenter de 10 % : [Prix]*1,1 ; diminuer de 20 % : [Prix]*0,8. Sur une date, + ajoute des jours : [DateRetour]+5 = cinq jours plus tard."
    },
    {
-    "h2": "3. Mise à jour paramétrée"
+    "lien": "Les critères s'écrivent comme dans [[requetes-selection-access|une requête de sélection]]."
+   },
+   {
+    "h2": "3. La requête Mise à jour paramétrée"
    },
    {
     "p": "Énoncé : modifier le coefficient d'une matière ; le code de la matière et le nouveau coefficient sont saisis à l'exécution. Un paramètre peut se mettre dans « Mise à jour » comme dans Critères."
@@ -10696,7 +10969,7 @@
     }
    },
    {
-    "h2": "5. La requête Suppression"
+    "h2": "5. La requête Suppression dans Access"
    },
    {
     "p": "Énoncé : (a) supprimer les notes inférieures à 5 ; (b) supprimer l'élève dont le numéro est saisi à l'exécution. Type Suppression : la ligne « Supprimer » contient Où sous chaque champ de condition."
@@ -10767,7 +11040,7 @@
     "note": "Sans critère, tous les enregistrements de la table sont supprimés. Avec l'intégrité référentielle, un élève qui a des notes ne peut pas être supprimé : on supprime d'abord ses notes (table fille), puis l'élève (table mère)."
    },
    {
-    "h2": "6. La requête Ajout"
+    "h2": "6. La requête Ajout dans Access"
    },
    {
     "p": "Énoncé : copier les élèves de 4Eco1 dans la table ANCIEN (NumEl, Nom, Prenom), déjà créée avec les mêmes types et tailles que dans ELEVE. Type Ajout : Access demande la table destination (ANCIEN) ; la ligne « Ajouter à » donne le champ destination de chaque colonne."
@@ -10831,7 +11104,7 @@
     "p": "Résultat : 3 enregistrements copiés dans ANCIEN (E0001, E0002, E0005). La colonne Classe sert seulement de condition : sa case « Ajouter à » reste vide."
    },
    {
-    "h2": "7. Importer un fichier CSV ou Excel"
+    "h2": "7. Importer un fichier CSV ou Excel dans Access"
    },
    {
     "olist": [
@@ -10843,6 +11116,9 @@
    },
    {
     "note": "Pour ajouter à une table existante, les noms des colonnes du fichier doivent être ceux des champs de la table. Une ligne dont la clé primaire existe déjà n'est pas ajoutée ; les lignes qui ne respectent pas Valide si ou Null interdit sont aussi refusées : Access signale les enregistrements perdus."
+   },
+   {
+    "lien": "Le chemin inverse, d'Access vers un fichier : [[exporter-access-csv-excel|exporter en CSV ou Excel]]."
    },
    {
     "h2": "8. Reconnaître le type d'une requête"
@@ -10911,7 +11187,7 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "h2": "Les pièges les plus fréquents des requêtes action"
    },
    {
     "list": [
@@ -11420,13 +11696,13 @@
   "more": "Dans le livre Sahalha Bac Éco, le chapitre 4 « Exporter les données d'Access » contient la Série 4 : 2 exercices corrigés (l'ordre des étapes de l'export, lire ce qu'Access a exporté), et chaque sujet de Bac pratique corrigé du livre reprend l'export avec son fichier dans les fichiers élèves.",
   "blocks": [
    {
-    "h2": "1. Pourquoi exporter ?"
+    "h2": "1. Pourquoi exporter une table Access ?"
    },
    {
     "p": "Au Bac pratique, l'export est la dernière question de la partie A (A-5) : une table ou le résultat d'une requête est enregistré dans un fichier CSV (texte) ou Excel. Toute la partie B lit ensuite ce fichier avec Python. L'export compte pour environ 1 point, mais la partie B dépend de lui : un fichier mal exporté, c'est un script qui ne marche pas."
    },
    {
-    "h2": "2. Exporter en CSV : les étapes"
+    "h2": "2. Exporter Access en CSV : les étapes"
    },
    {
     "olist": [
@@ -11487,7 +11763,7 @@
     }
    },
    {
-    "h2": "4. Le fichier obtenu"
+    "h2": "4. Le fichier CSV obtenu"
    },
    {
     "p": "Export de la requête Q13_Export de la base « Gestion des notes » (NumEl, Nom, Prenom, Classe, LibMat, Coef et Note de toutes les notes). Un fichier CSV s'ouvre avec le Bloc-notes : c'est du texte."
@@ -11562,7 +11838,10 @@
     "note": "Un prix qui doit être exporté vers Pandas se met donc en Numérique (Réel), pas en Monétaire. Et sans le point comme symbole décimal, 15,50 serait lu comme du texte."
    },
    {
-    "h2": "6. Exporter vers Excel"
+    "lien": "Les types Numérique, Monétaire et Date : revois [[bases-de-donnees-access|les types de données dans Access]]."
+   },
+   {
+    "h2": "6. Exporter Access vers Excel : les étapes"
    },
    {
     "olist": [
@@ -11588,6 +11867,9 @@
    {
     "pre": "notes = pd.read_excel(\"notes.xlsx\", \"Q13_Export\")",
     "lang": "Python : la même requête exportée vers Excel"
+   },
+   {
+    "lien": "La suite de la lecture : [[pandas-premiers-pas|découvrir un DataFrame avec head, info et shape]]."
    },
    {
     "h2": "8. Quand l'export ou la lecture se passe mal"
@@ -11653,7 +11935,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/exporter-access-csv-etapes.webp",
+     "w": 900,
+     "h": 995,
+     "alt": "Exporter Access en CSV : les réglages, puis la lecture avec Pandas",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents de l'export Access"
    },
    {
     "list": [
@@ -11891,7 +12182,7 @@
     }
    },
    {
-    "h2": "2. Le minimum de Python"
+    "h2": "2. Le minimum de Python avant Pandas"
    },
    {
     "p": "Un texte s'écrit entre guillemets, un nombre décimal avec un point (14.75). Une liste range des valeurs entre [ ] ; un dictionnaire range des couples \"clé\": valeur entre { }. print() affiche."
@@ -11905,7 +12196,7 @@
     "lang": "Résultat affiché"
    },
    {
-    "h2": "3. Importer les bibliothèques"
+    "h2": "3. Importer Pandas : import pandas as pd"
    },
    {
     "table": {
@@ -11937,7 +12228,7 @@
     }
    },
    {
-    "h2": "4. Les Series"
+    "h2": "4. Les Series de Pandas"
    },
    {
     "p": "Une Series est un tableau à une seule colonne. Ses lignes sont repérées par un index : 0, 1, 2… par défaut. En bas, dtype donne le type des valeurs : object pour du texte, float64 pour des décimaux, int64 pour des entiers."
@@ -11951,7 +12242,7 @@
     "lang": "Résultat affiché"
    },
    {
-    "h2": "5. Créer un DataFrame"
+    "h2": "5. Créer un DataFrame avec Pandas"
    },
    {
     "p": "Un DataFrame est un tableau à deux dimensions : des lignes indexées (axis=0) et des colonnes nommées (axis=1). On le crée à partir d'un dictionnaire : chaque clé est un nom de colonne, chaque valeur est la liste des données de cette colonne."
@@ -11968,7 +12259,7 @@
     "p": "On peut aussi le créer à partir de deux Series. Avec noms et moy de la partie 4, d = pd.DataFrame({\"Nom\": noms, \"Moyenne\": moy}) donne un tableau de deux colonnes, Nom et Moyenne."
    },
    {
-    "h2": "6. Lire un fichier CSV ou Excel"
+    "h2": "6. Lire un fichier CSV ou Excel avec Pandas"
    },
    {
     "p": "Dans la suite, on lit le fichier notes.csv, exporté depuis Access (séparateur point-virgule, noms des champs sur la 1re ligne). C'est un petit fichier d'exemple, plus court que celui du chapitre « Exporter » : 4 élèves, 8 notes."
@@ -12018,7 +12309,10 @@
     "note": "Une case vide du fichier devient NaN : c'est la classe d'Omar. Dans un chemin, on écrit des / : une seule barre inverse \\ provoque une erreur."
    },
    {
-    "h2": "7. Connaître un DataFrame"
+    "lien": "Le fichier vient d'Access ? Voici [[exporter-access-csv-excel|les réglages de l'export en CSV]]."
+   },
+   {
+    "h2": "7. Connaître un DataFrame : head, info, shape"
    },
    {
     "p": "df est le DataFrame lu dans notes.csv (8 lignes, 6 colonnes)."
@@ -12043,7 +12337,7 @@
     "lang": "Résultat affiché"
    },
    {
-    "h2": "8. Les erreurs fréquentes"
+    "h2": "8. Les erreurs fréquentes avec Pandas"
    },
    {
     "p": "Thonny affiche l'erreur en rouge sur plusieurs lignes : c'est la dernière ligne qui donne l'erreur."
@@ -12099,7 +12393,7 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "h2": "Les pièges les plus fréquents de Pandas"
    },
    {
     "list": [
@@ -12275,7 +12569,7 @@
     "lang": "Fichier notes.csv"
    },
    {
-    "h2": "1. Afficher des colonnes"
+    "h2": "1. Afficher les colonnes d'un DataFrame"
    },
    {
     "pre": "print(df[\"Nom\"])                    # une colonne (ou df.Nom)\nprint(df[[\"Nom\", \"Matiere\", \"Note\"]])   # plusieurs colonnes : double crochet\nprint(df[\"Note\"][0:3])              # lignes 0, 1, 2 de la colonne Note",
@@ -12350,7 +12644,7 @@
     }
    },
    {
-    "h2": "3. Ajouter et modifier"
+    "h2": "3. Ajouter et modifier des lignes ou des colonnes"
    },
    {
     "p": "Une seule écriture sert à ajouter et à modifier : si la ligne (ou la colonne) n'existe pas, elle est créée ; sinon, elle est remplacée."
@@ -12375,7 +12669,10 @@
     "lang": "Résultat affiché"
    },
    {
-    "h2": "4. Renommer des colonnes"
+    "lien": "Dans Access, on fait la même chose avec [[requetes-action-access|les requêtes Mise à jour et Ajout]]."
+   },
+   {
+    "h2": "4. Renommer des colonnes : rename"
    },
    {
     "p": "On relit notes.csv (la partie 3 a modifié df). Sans inplace=True, rename renvoie un nouveau DataFrame et df ne change pas."
@@ -12389,7 +12686,7 @@
     "lang": "Résultat affiché"
    },
    {
-    "h2": "5. Supprimer des colonnes ou des lignes"
+    "h2": "5. Supprimer des colonnes ou des lignes : drop"
    },
    {
     "pre": "df = pd.read_csv(\"notes.csv\", sep=\";\")      # on repart du fichier (sans le renommage)\nd3 = df.drop(columns=[\"NumEl\", \"Classe\"])   # supprimer des colonnes\nprint(d3.head(2))\nd4 = df.drop([0, 1, 2])                      # supprimer les lignes d'indices 0, 1 et 2\nprint(d4.head(2))\nd5 = df.drop(df.index[0:6])                  # supprimer les lignes de position 0 à 5\nprint(d5)",
@@ -12403,7 +12700,7 @@
     "note": "df.drop([0, 1, 2]) supprime des indices ; df.drop(df.index[0:6]) supprime des positions (0 à 5). On supprime aussi des colonnes avec df.drop([\"NumEl\", \"Classe\"], axis=1). Comme rename, drop renvoie un nouveau DataFrame : on écrit df = df.drop(…) pour modifier df."
    },
    {
-    "h2": "6. Nettoyer : valeurs manquantes et doublons"
+    "h2": "6. Nettoyer un DataFrame : dropna et drop_duplicates"
    },
    {
     "pre": "print(df.dropna())                # lignes sans aucune case vide\nprint(df.dropna(axis=1).columns)  # colonnes sans aucune case vide",
@@ -12438,7 +12735,16 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "img": {
+     "src": "/img/chapitres/dataframe-pandas-loc-iloc.webp",
+     "w": 900,
+     "h": 912,
+     "alt": "DataFrame : loc ou iloc ? : les écritures Pandas à connaître",
+     "cap": "📌 Garde cette image pour réviser : appui long, puis « Enregistrer »."
+    }
+   },
+   {
+    "h2": "Les pièges les plus fréquents du DataFrame"
    },
    {
     "list": [
@@ -12598,7 +12904,7 @@
     "lang": "Fichier notes.csv"
    },
    {
-    "h2": "1. Statistiques d'une colonne"
+    "h2": "1. Statistiques d'une colonne : mean, sum, max"
    },
    {
     "pre": "print(df[\"Note\"].mean())    # moyenne\nprint(df[\"Note\"].min())     # plus petite valeur\nprint(df[\"Note\"].max())     # plus grande valeur\nprint(df[\"Coef\"].sum())     # somme\nprint(df[\"Classe\"].count()) # nombre de cases non vides",
@@ -12620,7 +12926,7 @@
     "lang": "Résultat affiché"
    },
    {
-    "h2": "2. Filtrer les lignes"
+    "h2": "2. Filtrer les lignes d'un DataFrame"
    },
    {
     "p": "df[condition] garde les lignes où la condition est vraie. Opérateurs : ==, !=, >, >=, <, <=, et isin([…]) pour « appartient à la liste ». Pour deux conditions : & (et), | (ou), chaque condition entre parenthèses."
@@ -12648,7 +12954,10 @@
     "note": "(5, 6) : 5 notes d'Économie ou de Gestion. La classe d'Omar est vide (NaN) : elle n'est égale à aucune classe, mais elle est bien différente de 4Eco1, d'où la ligne 7. 13.65 est la moyenne des 5 notes de la 4Eco1 ; 4 notes sont supérieures ou égales à 15."
    },
    {
-    "h2": "3. Trier"
+    "lien": "Afficher des colonnes ou des cases précises : revois [[manipuler-dataframe-pandas|loc et iloc]]."
+   },
+   {
+    "h2": "3. Trier un DataFrame : sort_values"
    },
    {
     "pre": "print(df.sort_values(by=[\"Note\"], ascending=False).head(3))\nprint(df.sort_values(by=[\"Classe\", \"Note\"], ascending=[True, False]))",
@@ -12670,7 +12979,7 @@
     "lang": "Résultat affiché"
    },
    {
-    "h2": "4. Regrouper : groupby"
+    "h2": "4. Regrouper avec groupby"
    },
    {
     "p": "df.groupby(\"Col\")[\"Autre\"].fonction() donne une ligne par valeur de Col, comme un regroupement dans Access (Somme, Moyenne, Compte…). Les valeurs sont rangées par ordre alphabétique (Économie, avec É, passe après Z) et une case vide n'est comptée dans aucun groupe : Omar n'est dans aucune classe."
@@ -12695,7 +13004,7 @@
     "lang": "Résultat affiché"
    },
    {
-    "h2": "5. Représenter par un graphique"
+    "h2": "5. Représenter par un graphique : barres, courbe, secteurs"
    },
    {
     "p": "On importe matplotlib.pyplot as plt, on dessine, puis plt.show() affiche le graphique. x est la colonne des étiquettes, y la colonne des valeurs (numérique) ; title, color et linestyle sont facultatifs."
@@ -12789,7 +13098,7 @@
     "cls": "retenir"
    },
    {
-    "h2": "Les pièges les plus fréquents"
+    "h2": "Les pièges les plus fréquents de l'analyse avec Pandas"
    },
    {
     "list": [
