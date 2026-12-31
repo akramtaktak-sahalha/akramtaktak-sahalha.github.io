@@ -271,7 +271,7 @@ def apercu_block(c):
 # Pages choisies à la main dans chaque livre pour la page /offre/ (cours, exercices, corrections, Bac)
 C, E, R, B = "📘 Cours", "✏️ Exercices", "✅ Correction", "🎯 Sujet Bac"
 LP_PAGES = {
-    "2sc": [("2sc-p4", C), ("2sc-p32", C), ("2sc-p49", C), ("2sc-p42", E), ("2sc-p12", R), ("2sc-p58", R)],
+    "2sc": [("2sc-n-p4", C), ("2sc-n-p34", C), ("2sc-n-p53", C), ("2sc-n-p45", E), ("2sc-n-p88", "📝 Devoir de contrôle"), ("2sc-n-p12", R), ("2sc-n-p89", "✅ Correction du devoir")],
     "2info": [("2info-p4", C), ("2info-p61", C), ("2info-p88", C), ("2info-p64", R), ("2info-p12", R), ("2info-p60", R)],
     "3sc": [("3sc-p4", C), ("3sc-p31", C), ("3sc-p134", C), ("3sc-p33", E), ("3sc-p96", E), ("3sc-p11", R)],
     "3info": [("3info-t1-p4", "📘 Cours · Tome 1"), ("3info-t1-p78", C), ("3info-t1-p132", C), ("3info-t1-p155", "📝 Sujet de devoir"), ("3info-t2-p6", "📘 Cours · Tome 2"), ("3info-t2-p163", "🖥️ Qt Designer")],

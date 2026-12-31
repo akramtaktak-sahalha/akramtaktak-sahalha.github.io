@@ -404,9 +404,9 @@
       "book": "Le livre Algorithme & Programmation 2ème Sciences",
       "bookpts": [
         "Résumé du cours de chaque chapitre",
-        "6 séries d'exercices progressives",
-        "75+ exercices corrigés",
-        "69 scripts Python prêts à lancer (lien après l'achat)"
+        "6 séries progressives, 75+ exercices corrigés",
+        "9 devoirs corrigés : 3 par trimestre",
+        "95 scripts Python prêts à lancer (lien après l'achat)"
       ],
       "chaps": [
         "Opérations élémentaires",
@@ -419,18 +419,19 @@
       "kw": "informatique 2ème sciences, informatique 2ème année secondaire, devoir informatique 2ème sciences, informatique lycée tunisie, cours informatique 2ème, algorithme 2ème sciences, python 2ème année secondaire, informatique 2ème sciences tunisie, algorithme et programmation 2ème sciences, séries corrigées algorithme, séries corrigées informatique 2ème sciences, exercices corrigés python, informatique lycée tunisie, série corrigée algorithme 2ème sciences, exercices corrigés informatique 2ème année secondaire, cours algorithme 2ème sciences pdf, python 2ème sciences exercices, informatique 2ème sciences tunisie",
       "cover": "/img/livre-2eme-sciences.webp",
       "apercu": [
-        "/img/apercu/2sc-p1.webp",
-        "/img/apercu/2sc-p2.webp",
-        "/img/apercu/2sc-p4.webp",
-        "/img/apercu/2sc-p8.webp",
-        "/img/apercu/2sc-p60.webp"
+        "/img/apercu/2sc-n-p1.webp",
+        "/img/apercu/2sc-n-p2.webp",
+        "/img/apercu/2sc-n-p4.webp",
+        "/img/apercu/2sc-n-p8.webp",
+        "/img/apercu/2sc-n-p88.webp",
+        "/img/apercu/2sc-n-p89.webp"
       ],
       "apercu_flou": [
-        "/img/apercu/flou-2sc-p20.webp",
-        "/img/apercu/flou-2sc-p36.webp",
-        "/img/apercu/flou-2sc-p46.webp"
+        "/img/apercu/flou-2sc-n-p21.webp",
+        "/img/apercu/flou-2sc-n-p47.webp",
+        "/img/apercu/flou-2sc-n-p92.webp"
       ],
-      "pages_livre": 68,
+      "pages_livre": 107,
       "nav": "2ème Sc",
       "foot": "Informatique 2ème Sciences"
     },
