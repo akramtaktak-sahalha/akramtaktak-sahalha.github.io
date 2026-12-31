@@ -490,7 +490,10 @@ def dt(x):
     return f"{x:g}".replace(".", ",") + " DT"
 
 
-def formule(c, promo="", fin="", imprime_seul=False):
+# Calendrier 2026-2027 (ministère de l'Éducation) : [jour compté, texte, avant et après le nombre de jours]. La ligne change seule à chaque étape puis disparaît. À mettre à jour chaque année.
+EXAM_LYC = [["2027-02-20", "📅 Le 2ème trimestre a déjà commencé", "Il ne reste que", "pour les devoirs de contrôle"], ["2027-03-13", "📅 Devoirs de synthèse : du 22 février au 13 mars", "Il ne reste que", ""]]
+EXAM_BAC = [["2027-05-13", "🎯 Bac pratique : du 13 au 26 mai", "Il ne reste que", "pour te préparer"]]
+def formule(c, promo="", fin="", imprime_seul=False, exam=False):
     """Carte « Choisis ta formule », étape par étape : (contenu) → format imprimé / PDF → cours vidéo sans / avec. Un seul bouton vers le produit exact."""
     k = c["notif"]; F = FORMULES.get(k)
     if not F:
@@ -515,6 +518,7 @@ def formule(c, promo="", fin="", imprime_seul=False):
     pct = round((1 - pr / old) * 100) if old > pr else 0
     return (f'<div class="fm" id="f-{k}" data-o=\'{json.dumps(opts, ensure_ascii=False)}\' data-c="{dc}" data-f="{df}" data-w=""{f' data-vh="{F["video_h"]}"' if F.get("video_h") else ""}{f' data-vt="{esc(F["video_txt"])}"' if F.get("video_txt") else ""}{f' data-until="{fin}"' if fin else ""}>'
             f'<p class="fm-h">{"🛒 Ton livre" if imprime_seul and not cont and not vid else "🛒 Choisis ta formule"}</p>{cont}{fmt}<p class="fm-spec"{" hidden" if df == "pdf" else ""}><span>➰ Spirale métallique</span><span>🎨 Impression en couleur</span></p>{vid}'
+            + (f'<p class="fm-ex" data-ex="{esc(json.dumps(EXAM_BAC if k.startswith("bac") else EXAM_LYC, ensure_ascii=False))}" hidden></p>' if exam else "") +
             f'<div class="fm-price"><s class="fm-old"{"" if pct else " hidden"}>{dt(old)}</s><b class="fm-new">{dt(pr)}</b><span class="fm-pct"{"" if pct else " hidden"}>-{pct} %</span></div>'
             f'<p class="fm-save" hidden></p>'
             f'<p class="fm-note">🚚 Livraison gratuite · 💵 Paiement à la livraison</p>'
@@ -591,7 +595,7 @@ def class_page(c):
 <section id="livre"><div class="wrap"><div class="book reveal">
 {cov_small}
 <div><span class="eyebrow">Le livre</span><h2>{esc(c['book'])}</h2><ul class="checks">{pts}</ul>
-{formule(c, (_S.get("offre") or {}).get("promo", ""), (_S.get("offre") or {}).get("fin") or "2026-12-31", imprime_seul=True)}<div class="btns"><a class="btn btn-sm btn-fiches" href="#fiches">📄 Fiches gratuites</a>{'<a class="btn btn-book open-book" href="#apercu">📖 Feuilleter le livre</a>' if c.get('apercu') else ''}<a class="btn btn-light" href="{WA_DIRECT}" target="_blank" rel="noopener">Une question ?</a></div>{offer()}</div>
+{formule(c, (_S.get("offre") or {}).get("promo", ""), (_S.get("offre") or {}).get("fin") or "", imprime_seul=True)}<div class="btns"><a class="btn btn-sm btn-fiches" href="#fiches">📄 Fiches gratuites</a>{'<a class="btn btn-book open-book" href="#apercu">📖 Feuilleter le livre</a>' if c.get('apercu') else ''}<a class="btn btn-light" href="{WA_DIRECT}" target="_blank" rel="noopener">Une question ?</a></div>{offer()}</div>
 </div></div></section>
 
 {apercu_block(c)}
@@ -1538,7 +1542,8 @@ def landing_page():
         f'<button type="button" class="lp-cls" data-c="{k}"><span class="lp-pic"><img class="lp-bk" src="/img/offre/photos/{k}-cut.webp" alt="" width="200" height="250" decoding="async"></span><em class="lp-ct"><b class="lp-lv">{y}</b><span>{esc(lab)}</span>{f"<small>{esc(s)}</small>" if s else ""}</em><span class="lp-voir">Voir le livre →</span></button>'
         for k, lab, s in items if k in cmap) + '</div>' for y, items in rows)
     promo = esc(o.get("promo", ""))
-    fin = o.get("fin") or "2026-12-31"  # la boutique affiche « -33% jusqu'au 31/12 »
+    fin = o.get("fin") or ""  # vide : promo sans date (prolongée après le 31/12/2026), la ligne « limite » remplace le compte à rebours
+    lim = f'<p class="lp-lim">📦 {esc(o["limite"])}</p>' if promo and not fin and o.get("limite") else ""
     trust = ('<ul class="lp-trust"><li>📘 Programme officiel</li>'
              + (f'<li>🚚 {esc(o["livraison"])}</li>' if o.get("livraison") else "")
              + (f'<li>💵 {esc(o["paiement"])}</li>' if o.get("paiement") else "")
@@ -1625,11 +1630,11 @@ def landing_page():
                 f'<div class="lp-buy">{"" if k in FORMULES else (f"<span class=lp-promo>🔥 {promo}</span>" if promo else "")}'
                 f'<p class="lp-proof">✅ Déjà <b>+450 élèves</b> nous font confiance</p>'
                 # Code -5 % (SAHALHA-5, créé sur Converty) : visible seulement pour qui revient après avoir choisi une classe lors d'une visite précédente (JS « RET »)
-                f'<div class="lp-cpn" hidden><span class="cpn-t">⚡ C’est maintenant ou jamais</span><span>Bon retour ! <b>-5 % en plus</b> du -33 % avec le code <code>SAHALHA-5</code></span><span class="cpn-cd">⏳ Fin le 31/12 à minuit</span><ol class="cpn-st"><li><b>Copie</b> le code 📋</li><li>Appuie sur <b>Commander</b></li><li><b>Colle-le</b> dans « Code promo » avant de valider ta commande</li></ol><button type="button">📋 Copier le code</button></div>'
-                f'{formule(c, promo, fin, imprime_seul=True)}'
+                f'<div class="lp-cpn" hidden><span class="cpn-t">🎁 Bon retour !</span><span><b>-5 % en plus</b> du -33 % avec le code <code>SAHALHA-5</code></span><ol class="cpn-st"><li><b>Copie</b> le code 📋</li><li>Appuie sur <b>Commander</b></li><li><b>Colle-le</b> dans « Code promo » avant de valider ta commande</li></ol><button type="button">📋 Copier le code</button></div>'
+                f'{formule(c, promo, fin, imprime_seul=True, exam=True)}'
                 # 2 façons de commander, côte à côte en importance : boutique (formulaire) ou WhatsApp (sans formulaire). WhatsApp masqué dans TikTok (html.in-tt).
                 # (allègement) l'offre juste sous Commander, puis « ou » WhatsApp, puis un simple lien « parent » ; plus de ligne « Commande en 1 minute » (redite)
-                f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo else ""}{"" if k in FORMULES else pack}'
+                f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo and fin else lim}{"" if k in FORMULES else pack}'
                 f'<div class="lp-alt"><p class="lp-or"><span>ou</span></p>'
                 f'<a class="lp-wa lp-wa2" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener"><i aria-hidden="true">💬</i><span><b>Commander sur WhatsApp</b></span></a></div>'
                 # Les parents paient : on envoie le livre + le prix + le lien à un parent (feuille de partage du téléphone / WhatsApp / copie)
@@ -1697,10 +1702,7 @@ var o=f.closest('.lp-offer');if(o)[].forEach.call(o.querySelectorAll('.lp-des'),
 m.addEventListener('click',function(e){e.preventDefault();toCpn(o);try{window.clarity&&clarity('event','coupon_mini_'+o.dataset.c)}catch(er){}})}
 m.innerHTML='🎁 Ton code <b>'+CPN+'</b> : <b>'+nv.toFixed(1).replace('.',',')+' DT</b> au lieu de '+n.textContent.trim()+' · <u>Voir ↓</u>'})}
 if(RET){document.querySelectorAll('.lp-cpn').forEach(function(c){c.hidden=false});
-/* Compte à rebours réel : même date de fin que l'offre -33 % (data-fin), mis à jour chaque seconde */
-(function(){var e0=document.querySelector('.lp-cd[data-fin]'),fin=new Date(((e0&&e0.dataset.fin)||'2026-12-31')+'T23:59:59');function z(n){return(n<10?'0':'')+n}
-function tick(){var ms=fin-new Date();document.querySelectorAll('.cpn-cd').forEach(function(c){if(ms<=0){c.closest('.lp-cpn').hidden=true;return}var j=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);
-c.textContent='⏳ Se termine dans '+(j?j+' j ':'')+z(h)+' h '+z(m)+' min '+z(sec)+' s'});if(ms<=0)document.querySelectorAll('.fm-cpn').forEach(function(x){x.remove()})}tick();setInterval(tick,1000)})();try{window.clarity&&clarity('set','coupon','vu')}catch(e){}
+try{window.clarity&&clarity('set','coupon','vu')}catch(e){}
 document.querySelectorAll('.lp-offer .fm').forEach(function(f){cpnPrix(f);f.addEventListener('click',function(){setTimeout(function(){cpnPrix(f)},0)})});
 /* Commander : on copie le code tout seul, l'élève n'a qu'à le coller au paiement */
 document.addEventListener('click',function(e){var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a,#lp-lb .lb-go,#lp-lb .lb-go2,#lp-vd .vd-cmd');if(!g)return;fb(CPN);try{navigator.clipboard&&navigator.clipboard.writeText(CPN).catch(function(){})}catch(er){}
@@ -1740,6 +1742,7 @@ bar.addEventListener('click',function(e){if(!e.target.closest('a')&&cur)bar.quer
 bar.querySelector('a').addEventListener('click',function(e){if(!cur)return;var a=this,f=cur.querySelector('.fm'),g=cur.querySelector('.lp-go');a.href=g.href;if(g.dataset.value){a.dataset.value=g.dataset.value;a.dataset.fm=g.dataset.fm}});
 var vis=false;if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting})});document.querySelectorAll('.lp-go').forEach(function(g){io.observe(g)})}
 addEventListener('scroll',function(){if(!cur)return;var r=cur.getBoundingClientRect();bar.classList.toggle('up',!vis&&r.top<innerHeight*.4) /* reste visible aussi sous l'offre (FAQ, pied de page) */},{passive:true});
+document.querySelectorAll('.fm-ex').forEach(function(e){try{JSON.parse(e.dataset.ex).some(function(x){var n=Math.ceil((new Date(x[0]+'T00:00:00')-new Date())/864e5);if(n<1)return false;e.textContent=x[1];var b=document.createElement('b');b.textContent=x[2]+' '+n+' jour'+(n>1?'s':'')+(x[3]?' '+x[3]:'');e.appendChild(b);e.hidden=false;return true})}catch(_){}});
 document.querySelectorAll('.lp-cd').forEach(function(e){var f=new Date(e.dataset.fin+'T23:59:59'),n=Math.ceil((f-new Date())/864e5);
 if(n<1){document.querySelectorAll('.lp-promo,.lp-cd').forEach(function(x){x.hidden=true;x.style.display='none'});document.querySelectorAll('.lp-go,.lb-go,#lp-sbar a').forEach(function(x){x.textContent=x.closest('.fm')?'🛒 Commander':'💰 Voir les prix'});document.querySelectorAll('.fm').forEach(function(f){f.classList.add('fm-end');fmSet(f)});document.querySelectorAll('.lp-des s').forEach(function(x){x.hidden=true});var s=document.querySelector('#lp-sbar small');if(s)s.textContent='Livraison gratuite';return}
 var dd=e.dataset.fin.split('-');e.textContent='⏳ Offre valable jusqu\u2019au '+dd[2]+'/'+dd[1]+(n<=10?' · plus que '+n+(n>1?' jours':' jour'):'');e.hidden=false});
@@ -1858,7 +1861,7 @@ nb.append('👋 Re-bonjour ! Ton livre ',nw,' est juste en dessous ↓');nb.oncl
 <h1>Informatique : <em>ton livre, ta classe</em></h1>
 <p class="lp-step">Étape 1 sur 2 · 👇 Choisis la classe</p>
 <div id="classes" class="lp-grid">{grid}</div>
-{f'<p class="lp-promo lp-promo-h">🔥 {promo}</p><p class="lp-cd" data-fin="{fin}" hidden></p>' if promo else ''}<div class="lp-friend">Un(e) ami(e) galère en info ? 🎓<button type="button" class="lp-share" data-c="">📲 Envoie-lui le livre</button></div>{trust}
+{f'<p class="lp-promo lp-promo-h">🔥 {promo}</p>' + (f'<p class="lp-cd" data-fin="{fin}" hidden></p>' if fin else lim) if promo else ''}<div class="lp-friend">Un(e) ami(e) galère en info ? 🎓<button type="button" class="lp-share" data-c="">📲 Envoie-lui le livre</button></div>{trust}
 </div></section>
 <div class="wrap">{panels}</div>
 <section class="lp-faq"><div class="wrap"><h2>Questions fréquentes</h2><div class="ch-faq">{faq_html}</div>

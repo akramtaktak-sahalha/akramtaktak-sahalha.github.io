@@ -768,6 +768,8 @@ body:has(main.lp) .chat-fab{width:48px;height:48px;bottom:14px;right:12px;transi
 .lp-ar span{text-wrap:balance;max-width:330px;margin:2px auto 0}
 .lp-cd{margin:6px 0 4px;font-size:13.5px;font-weight:700;color:#b3361a}
 .lp-buy .lp-cd{margin:0 0 10px}
+.lp-lim{margin:6px 0 4px;font-size:13.5px;font-weight:700;color:#b3361a}.lp-buy .lp-lim{margin:0 0 10px}
+.fm-ex{margin:12px 0 2px;padding:8px 10px;border-radius:12px;background:#fff7d6;color:#5b3a00;font-size:13.5px;font-weight:600;text-align:center;line-height:1.4}.fm-ex[hidden]{display:none}.fm-ex b{display:block;color:#b3361a;font-weight:800}
 .lp-ask{display:block;margin:12px auto 0;font-size:14px;color:var(--ink);text-decoration:none}
 .lp-ask u{color:#128c4a;font-weight:700;text-decoration-thickness:1px}
 .lp-h3 small{font-weight:500;font-size:12.5px;color:var(--muted)}
