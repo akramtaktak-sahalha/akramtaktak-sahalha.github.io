@@ -514,7 +514,7 @@ def formule(c, promo="", fin="", imprime_seul=False, exam=False):
     vid = ""
     if f"{dc}|{df}v" in opts:
         plus = dt(round(opts[f"{dc}|{df}v"][1] - pr, 1)).replace(" DT", "")
-        vid = lab("Formation en vidéos") + seg("fm-w", [("", "Sans vidéo", "le livre seul"), ("v", "🎬 Avec vidéo", (f"{F['video_h']} h{(' : ' + F['video_txt']) if F.get('video_txt') else ' de cours'} · " if F.get("video_h") else f"{F['video_txt']} · " if F.get("video_txt") else "") + f"+{plus} DT")], "")
+        vid = lab("Formation en vidéos") + seg("fm-w", [("", "Sans vidéo", "le livre seul"), ("v", "🎬 Avec vidéo", (f"{F['video_h']} h{(' : ' + F['video_txt']) if F.get('video_txt') else ' de cours'} · " if F.get("video_h") else f"{F['video_txt']} · " if F.get("video_txt") else "") + f"+{plus}\u00a0DT")], "")
     pct = round((1 - pr / old) * 100) if old > pr else 0
     return (f'<div class="fm" id="f-{k}" data-o=\'{json.dumps(opts, ensure_ascii=False)}\' data-c="{dc}" data-f="{df}" data-w=""{f' data-vh="{F["video_h"]}"' if F.get("video_h") else ""}{f' data-vt="{esc(F["video_txt"])}"' if F.get("video_txt") else ""}{f' data-until="{fin}"' if fin else ""}>'
             f'<p class="fm-h">{"🛒 Ton livre" if imprime_seul and not cont and not vid else "🛒 Choisis ta formule"}</p>{cont}{fmt}<p class="fm-spec"{" hidden" if df == "pdf" else ""}><span>➰ Spirale métallique</span><span>🎨 Impression en couleur</span></p>{vid}'
@@ -530,7 +530,7 @@ FM_JS = r"""function fmt(x){return(''+x).replace('.',',')+' DT'}
 function fmMark(f,s,v){f.querySelectorAll(s+' button').forEach(function(b){var on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function fmSet(f){var o=JSON.parse(f.dataset.o),c=f.dataset.c,v=f.dataset.f,w=f.dataset.w||'',key=c+'|'+v+w,r=o[key];if(!r){w=f.dataset.w='';key=c+'|'+v;r=o[key]}if(!r)return;
 fmMark(f,'.fm-c',c);fmMark(f,'.fm-f',v);fmMark(f,'.fm-w',w);var spc=f.querySelector('.fm-spec');if(spc)spc.hidden=v==='pdf';
-var ws=f.querySelector('.fm-w button[data-v="v"] small'),a=o[c+'|'+v+'v'],b0=o[c+'|'+v];if(ws&&a&&b0)ws.textContent=(f.dataset.vh?f.dataset.vh+' h'+(f.dataset.vt?' : '+f.dataset.vt:' de cours')+' · ':f.dataset.vt?f.dataset.vt+' · ':'')+'+'+fmt(Math.round((a[1]-b0[1])*10)/10);
+var ws=f.querySelector('.fm-w button[data-v="v"] small'),a=o[c+'|'+v+'v'],b0=o[c+'|'+v];if(ws&&a&&b0)ws.textContent=(f.dataset.vh?f.dataset.vh+' h'+(f.dataset.vt?' : '+f.dataset.vt:' de cours')+' · ':f.dataset.vt?f.dataset.vt+' · ':'')+'+'+fmt(Math.round((a[1]-b0[1])*10)/10).replace(' ','\u00a0');
 var pct=r[2]>r[1]?Math.round((1-r[1]/r[2])*100):0,old=f.querySelector('.fm-old'),pc=f.querySelector('.fm-pct');
 f.querySelector('.fm-new').textContent=fmt(r[1]);old.textContent=fmt(r[2]);pc.textContent='-'+pct+' %';old.hidden=pc.hidden=!pct||f.classList.contains('fm-end');
 var sv=f.querySelector('.fm-save'),f1=o['t1|'+v],f2=o['t2|'+v],e=c==='pack'&&f1&&f2?Math.round(f1[1]+f2[1]-r[1]):0;sv.hidden=!(e>0);if(e>0)sv.textContent='🎁 Tu économises '+e+' DT par rapport aux 2 tomes séparés';
@@ -1629,12 +1629,12 @@ def landing_page():
                 f'{photos_html}{menu}{strip_html}'
                 f'<div class="lp-buy">{"" if k in FORMULES else (f"<span class=lp-promo>🔥 {promo}</span>" if promo else "")}'
                 f'<p class="lp-proof">✅ Déjà <b>+450 élèves</b> nous font confiance</p>'
-                # Code -5 % (SAHALHA-5, créé sur Converty) : visible seulement pour qui revient après avoir choisi une classe lors d'une visite précédente (JS « RET »)
-                f'<div class="lp-cpn" hidden><span class="cpn-t">🎁 Bon retour !</span><span><b>-5 % en plus</b> du -33 % avec le code <code>SAHALHA-5</code></span><ol class="cpn-st"><li><b>Copie</b> le code 📋</li><li>Appuie sur <b>Commander</b></li><li><b>Colle-le</b> dans « Code promo » avant de valider ta commande</li></ol><button type="button">📋 Copier le code</button></div>'
+                # Code -5 % (SAHALHA-5, créé sur Converty) : visible seulement pour qui revient après avoir choisi une classe lors d'une visite précédente (JS « RET », qui place ce coupon dans la carte, entre le prix et Commander)
+                f'<div class="lp-cpn" hidden><b class="cpn-t">🎁 Bon retour ! -5 % en plus</b><p class="fm-cpn"><b class="fm-cpn-p"></b> avec ton code</p><div class="cpn-r"><code>SAHALHA-5</code><button type="button">📋 Copier</button></div><small class="cpn-h" aria-live="polite">À coller dans « Code promo »</small></div>'
                 f'{formule(c, promo, fin, imprime_seul=True, exam=True)}'
                 # 2 façons de commander, côte à côte en importance : boutique (formulaire) ou WhatsApp (sans formulaire). WhatsApp masqué dans TikTok (html.in-tt).
                 # (allègement) l'offre juste sous Commander, puis « ou » WhatsApp, puis un simple lien « parent » ; plus de ligne « Commande en 1 minute » (redite)
-                f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo and fin else lim}{"" if k in FORMULES else pack}'
+                f'{"<p class=lp-cd data-fin=" + fin + " hidden></p>" if promo and fin else ""}{"" if k in FORMULES else pack}'
                 f'<div class="lp-alt"><p class="lp-or"><span>ou</span></p>'
                 f'<a class="lp-wa lp-wa2" href="{WA_DIRECT}" data-act="wa" target="_blank" rel="noopener"><i aria-hidden="true">💬</i><span><b>Commander sur WhatsApp</b></span></a></div>'
                 # Les parents paient : on envoie le livre + le prix + le lien à un parent (feuille de partage du téléphone / WhatsApp / copie)
@@ -1694,21 +1694,16 @@ if(f){var c=f.querySelector('.fm-c .on b'),v=f.dataset.f,w=f.dataset.w,pr=f.quer
 if(RET)t.push('🎁 Code promo : '+CPN);t.push('','Mes coordonnées :','👤 Nom et prénom : ');if(!pdf)t.push('📍 Adresse de livraison : ');t.push('📞 Téléphone : ','','Merci.');a.href='https://api.whatsapp.com/send?phone='+base.split('/').pop()+'&text='+encodeURIComponent(t.join('\\n'));try{window.clarity&&clarity('event','whatsapp_'+k)}catch(e){}})});
 /* Code SAHALHA-5 : visiteur qui revient après avoir déjà choisi une classe lors d'une visite précédente (sh-cls en mémoire au 1er chargement de la session) */
 var CPN='SAHALHA-5',RET=(function(){try{var s=sessionStorage.getItem('sh-ret');if(s===null){s=localStorage.getItem('sh-cls')?'1':'0';sessionStorage.setItem('sh-ret',s)}return s==='1'}catch(e){return false}})();
-function cpnPrix(f){var n=f.querySelector('.fm-new'),x=f.querySelector('.fm-cpn');if(!n)return;var v=parseFloat(n.textContent.replace(',','.'));if(!v)return;
-if(!x){x=document.createElement('p');x.className='fm-cpn';var pr=f.querySelector('.fm-price');pr.parentNode.insertBefore(x,pr.nextSibling)}
-var nv=Math.round(v*95)/100;
-x.innerHTML='⚡ Avec ton code <b>'+CPN+'</b> (-5 %) : <b class="fm-cpn-p">'+nv.toFixed(1).replace('.',',')+' DT</b>';
-var o=f.closest('.lp-offer');if(o)[].forEach.call(o.querySelectorAll('.lp-des'),function(d){var m=d.nextElementSibling;if(!m||!m.classList.contains('lp-cpnm')){m=document.createElement('a');m.href='#';m.className='lp-cpnm'+(d.classList.contains('lp-des2')?' lp-cpnm-2':'');d.parentNode.insertBefore(m,d.nextSibling);
-m.addEventListener('click',function(e){e.preventDefault();toCpn(o);try{window.clarity&&clarity('event','coupon_mini_'+o.dataset.c)}catch(er){}})}
-m.innerHTML='🎁 Ton code <b>'+CPN+'</b> : <b>'+nv.toFixed(1).replace('.',',')+' DT</b> au lieu de '+n.textContent.trim()+' · <u>Voir ↓</u>'})}
-if(RET){document.querySelectorAll('.lp-cpn').forEach(function(c){c.hidden=false});
+function cpnPrix(f){var n=f.querySelector('.fm-new'),x=f.querySelector('.fm-cpn-p'),v=n?parseFloat(n.textContent.replace(',','.')):0;if(x&&v)x.textContent=(Math.round(v*95)/100).toFixed(1).replace('.',',')+'\u00a0DT'}
+function cpnOk(c,h){c.querySelector('button').textContent='✅ Copié';c.querySelector('.cpn-h').textContent=h}
+if(RET){document.querySelectorAll('.lp-cpn').forEach(function(c){var o=c.closest('.lp-offer'),sv=o&&o.querySelector('.fm .fm-save');if(sv){sv.after(c);c.hidden=false}});
 try{window.clarity&&clarity('set','coupon','vu')}catch(e){}
 document.querySelectorAll('.lp-offer .fm').forEach(function(f){cpnPrix(f);f.addEventListener('click',function(){setTimeout(function(){cpnPrix(f)},0)})});
 /* Commander : on copie le code tout seul, l'élève n'a qu'à le coller au paiement */
 document.addEventListener('click',function(e){var g=e.target.closest('.lp-offer .lp-go,#lp-sbar a,#lp-lb .lb-go,#lp-lb .lb-go2,#lp-vd .vd-cmd');if(!g)return;fb(CPN);try{navigator.clipboard&&navigator.clipboard.writeText(CPN).catch(function(){})}catch(er){}
-var o=g.closest('.lp-offer'),k=o?o.dataset.c:'';try{window.clarity&&clarity('event','coupon_auto_'+(k||'barre'))}catch(er){}document.querySelectorAll('.lp-cpn button').forEach(function(b){b.textContent='✅ Code copié ! Colle-le dans « Code promo »'})},true)}
-document.querySelectorAll('.lp-cpn button').forEach(function(b){var lab=b.textContent;b.addEventListener('click',function(){var k=b.closest('.lp-offer').dataset.c;fb(CPN);try{navigator.clipboard&&navigator.clipboard.writeText(CPN).catch(function(){})}catch(e){}
-b.textContent='✅ Copié ! Appuie sur Commander puis colle-le dans « Code promo »';try{window.clarity&&clarity('event','coupon_copie_'+k)}catch(e){}T('Coupon',{classe:k});setTimeout(function(){b.textContent=lab},9000)})});
+var o=g.closest('.lp-offer'),k=o?o.dataset.c:'';try{window.clarity&&clarity('event','coupon_auto_'+(k||'barre'))}catch(er){}document.querySelectorAll('.lp-cpn').forEach(function(c){cpnOk(c,'Colle-le dans « Code promo »')})},true)}
+document.querySelectorAll('.lp-cpn button').forEach(function(b){var c=b.closest('.lp-cpn'),h=c.querySelector('.cpn-h'),lab=b.textContent,lh=h.textContent;b.addEventListener('click',function(){var k=b.closest('.lp-offer').dataset.c;fb(CPN);try{navigator.clipboard&&navigator.clipboard.writeText(CPN).catch(function(){})}catch(e){}
+cpnOk(c,'Appuie sur Commander, puis colle-le dans « Code promo »');try{window.clarity&&clarity('event','coupon_copie_'+k)}catch(e){}T('Coupon',{classe:k});setTimeout(function(){b.textContent=lab;h.textContent=lh},9000)})});
 /* Retour après partage : l'élève est parti dans WhatsApp / Messenger / Instagram. Quand il revient sur la page, on l'accueille et on le ramène à sa commande. */
 function shOut(k,w){try{sessionStorage.setItem('sh_out',JSON.stringify({k:k,w:w,t:Date.now()}))}catch(e){}}
 function shBack(){var o;try{o=JSON.parse(sessionStorage.getItem('sh_out')||'null')}catch(e){}if(!o||Date.now()-o.t<1500||Date.now()-o.t>36e5)return;sessionStorage.removeItem('sh_out');
@@ -1778,9 +1773,9 @@ le.querySelector('.lb-more').href=o.querySelector('.lp-go').href;lbGo();lb.hidde
 if(pk[pi]){T('Apercu',{classe:lk});shVC(o.dataset.s)}else{T('PhotosReelles',{classe:lk});try{clarity('event','photo_'+lk)}catch(e){}}}});
 function lbHide(){var e=lb.classList.contains('at-end');lb.classList.remove('at-end');lb.hidden=true;document.body.style.overflow='';
 /* fermé sur la dernière carte (✕, fond noir ou retour du téléphone) : on retrouve la même offre sur la page (prix, code, Commander) */
-if(e&&lk){var f=document.getElementById('f-'+lk);if(f&&!toCpn(lo))setTimeout(function(){f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')},60);if(f)CE('apercu_fin_ferme_'+lk)}}
+if(e&&lk){var f=document.getElementById('f-'+lk);if(f)setTimeout(function(){f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')},60);if(f)CE('apercu_fin_ferme_'+lk)}}
 /* Visiteur qui revient : remonter jusqu'au code -5 % (en haut de la carte d'achat), sous l'en-tête */
-function toCpn(o){var c=o&&o.querySelector('.lp-cpn');if(!RET||!c||c.hidden)return false;setTimeout(function(){scrollTo({top:c.getBoundingClientRect().top+scrollY-76,behavior:'smooth'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')},60);return true}function lbClose(){lbHide();ovDone(lbHide)}
+function lbClose(){lbHide();ovDone(lbHide)}
 /* Retour du téléphone : ferme la vidéo ou l'aperçu ouvert au lieu de quitter la page */
 var ovl=null;try{history.scrollRestoration='manual'}catch(e){}
 function ovOpen(c){if(ovl)return;ovl=c;try{history.pushState({ov:1},'',location.href)}catch(e){}}
@@ -1852,7 +1847,7 @@ var ar=document.querySelector('.lp-hero .lp-ar');if(ar)ar.addEventListener('clic
 document.querySelectorAll('.lp-cls').forEach(function(b){b.addEventListener('click',function(){up(false)})})})();
 var h=location.hash.slice(1);if(h&&document.getElementById('o-'+h)){warm(h);show(h,false);/* lien direct vers une classe : on ouvre directement l'étape 2 */var y0=-1,go=function(){if(cur){/* ?formule : boutons « Commander » du site, droit sur la carte des formules */var fc=/[?&]formule=/.test(location.search)&&document.getElementById('f-'+h);if(fc)fc.scrollIntoView({block:'center'});else cur.scrollIntoView({block:'start'});y0=scrollY}};requestAnimationFrame(go);addEventListener('load',function(){setTimeout(function(){if(scrollY===y0)go()},50)},{once:true})}
 else{var m=ls.g('sh-cls');if(m&&document.getElementById('o-'+m)){warm(m);show(m,false,1);var nb=document.createElement('button'),nw=document.createElement('b');nb.type='button';nb.className='lp-back';nw.textContent=cur.dataset.s;
-nb.append('👋 Re-bonjour ! Ton livre ',nw,' est juste en dessous ↓');nb.onclick=function(){CE('retour_clic');if(cur)cur.scrollIntoView({behavior:'smooth',block:'start'})};var sp=document.querySelector('.lp-hero .lp-step');if(sp)sp.style.display='none';document.getElementById('classes').before(nb)}}})();"""
+nb.append('👋 Re-bonjour ! Ton livre ',nw);if(RET){var nc=document.createElement('b');nc.textContent='code\u00a0-5\u00a0%';nb.append(' et ton ',nc,' sont juste en dessous ↓')}else nb.append(' est juste en dessous ↓');nb.onclick=function(){CE('retour_clic');if(cur)cur.scrollIntoView({behavior:'smooth',block:'start'})};var sp=document.querySelector('.lp-hero .lp-step');if(sp)sp.style.display='none';document.getElementById('classes').before(nb)}}})();"""
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Choisis ta classe – livres Sahalha", "url": f"{BASE}/{path}", "inLanguage": "fr-TN"}
     body = f"""{nav(path)}
 <main data-clarity-unmask="true" id="main" class="lp">
